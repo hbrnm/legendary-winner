@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Check, Copy, Crown, Download, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
+import { Bell, Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
@@ -665,6 +665,17 @@ function HouseholdScreen() {
         </span>
       </SectionTitle>
       <Settings />
+
+      <SectionTitle>Ghid de folosire</SectionTitle>
+      <Card className="flex flex-col gap-3 p-4">
+        <p className="text-sm text-ink-2">Pași scurți pentru liste, bonuri, rețete, cămară și buget. Funcționează și fără internet.</p>
+        <Link
+          href="/ghid"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          <FileText size={18} /> Cum folosești Cămara
+        </Link>
+      </Card>
 
       <SectionTitle>Datele tale</SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
