@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useApp } from "@/components/app/app-provider";
@@ -149,6 +149,9 @@ function GoalForm({ goal, onSave, onCancel }: {
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
+  useEffect(() => {
+    if (entry.meal) setMeal(entry.meal);
+  }, [entry.meal]);
   const [label, setLabel] = useState(entry.label ?? "");
   const [servings, setServings] = useState(String(entry.servings));
   const [energy, setEnergy] = useState(entry.manual_kcal == null ? "" : String(entry.manual_kcal));
@@ -226,6 +229,9 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
+  useEffect(() => {
+    if (entry.meal) setMeal(entry.meal);
+  }, [entry.meal]);
   const [quantity, setQuantity] = useState(String(food.quantity));
   const [unit, setUnit] = useState<FoodUnit>(food.unit);
   const [energy, setEnergy] = useState(entry.manual_kcal == null ? "" : String(entry.manual_kcal));
@@ -317,13 +323,18 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
   );
 }
 
-function AddFoodPicker({ userId, date, recentEntries, onSave }: {
+function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDone }: {
   userId: string;
   date: string;
+  initialMeal: MealSlot;
   recentEntries: readonly CalorieEntry[];
-  onSave: (entry: CalorieEntry) => Promise<void>;
+  onSave: (entry: CalorieEntry, options?: { keepOpen?: boolean }) => Promise<void>;
+  onDone: () => void;
 }) {
   const { mode } = useApp();
+  const [meal, setMeal] = useState<MealSlot>(initialMeal);
+  const [addedCount, setAddedCount] = useState(0);
+  const [quickBusyId, setQuickBusyId] = useState<string | null>(null);
   const [addMode, setAddMode] = useState<"search" | "manual">("search");
   const [query, setQuery] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
@@ -334,14 +345,35 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
     [],
   );
 
+  async function handlePickerSave(entry: CalorieEntry) {
+    await onSave(entry, { keepOpen: true });
+    setMeal(entry.meal ?? meal);
+    setAddedCount((count) => count + 1);
+    setPicked(null);
+    setQuery("");
+  }
+
+  async function handleQuickAdd(rowId: string, entry: CalorieEntry) {
+    if (quickBusyId) return;
+    setQuickBusyId(rowId);
+    try {
+      await handlePickerSave({ ...entry, logged_at: now().toISOString() });
+    } finally {
+      setQuickBusyId(null);
+    }
+  }
+
   if (picked) {
     return (
       <div className="space-y-4">
-        <Button type="button" variant="ghost" onClick={() => setPicked(null)}>Alege alt aliment</Button>
+        <div className="flex items-center justify-between gap-2">
+          <Button type="button" variant="ghost" onClick={() => setPicked(null)}>Alege alt aliment</Button>
+          <Button type="button" variant="tonal" size="auto" onClick={onDone}>Gata</Button>
+        </div>
         {picked.food ? (
-          <FoodEntryForm key={picked.id} entry={picked} food={picked.food} onSave={onSave} />
+          <FoodEntryForm key={picked.id} entry={picked} food={picked.food} onSave={handlePickerSave} />
         ) : (
-          <EntryForm key={picked.id} entry={picked} onSave={onSave} />
+          <EntryForm key={picked.id} entry={picked} onSave={handlePickerSave} />
         )}
       </div>
     );
@@ -349,24 +381,41 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
 
   const hits = query.trim() && catalog ? searchCalorieCatalog(catalog, query, 12) : [];
   const recents = recentFoodChoices(recentEntries, 8);
-  const suggestedMeal = defaultMealForDate(now());
 
   return (
     <div className="space-y-4">
-      {!scanOpen && <Segmented
-        label="Mod de adăugare"
-        value={addMode}
-        onChange={(nextMode) => setAddMode(nextMode)}
-        options={[
-          { value: "search", label: "Caută" },
-          { value: "manual", label: "Scrie manual" },
-        ]}
-      />}
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-ink-2" aria-live="polite">
+          {addedCount > 0
+            ? `${addedCount} ${addedCount === 1 ? "intrare adăugată" : "intrări adăugate"}`
+            : "Alege alimente pentru masă"}
+        </p>
+        <Button type="button" variant="tonal" size="auto" onClick={onDone}>Gata</Button>
+      </div>
+      {!scanOpen && (
+        <>
+          <Segmented
+            label="Masă țintă"
+            value={meal}
+            onChange={(nextMeal) => setMeal(nextMeal)}
+            options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: m.label }))}
+          />
+          <Segmented
+            label="Mod de adăugare"
+            value={addMode}
+            onChange={(nextMode) => setAddMode(nextMode)}
+            options={[
+              { value: "search", label: "Caută" },
+              { value: "manual", label: "Scrie manual" },
+            ]}
+          />
+        </>
+      )}
       {addMode === "manual" ? (
         <EntryForm
-          key={`manual-${date}`}
-          entry={{ id: crypto.randomUUID(), user_id: userId, date, meal: suggestedMeal, recipe: null, food: null, label: null, servings: 1, manual_kcal: null }}
-          onSave={onSave}
+          key={`manual-${date}-${addedCount}`}
+          entry={{ id: crypto.randomUUID(), user_id: userId, date, meal, recipe: null, food: null, label: null, servings: 1, manual_kcal: null }}
+          onSave={handlePickerSave}
         />
       ) : (
         <div className="space-y-3">
@@ -396,7 +445,7 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
                     product_id: local?.food.product_id,
                   };
                   setScanOpen(false);
-                  setPicked({ id: crypto.randomUUID(), user_id: userId, date, meal: suggestedMeal, recipe: null, food, servings: 1, manual_kcal: null });
+                  setPicked({ id: crypto.randomUUID(), user_id: userId, date, meal, recipe: null, food, servings: 1, manual_kcal: null });
                 }}
               />
             </div>
@@ -424,18 +473,20 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
                       : item.recipe
                         ? `${kcalFormat.format(item.servings)} ${item.servings === 1 ? "porție" : "porții"}`
                         : null;
+                    const nextEntry: CalorieEntry = {
+                      ...item,
+                      id: crypto.randomUUID(),
+                      user_id: userId,
+                      date,
+                      meal,
+                      logged_at: null,
+                    };
                     return (
-                      <li key={item.id}>
+                      <li key={item.id} className="flex items-center gap-2">
                         <button
                           type="button"
-                          className="flex min-h-12 w-full items-center justify-between gap-3 py-2.5 text-left hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
-                          onClick={() => setPicked({
-                            ...item,
-                            id: crypto.randomUUID(),
-                            date,
-                            meal: suggestedMeal,
-                            logged_at: null,
-                          })}
+                          className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 py-2.5 text-left hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                          onClick={() => setPicked(nextEntry)}
                         >
                           <span className="min-w-0">
                             <span className="block break-words font-medium">{name}</span>
@@ -443,6 +494,16 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
                           </span>
                           <span className="shrink-0 text-sm text-ink-2 tabular">{energySummary([item])}</span>
                         </button>
+                        <Button
+                          type="button"
+                          variant="tonal"
+                          size="auto"
+                          disabled={quickBusyId !== null}
+                          aria-label={`Adaugă rapid ${name}`}
+                          onClick={() => void handleQuickAdd(item.id, nextEntry)}
+                        >
+                          +
+                        </Button>
                       </li>
                     );
                   })}
@@ -464,18 +525,15 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
                     ? `${kcalFormat.format(item.per_100.kcal)} kcal / 100 ${item.basis}`
                     : "Fără valori";
                 const subtitle = item.kind === "recipe" ? "Rețetă" : item.source ?? "Produs din catalog";
+                const nextEntry: CalorieEntry = item.kind === "recipe"
+                  ? { id: crypto.randomUUID(), user_id: userId, date, meal, recipe: item.snapshot, servings: 1, manual_kcal: null }
+                  : { id: crypto.randomUUID(), user_id: userId, date, meal, recipe: null, food: defaultFoodFromItem(item), servings: 1, manual_kcal: null };
                 return (
-                  <li key={item.id}>
+                  <li key={item.id} className="flex items-center gap-2">
                     <button
                       type="button"
-                      className="flex min-h-12 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 text-left hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
-                      onClick={() => {
-                        if (item.kind === "recipe") {
-                          setPicked({ id: crypto.randomUUID(), user_id: userId, date, meal: suggestedMeal, recipe: item.snapshot, servings: 1, manual_kcal: null });
-                        } else {
-                          setPicked({ id: crypto.randomUUID(), user_id: userId, date, meal: suggestedMeal, recipe: null, food: defaultFoodFromItem(item), servings: 1, manual_kcal: null });
-                        }
-                      }}
+                      className="flex min-h-12 min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 text-left hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
+                      onClick={() => setPicked(nextEntry)}
                     >
                       <span className="min-w-0">
                         <span className="block break-words font-medium">{item.name}</span>
@@ -483,6 +541,16 @@ function AddFoodPicker({ userId, date, recentEntries, onSave }: {
                       </span>
                       <span className="min-w-0 text-sm text-ink-2 tabular">{badge}</span>
                     </button>
+                    <Button
+                      type="button"
+                      variant="tonal"
+                      size="auto"
+                      disabled={quickBusyId !== null}
+                      aria-label={`Adaugă rapid ${item.name}`}
+                      onClick={() => void handleQuickAdd(item.id, nextEntry)}
+                    >
+                      +
+                    </Button>
                   </li>
                 );
               })}
@@ -585,7 +653,7 @@ export function HomeCalories({ today }: { today: string }) {
   const dayTotals = rows ? dailyTotals(rows) : null;
   const dayGoalProgress = goal?.kcal && dayTotals ? goalProgress(dayTotals.kcal ?? 0, goal.kcal) : null;
 
-  async function saveEntry(entry: CalorieEntry) {
+  async function saveEntry(entry: CalorieEntry, options?: { keepOpen?: boolean }) {
     if (editing?.existing) {
       const updated = await db.entries.update(entry.id, {
         date: entry.date,
@@ -601,7 +669,11 @@ export function HomeCalories({ today }: { today: string }) {
       await db.entries.add(entry);
     }
     setSelectedDate(entry.date);
-    setEditing(null);
+    if (options?.keepOpen) {
+      toast("Intrare adăugată în jurnal.");
+    } else {
+      setEditing(null);
+    }
   }
 
   const macroTargets = [
@@ -611,9 +683,7 @@ export function HomeCalories({ today }: { today: string }) {
   ].flatMap((m) => (m.target != null ? [{ label: m.label, consumed: m.consumed, target: m.target }] : []));
 
   const mealGroups = rows
-    ? MEAL_SLOTS
-      .map((m) => ({ ...m, entries: rows.filter((r) => r.meal === m.slot) }))
-      .filter((m) => m.entries.length > 0)
+    ? MEAL_SLOTS.map((m) => ({ ...m, entries: rows.filter((r) => r.meal === m.slot) }))
     : [];
   const unassignedRows = rows ? rows.filter((r) => !r.meal) : [];
 
@@ -679,7 +749,14 @@ export function HomeCalories({ today }: { today: string }) {
               <EntryForm key={editing.entry.id} entry={editing.entry} onSave={saveEntry} />
             )
           ) : (
-            <AddFoodPicker userId={userId} date={editing.entry.date} recentEntries={allEntries ?? []} onSave={saveEntry} />
+            <AddFoodPicker
+              userId={userId}
+              date={editing.entry.date}
+              initialMeal={editing.entry.meal ?? defaultMealForDate(now())}
+              recentEntries={allEntries ?? []}
+              onSave={saveEntry}
+              onDone={() => setEditing(null)}
+            />
           )
         ) : active ? (
           <div className="space-y-4">
@@ -724,19 +801,36 @@ export function HomeCalories({ today }: { today: string }) {
                 )}
               </div>
             )}
-            <Button variant="outlined" onClick={() => setEditing({ entry: { id: crypto.randomUUID(), user_id: userId, date, meal: defaultMealForDate(now()), recipe: null, food: null, label: null, servings: 1, manual_kcal: null }, existing: false })}>Adaugă mâncare</Button>
             {rows?.length === 0 && <p className="text-sm text-ink-2">Nu ai intrări pentru ziua aleasă.</p>}
             {mealGroups.map((group) => (
               <section key={group.slot} aria-label={group.label} className="space-y-1">
-                <div className="flex items-baseline justify-between gap-2 border-b border-line pb-1 pt-2">
-                  <h3 className="text-sm font-semibold text-ink">{group.label}</h3>
-                  <span className="text-xs text-ink-2 tabular">{energySummary(group.entries)}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-line pb-1 pt-2">
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <h3 className="text-sm font-semibold text-ink">{group.label}</h3>
+                    {group.entries.length > 0 && (
+                      <span className="text-xs text-ink-2 tabular">{energySummary(group.entries)}</span>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="auto"
+                    aria-label={`Adaugă la ${group.label}`}
+                    onClick={() => setEditing({
+                      entry: { id: crypto.randomUUID(), user_id: userId, date, meal: group.slot, recipe: null, food: null, label: null, servings: 1, manual_kcal: null },
+                      existing: false,
+                    })}
+                  >
+                    + Adaugă
+                  </Button>
                 </div>
-                <ul className="divide-y divide-line">
-                  {group.entries.map((entry) => (
-                    <EntryRow key={entry.id} entry={entry} onEdit={() => setEditing({ entry, existing: true })} onDelete={() => setDeleting(entry)} />
-                  ))}
-                </ul>
+                {group.entries.length > 0 && (
+                  <ul className="divide-y divide-line">
+                    {group.entries.map((entry) => (
+                      <EntryRow key={entry.id} entry={entry} onEdit={() => setEditing({ entry, existing: true })} onDelete={() => setDeleting(entry)} />
+                    ))}
+                  </ul>
+                )}
               </section>
             ))}
             {unassignedRows.length > 0 && (

@@ -35,12 +35,13 @@ test("jurnalul păstrează jumătatea de porție și editarea offline după reî
   await page.reload();
   await expect(card).toContainText("547,5 kcal");
   await card.click();
-  await journal.getByRole("button", { name: "Adaugă mâncare" }).click();
+  await journal.getByRole("button", { name: "Adaugă la Mic dejun" }).click();
   const addFood = page.getByRole("dialog", { name: "Adaugă mâncare" });
   await addFood.getByRole("radio", { name: "Scrie manual" }).click();
   await addFood.getByLabel("Data", { exact: true }).fill("2026-03-07");
   await addFood.getByLabel("Calorii (kcal)").fill("40");
   await addFood.getByRole("button", { name: "Salvează intrarea" }).click();
+  await addFood.getByRole("button", { name: "Gata" }).click();
   await expect(journal.getByLabel("Ziua jurnalului")).toHaveValue("2026-03-07");
   await expect(journal.getByText("40 kcal", { exact: true }).first()).toBeVisible();
   await journal.getByRole("button", { name: "Șterge", exact: true }).click();
@@ -149,7 +150,7 @@ test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obi
   await goalDialog.getByLabel("Proteine (g / zi, opțional)").fill("30");
   await goalDialog.getByRole("button", { name: "Salvează obiectivul" }).click();
 
-  await journal.getByRole("button", { name: "Adaugă mâncare" }).click();
+  await journal.getByRole("button", { name: "Adaugă la Mic dejun" }).click();
   const add = page.getByRole("dialog", { name: "Adaugă mâncare" });
   await add.getByLabel("Caută un aliment sau o rețetă").fill("oua");
   await add.getByRole("button", { name: /^Ouă de găină/ }).first().click();
@@ -157,6 +158,8 @@ test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obi
   await expect(add.getByText(/kcal/)).toBeVisible();
   await expect(add.getByText(/^P .* g · C .* g · G .* g$/)).toBeVisible();
   await add.getByRole("button", { name: "Salvează intrarea" }).click();
+  await expect(add.getByText("1 intrare adăugată")).toBeVisible();
+  await add.getByRole("button", { name: "Gata" }).click();
 
   await expect(journal.getByText(/^2 buc ·/)).toBeVisible();
   await expect(journal.getByText(/Rămase:/)).toBeVisible();
@@ -167,13 +170,13 @@ test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obi
   await edit.getByRole("button", { name: "Salvează intrarea" }).click();
   await expect(journal.getByText(/^100 g ·/)).toBeVisible();
 
-  await journal.getByRole("button", { name: "Adaugă mâncare" }).click();
+  await journal.getByRole("button", { name: "Adaugă la Prânz" }).click();
   await expect(add.getByText("Adăugate recent")).toBeVisible();
   await add.getByLabel("Caută un aliment sau o rețetă").fill("omleta");
   await add.getByRole("button", { name: /Omletă cu spanac și brânză feta/ }).click();
-  await add.getByLabel("Masă").selectOption("pranz");
   await add.getByRole("button", { name: "½", exact: true }).click();
   await add.getByRole("button", { name: "Salvează intrarea" }).click();
+  await add.getByRole("button", { name: "Gata" }).click();
   await expect(journal.getByRole("region", { name: "Prânz" })).toContainText("Omletă cu spanac și brânză feta");
   await expect(journal.getByText(/^Proteine .* g · Carbohidrați .* g · Grăsimi .* g$/)).toBeVisible();
 

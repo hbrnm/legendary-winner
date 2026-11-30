@@ -105,7 +105,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     expect(screen.getByText("P 20 g · C 2 g · G 22 g")).toBeTruthy();
     expect(screen.getByText("Proteine 20 g · Carbohidrați 2 g · Grăsimi 22 g")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Adaugă mâncare" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă la Mic dejun" }));
     fireEvent.click(screen.getByRole("radio", { name: "Scrie manual" }));
     fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-03-09" } });
     fireEvent.change(screen.getByLabelText("Calorii (kcal)"), { target: { value: "120" } });
@@ -123,6 +123,9 @@ describe("jurnalul de calorii de pe Acasă", () => {
       meal: "mic_dejun",
       date: "2026-03-08",
     })));
+    await waitFor(() => expect(screen.getByText("1 intrare adăugată")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Gata" }));
+    expect(screen.getByRole("button", { name: "Adaugă la Mic dejun" })).toBeTruthy();
   });
 
   it("caută un produs din catalog după nume, un produs Open Food Facts după cod de bare și salvează obiectivul zilnic", async () => {
@@ -152,7 +155,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
       goal: { kcal: 2000, protein_g: 120, carbs_g: null, fat_g: null },
     }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Adaugă mâncare" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă la Mic dejun" }));
     fireEvent.change(screen.getByLabelText("Caută un aliment sau o rețetă"), { target: { value: "oua" } });
     fireEvent.click(screen.getByRole("button", { name: /^Ouă de găină/ }));
     fireEvent.click(screen.getByRole("button", { name: /^2$/ }));
@@ -163,12 +166,14 @@ describe("jurnalul de calorii de pe Acasă", () => {
       meal: "pranz",
       food: expect.objectContaining({ name: "Ouă de găină", quantity: 2, unit: "buc" }),
     })));
+    await waitFor(() => expect(screen.getByText("1 intrare adăugată")).toBeTruthy());
 
     rerender(<HomeCalories today="2026-03-08" />);
-    expect(screen.getByText(/Rămase: 1[.,]860 kcal/)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Adaugă mâncare" }));
     expect(screen.getByText("Adăugate recent")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă rapid Ouă de găină" }));
+    await waitFor(() => expect(state.addEntry).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByText("2 intrări adăugate")).toBeTruthy());
+
     fireEvent.change(screen.getByLabelText("Caută un aliment sau o rețetă"), { target: { value: "Ouă" } });
     fireEvent.click(screen.getByRole("button", { name: "Scanează codul de bare" }));
     expect(screen.queryByLabelText("Caută un aliment sau o rețetă")).toBeNull();
@@ -192,5 +197,9 @@ describe("jurnalul de calorii de pe Acasă", () => {
         open_food_facts_code: "5949084024838",
       }),
     })));
+    await waitFor(() => expect(screen.getByText("3 intrări adăugate")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Gata" }));
+    rerender(<HomeCalories today="2026-03-08" />);
+    expect(screen.getByText(/Rămase: 1[.,]558 kcal/)).toBeTruthy();
   });
 });
