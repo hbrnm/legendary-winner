@@ -13,7 +13,10 @@ import { defaultFoodFromItem, loadCalorieSearchCatalog, searchCalorieCatalog } f
 import { calorieDatabase } from "@/lib/db/calorie-database";
 import { isGtin } from "@/lib/domain/barcode";
 import {
+  ACTIVITY_LEVEL_OPTIONS,
+  GOAL_TYPE_OPTIONS,
   MEAL_SLOTS,
+  calculateDailyCalorieGoal,
   dailyTotals,
   defaultMealForDate,
   energySummary,
@@ -28,8 +31,12 @@ import {
   kcalFormat,
   macroFormat,
   recentFoodChoices,
+  type CalorieActivityLevel,
   type CalorieEntry,
   type CalorieGoal,
+  type CalorieGoalType,
+  type CalorieProfile,
+  type CalorieSex,
   type CalorieSnapshot,
   type FoodCalorieSnapshot,
   type FoodUnit,
@@ -74,11 +81,143 @@ function MealSelect({ value, onChange }: { value: MealSlot; onChange: (meal: Mea
   );
 }
 
-function Activation({ onActivate }: { onActivate: () => void }) {
+function parseProfileNumber(raw: string): number {
+  const trimmed = raw.trim();
+  if (trimmed === "") return Number.NaN;
+  return Number(trimmed.replace(",", "."));
+}
+
+function GoalCalculatorForm({
+  initialProfile,
+  submitLabel,
+  cancelLabel,
+  onSubmit,
+  onCancel,
+}: {
+  initialProfile?: CalorieProfile | null;
+  submitLabel: string;
+  cancelLabel: string;
+  onSubmit: (goal: CalorieGoal, profile: CalorieProfile) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [goalType, setGoalType] = useState<CalorieGoalType>(initialProfile?.goal_type ?? "slabit");
+  const [sex, setSex] = useState<CalorieSex>(initialProfile?.sex ?? "f");
+  const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "30");
+  const [weight, setWeight] = useState(initialProfile ? String(initialProfile.weight_kg) : "70");
+  const [height, setHeight] = useState(initialProfile ? String(initialProfile.height_cm) : "170");
+  const [activity, setActivity] = useState<CalorieActivityLevel>(initialProfile?.activity ?? "light");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const draftProfile: CalorieProfile = {
+    goal_type: goalType,
+    sex,
+    age: parseProfileNumber(age),
+    weight_kg: parseProfileNumber(weight),
+    height_cm: parseProfileNumber(height),
+    activity,
+  };
+  const estimate = calculateDailyCalorieGoal(draftProfile);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    if (!estimate) {
+      setError("Completează vârsta (14–100 ani), greutatea (30–300 kg) și înălțimea (120–240 cm) cu valori valide.");
+      return;
+    }
+    setError("");
+    setBusy(true);
+    try {
+      await onSubmit(estimate.goal, draftProfile);
+    } catch {
+      setError("Obiectivul nu a putut fi salvat pe dispozitiv.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <Segmented
+        label="Scop"
+        value={goalType}
+        onChange={setGoalType}
+        options={GOAL_TYPE_OPTIONS.map((g) => ({
+          value: g.value,
+          label: g.value === "crestere" ? "Creștere" : g.label,
+        }))}
+      />
+      <Segmented
+        label="Sex biologic"
+        value={sex}
+        onChange={setSex}
+        options={[
+          { value: "f" as const, label: "Feminin" },
+          { value: "m" as const, label: "Masculin" },
+        ]}
+      />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <LabeledInput label="Vârstă (ani)" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} />
+        <LabeledInput label="Greutate (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+        <LabeledInput label="Înălțime (cm)" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
+      </div>
+      <LabeledSelect label="Nivel de activitate" value={activity} onChange={(e) => setActivity(e.target.value as CalorieActivityLevel)}>
+        {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
+          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        ))}
+      </LabeledSelect>
+      {estimate && estimate.goal.kcal != null && (
+        <div className="space-y-1 rounded-2xl bg-surface-container-low p-3" aria-live="polite">
+          <p className="text-sm font-semibold text-ink tabular">
+            Estimare zilnică: ~{kcalFormat.format(estimate.goal.kcal)} kcal / zi
+          </p>
+          {estimate.goal.protein_g != null && estimate.goal.carbs_g != null && estimate.goal.fat_g != null && (
+            <p className="text-xs text-ink-2 tabular">
+              {formatDailyMacros({
+                protein_g: estimate.goal.protein_g,
+                carbs_g: estimate.goal.carbs_g,
+                fat_g: estimate.goal.fat_g,
+              })}
+            </p>
+          )}
+          <p className="text-xs text-ink-2">
+            Estimare orientativă (Mifflin-St Jeor). O poți ajusta oricând din „Obiectiv zilnic”.
+          </p>
+        </div>
+      )}
+      {error && <p role="alert" className="text-sm text-accent">{error}</p>}
+      <Button block type="submit" disabled={busy}>{submitLabel}</Button>
+      <Button type="button" variant="ghost" block onClick={onCancel}>{cancelLabel}</Button>
+    </form>
+  );
+}
+
+function Activation({
+  onActivate,
+}: {
+  onActivate: (pref?: { goal?: CalorieGoal | null; profile?: CalorieProfile | null }) => Promise<void>;
+}) {
+  const [onboarding, setOnboarding] = useState(false);
+
+  if (onboarding) {
+    return (
+      <GoalCalculatorForm
+        submitLabel="Activează și salvează obiectivul"
+        cancelLabel="Înapoi"
+        onCancel={() => setOnboarding(false)}
+        onSubmit={(goal, profile) => onActivate({ goal, profile })}
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <p>Jurnalul este personal. Intrările se păstrează în acest browser, pe acest dispozitiv, și sunt disponibile offline. Dacă ștergi datele aplicației din browser, jurnalul se pierde.</p>
-      <Button block onClick={onActivate}>Activează jurnalul</Button>
+      <div className="space-y-2">
+        <Button block onClick={() => setOnboarding(true)}>Configurează obiectivul zilnic</Button>
+        <Button block variant="secondary" onClick={() => void onActivate()}>Activează jurnalul</Button>
+      </div>
     </div>
   );
 }
@@ -91,17 +230,31 @@ function parseOptionalGoalNumber(raw: string, allowZero: boolean): number | null
   return n;
 }
 
-function GoalForm({ goal, onSave, onCancel }: {
+function GoalForm({ goal, profile, onSave, onCancel }: {
   goal?: CalorieGoal | null;
-  onSave: (goal: CalorieGoal | null) => Promise<void>;
+  profile?: CalorieProfile | null;
+  onSave: (goal: CalorieGoal | null, profile?: CalorieProfile | null) => Promise<void>;
   onCancel: () => void;
 }) {
+  const [calculating, setCalculating] = useState(false);
   const [kcal, setKcal] = useState(goal?.kcal == null ? "" : String(goal.kcal));
   const [protein, setProtein] = useState(goal?.protein_g == null ? "" : String(goal.protein_g));
   const [carbs, setCarbs] = useState(goal?.carbs_g == null ? "" : String(goal.carbs_g));
   const [fat, setFat] = useState(goal?.fat_g == null ? "" : String(goal.fat_g));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  if (calculating) {
+    return (
+      <GoalCalculatorForm
+        initialProfile={profile}
+        submitLabel="Aplică obiectivul calculat"
+        cancelLabel="Înapoi la editare manuală"
+        onCancel={() => setCalculating(false)}
+        onSubmit={(nextGoal, nextProfile) => onSave(nextGoal, nextProfile)}
+      />
+    );
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,7 +273,7 @@ function GoalForm({ goal, onSave, onCancel }: {
       const next = k == null && p == null && c == null && f == null
         ? null
         : { kcal: k, protein_g: p, carbs_g: c, fat_g: f };
-      await onSave(next);
+      await onSave(next, profile ?? null);
     } catch {
       setError("Obiectivul nu a putut fi salvat pe dispozitiv.");
     } finally {
@@ -130,6 +283,9 @@ function GoalForm({ goal, onSave, onCancel }: {
 
   return (
     <form onSubmit={save} className="space-y-4">
+      <Button type="button" variant="tonal" block onClick={() => setCalculating(true)}>
+        Calculează după scop
+      </Button>
       <LabeledInput label="Calorii (kcal / zi)" inputMode="decimal" placeholder="ex. 2000" value={kcal} onChange={(e) => setKcal(e.target.value)} />
       <LabeledInput label="Proteine (g / zi, opțional)" inputMode="decimal" placeholder="ex. 120" value={protein} onChange={(e) => setProtein(e.target.value)} />
       <LabeledInput label="Carbohidrați (g / zi, opțional)" inputMode="decimal" placeholder="ex. 220" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
@@ -139,7 +295,7 @@ function GoalForm({ goal, onSave, onCancel }: {
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>Renunță</Button>
         {goal && (
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave(null)}>Șterge obiectivul</Button>
+          <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave(null, profile ?? null)}>Șterge obiectivul</Button>
         )}
       </div>
     </form>
@@ -587,6 +743,23 @@ function EntryRow({ entry, onEdit, onDelete }: { entry: CalorieEntry; onEdit: ()
   );
 }
 
+async function activateJournalPreferences(
+  db: ReturnType<typeof calorieDatabase>,
+  userId: string,
+  pref: { goal?: CalorieGoal | null; profile?: CalorieProfile | null } | undefined,
+  toast: (message: string) => void,
+) {
+  try {
+    await db.preferences.put({
+      user_id: userId,
+      ...(pref?.goal !== undefined ? { goal: pref.goal } : {}),
+      ...(pref?.profile !== undefined ? { profile: pref.profile } : {}),
+    });
+  } catch {
+    toast("Jurnalul nu a putut fi activat.");
+  }
+}
+
 export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
   const { ctx } = useApp();
   const toast = useToast();
@@ -605,7 +778,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
             setEntry(null);
             toast("Intrare salvată în jurnal.");
           }} />
-        ) : <Activation onActivate={() => void db.preferences.put({ user_id: userId }).catch(() => toast("Jurnalul nu a putut fi activat."))} />)}
+        ) : <Activation onActivate={(pref) => activateJournalPreferences(db, userId, pref, toast)} />)}
       </Sheet>
     </>
   );
@@ -728,9 +901,14 @@ export function HomeCalories({ today }: { today: string }) {
         ) : goalOpen ? (
           <GoalForm
             goal={goal}
+            profile={active?.profile ?? null}
             onCancel={() => setGoalOpen(false)}
-            onSave={async (nextGoal) => {
-              await db.preferences.put({ user_id: userId, goal: nextGoal });
+            onSave={async (nextGoal, nextProfile) => {
+              await db.preferences.put({
+                user_id: userId,
+                goal: nextGoal,
+                ...(nextProfile ? { profile: nextProfile } : {}),
+              });
               setGoalOpen(false);
               toast(nextGoal ? "Obiectivul zilnic a fost salvat." : "Obiectivul zilnic a fost șters.");
             }}
@@ -835,7 +1013,7 @@ export function HomeCalories({ today }: { today: string }) {
               </ul>
             )}
           </div>
-        ) : <Activation onActivate={() => void db.preferences.put({ user_id: userId }).catch(() => toast("Jurnalul nu a putut fi activat."))} />)}
+        ) : <Activation onActivate={(pref) => activateJournalPreferences(db, userId, pref, toast)} />)}
       </Sheet>
     </>
   );

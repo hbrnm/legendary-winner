@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateDailyCalorieGoal,
   defaultMealForDate,
   energySummary,
   entryEnergy,
@@ -109,5 +110,44 @@ describe("calorii și rezumatul zilnic", () => {
       entry({ id: "4", recipe: null, manual_kcal: 45, label: "Cafea", date: "2026-03-07", logged_at: "2026-03-07T10:00:00Z" }),
     ]);
     expect(recents.map((item) => item.id)).toEqual(["3", "4"]);
+  });
+
+  it("estimează aportul caloric și macronutrienții în funcție de scop și respectă pragurile de siguranță", () => {
+    const maintenance = calculateDailyCalorieGoal({
+      goal_type: "mentinere",
+      sex: "m",
+      age: 32,
+      weight_kg: 78,
+      height_cm: 178,
+      activity: "moderate",
+    });
+    expect(maintenance).not.toBeNull();
+    // BMR = 10*78 + 6.25*178 - 5*32 + 5 = 780 + 1112.5 - 160 + 5 = 1737.5 -> TDEE = 2693 -> rounded 2700
+    expect(maintenance!.bmr).toBe(1738);
+    expect(maintenance!.tdee).toBe(2693);
+    expect(maintenance!.goal.kcal).toBe(2700);
+    expect(maintenance!.goal.protein_g).toBe(110);
+
+    const cut = calculateDailyCalorieGoal({
+      goal_type: "slabit",
+      sex: "f",
+      age: 35,
+      weight_kg: 45,
+      height_cm: 155,
+      activity: "sedentary",
+    });
+    expect(cut).not.toBeNull();
+    // TDEE is ~1279, -450 would be 829, clamped to female safe minimum 1200
+    expect(cut!.goal.kcal).toBe(1200);
+
+    const invalid = calculateDailyCalorieGoal({
+      goal_type: "crestere",
+      sex: "m",
+      age: 10,
+      weight_kg: 70,
+      height_cm: 175,
+      activity: "active",
+    });
+    expect(invalid).toBeNull();
   });
 });
