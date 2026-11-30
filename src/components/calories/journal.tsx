@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useApp } from "@/components/app/app-provider";
@@ -149,9 +149,6 @@ function GoalForm({ goal, onSave, onCancel }: {
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
-  useEffect(() => {
-    if (entry.meal) setMeal(entry.meal);
-  }, [entry.meal]);
   const [label, setLabel] = useState(entry.label ?? "");
   const [servings, setServings] = useState(String(entry.servings));
   const [energy, setEnergy] = useState(entry.manual_kcal == null ? "" : String(entry.manual_kcal));
@@ -229,9 +226,6 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
-  useEffect(() => {
-    if (entry.meal) setMeal(entry.meal);
-  }, [entry.meal]);
   const [quantity, setQuantity] = useState(String(food.quantity));
   const [unit, setUnit] = useState<FoodUnit>(food.unit);
   const [energy, setEnergy] = useState(entry.manual_kcal == null ? "" : String(entry.manual_kcal));
@@ -413,7 +407,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
       )}
       {addMode === "manual" ? (
         <EntryForm
-          key={`manual-${date}-${addedCount}`}
+          key={`manual-${date}-${meal}-${addedCount}`}
           entry={{ id: crypto.randomUUID(), user_id: userId, date, meal, recipe: null, food: null, label: null, servings: 1, manual_kcal: null }}
           onSave={handlePickerSave}
         />
