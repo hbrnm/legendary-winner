@@ -173,7 +173,7 @@ test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obi
   await journal.getByRole("button", { name: "Adaugă la Prânz" }).click();
   await expect(add.getByText("Adăugate recent")).toBeVisible();
   await add.getByLabel("Caută un aliment sau o rețetă").fill("omleta");
-  await add.getByRole("button", { name: /Omletă cu spanac și brânză feta/ }).click();
+  await add.getByRole("button", { name: /^Omletă cu spanac și brânză feta/ }).click();
   await add.getByRole("button", { name: "½", exact: true }).click();
   await add.getByRole("button", { name: "Salvează intrarea" }).click();
   await add.getByRole("button", { name: "Gata" }).click();
