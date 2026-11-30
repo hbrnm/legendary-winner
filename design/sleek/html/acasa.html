@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acasă</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://code.iconify.design/iconify-icon/3.0.0/iconify-icon.min.js"></script>
+    <style type="text/tailwindcss">
+      @theme inline {
+        --color-background: var(--background);
+        --color-foreground: var(--foreground);
+        --color-primary: var(--primary);
+        --color-primary-foreground: var(--primary-foreground);
+        --color-secondary: var(--secondary);
+        --color-secondary-foreground: var(--secondary-foreground);
+        --color-muted: var(--muted);
+        --color-muted-foreground: var(--muted-foreground);
+        --color-accent: var(--accent);
+        --color-accent-foreground: var(--accent-foreground);
+        --color-destructive: var(--destructive);
+        --color-destructive-foreground: var(--destructive-foreground);
+        --color-card: var(--card);
+        --color-card-foreground: var(--card-foreground);
+        --color-popover: var(--popover);
+        --color-popover-foreground: var(--popover-foreground);
+        --color-border: var(--border);
+        --color-input: var(--input);
+        --color-ring: var(--ring);
+        --color-chart-1: var(--chart-1);
+        --color-chart-2: var(--chart-2);
+        --color-chart-3: var(--chart-3);
+        --color-chart-4: var(--chart-4);
+        --color-chart-5: var(--chart-5);
+
+        --font-sans: var(--font-sans);
+        --font-heading: var(--font-heading, var(--font-sans));
+        --font-serif: var(--font-serif);
+        --font-mono: var(--font-mono);
+      }
+
+      @theme {
+        --radius-xs: calc(var(--radius) - 8px);
+        --radius-sm: calc(var(--radius) - 4px);
+        --radius-md: calc(var(--radius) - 2px);
+        --radius-lg: var(--radius);
+        --radius-xl: calc(var(--radius) + 4px);
+        --radius-2xl: calc(var(--radius) + 8px);
+        --radius-3xl: calc(var(--radius) + 16px);
+        --radius-4xl: calc(var(--radius) + 24px);
+      }
+
+      * {
+        corner-shape: var(--shape, round);
+      }
+
+      .rounded-full,
+      .rounded-none,
+      .rounded-t-full,
+      .rounded-t-none,
+      .rounded-r-full,
+      .rounded-r-none,
+      .rounded-b-full,
+      .rounded-b-none,
+      .rounded-l-full,
+      .rounded-l-none,
+      .rounded-s-full,
+      .rounded-s-none,
+      .rounded-e-full,
+      .rounded-e-none,
+      .rounded-tl-full,
+      .rounded-tl-none,
+      .rounded-tr-full,
+      .rounded-tr-none,
+      .rounded-bl-full,
+      .rounded-bl-none,
+      .rounded-br-full,
+      .rounded-br-none,
+      .rounded-ss-full,
+      .rounded-ss-none,
+      .rounded-se-full,
+      .rounded-se-none,
+      .rounded-es-full,
+      .rounded-es-none,
+      .rounded-ee-full,
+      .rounded-ee-none {
+        corner-shape: round;
+      }
+
+      @utility rounded-* {
+        border-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-t-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-r-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-b-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-l-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tl-* {
+        border-top-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-tr-* {
+        border-top-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-bl-* {
+        border-bottom-left-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-br-* {
+        border-bottom-right-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-s-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-e-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ss-* {
+        border-start-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-se-* {
+        border-start-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-es-* {
+        border-end-start-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+      @utility rounded-ee-* {
+        border-end-end-radius: calc(
+          --value(--radius-*, [length], [percentage]) * var(--shape-multiplier, 1)
+        );
+      }
+
+      @layer base {
+        * {
+          --color-background: var(--background);
+          --color-foreground: var(--foreground);
+          --color-primary: var(--primary);
+          --color-primary-foreground: var(--primary-foreground);
+          --color-secondary: var(--secondary);
+          --color-secondary-foreground: var(--secondary-foreground);
+          --color-muted: var(--muted);
+          --color-muted-foreground: var(--muted-foreground);
+          --color-accent: var(--accent);
+          --color-accent-foreground: var(--accent-foreground);
+          --color-destructive: var(--destructive);
+          --color-destructive-foreground: var(--destructive-foreground);
+          --color-card: var(--card);
+          --color-card-foreground: var(--card-foreground);
+          --color-popover: var(--popover);
+          --color-popover-foreground: var(--popover-foreground);
+          --color-border: var(--border);
+          --color-input: var(--input);
+          --color-ring: var(--ring);
+          --color-chart-1: var(--chart-1);
+          --color-chart-2: var(--chart-2);
+          --color-chart-3: var(--chart-3);
+          --color-chart-4: var(--chart-4);
+          --color-chart-5: var(--chart-5);
+          --radius-xs: calc(var(--radius) - 8px);
+          --radius-sm: calc(var(--radius) - 4px);
+          --radius-md: calc(var(--radius) - 2px);
+          --radius-lg: var(--radius);
+          --radius-xl: calc(var(--radius) + 4px);
+          --radius-2xl: calc(var(--radius) + 8px);
+          --radius-3xl: calc(var(--radius) + 16px);
+          --radius-4xl: calc(var(--radius) + 24px);
+          --font-body: var(--font-sans);
+          @apply border-border outline-ring/50;
+        }
+        body {
+          @apply bg-background text-foreground font-sans;
+        }
+      }
+
+      :root {
+        --shape: squircle;
+        --shape-multiplier: 1;
+
+        --background: #f1e7d3;
+        --foreground: #2b1f19;
+        --primary: #b8512f;
+        --primary-foreground: #ffffff;
+        --secondary: #ffffff;
+        --secondary-foreground: #2b1f19;
+        --muted: #e9dcc6;
+        --muted-foreground: #7a6657;
+        --accent: #7f9a6c;
+        --accent-foreground: #ffffff;
+        --destructive: #b8512f;
+        --destructive-foreground: #ffffff;
+        --card: #ffffff;
+        --card-foreground: #2b1f19;
+        --popover: #ffffff;
+        --popover-foreground: #2b1f19;
+        --border: #e2d3b8;
+        --input: #fbf7ef;
+        --ring: #b8512f;
+        --chart-1: oklch(0.5583 0.1276 42.9956);
+        --chart-2: oklch(0.6898 0.1581 290.4107);
+        --chart-3: oklch(0.8816 0.0276 93.128);
+        --chart-4: oklch(0.8822 0.0403 298.1792);
+        --chart-5: oklch(0.5608 0.1348 42.0584);
+
+        --font-sans: "Source Sans 3", sans-serif;
+        --font-heading: "Outfit", sans-serif;
+        --font-serif: "Playfair Display", serif;
+        --font-mono: "JetBrains Mono", monospace;
+
+        --radius: 1rem;
+      }
+
+      @supports (corner-shape: squircle) {
+        :root {
+          --shape-multiplier: 2.5;
+        }
+      }
+
+      /* Prevent layout shift for icons without explicit dimensions */
+      iconify-icon:not([width]):not([height]) {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+      }
+
+      /* Hide scrollbars */
+      *,
+      *::before,
+      *::after {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      *::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+    <style>
+      /*! tailwindcss v4.1.18 | MIT License | https://tailwindcss.com */
+      .screen {
+        background: var(--color-background);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+        min-height: 100%;
+        padding: 20px 20px 112px;
+        font-variant-numeric: tabular-nums;
+      }
+      .display {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        font-size: 30px;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--color-foreground);
+      }
+      .section-title {
+        font-family: var(--font-heading);
+        font-weight: 600;
+        font-size: 20px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: var(--color-foreground);
+      }
+      .label-caps {
+        font-size: 12px;
+        line-height: 1.3;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-muted-foreground);
+        font-weight: 600;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--color-muted-foreground);
+      }
+      .card {
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: 16px;
+      }
+      .card-feature {
+        border-radius: 20px;
+        padding: 20px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9999px;
+        border: 1px solid var(--color-border);
+        background: var(--color-card);
+        color: var(--color-foreground);
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .chip-active {
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-primary-foreground);
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 9999px;
+        background: var(--color-primary);
+        color: var(--color-primary-foreground);
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 9999px;
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        color: var(--color-foreground);
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--color-card);
+        border: 1px solid var(--color-border);
+        color: var(--color-foreground);
+      }
+      .badge-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 9999px;
+        flex: none;
+      }
+      .badge-dimineata .badge-dot {
+        background: #d9a441;
+      }
+      .badge-pranz {
+        background: rgb(127 154 108 / 0.14);
+        border-color: rgb(127 154 108 / 0.35);
+        color: #4e6843;
+      }
+      .badge-seara .badge-dot {
+        background: var(--color-foreground);
+      }
+      .pill-expiry {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .pill-ok {
+        background: rgb(127 154 108 / 0.16);
+        color: #4e6843;
+      }
+      .pill-soon {
+        background: rgb(217 164 65 / 0.2);
+        color: #7a5a1e;
+      }
+      .pill-urgent {
+        background: rgb(184 81 47 / 0.14);
+        color: var(--color-primary);
+      }
+      .hairline {
+        border-top: 1px solid var(--color-border);
+      }
+      .price {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .unit {
+        font-weight: 400;
+        color: var(--color-muted-foreground);
+        font-variant-numeric: tabular-nums;
+      }
+      .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        background: var(--color-card);
+        border-top: 1px solid var(--color-border);
+        padding: 8px 8px 20px;
+        z-index: 10;
+      }
+      .tabbar-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        min-height: 44px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--color-muted-foreground);
+      }
+      .tabbar-item.is-active {
+        color: var(--color-primary);
+      }
+      .jar-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      .jar-mark {
+        width: 28px;
+        height: 36px;
+        flex: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="screen">
+        <header class="flex items-end justify-between">
+          <div>
+            <p class="label-caps">Joi, 14 noiembrie</p>
+            <h1 class="display mt-1">Acasă</h1>
+          </div>
+          <span class="badge badge-pranz">Săptămâna 46</span>
+        </header>
+        <section class="mt-6" aria-label="Săptămâna în borcane">
+          <div class="flex items-end justify-between">
+            <h2 class="section-title">Săptămâna în borcane</h2>
+            <span class="meta">3 din 7 gătite</span>
+          </div>
+          <div class="card mt-3 flex items-end justify-between gap-2">
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="#7F9A6C"
+                  stroke="#7F9A6C"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="none"
+                  stroke="#2B1F19"
+                  opacity="0.5"
+                  stroke-width="1.2"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-foreground">L</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="#7F9A6C"
+                  stroke="#7F9A6C"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-foreground">M</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="#7F9A6C"
+                  stroke="#7F9A6C"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-foreground">J</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="none"
+                  stroke="#E2D3B8"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-muted-foreground">V</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="none"
+                  stroke="#E2D3B8"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-muted-foreground">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="none"
+                  stroke="#E2D3B8"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-muted-foreground">D</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <svg viewBox="0 0 28 36" class="jar-mark" aria-hidden>
+                <path
+                  d="M9 3h10v3l3 4v20a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V10l3-4z"
+                  fill="none"
+                  stroke="#E2D3B8"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                /></svg
+              ><span class="text-[12px] font-semibold text-muted-foreground">Du</span>
+            </div>
+          </div>
+        </section>
+        <section class="mt-6" aria-label="Azi la masă">
+          <h2 class="section-title">Azi la masă</h2>
+          <article class="card-feature card mt-3 p-0 overflow-hidden">
+            <img
+              alt="Sarmale în oala de lut"
+              src="https://ggrhecslgdflloszjkwl.supabase.co/storage/v1/object/public/user-assets/bQE6OzcF1l9/components/Oan9DWKznBl.png"
+              class="w-full h-40 object-cover"
+            />
+            <div class="p-4 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-seara"><span class="badge-dot"></span>Cină</span
+                ><span class="pill-expiry pill-ok">Gătit 1 din 1</span>
+              </div>
+              <h3 class="font-heading text-[20px] font-semibold tracking-[-0.02em]">
+                Sarmale cu smântână
+              </h3>
+              <p class="meta">
+                <span class="price">4</span><span class="unit">porții</span> ·
+                <span class="price">38 lei</span><span class="unit">/porție</span>
+              </p>
+            </div>
+          </article>
+          <div class="card mt-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-dimineata"><span class="badge-dot"></span>Dimineață</span
+                ><span class="text-[15px] font-semibold">Omletă cu roșii</span>
+              </div>
+              <span class="pill-expiry pill-ok">Gătit</span>
+            </div>
+            <div class="hairline"></div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-pranz"><span class="badge-dot"></span>Prânz</span
+                ><span class="text-[15px] font-semibold">Ciorbă de burtă</span>
+              </div>
+              <span class="pill-expiry pill-soon">Mâine</span>
+            </div>
+          </div>
+        </section>
+        <section class="mt-6" aria-label="Lista activă">
+          <div class="flex items-end justify-between">
+            <h2 class="section-title">Lista de azi</h2>
+            <span class="meta"
+              ><span class="price">5</span> din <span class="price">12</span> bifate</span
+            >
+          </div>
+          <div class="card mt-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="label-caps">Piață Obor</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[15px]"><span class="price">2 kg</span> cartofi</span
+              ><span class="price text-[15px]">8,40 lei</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[15px]"><span class="price">6</span> ouă</span
+              ><span class="price text-[15px]">14,00 lei</span>
+            </div>
+            <div class="hairline"></div>
+            <div class="flex items-center justify-between">
+              <span class="label-caps">Supermarket</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[15px]"><span class="price">500 g</span> telemea</span
+              ><span class="text-[15px] text-muted-foreground">de cumpărat</span>
+            </div>
+          </div>
+        </section>
+        <section class="mt-6" aria-label="Expiră curând">
+          <div class="flex items-end justify-between">
+            <h2 class="section-title">Expiră curând</h2>
+            <span class="meta">din cămară</span>
+          </div>
+          <div class="card mt-3 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="text-[15px] font-semibold">Smântână</span
+                ><span class="meta"><span class="price">400 g</span> · raft lactate</span>
+              </div>
+              <span class="pill-expiry pill-urgent">expiră azi</span>
+            </div>
+            <div class="hairline"></div>
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="text-[15px] font-semibold">Pâine de casă</span
+                ><span class="meta"><span class="price">1</span> buc · raft pâine</span>
+              </div>
+              <span class="pill-expiry pill-soon">expiră în 2 zile</span>
+            </div>
+          </div>
+        </section>
+        <section class="mt-6" aria-label="Buget lunar">
+          <div class="flex items-end justify-between">
+            <h2 class="section-title">Sacul lunii</h2>
+            <span class="meta">noiembrie</span>
+          </div>
+          <div class="card mt-3 flex items-center gap-4">
+            <div class="flex flex-col gap-1">
+              <span class="meta">rămas din <span class="price">3.200 lei</span></span
+              ><span class="price text-[30px] font-heading tracking-[-0.02em] text-accent"
+                >1.140 lei</span
+              ><span class="meta">cheltuit <span class="price">2.060 lei</span></span>
+            </div>
+          </div>
+        </section>
+      </div>
+      <nav class="tabbar" aria-label="Navigare principală">
+        <a href="#" class="tabbar-item is-active"
+          ><iconify-icon icon="solar:home-2-linear" width="24" height="24"></iconify-icon>Acasă</a
+        ><a href="#" class="tabbar-item"
+          ><iconify-icon icon="solar:cart-3-linear" width="24" height="24"></iconify-icon
+          >Cumpărături</a
+        ><a href="#" class="tabbar-item"
+          ><iconify-icon icon="solar:chef-hat-linear" width="24" height="24"></iconify-icon
+          >Rețete</a
+        ><a href="#" class="tabbar-item"
+          ><iconify-icon icon="solar:box-linear" width="24" height="24"></iconify-icon>Cămara</a
+        ><a href="#" class="tabbar-item"
+          ><iconify-icon icon="solar:wallet-linear" width="24" height="24"></iconify-icon>Buget</a
+        >
+      </nav>
+    </div>
+  </body>
+</html>

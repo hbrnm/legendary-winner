@@ -281,7 +281,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           type="button"
           onClick={() => setExpiryOnly(!expiryOnly)}
           aria-pressed={expiryOnly}
-          className="mb-4 flex w-full items-center gap-3 rounded-[20px] bg-brand-soft px-4 py-3 text-left shadow-card transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
+          className="mb-4 flex w-full items-center gap-3 rounded-[20px] border border-line/75 bg-brand-soft px-4 py-3 text-left shadow-card transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" aria-hidden>
             <Clock size={18} />

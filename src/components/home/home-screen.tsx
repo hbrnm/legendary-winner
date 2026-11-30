@@ -262,7 +262,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
       <div className="grid grid-cols-1 items-start gap-6 min-[900px]:grid-cols-[1.25fr_1fr]">
         <div className="min-w-0 space-y-3">
           <section aria-labelledby="today-meal-title">
-            <div className={`group/meal overflow-hidden rounded-[24px] text-ink ${data.cooking ? "border border-line bg-surface-container-low" : "bg-meal-hero shadow-card"}`} data-testid="home-meal">
+            <div className={`group/meal overflow-hidden rounded-[24px] text-ink ${data.cooking ? "border border-line bg-surface-container-low" : "border border-meal-hero-border bg-meal-hero shadow-card"}`} data-testid="home-meal">
               <div className="flex items-center justify-between gap-2 px-5 pt-4 sm:px-6 sm:pt-5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
                   <span className="size-1.5 rounded-full bg-brand" aria-hidden />
@@ -484,7 +484,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                   </div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <dt className="text-xs font-medium text-ink-2">{data.budget.over ? "Peste buget" : "Îți mai rămân"}</dt>
-                    <dd className={`min-w-0 break-words text-base font-bold leading-tight tabular-nums ${data.budget.over ? "text-accent" : "text-ink"}`}>
+                    <dd className={`min-w-0 break-words text-base font-bold leading-tight tabular-nums ${data.budget.over ? "text-accent" : "text-info"}`}>
                       {formatRon(Math.abs(data.budget.remaining))}
                     </dd>
                   </div>
