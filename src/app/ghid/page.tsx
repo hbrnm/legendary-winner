@@ -53,8 +53,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
       },
     ],
     links: [
-      { label: "Du-mă acolo: Gospodărie", href: "/gospodarie" },
-      { label: "Du-mă acolo: Autentificare", href: "/autentificare" },
+      { label: "Du-mă acolo: Gospodărie", href: "/gospodarie/" },
+      { label: "Du-mă acolo: Autentificare", href: "/autentificare/?demo=0" },
     ],
   },
   {
@@ -79,7 +79,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         title: "Finalizarea, lista recurentă și anularea",
         steps: [
-          "Apasă „Gata” când ai terminat cumpărăturile pentru a salva cheltuiala în istoric.",
+          "Apasă „Am plătit” când ai terminat cumpărăturile pentru a salva cheltuiala în istoric.",
           "Listele marcate ca recurente rămân pregătite pentru data viitoare.",
           "Dacă vrei să amâni un produs folosește „Pune deoparte”, iar dacă ai șters ceva din greșeală apasă „Anulează”.",
         ],
@@ -275,16 +275,20 @@ export default function GhidPage() {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              {section.links.map((link) => (
-                <Link
-                  key={`${section.id}-${link.href}`}
-                  href={link.href}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-soft px-4 py-2 text-sm font-medium text-brand transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                >
-                  {link.label}
-                  <ArrowRight size={15} />
-                </Link>
-              ))}
+              {section.links.map((link) => {
+                const cls = "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-brand-soft px-4 py-2 text-sm font-medium text-brand transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+                return link.href.includes("demo=0") ? (
+                  <a key={`${section.id}-${link.href}`} href={link.href} className={cls}>
+                    {link.label}
+                    <ArrowRight size={15} />
+                  </a>
+                ) : (
+                  <Link key={`${section.id}-${link.href}`} href={link.href} className={cls}>
+                    {link.label}
+                    <ArrowRight size={15} />
+                  </Link>
+                );
+              })}
             </div>
           </Card>
         ))}

@@ -189,6 +189,8 @@ export interface ShoppingListItem extends SyncedRow {
   variant_id?: string | null;
   /** Numele tipărit pe bon (.tasks/016); lipsă sau null = linia nu vine de pe un bon. */
   receipt_name?: string | null;
+  /** Promoție aplicată pe linie (Valul 2); lipsă sau null = fără promoție. */
+  promo?: PromoRule | null;
 }
 
 export interface ShoppingTransaction extends SyncedRow {
@@ -220,6 +222,9 @@ export interface ShoppingTransactionItem extends SyncedRow {
   variant_id?: string | null;
   /** Numele tipărit pe bon (.tasks/016); `name` și `product_id` rămân ale produsului generic. */
   receipt_name?: string | null;
+  /** Promoție aplicată la cumpărare și reducere efectivă în RON (Valul 2). */
+  promo?: PromoRule | null;
+  discount_amount?: number | null;
 }
 
 /** Ce a învățat gospodăria de pe bonuri: textul unei linii, la un magazin, înseamnă produsul (.tasks/005). */
@@ -378,4 +383,64 @@ export type PantryOnPurchase = "intreaba" | "mereu" | "niciodata";
 export interface HouseholdSettings extends SyncedRow {
   pantry_on_purchase: PantryOnPurchase;
   week_starts_on: 1;
+}
+
+export type FamilyProfileKind = "adult" | "copil";
+
+/** Profil de membru în gospodărie (adulți și copii fără cont/calorii). */
+export interface FamilyProfile extends SyncedRow {
+  user_id: string | null;
+  name: string;
+  kind: FamilyProfileKind;
+  age_years: number | null;
+  allergens: Allergen[];
+  restrictions: string[];
+  preferences: string[];
+}
+
+export type SavingsContributionKind = "depunere" | "retragere";
+
+/** Obiectiv de economisire al gospodăriei, separat strict de cheltuieli (Valul 2). */
+export interface SavingsGoal extends SyncedRow {
+  name: string;
+  target_amount: number;
+  deadline: ISODate | null;
+  archived_at: ISODateTime | null;
+}
+
+/** Depunere sau retragere pentru un obiectiv de economisire (Valul 2). */
+export interface SavingsContribution extends SyncedRow {
+  goal_id: string;
+  kind: SavingsContributionKind;
+  amount: number;
+  contributed_on: ISODate;
+  note: string | null;
+}
+
+/** Card de fidelitate al gospodăriei — doar cod/număr afișabil la casă, fără parole (Valul 2). */
+export interface LoyaltyCard extends SyncedRow {
+  retailer_id: string | null;
+  store_name: string;
+  card_name: string;
+  card_code: string | null;
+  note: string | null;
+}
+
+export type PromoRule =
+  | { kind: "procent"; percent: number; requires_loyalty_card?: boolean }
+  | { kind: "multi_buy"; buy: number; free: number; requires_loyalty_card?: boolean }
+  | { kind: "pret_fix"; promo_unit_price: number; requires_loyalty_card?: boolean };
+
+export type InventoryMovementKind = "adaugare" | "bon" | "cumparaturi" | "gatit" | "ajustare" | "stergere" | "restaurare";
+
+/** Istoricul mișcărilor din cămară (intrări, scăderi la gătit, ajustări manuale). */
+export interface InventoryMovement extends SyncedRow {
+  pantry_item_id: string | null;
+  product_id: string | null;
+  item_name: string;
+  kind: InventoryMovementKind;
+  delta_quantity: number;
+  unit: UnitCode;
+  note: string | null;
+  occurred_at: ISODateTime;
 }

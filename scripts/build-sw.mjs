@@ -16,7 +16,7 @@ const files = [];
 })(OUT);
 
 const precache = files
-  .filter((f) => !f.endsWith(".map") && !f.endsWith(".txt") && f !== "/sw.js" && !f.startsWith("/_next/static/media/"))
+  .filter((f) => !f.endsWith(".map") && !f.endsWith(".txt") && f !== "/sw.js" && (f.endsWith(".woff2") || !f.startsWith("/_next/static/media/")))
   .filter((f) => f.endsWith("/index.html") || f.startsWith("/_next/static/") || f.startsWith("/icons/") || f === "/manifest.webmanifest" || f === "/favicon.ico")
   .map((f) => (f.endsWith("/index.html") ? f.slice(0, -"index.html".length) : f))
   .sort();

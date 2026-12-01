@@ -45,6 +45,7 @@ import { toISODate } from "@/lib/domain/dates";
 import type { MealSlot } from "@/lib/domain/types";
 import { now } from "@/lib/clock";
 import { BarcodeLookup } from "./barcode-lookup";
+import { MealPhotoEstimator } from "./meal-photo-estimator";
 
 const UNIT_LABELS: Record<FoodUnit, string> = {
   g: "grame (g)",
@@ -295,7 +296,24 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>Renunță</Button>
         {goal && (
-          <Button type="button" variant="ghost" disabled={busy} onClick={() => void onSave(null, profile ?? null)}>Șterge obiectivul</Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              setError("");
+              try {
+                await onSave(null, profile ?? null);
+              } catch {
+                setError("Nu am putut șterge obiectivul. Încearcă din nou.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Șterge obiectivul
+          </Button>
         )}
       </div>
     </form>
@@ -488,6 +506,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   const [addMode, setAddMode] = useState<"search" | "manual">("search");
   const [query, setQuery] = useState("");
   const [scanOpen, setScanOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const [picked, setPicked] = useState<CalorieEntry | null>(null);
 
   const catalog = useData(
@@ -569,7 +588,26 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
         />
       ) : (
         <div className="space-y-3">
-          {scanOpen ? (
+          {photoOpen ? (
+            <MealPhotoEstimator
+              cloudAvailable={mode === "cloud"}
+              onCancel={() => setPhotoOpen(false)}
+              onConfirm={(kcal, label) => {
+                setPhotoOpen(false);
+                void handlePickerSave({
+                  id: crypto.randomUUID(),
+                  user_id: userId,
+                  date,
+                  meal,
+                  recipe: null,
+                  food: null,
+                  label,
+                  servings: 1,
+                  manual_kcal: kcal,
+                });
+              }}
+            />
+          ) : scanOpen ? (
             <div className="rounded-xl border border-line p-3">
               <Button type="button" size="auto" variant="ghost" onClick={() => setScanOpen(false)}>Înapoi la căutare</Button>
               <BarcodeLookup
@@ -610,7 +648,10 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                 className="h-11!"
               />
             </div>
-            <Button type="button" size="auto" variant="outlined" onClick={() => setScanOpen(true)}>Scanează codul de bare</Button>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="auto" variant="outlined" onClick={() => setScanOpen(true)}>Scanează codul de bare</Button>
+              <Button type="button" size="auto" variant="outlined" onClick={() => setPhotoOpen(true)}>Foto masă (AI)</Button>
+            </div>
             {query.trim() === "" ? (
             recents.length > 0 ? (
               <div className="space-y-1.5">
@@ -856,23 +897,29 @@ export function HomeCalories({ today }: { today: string }) {
 
   return (
     <>
-      <Button variant={active ? "tonal" : "ghost"} size="auto" block={Boolean(active)} onClick={() => { setSelectedDate(null); setOpen(true); }}>
+      <Button
+        variant={active ? "ghost" : "ghost"}
+        size="auto"
+        block={Boolean(active)}
+        className={active ? "bento-card !rounded-[22px] px-4 py-3.5 text-left font-normal text-ink hover:border-brand/40 hover:bg-surface-container-low" : ""}
+        onClick={() => { setSelectedDate(null); setOpen(true); }}
+      >
         {active ? (
-          <span className="w-full space-y-1.5 py-0.5 text-left">
+          <span className="w-full space-y-2 text-left">
             <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span>Calorii azi</span>
-              <span className="text-right tabular">
+              <span className="font-semibold text-ink">Calorii azi</span>
+              <span className="text-right font-semibold text-ink tabular">
                 {todayRows && (goal?.kcal ? `${energySummary(todayRows)} / ${kcalFormat.format(goal.kcal)} kcal` : energySummary(todayRows))}
               </span>
             </span>
             {homeGoalProgress && goal?.kcal && (
-              <span className="block h-1.5 w-full overflow-hidden rounded-full bg-surface" aria-hidden>
-                <span className={`block h-full rounded-full ${homeGoalProgress.over ? "bg-accent" : "bg-brand"}`} style={{ width: `${homeGoalProgress.pct}%` }} />
+              <span className="block h-1.5 w-full overflow-hidden rounded-full bg-surface-2" aria-hidden>
+                <span className={`block h-full rounded-full ${homeGoalProgress.over ? "bg-accent" : "bg-secondary"}`} style={{ width: `${homeGoalProgress.pct}%` }} />
               </span>
             )}
-            <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-ink-2">
               {todayRows?.length === 0 && <span>Nicio intrare azi</span>}
-              <span className="ml-auto">Deschide jurnalul <span aria-hidden>→</span></span>
+              <span className="ml-auto font-medium text-brand">Deschide jurnalul <span aria-hidden>→</span></span>
             </span>
           </span>
         ) : "Jurnal calorii"}

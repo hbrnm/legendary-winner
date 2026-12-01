@@ -108,7 +108,7 @@ export async function applyReceipt(ctx: AppCtx, input: ReceiptApplyInput, opts: 
   const fingerprint = JSON.stringify(parsed);
   const key = opts.submissionId ? `receipt_submission:${ctx.householdId}:${opts.submissionId}` : null;
   const txId = opts.submissionId ? await stableId("bon", ctx.householdId, opts.submissionId) : newId();
-  return ctx.db.transaction("rw", [ctx.db.products, ctx.db.product_aliases, ctx.db.product_categories, ctx.db.product_variants, ctx.db.retailers, ctx.db.shopping_lists, ctx.db.shopping_list_items, ctx.db.shopping_transactions, ctx.db.shopping_transaction_items, ctx.db.product_prices, ctx.db.pantry_items, ctx.db.receipt_aliases, ctx.db.outbox, ctx.db.meta], async () => {
+  return ctx.db.transaction("rw", [ctx.db.products, ctx.db.product_aliases, ctx.db.product_categories, ctx.db.product_variants, ctx.db.retailers, ctx.db.shopping_lists, ctx.db.shopping_list_items, ctx.db.shopping_transactions, ctx.db.shopping_transaction_items, ctx.db.product_prices, ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.receipt_aliases, ctx.db.outbox, ctx.db.meta], async () => {
     const previous = key ? await getMeta<{ fingerprint: string; result: ReceiptApplyResult }>(ctx.db, key) : undefined;
     if (previous) {
       if (previous.fingerprint !== fingerprint) throw new UserError("Acest bon a fost deja salvat cu alte date.");

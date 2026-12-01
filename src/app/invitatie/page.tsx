@@ -24,7 +24,7 @@ function InvitationScreen() {
   useEffect(() => {
     if (app.mode !== "cloud" || !signedIn || !token) return;
     previewInvitation(token)
-      .then(setPreview)
+      .then((res) => setPreview(res ?? null))
       .catch((e) => setError(e instanceof UserError ? e.message : "Nu am putut verifica invitația."));
   }, [app.mode, signedIn, token]);
 
@@ -48,8 +48,8 @@ function InvitationScreen() {
     );
   }
   if (error) return <Centered title="Invitația nu poate fi folosită">{error}</Centered>;
+  if (!token || preview === null) return <Centered title="Invitația nu mai este valabilă">A expirat, a fost anulată sau a fost deja folosită. Cere o invitație nouă.</Centered>;
   if (preview === undefined) return <Spinner />;
-  if (preview === null) return <Centered title="Invitația nu mai este valabilă">A expirat, a fost anulată sau a fost deja folosită. Cere o invitație nouă.</Centered>;
 
   return (
     <Centered title={`Intră în „${preview.household_name}”`}>

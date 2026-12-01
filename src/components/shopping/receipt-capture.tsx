@@ -10,9 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Badge, Spinner, PageHeader } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/sheet";
 import { Input, LabeledInput, LabeledSelect, TextArea, Toggle } from "@/components/ui/fields";
-import { owned, visible } from "@/lib/services/queries";
+import { owned, priceIndex, visible } from "@/lib/services/queries";
 import { applyReceipt, proposeReceiptCategories, proposeReceiptMatches } from "@/lib/services/receipts";
 import { parseReceipt, type ParsedReceipt } from "@/lib/domain/receipt";
+import { reconcileReceiptWithList } from "@/lib/domain/receipt-reconcile";
 import { parseTypedPurchases } from "@/lib/domain/typed-purchases";
 import { FULL_CROP, type Crop } from "@/lib/domain/receipt-crop";
 import { loadImage, proposeCrop, readReceipt, readWithFallback, receiptJpeg, serverReceiptReader, type ReadProgress } from "@/lib/ocr/read-receipt";
@@ -136,9 +137,11 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   const gallery = useRef<HTMLInputElement>(null);
 
   const data = useData(async (ctx) => {
-    const [retailers, lists, products, categories, settings] = await Promise.all([
+    const [retailers, lists, listItemsAll, prices, products, categories, settings] = await Promise.all([
       visible(ctx.db, "retailers", ctx.householdId),
       owned(ctx.db, "shopping_lists", ctx.householdId),
+      owned(ctx.db, "shopping_list_items", ctx.householdId),
+      priceIndex(ctx.db, ctx.householdId),
       visible(ctx.db, "products", ctx.householdId),
       visible(ctx.db, "product_categories", ctx.householdId),
       ctx.db.household_settings.get(ctx.householdId),
@@ -148,6 +151,8 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       categories: categories.sort((a, b) => a.sort_order - b.sort_order),
       retailers: retailers.sort((a, b) => a.name.localeCompare(b.name, "ro")),
       lists: lists.filter((l) => !l.archived_at).sort((a, b) => a.sort_order - b.sort_order),
+      listItemsAll,
+      prices,
       products: new Map(products.map((p) => [p.id, p])),
     };
   });
@@ -318,8 +323,8 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
             Scrie sau dictează
           </Button>
         </div>
-        <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" tabIndex={-1} aria-hidden="true" data-testid="bon-camera" onChange={(e) => void pick(e.target.files?.[0])} />
-        <input ref={gallery} type="file" accept="image/*" className="hidden" tabIndex={-1} aria-hidden="true" data-testid="bon-fisier" onChange={(e) => void pick(e.target.files?.[0])} />
+        <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" tabIndex={-1} aria-hidden="true" data-testid="bon-camera" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
+        <input ref={gallery} type="file" accept="image/*" className="hidden" tabIndex={-1} aria-hidden="true" data-testid="bon-fisier" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
         {error && (
           <p role="alert" className="mt-4 text-sm text-accent">
             {error}
@@ -405,6 +410,22 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   const sum = sumMoney(kept.map((l) => parseMoney(l.amount) ?? 0));
   const total = step.receipt.total;
   const typed = step.typed != null;
+  const listItemsForSelected = listId ? (data.listItemsAll ?? []).filter((i) => i.list_id === listId) : [];
+  const reconciliation =
+    listId && listItemsForSelected.length > 0
+      ? reconcileReceiptWithList(
+          kept.map((l) => ({
+            key: String(l.key),
+            product_id: l.product?.id ?? null,
+            name: l.product?.name ?? l.name.trim(),
+            category_id: l.product?.category_id ?? l.category_id,
+            amount: parseMoney(l.amount),
+          })),
+          listItemsForSelected,
+          data.prices,
+          date,
+        )
+      : null;
   return (
     <>
       {header}
@@ -494,6 +515,35 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
         )}
         {total != null && Math.abs(total - sum) >= 0.005 && <p className="mt-1 text-sm text-warn">Ceva nu bate cu totalul de pe bon. Uită-te la rândurile marcate.</p>}
       </div>
+
+      {reconciliation && (
+        <div className="app-card mt-3 space-y-1.5 px-5 py-4 text-sm" aria-label="Reconciliere bon și listă">
+          <p className="font-semibold text-ink">Reconciliere cu lista</p>
+          <p className="text-ink-2 tabular">
+            Potrivite: <strong>{reconciliation.matched.length}</strong>
+            {" · "}Suplimentare: <strong>{reconciliation.extra.length}</strong>
+            {" · "}Lipsă: <strong>{reconciliation.missing.length}</strong>
+            {reconciliation.total_price_diff !== 0 && (
+              <>
+                {" · "}Diferență preț:{" "}
+                <strong className={reconciliation.total_price_diff > 0 ? "text-warn" : "text-info"}>
+                  {reconciliation.total_price_diff > 0 ? `+${formatRon(reconciliation.total_price_diff)}` : formatRon(reconciliation.total_price_diff)}
+                </strong>
+              </>
+            )}
+          </p>
+          {reconciliation.replacements.length > 0 && (
+            <p className="text-xs text-ink-2">
+              Posibile înlocuiri: {reconciliation.replacements.map((r) => `${r.missingItem.name} → ${r.extraLine.name}`).join(", ")}
+            </p>
+          )}
+          {reconciliation.missing.length > 0 && (
+            <p className="text-xs text-ink-2">
+              Lipsă de pe bon: {reconciliation.missing.map((m) => m.name).join(", ")}
+            </p>
+          )}
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="mt-4 text-sm text-accent">

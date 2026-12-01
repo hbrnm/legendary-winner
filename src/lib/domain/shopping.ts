@@ -74,6 +74,45 @@ export function compareRetailers(items: ShoppingListItem[], prices: PriceIndex, 
   return out.sort((a, b) => b.priced_count - a.priced_count || a.total - b.total);
 }
 
+export interface RetailerRecommendation {
+  recommended: RetailerComparison;
+  compared_against: RetailerComparison;
+  savings_ron: number;
+  savings_pct: number;
+}
+
+/**
+ * Recomandă un magazin dintre cele cu acoperire egală și maximă a listei,
+ * doar dacă economia depășește pragul minim (implicit ≥ 10 RON sau ≥ 5%).
+ */
+export function recommendRetailer(
+  items: ShoppingListItem[],
+  prices: PriceIndex,
+  options?: { minSavingsRon?: number; minSavingsPercent?: number; today?: ISODate | null },
+): RetailerRecommendation | null {
+  const minRon = options?.minSavingsRon ?? 10;
+  const minPct = options?.minSavingsPercent ?? 5;
+  const compared = compareRetailers(items, prices, options?.today ?? null);
+  if (compared.length < 2) return null;
+
+  const maxCount = compared[0].priced_count;
+  const fullCoverage = compared.filter((c) => c.priced_count === maxCount);
+  if (fullCoverage.length < 2) return null;
+
+  const cheapest = fullCoverage[0];
+  const next = fullCoverage[1];
+  const savingsRon = Math.round((next.total - cheapest.total) * 100) / 100;
+  const savingsPct = next.total > 0 ? Math.round((savingsRon / next.total) * 100) : 0;
+
+  if (savingsRon < minRon && savingsPct < minPct) return null;
+  return {
+    recommended: cheapest,
+    compared_against: next,
+    savings_ron: savingsRon,
+    savings_pct: savingsPct,
+  };
+}
+
 export interface ListTotals {
   /** Valoarea estimată a întregii liste (bifate + nebifate), cu prețurile cunoscute. */
   estimated_total: number;

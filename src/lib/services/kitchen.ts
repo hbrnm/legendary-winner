@@ -8,6 +8,7 @@ import { isRecipeImageUrl } from "@/lib/domain/recipe-photos";
 import { consumedBy, pantryStock, planConsumption } from "@/lib/domain/pantry";
 import { addDays } from "@/lib/domain/dates";
 import { type AppCtx, UserError, w } from "./context";
+import { recordInventoryMovement } from "./inventory-movements";
 import { parse, parsePatch, zDate, zName, zNote, zQuantity, zUnit } from "./validation";
 import { owned, productMap, visible } from "./queries";
 import { addNeeds } from "./shopping";
@@ -78,13 +79,28 @@ export async function addRecipeToList(ctx: AppCtx, input: { recipeId: string; se
 /** „Am gătit rețeta” — scade ingredientele din cămară, întâi ce expiră primul. */
 export async function cookRecipe(ctx: AppCtx, recipeId: string, servings: number): Promise<{ updated: number; shortfall: Need[] }> {
   const portions = parse(z.number().int().min(1).max(50), servings);
-  return ctx.db.transaction("rw", [ctx.db.recipes, ctx.db.recipe_ingredients, ctx.db.products, ctx.db.pantry_items, ctx.db.outbox], async () => {
+  return ctx.db.transaction("rw", [ctx.db.recipes, ctx.db.recipe_ingredients, ctx.db.products, ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
     const { recipe, ingredients } = await recipeWithIngredients(ctx, recipeId);
     if (recipe.household_id && recipe.household_id !== ctx.householdId) throw new UserError("Rețeta nu mai există.");
     const pantry = await owned(ctx.db, "pantry_items", ctx.householdId);
+    const byId = new Map(pantry.map((item) => [item.id, item]));
     const pieces = productUnitsOf((await productMap(ctx.db, ctx.householdId)).values());
     const { ops, shortfall } = planConsumption(pantry, aggregateNeeds(recipeNeeds(recipe, ingredients, portions)), pieces);
-    for (const op of ops) await updateRow(ctx.db, "pantry_items", op.item_id, { quantity: op.new_quantity }, w(ctx));
+    for (const op of ops) {
+      await updateRow(ctx.db, "pantry_items", op.item_id, { quantity: op.new_quantity }, w(ctx));
+      const item = byId.get(op.item_id);
+      if (item) {
+        await recordInventoryMovement(ctx, {
+          pantry_item_id: item.id,
+          product_id: item.product_id,
+          item_name: item.name,
+          kind: "gatit",
+          delta_quantity: op.new_quantity - item.quantity,
+          unit: item.unit,
+          note: recipe.name,
+        });
+      }
+    }
     return { updated: ops.length, shortfall };
   });
 }
@@ -161,6 +177,22 @@ export async function addMeal(ctx: AppCtx, input: z.input<typeof mealInput>): Pr
   return id;
 }
 
+export async function applyGeneratedMenu(
+  ctx: AppCtx,
+  items: Array<{ date: string; slot: MealSlot; recipe_id: string; servings: number }>,
+): Promise<number> {
+  if (items.length === 0) return 0;
+  let count = 0;
+  await ctx.db.transaction("rw", [ctx.db.meal_plan_items, ctx.db.outbox], async () => {
+    for (const item of items) {
+      const v = parse(mealInput, { ...item, note: "Generat automat" });
+      await insertRow(ctx.db, "meal_plan_items", { id: newId(), household_id: ctx.householdId, ...v }, w(ctx));
+      count++;
+    }
+  });
+  return count;
+}
+
 export async function moveMeal(ctx: AppCtx, id: string, date: string, slot: MealSlot) {
   parse(zDate, date);
   await updateRow(ctx.db, "meal_plan_items", id, { date, slot }, w(ctx));
@@ -232,6 +264,14 @@ export async function addPantryItem(ctx: AppCtx, input: z.input<typeof pantryInp
   const v = parse(pantryInput, input);
   const id = newId();
   await insertRow(ctx.db, "pantry_items", { id, household_id: ctx.householdId, ...v }, w(ctx));
+  await recordInventoryMovement(ctx, {
+    pantry_item_id: id,
+    product_id: v.product_id,
+    item_name: v.name,
+    kind: "adaugare",
+    delta_quantity: v.quantity,
+    unit: v.unit,
+  });
   return id;
 }
 
@@ -243,16 +283,37 @@ export async function updatePantryItem(ctx: AppCtx, id: string, patch: Partial<z
 
 /** Scade (sau adaugă, cu delta pozitiv) din cantitate; nu coboară sub zero (tranzacție atomică F07). */
 export async function adjustPantry(ctx: AppCtx, id: string, delta: number) {
-  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.outbox], async () => {
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
     const item = await ctx.db.pantry_items.get(id);
     if (!item || item.deleted_at) throw new UserError("Produsul nu mai e în cămară.");
     const next = Math.max(0, Math.round((item.quantity + delta) * 1000) / 1000);
     await updateRow(ctx.db, "pantry_items", id, { quantity: next }, w(ctx));
+    if (next !== item.quantity) {
+      await recordInventoryMovement(ctx, {
+        pantry_item_id: item.id,
+        product_id: item.product_id,
+        item_name: item.name,
+        kind: "ajustare",
+        delta_quantity: next - item.quantity,
+        unit: item.unit,
+      });
+    }
   });
 }
 
 export async function removePantryItem(ctx: AppCtx, id: string) {
+  const item = await ctx.db.pantry_items.get(id);
   await softDelete(ctx.db, "pantry_items", id, w(ctx));
+  if (item && !item.deleted_at) {
+    await recordInventoryMovement(ctx, {
+      pantry_item_id: item.id,
+      product_id: item.product_id,
+      item_name: item.name,
+      kind: "stergere",
+      delta_quantity: -item.quantity,
+      unit: item.unit,
+    });
+  }
 }
 
 /** Șterge logic mai multe produse din cămară dintr-o singură tranzacție outbox. */
@@ -266,6 +327,17 @@ export async function removePantryItems(ctx: AppCtx, ids: string[]) {
 /** Anulează ștergerea unui produs din cămară (butonul „Anulează” de după ștergere). */
 export async function restorePantryItem(ctx: AppCtx, id: string) {
   await updateRow(ctx.db, "pantry_items", id, { deleted_at: null }, w(ctx));
+  const item = await ctx.db.pantry_items.get(id);
+  if (item) {
+    await recordInventoryMovement(ctx, {
+      pantry_item_id: item.id,
+      product_id: item.product_id,
+      item_name: item.name,
+      kind: "restaurare",
+      delta_quantity: item.quantity,
+      unit: item.unit,
+    });
+  }
 }
 
 /** Anulează ștergerea mai multor produse din cămară (butonul „Anulează”). */

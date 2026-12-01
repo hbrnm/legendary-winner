@@ -6,7 +6,9 @@ import { RecipeNavigation } from "@/components/recipes/navigation";
 import { useRouter } from "next/navigation";
 import { BasketIcon, ChevronLeft, ChevronRight, Copy, Heart, Search, Trash2 } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
+import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
+import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Card, PageHeader, Spinner } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/sheet";
@@ -17,7 +19,12 @@ import { isAvailableRecipe } from "@/data/recipes/visibility";
 import { RecipeImage } from "@/components/recipes/recipe-photo";
 import { costAmount, partialCostLabel } from "@/components/recipes/recipe-cost";
 import { owned, priceIndex, visible } from "@/lib/services/queries";
-import { addMeal, copyWeek, duplicateMeal, generateListFromPlan, moveMeal, removeMeal, updateMealServings } from "@/lib/services/kitchen";
+import { addMeal, applyGeneratedMenu, copyWeek, duplicateMeal, generateListFromPlan, moveMeal, removeMeal, updateMealServings } from "@/lib/services/kitchen";
+import { generateWeeklyMenuProposal, type GeneratedMenuItem } from "@/lib/domain/menu-generator";
+import { createAiProposal, type AiProposal } from "@/lib/domain/ai-governance";
+import { evaluateRecipeAllergens } from "@/lib/domain/allergens";
+import { cookingPriorities, livePantry } from "@/lib/domain/pantry";
+import { callGenerateMenu } from "@/lib/supabase/client";
 import { createList } from "@/lib/services/shopping";
 import { addDays, formatLongDate, formatShortDate, formatWeekdayShort, startOfWeek, toISODate } from "@/lib/domain/dates";
 import { recipeCost, recipeNeeds, STAPLE_PRODUCT_IDS, totalMinutes } from "@/lib/domain/recipes";
@@ -31,6 +38,7 @@ import type { MealPlanItem, MealSlot } from "@/lib/domain/types";
 const SLOTS: MealSlot[] = ["mic_dejun", "pranz", "cina", "gustare"];
 
 function PlanScreen() {
+  const { mode } = useApp();
   const router = useRouter();
   const toast = useToast();
   const { run, busy } = useAction();
@@ -42,6 +50,10 @@ function PlanScreen() {
   const [moveDate, setMoveDate] = useState("");
   const [moveSlot, setMoveSlot] = useState<MealSlot>("cina");
   const [generating, setGenerating] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [aiMenu, setAiMenu] = useState<AiProposal<GeneratedMenuItem[]> | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [genList, setGenList] = useState("");
   const [genPantry, setGenPantry] = useState(true);
   const [genFromToday, setGenFromToday] = useState(true);
@@ -51,7 +63,7 @@ function PlanScreen() {
 
   const data = useData(
     async (ctx) => {
-      const [meals, recipes, ingredients, prices, lists, favorites, pantry, products] = await Promise.all([
+      const [meals, recipes, ingredients, prices, lists, favorites, pantry, products, familyProfiles] = await Promise.all([
         owned(ctx.db, "meal_plan_items", ctx.householdId),
         visible(ctx.db, "recipes", ctx.householdId),
         visible(ctx.db, "recipe_ingredients", ctx.householdId),
@@ -60,6 +72,7 @@ function PlanScreen() {
         owned(ctx.db, "favorite_recipes", ctx.householdId),
         owned(ctx.db, "pantry_items", ctx.householdId),
         visible(ctx.db, "products", ctx.householdId),
+        owned(ctx.db, "family_profiles", ctx.householdId),
       ]);
       const weekMeals = meals.filter((m) => m.date >= week && m.date <= addDays(week, 6));
       const recipeMap = new Map(recipes.map((r) => [r.id, r]));
@@ -94,6 +107,11 @@ function PlanScreen() {
         weekPriced: costs.reduce((n, c) => n + (c?.priced_count ?? 0), 0),
         weekCostable: costs.reduce((n, c) => n + (c?.costable_count ?? 0), 0),
         lists: lists.filter((l) => !l.archived_at),
+        ingredients,
+        prices,
+        pantry,
+        productMap: new Map(products.map((p) => [p.id, p])),
+        familyProfiles,
       };
     },
     [week],
@@ -191,9 +209,14 @@ function PlanScreen() {
         })}
       </div>
 
-      <Button block size="lg" icon={<BasketIcon size={20} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="transition-transform active:scale-[0.99]">
-        Generează lista de cumpărături
-      </Button>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Button block size="lg" icon={<BasketIcon size={20} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="transition-transform active:scale-[0.99]">
+          Generează lista de cumpărături
+        </Button>
+        <Button block size="lg" variant="secondary" onClick={() => setMenuOpen(true)} className="transition-transform active:scale-[0.99]">
+          Propune meniu 7 zile
+        </Button>
+      </div>
 
       <div className="mt-6 grid gap-4 min-[900px]:grid-cols-2">
         {days.map((d) => (
@@ -317,9 +340,12 @@ function PlanScreen() {
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), "Am mutat masa.");
+                  const ok = await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), "Am mutat masa.");
+                  if (!ok) return;
                   setEditing(null);
-                  if (moveDate < week || moveDate > addDays(week, 6)) setWeek(startOfWeek(moveDate));
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(moveDate) && (moveDate < week || moveDate > addDays(week, 6))) {
+                    setWeek(startOfWeek(moveDate));
+                  }
                 }}
               >
                 Mută aici
@@ -327,8 +353,8 @@ function PlanScreen() {
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), "Am copiat masa.");
-                  setEditing(null);
+                  const ok = await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), "Am copiat masa.");
+                  if (ok) setEditing(null);
                 }}
               >
                 Copiază aici
@@ -342,8 +368,8 @@ function PlanScreen() {
                 variant="danger"
                 icon={<Trash2 size={18} />}
                 onClick={async () => {
-                  await run((ctx) => removeMeal(ctx, editing.id));
-                  setEditing(null);
+                  const ok = await run((ctx) => removeMeal(ctx, editing.id));
+                  if (ok) setEditing(null);
                 }}
               >
                 Scoate din plan
@@ -368,6 +394,141 @@ function PlanScreen() {
           {today > week && today <= addDays(week, 6) && <Toggle checked={genFromToday} onChange={setGenFromToday} label="Doar de azi încolo" description={`De la ${formatShortDate(today)}, nu și zilele trecute.`} />}
           <p className="text-xs text-ink-2">{data.meals.length} mese planificate în această săptămână.</p>
         </div>
+      </Sheet>
+
+      <Sheet open={menuOpen} onClose={() => { setMenuOpen(false); setAiMenu(null); setAiError(null); }} title="Propunere meniu 7 zile">
+        {menuOpen && (() => {
+          const localProposal = generateWeeklyMenuProposal({
+            days,
+            recipes: data.recipes,
+            ingredients: data.ingredients ?? [],
+            products: data.productMap ?? new Map(),
+            pantry: data.pantry ?? [],
+            familyProfiles: data.familyProfiles ?? [],
+            prices: data.prices ?? new Map(),
+            favorites: data.favs,
+            existingMeals: data.meals,
+            today,
+          });
+          const proposal = aiMenu ?? localProposal;
+
+          async function refineWithAi() {
+            if (!data) return;
+            setAiBusy(true);
+            setAiError(null);
+            try {
+              const profiles = data.familyProfiles ?? [];
+              const products = data.productMap ?? new Map();
+              const ingByRecipe = new Map<string, NonNullable<typeof data.ingredients>>();
+              for (const ing of data.ingredients ?? []) {
+                if (ing.deleted_at) continue;
+                ingByRecipe.set(ing.recipe_id, [...(ingByRecipe.get(ing.recipe_id) ?? []), ing]);
+              }
+              const safeRecipes = data.recipes.filter((r) => {
+                const evalRes = evaluateRecipeAllergens(ingByRecipe.get(r.id) ?? [], products, profiles);
+                return evalRes.status !== "alergen";
+              });
+              const priorities = cookingPriorities(data.pantry ?? [], today);
+              const servings = Math.max(1, profiles.length || 2);
+              const res = await callGenerateMenu({
+                days,
+                slots: ["mic_dejun", "pranz", "cina"],
+                safeRecipes: safeRecipes.map((r) => ({ id: r.id, name: r.name, categories: r.categories })),
+                expiringProducts: [...priorities.values()].map((p) => p.label),
+                pantryProducts: livePantry(data.pantry ?? []).map((p) => p.name),
+                preferences: profiles.flatMap((p) => p.preferences),
+                servings,
+              });
+              if (!res.ok) throw new Error("Serviciul AI nu a putut genera meniul acum.");
+              const raw = (await res.json()) as {
+                summary: string;
+                confidence: "ridicata" | "medie" | "scazuta";
+                items: Array<{ date: string; slot: MealSlot; recipe_id: string; reason: string }>;
+              };
+              const safeMap = new Map(safeRecipes.map((r) => [r.id, r]));
+              const mapped: GeneratedMenuItem[] = (raw.items ?? [])
+                .filter((i) => safeMap.has(i.recipe_id))
+                .map((i) => ({
+                  date: i.date,
+                  slot: i.slot,
+                  recipe_id: i.recipe_id,
+                  recipe_name: safeMap.get(i.recipe_id)!.name,
+                  servings,
+                  reason: i.reason || "Propunere AI",
+                  estimated_cost: null,
+                  allergen_status: "compatibil",
+                }));
+              if (mapped.length === 0) throw new Error("AI nu a returnat mese valide; păstrăm propunerea locală.");
+              setAiMenu(
+                createAiProposal({
+                  title: "Propunere meniu 7 zile (AI)",
+                  summary: raw.summary,
+                  sources: [
+                    `${safeRecipes.length} rețete verificate fără alergeni ai familiei`,
+                    `Cămară & expirări (${priorities.size} prioritare)`,
+                  ],
+                  confidence: raw.confidence,
+                  uncertainty_note: "Propunere AI bazată exclusiv pe rețetele sigure; verifică ingredientele înainte de aplicare.",
+                  possible_errors: ["Ordinea meselor și porțiile pot fi ajustate după preferințele zilnice."],
+                  data: mapped,
+                }),
+              );
+            } catch (e) {
+              setAiError(e instanceof Error ? e.message : "Nu am putut folosi AI acum; rămâne propunerea locală.");
+            } finally {
+              setAiBusy(false);
+            }
+          }
+
+          return (
+            <div className="space-y-3">
+              {mode === "cloud" && (
+                <div className="flex items-center justify-between gap-2">
+                  <Button variant="secondary" size="sm" disabled={aiBusy || busy} onClick={() => void refineWithAi()}>
+                    {aiBusy ? "Generez cu AI…" : aiMenu ? "Regenerează cu AI" : "Propune cu AI (Gemini)"}
+                  </Button>
+                  {aiMenu && (
+                    <Button variant="ghost" size="sm" onClick={() => setAiMenu(null)}>
+                      Revino la local
+                    </Button>
+                  )}
+                </div>
+              )}
+              {aiError && <p className="text-xs text-warn">{aiError}</p>}
+              <AIProposalCard
+                proposal={proposal}
+                confirmLabel={`Aplică ${proposal.data.length} mese în plan`}
+                busy={busy}
+                onCancel={() => { setMenuOpen(false); setAiMenu(null); setAiError(null); }}
+                onConfirm={async () => {
+                  if (proposal.data.length === 0) {
+                    setMenuOpen(false);
+                    return;
+                  }
+                  const added = await run((ctx) => applyGeneratedMenu(ctx, proposal.data));
+                  if (added) {
+                    setMenuOpen(false);
+                    setAiMenu(null);
+                    toast(`Am adăugat ${added} mese în planul săptămânii.`);
+                  }
+                }}
+              >
+                {proposal.data.length > 0 && (
+                  <ul className="max-h-56 divide-y divide-line overflow-y-auto rounded-xl bg-surface-2 px-3">
+                    {proposal.data.map((m) => (
+                      <li key={`${m.date}:${m.slot}`} className="py-2 text-xs">
+                        <p className="font-semibold text-ink">
+                          {formatWeekdayShort(m.date)} · {SLOT_LABELS[m.slot]}: {m.recipe_name}
+                        </p>
+                        <p className="text-ink-2">{m.reason}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </AIProposalCard>
+            </div>
+          );
+        })()}
       </Sheet>
     </>
   );

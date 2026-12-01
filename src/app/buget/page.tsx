@@ -10,6 +10,7 @@ import { ALL_SPEND, BudgetMonthPicker, budgetSplit, budgetViewHref, selectedBudg
 import { CategoryDetailSheet } from "@/components/budget/category-detail-sheet";
 import { BudgetNavigation } from "@/components/budget/navigation";
 import { RecurringExpensesSheet } from "@/components/budget/recurring-expenses-sheet";
+import { SavingsSection } from "@/components/budget/savings-section";
 import { projectTransactions } from "@/components/budget/transactions";
 import { dispatchCapture } from "@/components/capture/events";
 import { AppShell } from "@/components/app/shell";
@@ -21,6 +22,7 @@ import { BarList, ColumnChart } from "@/components/budget/charts";
 import { listItems, owned, priceIndex, householdSpendRecords, visible } from "@/lib/services/queries";
 import { budgetStatus, dailyBudgetAvailable, byCategory, byExpenseCategory, byRetailer, monthlyTotals, matchesScope, spendInPeriod, spendToCsv, sumAmounts, weeklyTotals, type BudgetStatus } from "@/lib/domain/budget";
 import { incomeSummary } from "@/lib/domain/income";
+import { actualSavingsInPeriod } from "@/lib/domain/promotions";
 import { listTotals } from "@/lib/domain/shopping";
 import { addMonths, formatMonth, formatShortDate, inPeriod, localDateOf, monthPeriod, startOfMonth, toISODate } from "@/lib/domain/dates";
 import { formatRon, roundMoney, sumMoney } from "@/lib/domain/money";
@@ -67,7 +69,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
   }
 
   const data = useData(async (ctx) => {
-    const [spend, budgets, categories, retailers, lists, prices, transactions, manualExpenses] = await Promise.all([
+    const [spend, budgets, categories, retailers, lists, prices, transactions, manualExpenses, savingsGoals, savingsContributions, transactionItems] = await Promise.all([
       householdSpendRecords(ctx.db, ctx.householdId),
       owned(ctx.db, "budgets", ctx.householdId),
       visible(ctx.db, "product_categories", ctx.householdId),
@@ -76,6 +78,9 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       priceIndex(ctx.db, ctx.householdId),
       owned(ctx.db, "shopping_transactions", ctx.householdId),
       owned(ctx.db, "manual_expenses", ctx.householdId),
+      owned(ctx.db, "savings_goals", ctx.householdId),
+      owned(ctx.db, "savings_contributions", ctx.householdId),
+      owned(ctx.db, "shopping_transaction_items", ctx.householdId),
     ]);
     const open = await Promise.all(lists.filter(list => !list.archived_at).map(async list => {
       const items = await listItems(ctx.db, list.id);
@@ -91,6 +96,9 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       retailers: retailers.sort((a, b) => a.name.localeCompare(b.name, "ro")),
       openEstimate: sumMoney(open.map((t) => t.remaining_estimate)),
       openUnknown: open.reduce((n, t) => n + t.unknown_price_count, 0),
+      savingsGoals,
+      savingsContributions,
+      transactionItems,
       // Produsele din „Diverse” ale cumpărăturilor încheiate, de mutat (.tasks/016).
     };
   }, [today]);
@@ -178,6 +186,8 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       noAmount: monthSpend.filter(item => item.amount == null).length,
       txCount: transactionRows.length,
       pendingCount: transactionRows.filter(row => row.pending).length,
+      period,
+      actualPromoSavings: actualSavingsInPeriod(data.transactionItems ?? [], period),
     };
   }, [data, month, requestedBudget, split, today]);
 
@@ -232,7 +242,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       ? (openUnknown > 0 ? "Sold după costurile cunoscute" : "Sold după cumpărăturile planificate")
       : balance < 0 ? "Depășire" : hasLists ? "Rămas înainte de cumpărături" : "Rămas";
     return (
-      <div className={primary ? "rounded-[24px] bg-meal-hero p-4 text-ink shadow-card sm:p-5" : "app-card p-4 sm:p-5"}>
+      <div className={primary ? "bento-card-hero p-4 text-ink sm:p-5" : "bento-card p-4 sm:p-5"}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="font-sans text-lg font-semibold leading-snug">{s.budget.name}</p>
@@ -453,6 +463,14 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         </details>
       ))}
       {isCurrentMonth && data.budgets.length > 0 && <Button className="mt-2" variant="ghost" icon={<AddMark size={16} />} onClick={() => { setNewBudgetDraft(null); setEditing("nou"); }}>Adaugă un buget</Button>}
+
+      <SavingsSection
+        goals={data.savingsGoals ?? []}
+        contributions={data.savingsContributions ?? []}
+        period={view.period}
+        today={today}
+        actualPromoSavings={view.actualPromoSavings}
+      />
 
       {/* Fără flex-1 în coloană: butoanele își păstrează înălțimea de 44 px. */}
       <div className="mt-6 grid grid-cols-2 gap-2">

@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#F7F3EE",
-    theme_color: "#F7F3EE",
+    background_color: "#F7F6F9",
+    theme_color: "#F7F6F9",
     categories: ["food", "lifestyle", "shopping", "finance"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -25,8 +25,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // Pe Android, Cămara apare la „Partajează”: linkul sau textul unei rețete deschide importul (.tasks/009, etapa 4).
     share_target: { action: "/retete/import/", method: "GET", params: { title: "title", text: "text", url: "url" } },
     shortcuts: [
-      { name: "Lista de cumpărături", url: "/cumparaturi/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "Planul meselor", url: "/plan/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Lista de cumpărături", url: "/cumparaturi/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }] },
+      { name: "Planul meselor", url: "/plan/", icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }] },
     ],
   };
 }

@@ -10,11 +10,12 @@ interface InstallPrompt extends Event {
 }
 type InstallNavigator = Navigator & { install?: () => Promise<unknown>; standalone?: boolean };
 
-const InstallContext = createContext({ available: false, busy: false, error: false, install: async () => {} });
+const InstallContext = createContext({ available: false, iosGuide: false, busy: false, error: false, install: async () => {} });
 
 /** Listen at the persistent app root: the browser offer can precede settings navigation. */
 export function InstallAppProvider({ children }: { children: ReactNode }) {
   const [available, setAvailable] = useState(false);
+  const [iosGuide, setIosGuide] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const prompt = useRef<InstallPrompt | null>(null);
@@ -25,13 +26,16 @@ export function InstallAppProvider({ children }: { children: ReactNode }) {
     const display = window.matchMedia('(display-mode: standalone)');
     installed.current = display.matches || nav.standalone === true;
     setAvailable(!installed.current && typeof nav.install === 'function');
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    setIosGuide(!installed.current && isIos && typeof nav.install !== 'function');
     const offer = (event: Event) => {
       if (installed.current) return;
       event.preventDefault();
       prompt.current = event as InstallPrompt;
       setAvailable(true);
+      setIosGuide(false);
     };
-    const done = () => { installed.current = true; prompt.current = null; setAvailable(false); };
+    const done = () => { installed.current = true; prompt.current = null; setAvailable(false); setIosGuide(false); };
     const displayChanged = () => { if (display.matches) done(); };
     window.addEventListener('beforeinstallprompt', offer);
     window.addEventListener('appinstalled', done);
@@ -70,14 +74,19 @@ export function InstallAppProvider({ children }: { children: ReactNode }) {
       setBusy(false);
     }
   }
-  return <InstallContext.Provider value={{ available, busy, error, install }}>{children}</InstallContext.Provider>;
+  return <InstallContext.Provider value={{ available, iosGuide, busy, error, install }}>{children}</InstallContext.Provider>;
 }
 
 /** Only offer an action the current browser can actually perform. */
 export function InstallApp() {
-  const { available, busy, error, install } = useContext(InstallContext);
+  const { available, iosGuide, busy, error, install } = useContext(InstallContext);
   return <>
     {available && <Button variant="secondary" icon={<Download size={18} />} aria-disabled={busy} onClick={() => void install()}>Instalează Cămara</Button>}
+    {!available && iosGuide && (
+      <p className="text-sm text-ink-2">
+        Pe iPhone sau iPad: apasă butonul <strong>Partajare</strong> din Safari, apoi alege <strong>Adaugă pe ecranul principal</strong>.
+      </p>
+    )}
     {error && <p role="status" className="text-sm text-ink-2">Nu am putut porni instalarea. Încearcă din meniul browserului.</p>}
   </>;
 }

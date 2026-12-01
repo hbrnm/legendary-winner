@@ -103,7 +103,7 @@ export async function revokeInvitation(id: string) {
 export async function previewInvitation(token: string): Promise<{ household_name: string; invited_by: string; role: Role; expires_at: string } | null> {
   const { data, error } = await supabase().rpc("invitation_preview", { p_token: token });
   if (error) fail(error, "Nu am putut verifica invitația.");
-  return ((data as unknown[]) ?? [])[0] as never;
+  return (((data as unknown[]) ?? [])[0] ?? null) as never;
 }
 
 export async function acceptInvitation(token: string): Promise<string> {

@@ -49,6 +49,7 @@ next-env.d.ts
 
 # Supabase local (binare descărcate)
 /.local-supabase/
+/supabase/.temp/
 /out-cloud/
 
 # fișierele OCR, copiate la build (scripts/copy-ocr.mjs)
