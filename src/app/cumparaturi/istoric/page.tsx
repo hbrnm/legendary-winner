@@ -94,7 +94,7 @@ function HistoryScreen() {
 
       {byMonth.size === 0 ? (
         <EmptyState icon={<ReceiptIcon size={32} />} title="Încă nu ai cumpărături finalizate">
-          Când termini cumpărăturile dintr-o listă și apeși „Gata”, ele apar aici, cu sumele plătite.
+          Când termini cumpărăturile dintr-o listă și apeși „Am plătit”, ele apar aici, cu sumele plătite.
         </EmptyState>
       ) : (
         [...byMonth.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([month, { trips, openTrips }]) => (

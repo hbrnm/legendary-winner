@@ -94,3 +94,18 @@ Economie:
 - modificările mici le face orchestratorul direct;
 - lucrările mari în `.tasks/NNN-nume.md`, cu commit + push după
   fiecare etapă; fiecare etapă mare într-o sesiune nouă.
+
+## 4. Skill-uri și roluri de domeniu
+Proiectul folosește skill-urile locale din `.agents/skills/` și pe cele instalate global în `~/.agents/skills/` / `~/.gemini/antigravity/skills/`. Încarcă doar ce cere sarcina curentă:
+- **Design & analiză:** `brainstorming`, `anti-sycophancy`
+- **UI/UX, Next.js & PWA:** `ui-ux-pro-max`, `design-mobile-apps`, `ui-taste`, `nextjs-best-practices`, `tailwind-patterns`, `progressive-web-app`
+- **Securitate, Supabase & Verificare:** `supabase-postgres-best-practices`, `security-audit`, `playwright-skill`, `verification-before-completion`
+- **Roluri de domeniu (`domain-experts`):**
+  - `dietitian-nutritionist` (calorii, macronutrienți, catalog nutrițional);
+  - `chef-head-cook` (rețete, porționare, păstrare și expirare în cămară);
+  - `budget-analyst` (bugetul familiei, praguri, analiză cheltuieli);
+  - `application-security-engineer` (CSP în `vercel.json`, RLS, Edge Functions);
+  - `domain-expert-router` (doar la nevoie, pentru un rol punctual nou).
+
+**De evitat:** nu se instalează în proiect sau global skill-uri ori roluri nepotrivite stack-ului și domeniului Cămara (alte framework-uri, game dev, Web3, infrastructură cloud nefolosită, roluri O*NET fără legătură).
+

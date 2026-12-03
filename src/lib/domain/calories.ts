@@ -3,6 +3,19 @@ import { normalize } from "./search";
 import type { MealSlot } from "./types";
 import { convertForProduct } from "./units";
 
+export type CalorieGoalType = "slabit" | "mentinere" | "crestere";
+export type CalorieSex = "f" | "m";
+export type CalorieActivityLevel = "sedentary" | "light" | "moderate" | "active" | "very_active";
+
+export interface CalorieProfile {
+  goal_type: CalorieGoalType;
+  sex: CalorieSex;
+  age: number;
+  weight_kg: number;
+  height_cm: number;
+  activity: CalorieActivityLevel;
+}
+
 export interface CalorieGoal {
   kcal: number | null;
   protein_g?: number | null;
@@ -13,7 +26,22 @@ export interface CalorieGoal {
 export interface CaloriePreferences {
   user_id: string;
   goal?: CalorieGoal | null;
+  profile?: CalorieProfile | null;
 }
+
+export const GOAL_TYPE_OPTIONS: readonly { value: CalorieGoalType; label: string; deltaKcal: number }[] = [
+  { value: "slabit", label: "Slăbire", deltaKcal: -450 },
+  { value: "mentinere", label: "Menținere", deltaKcal: 0 },
+  { value: "crestere", label: "Creștere în greutate", deltaKcal: 300 },
+];
+
+export const ACTIVITY_LEVEL_OPTIONS: readonly { value: CalorieActivityLevel; label: string; factor: number }[] = [
+  { value: "sedentary", label: "Sedentar (birou, puțină mișcare)", factor: 1.2 },
+  { value: "light", label: "Ușor activ (1–3 zile / săpt.)", factor: 1.375 },
+  { value: "moderate", label: "Moderat activ (3–5 zile / săpt.)", factor: 1.55 },
+  { value: "active", label: "Activ (6–7 zile / săpt.)", factor: 1.725 },
+  { value: "very_active", label: "Foarte activ (sport intens / muncă fizică)", factor: 1.9 },
+];
 
 export const MEAL_SLOTS: readonly { slot: MealSlot; label: string }[] = [
   { slot: "mic_dejun", label: "Mic dejun" },
@@ -208,4 +236,42 @@ export function energySummary(entries: CalorieEntry[]): string {
   const { kcal, incomplete } = dailyTotals(entries);
   if (kcal == null) return "Calorii necunoscute";
   return `${kcalFormat.format(kcal)} kcal${incomplete ? " · Total incomplet" : ""}`;
+}
+
+/**
+ * Estimează necesarul caloric zilnic (Mifflin-St Jeor + nivel de activitate + scop)
+ * și o distribuție orientativă de macronutrienți.
+ */
+export function calculateDailyCalorieGoal(
+  profile: CalorieProfile,
+): { bmr: number; tdee: number; goal: CalorieGoal } | null {
+  const { age, weight_kg, height_cm, sex, activity, goal_type } = profile;
+  if (
+    !Number.isFinite(age) || age < 14 || age > 100 ||
+    !Number.isFinite(weight_kg) || weight_kg < 30 || weight_kg > 300 ||
+    !Number.isFinite(height_cm) || height_cm < 120 || height_cm > 240
+  ) {
+    return null;
+  }
+
+  const activityOpt = ACTIVITY_LEVEL_OPTIONS.find((a) => a.value === activity);
+  const goalOpt = GOAL_TYPE_OPTIONS.find((g) => g.value === goal_type);
+  if (!activityOpt || !goalOpt) return null;
+
+  const bmr = 10 * weight_kg + 6.25 * height_cm - 5 * age + (sex === "m" ? 5 : -161);
+  const tdee = Math.round(bmr * activityOpt.factor);
+  const minKcal = sex === "m" ? 1500 : 1200;
+  const kcal = Math.max(minKcal, Math.round((tdee + goalOpt.deltaKcal) / 50) * 50);
+
+  const proteinPerKg = goal_type === "mentinere" ? 1.4 : 1.8;
+  const maxProteinG = Math.floor((kcal * 0.45) / 4);
+  const protein_g = Math.min(maxProteinG, Math.round((weight_kg * proteinPerKg) / 5) * 5);
+  const fat_g = Math.round(((kcal * 0.25) / 9) / 5) * 5;
+  const carbs_g = Math.max(0, Math.round(((kcal - protein_g * 4 - fat_g * 9) / 4) / 5) * 5);
+
+  return {
+    bmr: Math.round(bmr),
+    tdee,
+    goal: { kcal, protein_g, carbs_g, fat_g },
+  };
 }

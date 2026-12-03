@@ -2,8 +2,11 @@ import Dexie, { type DBCore, type Middleware, type Table } from "dexie";
 import type {
   Brand,
   Budget,
+  FamilyProfile,
   FavoriteRecipe,
   HouseholdSettings,
+  InventoryMovement,
+  LoyaltyCard,
   MealPlanItem,
   ManualExpense,
   PantryItem,
@@ -20,6 +23,8 @@ import type {
   RecipePhoto,
   RecipeStep,
   Retailer,
+  SavingsContribution,
+  SavingsGoal,
   ShoppingList,
   ShoppingListItem,
   ShoppingTransaction,
@@ -53,6 +58,11 @@ export interface SyncedTables {
   pantry_items: PantryItem;
   budgets: Budget;
   manual_expenses: ManualExpense;
+  family_profiles: FamilyProfile;
+  savings_goals: SavingsGoal;
+  savings_contributions: SavingsContribution;
+  loyalty_cards: LoyaltyCard;
+  inventory_movements: InventoryMovement;
 }
 
 export type TableName = keyof SyncedTables;
@@ -86,6 +96,11 @@ export const SYNCED_TABLES: TableName[] = [
   "pantry_items",
   "budgets",
   "manual_expenses",
+  "family_profiles",
+  "savings_goals",
+  "savings_contributions",
+  "loyalty_cards",
+  "inventory_movements",
 ];
 
 /** Tabele cu date de catalog (pot avea household_id NULL). */
@@ -139,7 +154,17 @@ export interface SyncError {
  * Tabele adăugate după prima publicare: pot lipsi pe server până se aplică
  * migrația lor pe producție. Tragerea le sare atunci, fără eroare.
  */
-export const OPTIONAL_TABLES = new Set<TableName>(["recipe_photos", "product_variants", "receipt_aliases", "manual_expenses"]);
+export const OPTIONAL_TABLES = new Set<TableName>([
+  "recipe_photos",
+  "product_variants",
+  "receipt_aliases",
+  "manual_expenses",
+  "family_profiles",
+  "savings_goals",
+  "savings_contributions",
+  "loyalty_cards",
+  "inventory_movements",
+]);
 
 /**
  * Fișierul unei fotografii a gospodăriei, ținut local până ajunge în
@@ -216,6 +241,11 @@ export class CamaraDB extends Dexie {
   pantry_items!: Table<PantryItem, string>;
   budgets!: Table<Budget, string>;
   manual_expenses!: Table<ManualExpense, string>;
+  family_profiles!: Table<FamilyProfile, string>;
+  savings_goals!: Table<SavingsGoal, string>;
+  savings_contributions!: Table<SavingsContribution, string>;
+  loyalty_cards!: Table<LoyaltyCard, string>;
+  inventory_movements!: Table<InventoryMovement, string>;
   outbox!: Table<OutboxEntry, number>;
   sync_errors!: Table<SyncError, number>;
   meta!: Table<MetaEntry, string>;
@@ -266,6 +296,17 @@ export class CamaraDB extends Dexie {
     });
     this.version(5).stores({
       manual_expenses: "&id, household_id, spent_on",
+    });
+    this.version(6).stores({
+      family_profiles: "&id, household_id, kind",
+    });
+    this.version(7).stores({
+      savings_goals: "&id, household_id",
+      savings_contributions: "&id, household_id, goal_id, contributed_on",
+      loyalty_cards: "&id, household_id, retailer_id",
+    });
+    this.version(8).stores({
+      inventory_movements: "&id, household_id, pantry_item_id, occurred_at",
     });
   }
 

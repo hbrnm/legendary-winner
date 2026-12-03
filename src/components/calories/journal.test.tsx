@@ -202,4 +202,33 @@ describe("jurnalul de calorii de pe Acasă", () => {
     rerender(<HomeCalories today="2026-03-08" />);
     expect(screen.getByText(/Rămase: 1[.,]558 kcal/)).toBeTruthy();
   });
+
+  it("permite înrolarea ghidată la activare și calculează obiectivul zilnic în funcție de scop", async () => {
+    render(<HomeCalories today="2026-03-08" />);
+    fireEvent.click(screen.getByRole("button", { name: "Jurnal calorii" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurează obiectivul zilnic" }));
+
+    fireEvent.click(screen.getByRole("radio", { name: "Menținere" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Masculin" }));
+    fireEvent.change(screen.getByLabelText("Vârstă (ani)"), { target: { value: "32" } });
+    fireEvent.change(screen.getByLabelText("Greutate (kg)"), { target: { value: "78" } });
+    fireEvent.change(screen.getByLabelText("Înălțime (cm)"), { target: { value: "178" } });
+    fireEvent.change(screen.getByLabelText("Nivel de activitate"), { target: { value: "moderate" } });
+
+    expect(screen.getByText(/Estimare zilnică: ~2[.,]700 kcal \/ zi/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Activează și salvează obiectivul" }));
+
+    await waitFor(() => expect(state.putPref).toHaveBeenCalledWith({
+      user_id: "u1",
+      goal: { kcal: 2700, protein_g: 110, carbs_g: 395, fat_g: 75 },
+      profile: {
+        goal_type: "mentinere",
+        sex: "m",
+        age: 32,
+        weight_kg: 78,
+        height_cm: 178,
+        activity: "moderate",
+      },
+    }));
+  });
 });

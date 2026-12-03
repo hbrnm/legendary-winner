@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   description: "Cumpărături, rețete, planul meselor și bugetul gospodăriei, într-un singur loc.",
   applicationName: "Cămara",
   appleWebApp: { capable: true, title: "Cămara", statusBarStyle: "default" },
+  other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };

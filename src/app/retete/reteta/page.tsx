@@ -9,6 +9,8 @@ import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, SectionTitle, Spinner, PageTitle } from "@/components/ui/misc";
+import { AllergenBanner } from "@/components/ui/allergen-badge";
+import { evaluateRecipeAllergens } from "@/lib/domain/allergens";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect, Toggle } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
@@ -71,7 +73,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
     async (ctx) => {
       const recipe = await ctx.db.recipes.get(id);
       if (!recipe || recipe.deleted_at || (recipe.household_id && recipe.household_id !== ctx.householdId)) return { recipe: null } as const;
-      const [ingredients, steps, products, prices, pantry, lists, fav, nutritionLabels] = await Promise.all([
+      const [ingredients, steps, products, prices, pantry, lists, fav, nutritionLabels, familyProfiles] = await Promise.all([
         ctx.db.recipe_ingredients.where("recipe_id").equals(id).toArray(),
         ctx.db.recipe_steps.where("recipe_id").equals(id).toArray(),
         productMap(ctx.db, ctx.householdId),
@@ -80,12 +82,14 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         owned(ctx.db, "shopping_lists", ctx.householdId),
         ctx.db.favorite_recipes.where("recipe_id").equals(id).toArray(),
         calorieDatabase().labels.where("user_id").equals(ctx.userId).toArray(),
+        owned(ctx.db, "family_profiles", ctx.householdId),
       ]);
       return {
         recipe,
         ingredients: activeIngredients(ingredients, id),
         steps: steps.filter((s) => !s.deleted_at).sort((a, b) => a.position - b.position),
         products,
+        familyProfiles,
         nutritionLabels,
         prices,
         stock: pantryStock(pantry),
@@ -182,6 +186,10 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
           <Badge key={c}>{RECIPE_CATEGORY_LABELS[c]}</Badge>
         ))}
         <Badge>{r.cuisine === "romaneasca" ? "Bucătărie românească" : "Bucătărie internațională"}</Badge>
+      </div>
+
+      <div className="mt-4">
+        <AllergenBanner evaluation={evaluateRecipeAllergens(data.ingredients, data.products, data.familyProfiles)} />
       </div>
 
       <div className="kitchen-recipe-photo mt-4 empty:hidden"><RecipePhotoPanel recipe={r} /></div>

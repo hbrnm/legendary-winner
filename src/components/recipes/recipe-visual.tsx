@@ -84,13 +84,22 @@ export function RecipeMealBadge({
   categories,
   meal,
   size = "md",
+  plain = false,
 }: {
   categories?: RecipeCategoryId[];
   meal?: MealSlot | MealBadgeKey;
   size?: "sm" | "md";
+  plain?: boolean;
 }) {
   const key = resolveMealBadge(categories, meal);
   const { classes, Icon } = MEAL_BADGE_STYLES[key];
+  if (plain) {
+    return (
+      <span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center text-ink-2">
+        <Icon size={size === "sm" ? 21 : 24} strokeWidth={1.75} />
+      </span>
+    );
+  }
   const dims = size === "sm" ? "h-12 w-12 rounded-xl" : "h-16 w-16 rounded-2xl";
   return (
     <span aria-hidden="true" className={`inline-flex shrink-0 items-center justify-center ${dims} ${classes}`}>

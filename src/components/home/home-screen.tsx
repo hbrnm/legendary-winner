@@ -7,6 +7,7 @@ import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { ProductSearch } from "@/components/shopping/product-search";
 import { BudgetBar, Spinner } from "@/components/ui/misc";
+import { BentoGrid, StatTile } from "@/components/ui/bento";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
 import { Sheet } from "@/components/ui/sheet";
@@ -235,11 +236,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
       <header className="flex items-center justify-between gap-3">
         <h1 className="kitchen-display min-w-0 flex-1 break-words text-on-surface">
           {greeting}
-          {firstName && (
-            <>
-              , <span className="text-info">{firstName}</span>
-            </>
-          )}
+          {firstName && <>, {firstName}</>}
         </h1>
         {captureRef && <div ref={captureRef} className="shrink-0 self-start" />}
       </header>
@@ -259,10 +256,38 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
         </Link>
       )}
 
+      <BentoGrid cols={2} desktopCols={3}>
+        <StatTile
+          label="De cumpărat"
+          value={data.next ? `${data.next.remaining}` : "0"}
+          hint={data.next ? data.next.list.name : "Nicio listă activă"}
+          icon={<BasketIcon size={17} />}
+          tone="brand"
+          href={data.next ? "/cumparaturi/lista/?id=" + data.next.list.id : "/cumparaturi/"}
+        />
+        <StatTile
+          label={data.budget?.over ? "Peste buget" : "Buget rămas"}
+          value={data.budget ? formatRon(Math.abs(data.budget.remaining)) : "Nesetat"}
+          hint={data.budget ? `din ${formatRon(data.budget.budget.amount)}` : "Setează plafonul"}
+          icon={<PurseIcon size={17} />}
+          tone={data.budget?.over ? "accent" : "info"}
+          href="/buget/"
+        />
+        <StatTile
+          label="În cămară"
+          value={`${data.stockCount}`}
+          hint={data.expiringCount > 0 ? `${data.expiringCount} expiră curând` : "Stoc actualizat"}
+          icon={<JarIcon size={17} />}
+          tone={data.expiringCount > 0 ? "warn" : "neutral"}
+          href="/camara/"
+          className="col-span-2 md:col-span-1"
+        />
+      </BentoGrid>
+
       <div className="grid grid-cols-1 items-start gap-6 min-[900px]:grid-cols-[1.25fr_1fr]">
         <div className="min-w-0 space-y-3">
           <section aria-labelledby="today-meal-title">
-            <div className={`group/meal overflow-hidden rounded-[24px] text-ink ${data.cooking ? "border border-line bg-surface-container-low" : "bg-meal-hero shadow-card"}`} data-testid="home-meal">
+            <div className={`group/meal overflow-hidden text-ink ${data.cooking ? "bento-card" : "bento-card-hero"}`} data-testid="home-meal">
               <div className="flex items-center justify-between gap-2 px-5 pt-4 sm:px-6 sm:pt-5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
                   <span className="size-1.5 rounded-full bg-brand" aria-hidden />
@@ -370,7 +395,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                   href={"/cumparaturi/lista/?id=" + data.next.list.id}
                   className="flex items-center gap-3 rounded-xl py-0.5 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+                  <span className="inline-flex shrink-0 items-center justify-center text-ink-2" aria-hidden>
                     <BasketIcon size={19} />
                   </span>
                   <span className="min-w-0 flex-1 truncate font-semibold text-ink">{data.next.list.name}</span>
@@ -433,7 +458,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                 {data.urgentPreview.map((item) => (
                   <li key={item.id}>
                     <Link href="/camara/" className="flex items-center gap-3 rounded-xl py-0.5 text-sm hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
-                      <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${item.days <= 0 ? "bg-accent-soft text-accent" : "bg-warn-soft text-warn"}`} aria-hidden>
+                      <span className={`inline-flex shrink-0 items-center justify-center ${item.days <= 0 ? "text-accent" : "text-warn"}`} aria-hidden>
                         <Clock size={16} />
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium text-ink">{item.name}</span>
@@ -447,7 +472,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
               </ul>
             )}
             <Link href="/camara/" className="flex min-h-12 items-center gap-3 text-sm transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
-              <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${data.expiringCount > 0 ? "bg-accent-soft text-accent" : "bg-info-soft text-info"}`} aria-hidden>
+              <span className={`inline-flex shrink-0 items-center justify-center ${data.expiringCount > 0 ? "text-accent" : "text-ink-2"}`} aria-hidden>
                 <JarIcon size={19} />
               </span>
               <span className="min-w-0 flex-1">
@@ -469,7 +494,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
           </div>
           <div className="app-card px-4 py-3.5">
             <Link href="/buget/" className="flex min-h-14 items-center gap-3 pb-2.5 text-sm hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+              <span className="inline-flex shrink-0 items-center justify-center text-ink-2" aria-hidden>
                 <PurseIcon size={19} />
               </span>
               {data.budget ? (
@@ -484,7 +509,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                   </div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <dt className="text-xs font-medium text-ink-2">{data.budget.over ? "Peste buget" : "Îți mai rămân"}</dt>
-                    <dd className={`min-w-0 break-words text-base font-bold leading-tight tabular-nums ${data.budget.over ? "text-accent" : "text-ink"}`}>
+                    <dd className={`min-w-0 break-words text-base font-bold leading-tight tabular-nums ${data.budget.over ? "text-accent" : "text-info"}`}>
                       {formatRon(Math.abs(data.budget.remaining))}
                     </dd>
                   </div>

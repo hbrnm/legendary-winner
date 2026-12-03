@@ -107,7 +107,7 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           {active.map(({ list, totals }) => (
             <li key={list.id}>
               <Link href={`/cumparaturi/lista/?id=${list.id}`} className="group flex min-h-16 items-center gap-3 px-3 py-2.5 hover:bg-surface-2/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand" onClick={() => selectList(list.id)}>
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-brand">
+                <div className="inline-flex shrink-0 items-center justify-center text-ink-2">
                   <BasketIcon size={19} />
                 </div>
                 <div className="min-w-0 flex-1">

@@ -187,10 +187,10 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
         </header>
         {app.mode === "demo" && (
           <div className={`mx-auto w-full px-5 min-[600px]:px-6 min-[1200px]:px-8 ${wide ? "max-w-[1200px]" : "max-w-[960px]"}`}>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-2xl bg-surface-container px-4 py-3 text-center text-xs text-ink-2">
-              <p><span className="font-semibold uppercase tracking-wider text-ink">Mod demonstrativ</span>: datele rămân doar pe acest dispozitiv și nu se sincronizează.</p>
+            <div className="bento-card-tint flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-2.5 text-center text-xs text-ink-2">
+              <p><span className="font-semibold uppercase tracking-wider text-brand">Mod demonstrativ</span>: datele rămân doar pe acest dispozitiv și nu se sincronizează.</p>
               {isCloudConfigured && (
-                <a href="/autentificare/?demo=0" className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-soft px-4 font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Intră în cont</a>
+                <a href="/autentificare/?demo=0" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-soft px-4 font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Intră în cont</a>
               )}
             </div>
           </div>

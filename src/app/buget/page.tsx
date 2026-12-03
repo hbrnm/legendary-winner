@@ -10,17 +10,24 @@ import { ALL_SPEND, BudgetMonthPicker, budgetSplit, budgetViewHref, selectedBudg
 import { CategoryDetailSheet } from "@/components/budget/category-detail-sheet";
 import { BudgetNavigation } from "@/components/budget/navigation";
 import { RecurringExpensesSheet } from "@/components/budget/recurring-expenses-sheet";
+import { SavingsSection } from "@/components/budget/savings-section";
 import { projectTransactions } from "@/components/budget/transactions";
 import { dispatchCapture } from "@/components/capture/events";
 import { AppShell } from "@/components/app/shell";
 import { useData } from "@/components/app/hooks";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
+import { AIProposalCard } from "@/components/ui/ai-proposal-card";
+import { Sheet } from "@/components/ui/sheet";
+import { createAiProposal, type AiProposal } from "@/lib/domain/ai-governance";
+import { householdSavingsSummary } from "@/lib/domain/savings";
+import { callAiAssistant, isCloudConfigured } from "@/lib/supabase/client";
 import { BudgetBar, Card, DualBudgetBar, EmptyState, PageHeader, SectionTitle, Spinner } from "@/components/ui/misc";
 import { LabeledSelect, Segmented } from "@/components/ui/fields";
 import { BarList, ColumnChart } from "@/components/budget/charts";
 import { listItems, owned, priceIndex, householdSpendRecords, visible } from "@/lib/services/queries";
 import { budgetStatus, dailyBudgetAvailable, byCategory, byExpenseCategory, byRetailer, monthlyTotals, matchesScope, spendInPeriod, spendToCsv, sumAmounts, weeklyTotals, type BudgetStatus } from "@/lib/domain/budget";
 import { incomeSummary } from "@/lib/domain/income";
+import { actualSavingsInPeriod } from "@/lib/domain/promotions";
 import { listTotals } from "@/lib/domain/shopping";
 import { addMonths, formatMonth, formatShortDate, inPeriod, localDateOf, monthPeriod, startOfMonth, toISODate } from "@/lib/domain/dates";
 import { formatRon, roundMoney, sumMoney } from "@/lib/domain/money";
@@ -46,6 +53,10 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
   const [incomeOpen, setIncomeOpen] = useState(false);
   const [incomeInitialAdd, setIncomeInitialAdd] = useState(false);
   const [recurringOpen, setRecurringOpen] = useState(false);
+  const [aiBudgetOpen, setAiBudgetOpen] = useState(false);
+  const [aiBudgetBusy, setAiBudgetBusy] = useState(false);
+  const [aiBudgetError, setAiBudgetError] = useState<string | null>(null);
+  const [aiBudgetProposal, setAiBudgetProposal] = useState<AiProposal<string[]> | null>(null);
   const fromFabRef = useRef(false);
 
   useEffect(() => {
@@ -67,7 +78,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
   }
 
   const data = useData(async (ctx) => {
-    const [spend, budgets, categories, retailers, lists, prices, transactions, manualExpenses] = await Promise.all([
+    const [spend, budgets, categories, retailers, lists, prices, transactions, manualExpenses, savingsGoals, savingsContributions, transactionItems] = await Promise.all([
       householdSpendRecords(ctx.db, ctx.householdId),
       owned(ctx.db, "budgets", ctx.householdId),
       visible(ctx.db, "product_categories", ctx.householdId),
@@ -76,6 +87,9 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       priceIndex(ctx.db, ctx.householdId),
       owned(ctx.db, "shopping_transactions", ctx.householdId),
       owned(ctx.db, "manual_expenses", ctx.householdId),
+      owned(ctx.db, "savings_goals", ctx.householdId),
+      owned(ctx.db, "savings_contributions", ctx.householdId),
+      owned(ctx.db, "shopping_transaction_items", ctx.householdId),
     ]);
     const open = await Promise.all(lists.filter(list => !list.archived_at).map(async list => {
       const items = await listItems(ctx.db, list.id);
@@ -91,6 +105,9 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       retailers: retailers.sort((a, b) => a.name.localeCompare(b.name, "ro")),
       openEstimate: sumMoney(open.map((t) => t.remaining_estimate)),
       openUnknown: open.reduce((n, t) => n + t.unknown_price_count, 0),
+      savingsGoals,
+      savingsContributions,
+      transactionItems,
       // Produsele din „Diverse” ale cumpărăturilor încheiate, de mutat (.tasks/016).
     };
   }, [today]);
@@ -178,6 +195,8 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       noAmount: monthSpend.filter(item => item.amount == null).length,
       txCount: transactionRows.length,
       pendingCount: transactionRows.filter(row => row.pending).length,
+      period,
+      actualPromoSavings: actualSavingsInPeriod(data.transactionItems ?? [], period),
     };
   }, [data, month, requestedBudget, split, today]);
 
@@ -232,7 +251,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       ? (openUnknown > 0 ? "Sold după costurile cunoscute" : "Sold după cumpărăturile planificate")
       : balance < 0 ? "Depășire" : hasLists ? "Rămas înainte de cumpărături" : "Rămas";
     return (
-      <div className={primary ? "rounded-[24px] bg-meal-hero p-4 text-ink shadow-card sm:p-5" : "app-card p-4 sm:p-5"}>
+      <div className={primary ? "bento-card-hero p-4 text-ink sm:p-5" : "bento-card p-4 sm:p-5"}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="font-sans text-lg font-semibold leading-snug">{s.budget.name}</p>
@@ -454,8 +473,69 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       ))}
       {isCurrentMonth && data.budgets.length > 0 && <Button className="mt-2" variant="ghost" icon={<AddMark size={16} />} onClick={() => { setNewBudgetDraft(null); setEditing("nou"); }}>Adaugă un buget</Button>}
 
+      <SavingsSection
+        goals={data.savingsGoals ?? []}
+        contributions={data.savingsContributions ?? []}
+        period={view.period}
+        today={today}
+        actualPromoSavings={view.actualPromoSavings}
+      />
+
       {/* Fără flex-1 în coloană: butoanele își păstrează înălțimea de 44 px. */}
       <div className="mt-6 grid grid-cols-2 gap-2">
+        {isCloudConfigured && view.total > 0 && (
+          <Button
+            variant="secondary"
+            block
+            className="col-span-2"
+            onClick={async () => {
+              setAiBudgetOpen(true);
+              if (aiBudgetBusy) return;
+              setAiBudgetBusy(true);
+              setAiBudgetError(null);
+              try {
+                const savings = householdSavingsSummary(data.savingsGoals ?? [], data.savingsContributions ?? [], view.period);
+                const res = await callAiAssistant({
+                  kind: "budget_summary",
+                  month: formatMonth(month),
+                  totalSpent: view.total,
+                  budgetAmount: mainStatus?.budget.amount ?? null,
+                  prevTotalSpent: null,
+                  topCategories: view.split.slice(0, 3).map((s) => ({ label: s.label, amount: s.value })),
+                  actualPromoSavings: view.actualPromoSavings,
+                  totalSaved: savings.total_saved,
+                });
+                if (!res.ok) throw new Error("Nu am putut genera analiza AI acum.");
+                const raw = (await res.json()) as {
+                  summary: string;
+                  confidence: "ridicata" | "medie" | "scazuta";
+                  insights: string[];
+                };
+                setAiBudgetProposal(
+                  createAiProposal({
+                    title: `Analiză buget · ${formatMonth(month)}`,
+                    summary: raw.summary || "Rezumat financiar lunar generat pe baza datelor tale.",
+                    sources: [
+                      `Total cheltuit: ${formatRon(view.total)}`,
+                      `Top categorii: ${view.split.slice(0, 3).map((s) => s.label).join(", ") || "—"}`,
+                      `Economii reale din promoții: ${formatRon(view.actualPromoSavings)}`,
+                    ],
+                    confidence: raw.confidence,
+                    uncertainty_note: "Observații orientative bazate doar pe cheltuielile înregistrate în aplicație.",
+                    possible_errors: ["Cheltuielile neintroduse sau fără bon nu sunt incluse în analiză."],
+                    data: raw.insights ?? [],
+                  }),
+                );
+              } catch (e) {
+                setAiBudgetError(e instanceof Error ? e.message : "Nu am putut genera analiza AI.");
+              } finally {
+                setAiBudgetBusy(false);
+              }
+            }}
+          >
+            Analiză lunară (AI)
+          </Button>
+        )}
         <Link href="/buget/preturi/" className="col-span-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition duration-150 ease-out hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           <Tags size={18} /> Prețuri și comparații
         </Link>
@@ -500,6 +580,26 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         candidates={view.recurringCandidates}
         today={today}
       />
+
+      <Sheet open={aiBudgetOpen} onClose={() => setAiBudgetOpen(false)} title="Analiză lunară AI">
+        {aiBudgetBusy ? (
+          <Spinner />
+        ) : aiBudgetError ? (
+          <p role="alert" className="text-sm text-accent">{aiBudgetError}</p>
+        ) : aiBudgetProposal ? (
+          <AIProposalCard
+            proposal={aiBudgetProposal}
+            confirmLabel="Am înțeles"
+            onConfirm={() => setAiBudgetOpen(false)}
+          >
+            <ul className="list-disc space-y-1.5 pl-4 text-xs text-ink">
+              {aiBudgetProposal.data.map((insight) => (
+                <li key={insight}>{insight}</li>
+              ))}
+            </ul>
+          </AIProposalCard>
+        ) : null}
+      </Sheet>
     </>
   );
 }

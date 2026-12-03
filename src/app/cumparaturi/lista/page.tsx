@@ -11,8 +11,11 @@ import { useAction, useData } from "@/components/app/hooks";
 import { useApp } from "@/components/app/app-provider";
 import { ProductSearch, type PickedProduct } from "@/components/shopping/product-search";
 import { ItemSheet } from "@/components/shopping/item-sheet";
+import { LoyaltyCardsSheet } from "@/components/shopping/loyalty-cards-sheet";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, Spinner, PageTitle } from "@/components/ui/misc";
+import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
+import { evaluateProductAllergens } from "@/lib/domain/allergens";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect, Segmented } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
@@ -20,7 +23,8 @@ import { listItems, owned, priceIndex, householdSpendRecords, visible } from "@/
 import * as shop from "@/lib/services/shopping";
 import { createVariant } from "@/lib/services/catalog";
 import { variantLabel, variantsOf } from "@/lib/domain/variants";
-import { compareRetailers, estimateFlag, groupByCategory, lineEstimate, listTotals, quickSuggestions } from "@/lib/domain/shopping";
+import { compareRetailers, estimateFlag, groupByCategory, lineEstimate, listTotals, quickSuggestions, recommendRetailer } from "@/lib/domain/shopping";
+import { estimateListSavings, promoLabel } from "@/lib/domain/promotions";
 import { budgetStatus, SOURCE_LABELS } from "@/lib/domain/budget";
 import { formatQuantity } from "@/lib/domain/units";
 import { dispatchCapture } from "@/components/capture/events";
@@ -42,6 +46,7 @@ function ListScreen() {
   const [editing, setEditing] = useState<{ id: string; focusPrice: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
   const [comparing, setComparing] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [newName, setNewName] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
@@ -82,7 +87,7 @@ function ListScreen() {
     async (ctx) => {
       const list = await ctx.db.shopping_lists.get(id);
       if (!list || list.deleted_at || list.household_id !== ctx.householdId) return { list: null } as const;
-      const [items, categories, retailers, prices, lists, budgets, spend, pantry, variants, brands] = await Promise.all([
+      const [items, categories, retailers, prices, lists, budgets, spend, pantry, variants, brands, products, familyProfiles, loyaltyCards] = await Promise.all([
         listItems(ctx.db, id),
         visible(ctx.db, "product_categories", ctx.householdId),
         visible(ctx.db, "retailers", ctx.householdId),
@@ -93,6 +98,9 @@ function ListScreen() {
         owned(ctx.db, "pantry_items", ctx.householdId),
         visible(ctx.db, "product_variants", ctx.householdId),
         visible(ctx.db, "brands", ctx.householdId),
+        visible(ctx.db, "products", ctx.householdId),
+        owned(ctx.db, "family_profiles", ctx.householdId),
+        owned(ctx.db, "loyalty_cards", ctx.householdId),
       ]);
       const mainBudget = budgets.find((b) => b.active && b.period === "lunar" && b.scope.kind === "familie") ?? budgets.find((b) => b.active && b.period === "lunar" && (b.scope.kind === "total" || b.scope.kind === "alimente")) ?? budgets.find((b) => b.active && b.scope.kind === "total");
       const catMap = new Map(categories.map((c) => [c.id, c]));
@@ -112,6 +120,9 @@ function ListScreen() {
         variants,
         variantById: new Map(variants.map((v) => [v.id, v])),
         brands: new Map(brands.map((b) => [b.id, b.name])),
+        products: new Map(products.map((p) => [p.id, p])),
+        familyProfiles,
+        loyaltyCards,
         suggestions: quickSuggestions({
           listProductIds: items.flatMap((i) => (i.product_id ? [i.product_id] : [])),
           pantry,
@@ -129,6 +140,7 @@ function ListScreen() {
 
   const today = toISODate(now());
   const totals = useMemo(() => (data?.list ? listTotals(data.items, data.prices, today) : null), [data, today]);
+  const estimatedPromoSavings = useMemo(() => (data?.list ? estimateListSavings(data.items, data.prices, today) : 0), [data, today]);
 
   const groups = useMemo(() => {
     if (!data?.list) return [];
@@ -253,8 +265,22 @@ function ListScreen() {
               </Badge>
             )}
           </span>
-          <span className="mt-0.5 truncate text-xs text-ink-2">
-            {[formatQuantity(item.quantity, item.unit), variantText(item), item.note, data.retailers.find((r) => r.id === item.retailer_id)?.name, item.source !== "supermarket" ? SOURCE_LABELS[item.source] : null].filter(Boolean).join(" · ")}
+          <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
+            <span className="truncate">
+              {[formatQuantity(item.quantity, item.unit), variantText(item), item.note, data.retailers.find((r) => r.id === item.retailer_id)?.name, item.source !== "supermarket" ? SOURCE_LABELS[item.source] : null].filter(Boolean).join(" · ")}
+            </span>
+            {!item.checked && item.promo && (
+              <Badge tone="brand">{promoLabel(item.promo)}</Badge>
+            )}
+            {!item.checked && (
+              <AllergenStatusBadge
+                evaluation={evaluateProductAllergens(
+                  item.product_id ? data.products?.get(item.product_id) : null,
+                  item.name,
+                  data.familyProfiles,
+                )}
+              />
+            )}
           </span>
         </button>
         <button
@@ -293,7 +319,7 @@ function ListScreen() {
   const selectedPlace = secondaryPlaces.find((place) => place.id === placeFilter);
 
   return (
-    <AppShell hideMobileNav={showCheckout} captureTarget={captureTarget} mainClassName={`shopping-list ${showCheckout ? "shopping-list-with-checkout" : ""}`}>
+    <AppShell captureTarget={captureTarget} mainClassName={`shopping-list ${showCheckout ? "shopping-list-with-checkout" : ""}`}>
       <div className="mb-3 flex items-center gap-1.5">
         <Link href="/cumparaturi/?toate=1" aria-label="Toate listele" className="-ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2">
           <ArrowLeft size={20} />
@@ -352,6 +378,11 @@ function ListScreen() {
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
             <div className="h-full rounded-full bg-sprout transition-[width]" style={{ width: `${(totals.checked_count / totals.item_count) * 100}%` }} />
           </div>
+          {estimatedPromoSavings > 0 && (
+            <p className="mt-2 text-xs font-medium text-sprout-ink tabular-nums">
+              Economii estimate din promoții: ~{formatRon(estimatedPromoSavings)}
+            </p>
+          )}
         </section>
       )}
 
@@ -415,6 +446,9 @@ function ListScreen() {
               <Store size={14} aria-hidden />
               <span>{groupBy === "raioane" ? "Raioane" : "Magazine"}</span>
             </button>
+            <Button variant="ghost" size="sm" onClick={() => setCardsOpen(true)}>
+              Carduri
+            </Button>
             <Button variant="ghost" size="sm" icon={<SlidersHorizontal size={16} />} onClick={() => setDetails(true)}>
               Filtre
             </Button>
@@ -588,6 +622,7 @@ function ListScreen() {
               },
             },
             { icon: Scale, label: "Unde iese mai ieftin", run: () => setComparing(true) },
+            { icon: Store, label: "Carduri de fidelitate", run: () => setCardsOpen(true) },
             { icon: AgainIcon, label: list.is_recurring ? "Nu o mai relua" : "Păstreaz-o pentru data viitoare", run: () => run((ctx) => shop.updateList(ctx, id, { is_recurring: !list.is_recurring })) },
             ...(list.archived_at ? [] : [{ icon: ReceiptIcon, label: "Adaugă bon", run: () => dispatchCapture({ mode: "scan", listId: id }) }]),
             {
@@ -625,6 +660,14 @@ function ListScreen() {
       <Sheet open={comparing} onClose={() => setComparing(false)} title="Cât ar costa lista">
         <CompareStores items={data.items} prices={data.prices} retailers={data.retailers} today={today} />
       </Sheet>
+
+      <LoyaltyCardsSheet
+        open={cardsOpen}
+        onClose={() => setCardsOpen(false)}
+        cards={data.loyaltyCards ?? []}
+        retailers={data.retailers}
+        activeRetailerId={list.default_retailer_id}
+      />
 
       <Sheet
         open={renaming}
@@ -759,8 +802,19 @@ function CompareStores({ items, prices, retailers, today }: { items: ShoppingLis
     return <p className="text-[15px] text-ink-2">Nu ai încă prețuri pe magazine pentru produsele din listă. Ele apar după cumpărături sau din Buget → Prețuri.</p>;
   }
   const names = new Map(retailers.map((r) => [r.id, r.name]));
+  const rec = recommendRetailer(items, prices, { today });
   return (
     <div className="flex flex-col gap-3">
+      {rec && (
+        <div className="rounded-2xl bg-sprout-soft p-3 text-sm text-ink">
+          <p className="font-semibold">
+            Recomandat: {names.get(rec.recommended.retailer_id) ?? rec.recommended.retailer_id}
+          </p>
+          <p className="text-xs text-ink-2">
+            Economisești ~{formatRon(rec.savings_ron)} ({rec.savings_pct}%) față de {names.get(rec.compared_against.retailer_id) ?? rec.compared_against.retailer_id}.
+          </p>
+        </div>
+      )}
       <p className="text-sm text-ink-2">Doar prețurile văzute sau plătite la fiecare magazin. Produsele fără preț acolo nu intră în total.</p>
       <ul className="app-card divide-y divide-line overflow-hidden">
         {rows.map((r) => (

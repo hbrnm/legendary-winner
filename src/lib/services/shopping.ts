@@ -11,6 +11,7 @@ import { localDateOf } from "@/lib/domain/dates";
 import { autoConsumeOn, isLeafyGreen } from "@/lib/domain/pantry";
 import { CONSUME_DAYS } from "@/data/consume-days";
 import { type AppCtx, UserError, w } from "./context";
+import { recordInventoryMovement } from "./inventory-movements";
 import { parse, parsePatch, zMoney, zName, zNote, zQuantity, zSource, zUnit } from "./validation";
 import { listItems, owned, productMap } from "./queries";
 import { normalize } from "@/lib/domain/search";
@@ -235,6 +236,25 @@ export async function copyShoppingSource(
   );
 }
 
+const zPromoRule = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("procent"),
+    percent: z.number().min(1, "Procent minim 1%.").max(99, "Procent maxim 99%."),
+    requires_loyalty_card: z.boolean().optional(),
+  }),
+  z.object({
+    kind: z.literal("multi_buy"),
+    buy: z.number().int().min(1).max(20),
+    free: z.number().int().min(1).max(10),
+    requires_loyalty_card: z.boolean().optional(),
+  }),
+  z.object({
+    kind: z.literal("pret_fix"),
+    promo_unit_price: zMoney,
+    requires_loyalty_card: z.boolean().optional(),
+  }),
+]);
+
 const itemInput = z.object({
   product_id: z.string().nullable().default(null),
   name: zName(120, "Denumirea produsului").optional(),
@@ -249,6 +269,7 @@ const itemInput = z.object({
   note: zNote.nullable().optional(),
   origin: z.enum(["manual", "reteta", "plan", "recurent"]).optional(),
   variant_id: z.string().nullable().optional(),
+  promo: zPromoRule.nullable().optional(),
 });
 
 export type ItemInput = z.input<typeof itemInput>;
@@ -309,6 +330,7 @@ export async function addItem(ctx: AppCtx, listId: string, input: ItemInput, opt
       checked_by: null,
       origin: (v.origin ?? "manual") as ItemOrigin,
       sort_order: items.length,
+      ...(v.promo ? { promo: v.promo } : {}),
       ...variant,
     },
     w(ctx),
@@ -412,11 +434,12 @@ export async function addPurchaseToPantry(
   if (line.quantity == null || line.unit == null) return;
   const purchasedOn = localDateOf(line.purchased_at);
   const consumeOn = autoConsumeOn(product.category_id, purchasedOn, CONSUME_DAYS);
+  const pantryId = precomputedId ?? (await stableId("camara", txItemId));
   await upsertRow(
     ctx.db,
     "pantry_items",
     {
-      id: precomputedId ?? (await stableId("camara", txItemId)),
+      id: pantryId,
       household_id: ctx.householdId,
       product_id: product.id,
       name: line.name,
@@ -427,6 +450,19 @@ export async function addPurchaseToPantry(
       expires_on: null,
       note: null,
       ...(consumeOn ? { auto_consume_on: consumeOn } : {}),
+    },
+    writeOptions,
+  );
+  await recordInventoryMovement(
+    ctx,
+    {
+      pantry_item_id: pantryId,
+      product_id: product.id,
+      item_name: line.name,
+      kind: "checkout" in writeOptions && writeOptions.checkout ? "cumparaturi" : "bon",
+      delta_quantity: line.quantity,
+      unit: line.unit,
+      occurred_at: line.purchased_at,
     },
     writeOptions,
   );
@@ -509,6 +545,7 @@ export async function finalizeShopping(ctx: AppCtx, listId: string, opts: { addT
       ctx.db.shopping_transaction_items,
       ctx.db.product_prices,
       ctx.db.pantry_items,
+      ctx.db.inventory_movements,
       ctx.db.shopping_lists,
       ctx.db.shopping_list_items,
       ctx.db.outbox,
@@ -556,6 +593,7 @@ export async function finalizeShopping(ctx: AppCtx, listId: string, opts: { addT
             purchased_at: d.purchasedAt,
             ...(d.item.variant_id ? { variant_id: d.item.variant_id } : {}),
             ...(d.item.receipt_name ? { receipt_name: d.item.receipt_name } : {}),
+            ...(d.item.promo ? { promo: d.item.promo } : {}),
           },
           checkoutOptions,
         );

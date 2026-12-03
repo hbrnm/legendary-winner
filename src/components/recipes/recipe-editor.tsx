@@ -141,12 +141,12 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
       <PageHeader variant="compact" back={{ onClick: () => (onBack ? onBack() : router.back()), label: "Înapoi" }} title={imported ? "Verifică rețeta" : id ? "Modifică rețeta" : "Rețetă nouă"} action={isGlobal && <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs text-info">catalog comun</span>} />
       {imported && (
         <p className="mb-4 text-sm text-ink-2">
-          Am citit rețeta{d?.source_url ? ` de pe ${new URL(d.source_url).hostname.replace(/^www\./, "")}` : ""}
+          Am citit rețeta{(() => { try { return d?.source_url ? ` de pe ${new URL(d.source_url).hostname.replace(/^www\./, "")}` : ""; } catch { return ""; } })()}
           {imported.translation === "done" ? " și am tradus-o în română" : ""}. Verifică ce am înțeles, alege categoriile și produsele lipsă, apoi salvează.
         </p>
       )}
       {d?.image_url && (
-        <ImportedPhoto imageUrl={d.image_url} site={new URL(d.source_url ?? d.image_url).hostname.replace(/^www\./, "")} onChange={setPhoto} />
+        <ImportedPhoto imageUrl={d.image_url} site={(() => { try { return new URL(d.source_url ?? d.image_url).hostname.replace(/^www\./, ""); } catch { return ""; } })()} onChange={setPhoto} />
       )}
       {imported?.translation === "failed" && (
         <p role="note" className="mb-4 rounded-2xl bg-warn-soft px-3 py-2 text-sm text-ink">

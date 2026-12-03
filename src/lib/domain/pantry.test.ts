@@ -77,4 +77,10 @@ describe("produse frecvente", () => {
     ];
     expect(frequentProducts(items, "2026-03-10")).toEqual([{ product_id: "lapte", name: "Lapte", count: 2, last_bought: "2026-03-08" }]);
   });
+
+  it("nu șterge silențios produsele expirate (fără auto_consume_on)", async () => {
+    const { consumedBy } = await import("./pantry");
+    const expired = pantryItem({ id: "exp-1", product_id: null, name: "Brânză expirată", expires_on: "2026-03-01", auto_consume_on: null });
+    expect(consumedBy([expired], "2026-03-10")).toEqual([]);
+  });
 });

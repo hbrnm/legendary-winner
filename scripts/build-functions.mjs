@@ -15,6 +15,10 @@ export const FUNCTIONS = [
   { entry: "src/lib/server/translate-recipe.ts", out: "supabase/functions/translate-recipe/core.js" },
   { entry: "src/lib/server/read-receipt.ts", out: "supabase/functions/read-receipt/core.js" },
   { entry: "src/lib/server/lookup-nutrition.ts", out: "supabase/functions/lookup-nutrition/core.js" },
+  { entry: "src/lib/server/send-push-alerts.ts", out: "supabase/functions/send-push-alerts/core.js" },
+  { entry: "src/lib/server/estimate-meal-photo.ts", out: "supabase/functions/estimate-meal-photo/core.js" },
+  { entry: "src/lib/server/generate-menu.ts", out: "supabase/functions/generate-menu/core.js" },
+  { entry: "src/lib/server/ai-assistant.ts", out: "supabase/functions/ai-assistant/core.js" },
 ];
 
 const BANNER = "// Generat de scripts/build-functions.mjs din src/lib/server/. Nu edita de mână: npm run build:functions.";

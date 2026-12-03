@@ -9,6 +9,8 @@ import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
+import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
+import { evaluateRecipeAllergens } from "@/lib/domain/allergens";
 import { RECIPE_CATEGORY_LABELS, RecipeMealBadge } from "@/components/recipes/recipe-visual";
 import { RecipeImage } from "@/components/recipes/recipe-photo";
 import { owned, priceIndex, visible } from "@/lib/services/queries";
@@ -50,7 +52,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const hasFilters = Boolean(query.trim() || activeFilters);
 
   const data = useData(async (ctx) => {
-    const [allRecipes, ingredients, products, favorites, prices, pantry, lists] = await Promise.all([
+    const [allRecipes, ingredients, products, favorites, prices, pantry, lists, familyProfiles] = await Promise.all([
       visible(ctx.db, "recipes", ctx.householdId),
       visible(ctx.db, "recipe_ingredients", ctx.householdId),
       visible(ctx.db, "products", ctx.householdId),
@@ -58,11 +60,20 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       priceIndex(ctx.db, ctx.householdId),
       owned(ctx.db, "pantry_items", ctx.householdId),
       owned(ctx.db, "shopping_lists", ctx.householdId),
+      owned(ctx.db, "family_profiles", ctx.householdId),
     ]);
     const recipes = allRecipes.filter(isAvailableRecipe);
     const productName = new Map(products.map((p) => [p.id, normalize(p.name)]));
+    const productById = new Map(products.map((p) => [p.id, p]));
     const byRecipe = new Map<string, string[]>();
-    for (const i of ingredients) byRecipe.set(i.recipe_id, [...(byRecipe.get(i.recipe_id) ?? []), i.product_id]);
+    const ingByRecipe = new Map<string, typeof ingredients>();
+    for (const i of ingredients) {
+      byRecipe.set(i.recipe_id, [...(byRecipe.get(i.recipe_id) ?? []), i.product_id]);
+      ingByRecipe.set(i.recipe_id, [...(ingByRecipe.get(i.recipe_id) ?? []), i]);
+    }
+    const allergenEvals = new Map(
+      recipes.map((r) => [r.id, evaluateRecipeAllergens(ingByRecipe.get(r.id) ?? [], productById, familyProfiles)]),
+    );
     const searchText = new Map(recipes.map((r) => [r.id, normalize(`${r.name} ${(byRecipe.get(r.id) ?? []).map((p) => productName.get(p) ?? "").join(" ")}`)]));
     const costs = new Map(
       recipes.map((r) => {
@@ -77,7 +88,8 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       costs,
       ready: readyToCook(recipes,ingredients,pantryStock(pantry),productUnitsOf(products)),
       cook: whatCanICook(recipes, ingredients, pantryStock(pantry), 0.5, productUnitsOf(products)),
-      products: new Map(products.map(p => [p.id, p])),
+      products: productById,
+      allergenEvals,
       lists: lists.filter(list => !list.archived_at).sort((a, b) => a.sort_order - b.sort_order),
       pantryCount: pantry.filter((p) => p.quantity > 0).length,
     };
@@ -185,6 +197,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   <span className="tabular">· {perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>
                 )}
                 {r.household_id && <Badge tone="brand">a gospodăriei</Badge>}
+                {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
               </div>
               {extra}
             </div>
@@ -298,7 +311,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               <details key={id} name="recipe-categories" className="app-card kitchen-category group/category min-w-0">
                 <summary className="relative flex min-h-24 cursor-pointer list-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 pr-10 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                   <div className="flex flex-col items-start gap-2.5 min-[480px]:flex-row min-[480px]:items-center">
-                    <RecipeMealBadge meal={id} size="sm" />
+                    <RecipeMealBadge meal={id} size="sm" plain />
                     <div className="min-w-0">
                       <span className="kitchen-category-title block">{label}</span>
                       <span className="text-sm text-ink-2">{recipes.length} {recipes.length === 1 ? "rețetă" : "rețete"}</span>

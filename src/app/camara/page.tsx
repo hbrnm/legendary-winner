@@ -7,11 +7,17 @@ import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
+import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
+import { AIProposalCard } from "@/components/ui/ai-proposal-card";
+import { evaluateProductAllergens } from "@/lib/domain/allergens";
+import { createAiProposal, type AiProposal } from "@/lib/domain/ai-governance";
+import { callAiAssistant, isCloudConfigured } from "@/lib/supabase/client";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
 import { owned, visible } from "@/lib/services/queries";
 import { addPantryItem, adjustPantry, removePantryItem, removePantryItems, restorePantryItem, restorePantryItems, updatePantryItem } from "@/lib/services/kitchen";
+import { MOVEMENT_KIND_LABELS } from "@/lib/services/inventory-movements";
 import { addItem, createList } from "@/lib/services/shopping";
 import { finishPantryToList } from "@/lib/services/pantry-exceptions";
 import { expiringSoon, expiryState } from "@/lib/domain/pantry";
@@ -71,6 +77,11 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const touchStart = useRef<{ id: string; x: number; y: number } | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showEmpty, setShowEmpty] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [aiIdeasOpen, setAiIdeasOpen] = useState(false);
+  const [aiIdeasBusy, setAiIdeasBusy] = useState(false);
+  const [aiIdeasError, setAiIdeasError] = useState<string | null>(null);
+  const [aiIdeas, setAiIdeas] = useState<AiProposal<Array<{ title: string; description: string; uses: string[] }>> | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState<{ open: boolean; ids: string[]; title: string; message: string }>({
@@ -81,12 +92,15 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   });
 
   const data = useData(async (ctx) => {
-    const [items, locations, recipes, ingredients, lists] = await Promise.all([
+    const [items, locations, recipes, ingredients, lists, products, familyProfiles, movements] = await Promise.all([
       owned(ctx.db, "pantry_items", ctx.householdId),
       visible(ctx.db, "pantry_locations", ctx.householdId),
       visible(ctx.db, "recipes", ctx.householdId),
       visible(ctx.db, "recipe_ingredients", ctx.householdId),
       owned(ctx.db, "shopping_lists", ctx.householdId),
+      visible(ctx.db, "products", ctx.householdId),
+      owned(ctx.db, "family_profiles", ctx.householdId),
+      owned(ctx.db, "inventory_movements", ctx.householdId),
     ]);
     const soon = expiringSoon(items, today, 3);
     const soonProducts = new Set(soon.filter((i) => i.product_id && expiryState(i, today) === "expira_curand").map((i) => i.product_id!));
@@ -96,6 +110,9 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       soon,
       useSoon: recipesUsingProducts(recipes.filter(isAvailableRecipe), ingredients, soonProducts).slice(0, 4),
       lists: lists.filter((l) => !l.archived_at),
+      products: new Map(products.map((p) => [p.id, p])),
+      familyProfiles,
+      movements: [...movements].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, 30),
     };
   }, [today]);
 
@@ -217,7 +234,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           >
             <div className="flex items-center gap-1.5 py-1 pl-3 pr-1 sm:gap-2">
               <button type="button" onClick={() => startEdit(i)} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-1 text-left transition-colors hover:text-brand">
-                <span className={`hidden size-9 shrink-0 items-center justify-center rounded-xl min-[380px]:flex ${state === "expirat" ? "bg-accent-soft text-accent" : state === "expira_curand" ? "bg-warn-soft text-warn" : "bg-info-soft text-info"}`} aria-hidden>
+                <span className={`hidden shrink-0 items-center justify-center min-[380px]:inline-flex ${state === "expirat" ? "text-accent" : state === "expira_curand" ? "text-warn" : "text-ink-2"}`} aria-hidden>
                   <JarIcon size={17} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -226,6 +243,13 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                     <span>{formatQuantity(i.quantity, i.unit)}</span>
                     {expiryBadge(i, today)}
                     {flat && <span>· {locName.get(i.location_id) ?? "Alt loc"}</span>}
+                    <AllergenStatusBadge
+                      evaluation={evaluateProductAllergens(
+                        i.product_id ? data!.products?.get(i.product_id) : null,
+                        i.name,
+                        data!.familyProfiles,
+                      )}
+                    />
                   </span>
                 </span>
               </button>
@@ -281,9 +305,9 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           type="button"
           onClick={() => setExpiryOnly(!expiryOnly)}
           aria-pressed={expiryOnly}
-          className="mb-4 flex w-full items-center gap-3 rounded-[20px] bg-brand-soft px-4 py-3 text-left shadow-card transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
+          className="bento-card-tint mb-4 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
         >
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent" aria-hidden>
+          <span className="inline-flex shrink-0 items-center justify-center text-accent" aria-hidden>
             <Clock size={18} />
           </span>
           <span className="min-w-0 flex-1">
@@ -345,6 +369,11 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <div className="mb-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder="Caută în toate locurile" aria-label="Caută în cămară" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
+        {(data.movements?.length ?? 0) > 0 && (
+          <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
+            Istoric
+          </Button>
+        )}
       </div>
 
       {data.items.length > 0 && (
@@ -354,6 +383,53 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               <AlertTriangle size={16} className="text-warn" />
               Expiră curând ({data.soon.length})
             </Chip>
+          )}
+          {isCloudConfigured && data.soon.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                setAiIdeasOpen(true);
+                if (aiIdeas || aiIdeasBusy) return;
+                setAiIdeasBusy(true);
+                setAiIdeasError(null);
+                try {
+                  const allergens = [...new Set((data.familyProfiles ?? []).flatMap((p) => p.allergens))];
+                  const res = await callAiAssistant({
+                    kind: "expiring_ideas",
+                    expiringItems: data.soon.map((s) => s.name),
+                    pantryItems: data.items.filter((i) => i.quantity > 0).map((i) => i.name),
+                    allergens,
+                  });
+                  if (!res.ok) throw new Error("Nu am putut genera idei AI acum.");
+                  const raw = (await res.json()) as {
+                    summary: string;
+                    confidence: "ridicata" | "medie" | "scazuta";
+                    ideas: Array<{ title: string; description: string; uses: string[] }>;
+                  };
+                  setAiIdeas(
+                    createAiProposal({
+                      title: "Idei rapide din ce expiră curând (AI)",
+                      summary: raw.summary || "Sugestii rapide pentru a valorifica produsele urgente.",
+                      sources: [
+                        `${data.soon.length} produse care expiră curând`,
+                        allergens.length > 0 ? `Alergeni excluși: ${allergens.join(", ")}` : "Fără alergeni configurați",
+                      ],
+                      confidence: raw.confidence,
+                      uncertainty_note: "Verifică manual ingredientele reale înainte de preparare.",
+                      possible_errors: ["Cantitățile exacte din cămară pot necesita ajustare."],
+                      data: raw.ideas ?? [],
+                    }),
+                  );
+                } catch (e) {
+                  setAiIdeasError(e instanceof Error ? e.message : "Nu am putut genera idei AI.");
+                } finally {
+                  setAiIdeasBusy(false);
+                }
+              }}
+            >
+              Idei cu AI
+            </Button>
           )}
           {data.locations.filter((loc) => data.items.some((i) => (showEmpty || i.quantity > 0) && i.location_id === loc.id)).map((loc) => (
             <Chip key={loc.id} active={locationFilter === loc.id} onClick={() => setLocationFilter(locationFilter === loc.id ? null : loc.id)}>
@@ -452,8 +528,8 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 aria-label="Scoate din cămară"
                 onClick={async () => {
                   const id = draft.id!;
-                  setDraft(null);
-                  await run((ctx) => removePantryItem(ctx, id), "Am scos produsul din cămară.");
+                  const ok = await run((ctx) => removePantryItem(ctx, id), "Am scos produsul din cămară.");
+                  if (ok) setDraft(null);
                 }}
               />
             )}
@@ -522,6 +598,50 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         message={confirmBulk.message}
         confirmLabel="Șterge"
       />
+      <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Istoric mișcări cămară">
+        {(data.movements ?? []).length === 0 ? (
+          <p className="text-sm text-ink-2">Nicio mișcare înregistrată încă.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {(data.movements ?? []).map((m) => (
+              <li key={m.id} className="flex items-baseline justify-between gap-3 py-2.5 text-sm">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-ink">{m.item_name}</p>
+                  <p className="text-xs text-ink-2">
+                    {MOVEMENT_KIND_LABELS[m.kind]}
+                    {m.note ? ` · ${m.note}` : ""} · {formatShortDate(m.occurred_at.slice(0, 10))}
+                  </p>
+                </div>
+                <span className={`shrink-0 font-semibold tabular ${m.delta_quantity >= 0 ? "text-info" : "text-warn"}`}>
+                  {m.delta_quantity > 0 ? `+${formatQuantity(m.delta_quantity, m.unit)}` : formatQuantity(m.delta_quantity, m.unit)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Sheet>
+      <Sheet open={aiIdeasOpen} onClose={() => setAiIdeasOpen(false)} title="Idei pentru ce expiră curând">
+        {aiIdeasBusy ? (
+          <Spinner />
+        ) : aiIdeasError ? (
+          <p role="alert" className="text-sm text-accent">{aiIdeasError}</p>
+        ) : aiIdeas ? (
+          <AIProposalCard
+            proposal={aiIdeas}
+            confirmLabel="Am înțeles"
+            onConfirm={() => setAiIdeasOpen(false)}
+          >
+            <ul className="space-y-2 text-xs">
+              {aiIdeas.data.map((idea) => (
+                <li key={idea.title} className="rounded-xl bg-surface-2 p-2.5">
+                  <p className="font-semibold text-ink">{idea.title}</p>
+                  <p className="mt-0.5 text-ink-2">{idea.description}</p>
+                </li>
+              ))}
+            </ul>
+          </AIProposalCard>
+        ) : null}
+      </Sheet>
     </>
   );
 }

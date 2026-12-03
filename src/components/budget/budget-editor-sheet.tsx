@@ -117,9 +117,10 @@ function BudgetEditorForm({
             <Button
               variant="danger"
               icon={<Trash2 size={18} />}
+              disabled={busy}
               onClick={async () => {
-                await run((ctx) => deleteBudget(ctx, (editing as Budget).id), "Am șters bugetul.");
-                onClose();
+                const ok = await run((ctx) => deleteBudget(ctx, (editing as Budget).id), "Am șters bugetul.");
+                if (ok) onClose();
               }}
             >
               Șterge

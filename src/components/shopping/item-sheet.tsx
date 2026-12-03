@@ -5,7 +5,7 @@ import { Minus, Trash2 } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
 import { AddButton, Button } from "@/components/ui/button";
 import { Field, Input, LabeledInput, LabeledSelect, Segmented, TextArea } from "@/components/ui/fields";
-import type { ProductCategory, ProductVariant, PurchaseSource, Retailer, ShoppingList, ShoppingListItem, UnitCode } from "@/lib/domain/types";
+import type { ProductCategory, ProductVariant, PromoRule, PurchaseSource, Retailer, ShoppingList, ShoppingListItem, UnitCode } from "@/lib/domain/types";
 import { VariantPicker, type NewVariant } from "./variant-picker";
 import { SHOPPING_UNITS, unitLabel } from "@/lib/domain/units";
 import { formatRon, parseMoney } from "@/lib/domain/money";
@@ -80,6 +80,18 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
   const [priority, setPriority] = useState<"normala" | "ridicata">(item.priority);
   const [note, setNote] = useState(item.note ?? "");
   const [name, setName] = useState(item.name);
+  const [promoKind, setPromoKind] = useState<"fara" | "procent" | "multi_buy" | "pret_fix">(item.promo?.kind ?? "fara");
+  const [promoVal1, setPromoVal1] = useState(
+    item.promo?.kind === "procent"
+      ? String(item.promo.percent)
+      : item.promo?.kind === "multi_buy"
+        ? String(item.promo.buy)
+        : item.promo?.kind === "pret_fix"
+          ? String(item.promo.promo_unit_price).replace(".", ",")
+          : "20",
+  );
+  const [promoVal2, setPromoVal2] = useState(item.promo?.kind === "multi_buy" ? String(item.promo.free) : "1");
+  const [promoCard, setPromoCard] = useState(Boolean(item.promo?.requires_loyalty_card));
   const noteId = useId();
   const [error, setError] = useState<string | null>(null);
   const [atShelf, setAtShelf] = useState(false);
@@ -116,6 +128,21 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
     if (estimated.trim() && est == null) return setError("Prețul estimat nu arată a preț. Scrie-l așa: 12,50.");
     if (q != null && !(q > 0)) return setError("Cantitatea trebuie să fie peste zero (de exemplu 0,5 sau 2).");
     if (!name.trim()) return setError("Cum se numește produsul?");
+    let nextPromo: PromoRule | null = null;
+    if (promoKind === "procent") {
+      const pct = Number(promoVal1.replace(",", "."));
+      if (!Number.isFinite(pct) || pct < 1 || pct > 99) return setError("Procentul promoției trebuie să fie între 1 și 99.");
+      nextPromo = { kind: "procent", percent: Math.round(pct), ...(promoCard ? { requires_loyalty_card: true } : {}) };
+    } else if (promoKind === "multi_buy") {
+      const buy = Math.floor(Number(promoVal1));
+      const free = Math.floor(Number(promoVal2));
+      if (!Number.isFinite(buy) || buy < 1 || !Number.isFinite(free) || free < 1) return setError("Scrie numere întregi valide pentru promoția N+M (ex. 2+1).");
+      nextPromo = { kind: "multi_buy", buy, free, ...(promoCard ? { requires_loyalty_card: true } : {}) };
+    } else if (promoKind === "pret_fix") {
+      const unitPrice = parseMoney(promoVal1);
+      if (unitPrice == null || unitPrice < 0) return setError("Scrie un preț promoțional valid.");
+      nextPromo = { kind: "pret_fix", promo_unit_price: unitPrice, ...(promoCard ? { requires_loyalty_card: true } : {}) };
+    }
     const retailer = retailers.find((r) => r.id === retailerId);
     onSave({
       name: name.trim(),
@@ -128,6 +155,7 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
       category_id: categoryId,
       priority,
       note: note.trim() || null,
+      promo: nextPromo,
       ...(variants && item.product_id ? { variant_id: variantId } : {}),
     });
   }
@@ -259,6 +287,43 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
         </div>
 
         <LabeledInput label="Numele produsului" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+
+        <div className="space-y-2 rounded-2xl bg-surface-2 p-3">
+          <LabeledSelect
+            label="Promoție (opțional)"
+            value={promoKind}
+            onChange={(e) => {
+              const next = e.target.value as "fara" | "procent" | "multi_buy" | "pret_fix";
+              setPromoKind(next);
+              if (next === "procent") setPromoVal1("20");
+              if (next === "multi_buy") { setPromoVal1("2"); setPromoVal2("1"); }
+              if (next === "pret_fix") setPromoVal1("");
+            }}
+          >
+            <option value="fara">Fără promoție</option>
+            <option value="procent">Reducere procentuală (%)</option>
+            <option value="multi_buy">Ofertă tip N+M (ex. 2+1)</option>
+            <option value="pret_fix">Preț fix promoțional</option>
+          </LabeledSelect>
+          {promoKind === "procent" && (
+            <LabeledInput label="Reducere (%)" inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder="ex. 20" />
+          )}
+          {promoKind === "multi_buy" && (
+            <div className="grid grid-cols-2 gap-2">
+              <LabeledInput label="Cumperi" inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder="2" />
+              <LabeledInput label="Gratuit" inputMode="numeric" value={promoVal2} onChange={(e) => setPromoVal2(e.target.value)} placeholder="1" />
+            </div>
+          )}
+          {promoKind === "pret_fix" && (
+            <LabeledInput label="Preț promoțional / unitate (RON)" inputMode="decimal" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder="ex. 9,50" />
+          )}
+          {promoKind !== "fara" && (
+            <label className="flex min-h-10 items-center gap-2 text-xs text-ink-2">
+              <input type="checkbox" checked={promoCard} onChange={(e) => setPromoCard(e.target.checked)} className="h-4 w-4 rounded accent-brand" />
+              Necesită card de fidelitate
+            </label>
+          )}
+        </div>
 
         <Field label="Observații" htmlFor={noteId}>
           <TextArea id={noteId} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="ex. cel de 3,5% grăsime" className="min-h-16" />

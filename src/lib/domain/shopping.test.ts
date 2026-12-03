@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareRetailers, groupByCategory, listTotals, planMerge, quickSuggestions } from "./shopping";
+import { compareRetailers, groupByCategory, listTotals, planMerge, quickSuggestions, recommendRetailer } from "./shopping";
 import { buildPriceIndex } from "./pricing";
 import { category, listItem, price } from "@/test/factories";
 
@@ -148,5 +148,66 @@ describe("sugestiile de sub listă", () => {
   it("se oprește la limită", () => {
     const pantry = ["a", "b", "c", "d"].map((x) => p(x, 0));
     expect(quickSuggestions({ listProductIds: [], pantry, history: [], today: "2026-10-16", limit: 3 })).toHaveLength(3);
+  });
+
+  it("recomandă magazinul mai ieftin doar peste pragul de economie semnificativă", () => {
+    const item = {
+      id: "i1",
+      household_id: "h1",
+      list_id: "l1",
+      product_id: "p1",
+      name: "P1",
+      quantity: 1,
+      unit: "buc" as const,
+      category_id: "altele",
+      estimated_price: null,
+      actual_price: null,
+      retailer_id: null,
+      source: "supermarket" as const,
+      priority: "normala" as const,
+      note: null,
+      checked: false,
+      checked_at: null,
+      checked_by: null,
+      origin: "manual" as const,
+      sort_order: 1,
+      created_at: "2026-12-01T10:00:00Z",
+      updated_at: "2026-12-01T10:00:00Z",
+      deleted_at: null,
+    };
+    const basePrice = {
+      household_id: "h1",
+      product_id: "p1",
+      source: "supermarket" as const,
+      currency: "RON" as const,
+      quantity: 1,
+      unit: "buc" as const,
+      price_type: "observat" as const,
+      confidence: "ridicata" as const,
+      observed_on: "2026-12-01",
+      transaction_item_id: null,
+      created_at: "2026-12-01T10:00:00Z",
+      updated_at: "2026-12-01T10:00:00Z",
+      deleted_at: null,
+    };
+    const smallDiffPrices = new Map([
+      ["p1", [
+        { ...basePrice, id: "pr1", retailer_id: "r1", amount: 99 },
+        { ...basePrice, id: "pr2", retailer_id: "r2", amount: 100 },
+      ]],
+    ]);
+    // 1 RON / 1% este sub pragul implicit (10 RON sau 5%).
+    expect(recommendRetailer([item], smallDiffPrices)).toBeNull();
+
+    const bigDiffPrices = new Map([
+      ["p1", [
+        { ...basePrice, id: "pr1", retailer_id: "r1", amount: 80 },
+        { ...basePrice, id: "pr2", retailer_id: "r2", amount: 100 },
+      ]],
+    ]);
+    const rec = recommendRetailer([item], bigDiffPrices);
+    expect(rec?.recommended.retailer_id).toBe("r1");
+    expect(rec?.savings_ron).toBe(20);
+    expect(rec?.savings_pct).toBe(20);
   });
 });
