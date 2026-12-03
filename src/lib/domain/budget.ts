@@ -137,6 +137,8 @@ export interface Breakdown {
   key: string;
   label: string;
   amount: number;
+  /** Număr de tranzacții distincte (bonuri sau plăți manuale), nu de linii de produs. */
+  count: number;
 }
 
 export function breakdownBy(
@@ -144,16 +146,17 @@ export function breakdownBy(
   keyOf: (i: SpendRecord) => string,
   labelOf: (key: string) => string,
 ): Breakdown[] {
-  const sums = new Map<string, number[]>();
+  const groups = new Map<string, { amounts: number[]; transactions: Set<string> }>();
   for (const i of liveSpend(items)) {
     if (i.amount == null) continue;
     const k = keyOf(i);
-    const list = sums.get(k) ?? [];
-    list.push(i.amount);
-    sums.set(k, list);
+    const group = groups.get(k) ?? { amounts: [], transactions: new Set<string>() };
+    group.amounts.push(i.amount);
+    group.transactions.add(i.manual_expense_id ?? i.transaction_id);
+    groups.set(k, group);
   }
-  return [...sums.entries()]
-    .map(([key, v]) => ({ key, label: labelOf(key), amount: sumMoney(v) }))
+  return [...groups.entries()]
+    .map(([key, v]) => ({ key, label: labelOf(key), amount: sumMoney(v.amounts), count: v.transactions.size }))
     .sort((a, b) => b.amount - a.amount);
 }
 

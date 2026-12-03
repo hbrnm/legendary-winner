@@ -46,7 +46,7 @@ describe("DualBudgetBar", () => {
 describe("BarList", () => {
   it("folosește totalul pentru lățimea barei și afișează ponderile pozitive sub 1%", () => {
     const { container, getByText } = render(<BarList bars={bars([37, 0.5])} total={100} />);
-    const fills = container.querySelectorAll<HTMLElement>("li > div:last-child > div");
+    const fills = container.querySelectorAll<HTMLElement>("[data-part=bar-fill]");
     expect(fills[0].style.width).toBe("37%");
     expect(fills[1].style.width).toBe("0.5%");
     expect(getByText("· <1%")).toBeTruthy();
@@ -68,8 +68,37 @@ describe("BarList", () => {
   it("keeps negative unallocated adjustments visible without a negative CSS width", () => {
     const { container, getByText } = render(<BarList bars={[{ key: "food", label: "Alimentație", value: 20 }, { key: "other", label: "Alte cheltuieli", value: -8 }]} total={12} />);
     expect(getByText("Alte cheltuieli")).toBeTruthy();
-    const bars = container.querySelectorAll<HTMLElement>("li > div:last-child > div");
+    const bars = container.querySelectorAll<HTMLElement>("[data-part=bar-fill]");
     expect(bars[1].style.width).toBe("0%");
     expect(container.textContent).toContain("-8");
+  });
+
+  it("arată avatar cu inițială și numărul de tranzacții", () => {
+    const { container, getByText } = render(
+      <BarList bars={[{ key: "lidl", label: "Lidl", value: 37, count: 18 }]} total={100} />,
+    );
+    expect(container.querySelector("[data-part=avatar]")?.textContent).toBe("L");
+    expect(getByText("18 tranzacții")).toBeTruthy();
+    expect(getByText("· 37%")).toBeTruthy();
+  });
+
+  it("folosește pictograma dată în locul inițialei", () => {
+    const { container } = render(
+      <BarList bars={[{ key: "alimentatie", label: "Alimentație", value: 20, avatar: { initial: "A", glyph: "✦", tone: 0 } }]} total={20} />,
+    );
+    expect(container.querySelector("[data-part=avatar]")?.textContent).toBe("✦");
+  });
+
+  it("culoarea barei și a avatarului vin din tokeni și diferă pe nume", () => {
+    const keys = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const { container } = render(
+      <BarList bars={keys.map((key, i) => ({ key, label: key, value: 10 - i }))} total={40} />,
+    );
+    const fills = [...container.querySelectorAll<HTMLElement>("[data-part=bar-fill]")];
+    const avatars = [...container.querySelectorAll<HTMLElement>("[data-part=avatar]")];
+    expect(new Set(fills.map((f) => f.className)).size).toBeGreaterThan(1);
+    expect(new Set(avatars.map((a) => a.className)).size).toBeGreaterThan(1);
+    expect(fills[0].className).toMatch(/bg-(brand|accent|info|warn|sprout|secondary|tertiary)/);
+    expect(avatars[0].className).toContain("rounded-full");
   });
 });

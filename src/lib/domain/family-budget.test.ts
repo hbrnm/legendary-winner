@@ -29,10 +29,10 @@ describe("bugetul familiei", () => {
   it("grupează cumpărăturile și manualele în categoriile generale", () => {
     const records = [groceries, txItem({ category_id: "curatenie", amount: 50 }), manualExpenseRecord(expense), manualExpenseRecord({ ...expense, id: "taxi", category_id: "transport", amount: 20 })];
     expect(byExpenseCategory(records, categories)).toEqual([
-      { key: "educatie", label: "Școala și educația copiilor", amount: 800 },
-      { key: "alimentatie", label: "Alimentație", amount: 100 },
-      { key: "ingrijire", label: "Îngrijire personală și curățenie", amount: 50 },
-      { key: "transport", label: "Transport și mașină", amount: 20 },
+      { key: "educatie", label: "Școala și educația copiilor", amount: 800, count: 1 },
+      { key: "alimentatie", label: "Alimentație", amount: 100, count: 1 },
+      { key: "ingrijire", label: "Îngrijire personală și curățenie", amount: 50, count: 1 },
+      { key: "transport", label: "Transport și mașină", amount: 20, count: 1 },
     ]);
     expect(averageTrip(records)).toBe(150);
     expect(byRetailer(records, new Map()).reduce((n, r) => n + r.amount, 0)).toBe(150);

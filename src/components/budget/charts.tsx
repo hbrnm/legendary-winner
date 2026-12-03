@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { formatRon } from "@/lib/domain/money";
+import { count } from "@/lib/domain/text";
 
 // Grafice simple, o singură serie (o culoare: brand). Valorile sunt scrise
 // și sub formă de listă, deci nimic nu depinde doar de culoare.
@@ -15,6 +16,38 @@ export interface Bar {
   current?: boolean;
   noData?: boolean;
   detail?: string;
+  /** Tranzacții distincte în această grupă (bonuri / plăți manuale). */
+  count?: number;
+  /** Avatar circular: pictogramă pentru categorii, inițială pentru comercianți. */
+  avatar?: { initial: string; glyph?: ReactNode; tone?: number };
+}
+
+/** Culori din tokeni CSS, nicio valoare scrisă direct. Indexul e determinist pe nume. */
+const AVATAR_TONES = [
+  "bg-brand-soft text-brand",
+  "bg-accent-soft text-accent",
+  "bg-info-soft text-info",
+  "bg-warn-soft text-warn",
+  "bg-sprout text-sprout-ink",
+  "bg-secondary-container text-on-secondary-container",
+  "bg-tertiary-container text-on-tertiary-container",
+  "bg-surface-2 text-ink-2",
+] as const;
+
+const BAR_TONES = [
+  "bg-brand",
+  "bg-accent",
+  "bg-info",
+  "bg-warn",
+  "bg-sprout",
+  "bg-secondary",
+  "bg-tertiary",
+] as const;
+
+function toneOf(text: string): number {
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+  return hash;
 }
 
 /** Înălțimile (0–1) coloanelor-schiță din graficul gol: nu sunt date, doar forma graficului. */
@@ -116,7 +149,7 @@ function roundedTop(x: number, y: number, w: number, h: number, r: number): stri
   return `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h} Z`;
 }
 
-/** Bare orizontale cu eticheta și suma scrise (ex. pe categorii). Cu `onSelect`, fiecare bară deschide detaliile categoriei. */
+/** Bare orizontale cu avatar, etichetă, tranzacții, sumă și procent. Culorile vin din tokeni. */
 export function BarList({ bars, total, onSelect, hrefFor }: { bars: Bar[]; total: number; onSelect?: (key: string) => void; hrefFor?: (key: string) => string }) {
   const rowClass = "block min-h-11 w-full min-w-0 rounded-xl px-2 py-1 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand";
   return (
@@ -124,19 +157,34 @@ export function BarList({ bars, total, onSelect, hrefFor }: { bars: Bar[]; total
       {bars.map((b) => {
         const share = total > 0 ? (b.value / total) * 100 : null;
         const shareLabel = share == null ? "—" : share > 0 && share < 1 ? "<1%" : `${Math.round(share)}%`;
+        const tone = toneOf(b.key);
+        const avatar = b.avatar ?? { initial: b.label.trim().charAt(0).toUpperCase() || "?", tone };
+        const avatarTone = avatar.tone ?? tone;
         const content = (
-          <>
-            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-sm">
-              <span className="min-w-0 break-words text-ink">{b.label}</span>
-              <span className="shrink-0 text-xs text-ink-2">
-                {formatRon(b.value)} <span>· {shareLabel}</span>
-              </span>
+          <div className="flex items-start gap-3">
+            <span
+              data-part="avatar"
+              aria-hidden
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${AVATAR_TONES[avatarTone % AVATAR_TONES.length]}`}
+            >
+              {avatar.glyph ?? avatar.initial}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex flex-wrap items-start justify-between gap-x-2 gap-y-0.5 text-sm">
+                <span className="min-w-0 break-words text-ink">
+                  <span className="block">{b.label}</span>
+                  {b.count != null && <span data-part="count" className="mt-0.5 block text-xs font-normal text-ink-2">{count(b.count, "tranzacție", "tranzacții")}</span>}
+                </span>
+                <span className="shrink-0 text-xs text-ink-2">
+                  {formatRon(b.value)} <span>· {shareLabel}</span>
+                </span>
+              </div>
+              {b.detail && <p className="mb-1 text-xs tabular text-ink-2">{b.detail}</p>}
+              <div className="h-2 rounded-full bg-surface-2" aria-hidden>
+                <div data-part="bar-fill" className={`h-full rounded-r rounded-l-sm ${BAR_TONES[tone % BAR_TONES.length]}`} style={{ width: `${Math.max(0, Math.min(100, share ?? 0))}%` }} />
+              </div>
             </div>
-            {b.detail && <p className="mb-1 text-xs tabular text-ink-2">{b.detail}</p>}
-            <div className="h-2 rounded-full bg-surface-2" aria-hidden>
-              <div className="h-full rounded-r rounded-l-sm bg-brand" style={{ width: `${Math.max(0, Math.min(100, share ?? 0))}%` }} />
-            </div>
-          </>
+          </div>
         );
         return (
           <li key={b.key} title={`${b.label}: ${formatRon(b.value)}`}>
