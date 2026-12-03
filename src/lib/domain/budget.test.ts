@@ -54,7 +54,8 @@ describe("rapoarte", () => {
   });
 
   it("împarte pe categorii și calculează media unei ieșiri", () => {
-    expect(byCategory(items, cats)[0]).toEqual({ key: "legume", label: "Legume", amount: 1129.5 });
+    // t1, t2 și t3 = 3 bonuri distincte; liniile goale/șterse nu adaugă tranzacții.
+    expect(byCategory(items, cats)[0]).toEqual({ key: "legume", label: "Legume", amount: 1129.5, count: 3 });
     expect(averageTrip(items)).toBe(Math.round(((150 + 30.5 + 999) / 3) * 100) / 100);
   });
 

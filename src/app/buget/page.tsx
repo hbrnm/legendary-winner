@@ -1,9 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Camera, ChevronRight, Copy, Download, Pencil, Plus, PurseIcon, ReceiptIcon, Tags } from "@/components/ui/icons";
+import {
+  AgainIcon, CalendarPlus, Camera, ChevronRight, Copy, Crown, Download, Heart, HouseIcon,
+  JarIcon, MapPin, MealNoonIcon, MoreHorizontal, Pencil, Plus, PurseIcon, ReceiptIcon,
+  RecipeBookIcon, Shapes, Tags,
+} from "@/components/ui/icons";
 import { IncomeSheet } from "@/components/budget/income-sheet";
 import { BudgetEditorSheet, scopeLabel } from "@/components/budget/budget-editor-sheet";
 import { ALL_SPEND, BudgetMonthPicker, budgetSplit, budgetViewHref, selectedBudgetMonth, selectMonthlyBudget } from "@/components/budget/budget-view";
@@ -38,6 +42,24 @@ import { count } from "@/lib/domain/text";
 import type { Budget, BudgetScope } from "@/lib/domain/types";
 
 const MONTHS_SHORT = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sep", "oct", "nov", "dec"];
+
+/** Categoriile de cheltuieli primesc pictogramă; produsele și comercianții, inițială colorată. */
+const EXPENSE_ICONS: Record<string, ReactNode> = {
+  alimentatie: <MealNoonIcon size={18} />,
+  educatie: <RecipeBookIcon size={18} />,
+  haine: <Shapes size={18} />,
+  transport: <PurseIcon size={18} />,
+  locuinta: <HouseIcon size={18} />,
+  sanatate: <Heart size={18} />,
+  ingrijire: <JarIcon size={18} />,
+  activitati: <CalendarPlus size={18} />,
+  vacante: <MapPin size={18} />,
+  abonamente: <AgainIcon size={18} />,
+  cadouri: <Crown size={18} />,
+  altele: <MoreHorizontal size={18} />,
+  diverse: <Tags size={18} />,
+  nealocat: <MoreHorizontal size={18} />,
+};
 
 function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivElement | null; captureRef: Ref<HTMLDivElement> }) {
   const today = toISODate(now());
@@ -179,6 +201,10 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         const budgetText = related ? formatRon(Math.abs(related.remaining)) + (related.over ? " peste bugetul categoriei" : " rămași din bugetul categoriei") : undefined;
         return {
           key: group.key, label: group.label, value: group.amount,
+          count: group.count,
+          avatar: split === "familie"
+            ? { initial: group.label.trim().charAt(0).toUpperCase() || "?", glyph: EXPENSE_ICONS[group.key] }
+            : { initial: group.label.trim().charAt(0).toUpperCase() || "?" },
           detail: [budgetText, deltaText].filter(Boolean).join(" · ") || undefined,
         };
       }),
@@ -429,7 +455,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       </Link>
       {view.pendingCount > 0 && <p className="mt-2 text-xs text-ink-2">Totalul include sumele înregistrate pentru produse bifate din liste deschise.</p>}
 
-      <SectionTitle>Categorii de cheltuieli</SectionTitle>
+      <SectionTitle>Detalii cheltuieli</SectionTitle>
       <div className="mb-3">
         <Segmented
           label="Împarte după"
@@ -444,6 +470,9 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         {split !== "familie" && <p className="mt-1.5 text-xs text-ink-2">Aceste grupe includ doar cumpărături.</p>}
       </div>
       <Card className="p-4">
+        <p className="mb-3 text-sm font-medium text-ink">
+          {split === "magazine" ? `Cheltuieli la comercianți în ${formatMonth(month)}` : `Cheltuieli totale în ${formatMonth(month)}`}
+        </p>
         {view.split.length === 0 ? <p className="text-sm text-ink-2">Nicio cheltuială în această grupare pentru {formatMonth(month)}.</p>
           : <BarList bars={view.split} total={view.splitTotal} onSelect={openCategory}
             hrefFor={key => budgetViewHref("/buget/tranzactii/", month, scope, { key, split })} />}

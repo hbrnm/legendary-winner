@@ -45,6 +45,12 @@ test("sumele din cardul de buget încap pe telefon și pe desktop", async ({ pag
   await expense.getByRole("button", { name: "Salvează", exact: true }).click();
   await expect(expense).not.toBeVisible();
 
+  await expect(page.getByRole("heading", { name: "Detalii cheltuieli" })).toBeVisible();
+  await expect(page.getByText("Cheltuieli totale în martie 2026")).toBeVisible();
+  await expect(page.getByRole("listitem", { name: /Alte cheltuieli/ }).getByText("1 tranzacție")).toBeVisible();
+  await page.getByRole("radio", { name: "Magazine", exact: true }).click();
+  await expect(page.getByText("Cheltuieli la comercianți în martie 2026")).toBeVisible();
+
   const balance = page.getByText("Rămas", { exact: true }).locator("+ dd");
   const spent = page.getByText("Cheltuit în lună", { exact: true }).locator("+ dd");
   await expect(balance).toContainText(/2\.856,76\s+RON/);
