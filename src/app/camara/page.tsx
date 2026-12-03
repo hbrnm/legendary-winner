@@ -8,7 +8,10 @@ import { useAction, useData } from "@/components/app/hooks";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
+import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { evaluateProductAllergens } from "@/lib/domain/allergens";
+import { createAiProposal, type AiProposal } from "@/lib/domain/ai-governance";
+import { callAiAssistant, isCloudConfigured } from "@/lib/supabase/client";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
@@ -75,6 +78,10 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [showEmpty, setShowEmpty] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [aiIdeasOpen, setAiIdeasOpen] = useState(false);
+  const [aiIdeasBusy, setAiIdeasBusy] = useState(false);
+  const [aiIdeasError, setAiIdeasError] = useState<string | null>(null);
+  const [aiIdeas, setAiIdeas] = useState<AiProposal<Array<{ title: string; description: string; uses: string[] }>> | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState<{ open: boolean; ids: string[]; title: string; message: string }>({
@@ -377,6 +384,53 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               Expiră curând ({data.soon.length})
             </Chip>
           )}
+          {isCloudConfigured && data.soon.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={async () => {
+                setAiIdeasOpen(true);
+                if (aiIdeas || aiIdeasBusy) return;
+                setAiIdeasBusy(true);
+                setAiIdeasError(null);
+                try {
+                  const allergens = [...new Set((data.familyProfiles ?? []).flatMap((p) => p.allergens))];
+                  const res = await callAiAssistant({
+                    kind: "expiring_ideas",
+                    expiringItems: data.soon.map((s) => s.name),
+                    pantryItems: data.items.filter((i) => i.quantity > 0).map((i) => i.name),
+                    allergens,
+                  });
+                  if (!res.ok) throw new Error("Nu am putut genera idei AI acum.");
+                  const raw = (await res.json()) as {
+                    summary: string;
+                    confidence: "ridicata" | "medie" | "scazuta";
+                    ideas: Array<{ title: string; description: string; uses: string[] }>;
+                  };
+                  setAiIdeas(
+                    createAiProposal({
+                      title: "Idei rapide din ce expiră curând (AI)",
+                      summary: raw.summary || "Sugestii rapide pentru a valorifica produsele urgente.",
+                      sources: [
+                        `${data.soon.length} produse care expiră curând`,
+                        allergens.length > 0 ? `Alergeni excluși: ${allergens.join(", ")}` : "Fără alergeni configurați",
+                      ],
+                      confidence: raw.confidence,
+                      uncertainty_note: "Verifică manual ingredientele reale înainte de preparare.",
+                      possible_errors: ["Cantitățile exacte din cămară pot necesita ajustare."],
+                      data: raw.ideas ?? [],
+                    }),
+                  );
+                } catch (e) {
+                  setAiIdeasError(e instanceof Error ? e.message : "Nu am putut genera idei AI.");
+                } finally {
+                  setAiIdeasBusy(false);
+                }
+              }}
+            >
+              Idei cu AI
+            </Button>
+          )}
           {data.locations.filter((loc) => data.items.some((i) => (showEmpty || i.quantity > 0) && i.location_id === loc.id)).map((loc) => (
             <Chip key={loc.id} active={locationFilter === loc.id} onClick={() => setLocationFilter(locationFilter === loc.id ? null : loc.id)}>
               {loc.name}
@@ -565,6 +619,28 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             ))}
           </ul>
         )}
+      </Sheet>
+      <Sheet open={aiIdeasOpen} onClose={() => setAiIdeasOpen(false)} title="Idei pentru ce expiră curând">
+        {aiIdeasBusy ? (
+          <Spinner />
+        ) : aiIdeasError ? (
+          <p role="alert" className="text-sm text-accent">{aiIdeasError}</p>
+        ) : aiIdeas ? (
+          <AIProposalCard
+            proposal={aiIdeas}
+            confirmLabel="Am înțeles"
+            onConfirm={() => setAiIdeasOpen(false)}
+          >
+            <ul className="space-y-2 text-xs">
+              {aiIdeas.data.map((idea) => (
+                <li key={idea.title} className="rounded-xl bg-surface-2 p-2.5">
+                  <p className="font-semibold text-ink">{idea.title}</p>
+                  <p className="mt-0.5 text-ink-2">{idea.description}</p>
+                </li>
+              ))}
+            </ul>
+          </AIProposalCard>
+        ) : null}
       </Sheet>
     </>
   );

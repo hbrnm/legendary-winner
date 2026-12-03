@@ -90,3 +90,12 @@ export async function callGenerateMenu(body: {
     signal: AbortSignal.timeout(45_000),
   });
 }
+
+export async function callAiAssistant(body: unknown): Promise<Response> {
+  return fetch(`${url}/functions/v1/ai-assistant`, {
+    method: "POST",
+    headers: await authHeaders(),
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(45_000),
+  });
+}

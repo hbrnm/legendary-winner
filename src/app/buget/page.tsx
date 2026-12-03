@@ -16,6 +16,11 @@ import { dispatchCapture } from "@/components/capture/events";
 import { AppShell } from "@/components/app/shell";
 import { useData } from "@/components/app/hooks";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
+import { AIProposalCard } from "@/components/ui/ai-proposal-card";
+import { Sheet } from "@/components/ui/sheet";
+import { createAiProposal, type AiProposal } from "@/lib/domain/ai-governance";
+import { householdSavingsSummary } from "@/lib/domain/savings";
+import { callAiAssistant, isCloudConfigured } from "@/lib/supabase/client";
 import { BudgetBar, Card, DualBudgetBar, EmptyState, PageHeader, SectionTitle, Spinner } from "@/components/ui/misc";
 import { LabeledSelect, Segmented } from "@/components/ui/fields";
 import { BarList, ColumnChart } from "@/components/budget/charts";
@@ -48,6 +53,10 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
   const [incomeOpen, setIncomeOpen] = useState(false);
   const [incomeInitialAdd, setIncomeInitialAdd] = useState(false);
   const [recurringOpen, setRecurringOpen] = useState(false);
+  const [aiBudgetOpen, setAiBudgetOpen] = useState(false);
+  const [aiBudgetBusy, setAiBudgetBusy] = useState(false);
+  const [aiBudgetError, setAiBudgetError] = useState<string | null>(null);
+  const [aiBudgetProposal, setAiBudgetProposal] = useState<AiProposal<string[]> | null>(null);
   const fromFabRef = useRef(false);
 
   useEffect(() => {
@@ -474,6 +483,59 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
 
       {/* Fără flex-1 în coloană: butoanele își păstrează înălțimea de 44 px. */}
       <div className="mt-6 grid grid-cols-2 gap-2">
+        {isCloudConfigured && view.total > 0 && (
+          <Button
+            variant="secondary"
+            block
+            className="col-span-2"
+            onClick={async () => {
+              setAiBudgetOpen(true);
+              if (aiBudgetBusy) return;
+              setAiBudgetBusy(true);
+              setAiBudgetError(null);
+              try {
+                const savings = householdSavingsSummary(data.savingsGoals ?? [], data.savingsContributions ?? [], view.period);
+                const res = await callAiAssistant({
+                  kind: "budget_summary",
+                  month: formatMonth(month),
+                  totalSpent: view.total,
+                  budgetAmount: mainStatus?.budget.amount ?? null,
+                  prevTotalSpent: null,
+                  topCategories: view.split.slice(0, 3).map((s) => ({ label: s.label, amount: s.value })),
+                  actualPromoSavings: view.actualPromoSavings,
+                  totalSaved: savings.total_saved,
+                });
+                if (!res.ok) throw new Error("Nu am putut genera analiza AI acum.");
+                const raw = (await res.json()) as {
+                  summary: string;
+                  confidence: "ridicata" | "medie" | "scazuta";
+                  insights: string[];
+                };
+                setAiBudgetProposal(
+                  createAiProposal({
+                    title: `Analiză buget · ${formatMonth(month)}`,
+                    summary: raw.summary || "Rezumat financiar lunar generat pe baza datelor tale.",
+                    sources: [
+                      `Total cheltuit: ${formatRon(view.total)}`,
+                      `Top categorii: ${view.split.slice(0, 3).map((s) => s.label).join(", ") || "—"}`,
+                      `Economii reale din promoții: ${formatRon(view.actualPromoSavings)}`,
+                    ],
+                    confidence: raw.confidence,
+                    uncertainty_note: "Observații orientative bazate doar pe cheltuielile înregistrate în aplicație.",
+                    possible_errors: ["Cheltuielile neintroduse sau fără bon nu sunt incluse în analiză."],
+                    data: raw.insights ?? [],
+                  }),
+                );
+              } catch (e) {
+                setAiBudgetError(e instanceof Error ? e.message : "Nu am putut genera analiza AI.");
+              } finally {
+                setAiBudgetBusy(false);
+              }
+            }}
+          >
+            Analiză lunară (AI)
+          </Button>
+        )}
         <Link href="/buget/preturi/" className="col-span-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition duration-150 ease-out hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           <Tags size={18} /> Prețuri și comparații
         </Link>
@@ -518,6 +580,26 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         candidates={view.recurringCandidates}
         today={today}
       />
+
+      <Sheet open={aiBudgetOpen} onClose={() => setAiBudgetOpen(false)} title="Analiză lunară AI">
+        {aiBudgetBusy ? (
+          <Spinner />
+        ) : aiBudgetError ? (
+          <p role="alert" className="text-sm text-accent">{aiBudgetError}</p>
+        ) : aiBudgetProposal ? (
+          <AIProposalCard
+            proposal={aiBudgetProposal}
+            confirmLabel="Am înțeles"
+            onConfirm={() => setAiBudgetOpen(false)}
+          >
+            <ul className="list-disc space-y-1.5 pl-4 text-xs text-ink">
+              {aiBudgetProposal.data.map((insight) => (
+                <li key={insight}>{insight}</li>
+              ))}
+            </ul>
+          </AIProposalCard>
+        ) : null}
+      </Sheet>
     </>
   );
 }
