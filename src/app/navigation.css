@@ -1,0 +1,10 @@
+/* Evidențierea activă acoperă întreaga zonă a pictogramei pe mobil. */
+@media (max-width: 599px) {
+  .app-mobile-item[aria-current="page"] .app-mobile-indicator {
+    width: 48px;
+    height: 40px;
+    border-radius: 16px;
+    color: var(--brand-ink);
+    background: var(--brand);
+  }
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./navigation.css";
 import { fontVariables } from "./fonts";
 import { ActiveShoppingListProvider } from "@/components/shopping/active-list-provider";
 import { AppProvider } from "@/components/app/app-provider";
