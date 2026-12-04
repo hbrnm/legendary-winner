@@ -206,25 +206,40 @@ export function goalProgress(consumed: number, target: number): { pct: number; r
   };
 }
 
+/**
+ * Alege întâi alimentele și rețetele folosite frecvent, apoi pe cele folosite
+ * recent. Dă prioritate intrărilor cu aceeași alegere pe mai multe zile, astfel
+ * încât „Adăugate recent” să devină util ca scurtătură personală, nu doar istoric.
+ */
 export function recentFoodChoices(entries: readonly CalorieEntry[], limit = 8): CalorieEntry[] {
   const sorted = [...entries].sort((a, b) => (b.logged_at ?? b.date).localeCompare(a.logged_at ?? a.date));
+  const keyOf = (entry: CalorieEntry): string | null => {
+    if (entry.food) return `food:${entry.food.product_id ?? entry.food.open_food_facts_code ?? normalize(entry.food.name)}`;
+    if (entry.recipe) return `recipe:${normalize(entry.recipe.name)}`;
+    if (entry.label?.trim()) return `manual:${normalize(entry.label)}`;
+    return null;
+  };
+  const frequency = new Map<string, number>();
+  for (const entry of sorted) {
+    const key = keyOf(entry);
+    if (key) frequency.set(key, (frequency.get(key) ?? 0) + 1);
+  }
+
   const seen = new Set<string>();
   const picked: CalorieEntry[] = [];
   for (const entry of sorted) {
-    let key: string | null = null;
-    if (entry.food) {
-      key = `food:${entry.food.product_id ?? entry.food.open_food_facts_code ?? normalize(entry.food.name)}`;
-    } else if (entry.recipe) {
-      key = `recipe:${normalize(entry.recipe.name)}`;
-    } else if (entry.label?.trim()) {
-      key = `manual:${normalize(entry.label)}`;
-    }
+    const key = keyOf(entry);
     if (!key || seen.has(key)) continue;
     seen.add(key);
     picked.push(entry);
-    if (picked.length >= limit) break;
   }
-  return picked;
+  return picked
+    .sort((a, b) => {
+      const aFrequency = frequency.get(keyOf(a)!) ?? 0;
+      const bFrequency = frequency.get(keyOf(b)!) ?? 0;
+      return bFrequency - aFrequency || (b.logged_at ?? b.date).localeCompare(a.logged_at ?? a.date);
+    })
+    .slice(0, limit);
 }
 
 export function formatFoodQuantity(food: Pick<FoodCalorieSnapshot, "quantity" | "unit">): string {
