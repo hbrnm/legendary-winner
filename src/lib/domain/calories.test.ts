@@ -112,6 +112,28 @@ describe("calorii și rezumatul zilnic", () => {
     expect(recents.map((item) => item.id)).toEqual(["3", "4"]);
   });
 
+  it("prioritizează alimentele folosite frecvent, apoi ordonează după cea mai recentă utilizare", () => {
+    const frequent = (id: string, date: string) => entry({
+      id,
+      date,
+      logged_at: `${date}T08:00:00Z`,
+      recipe: null,
+      food: { ...baseFood, name: "Iaurt", product_id: "yogurt-1" },
+    });
+    const recent = entry({
+      id: "latest",
+      date: "2026-03-08",
+      logged_at: "2026-03-08T12:00:00Z",
+      recipe: null,
+      food: { ...baseFood, name: "Măr", product_id: "apple-1" },
+    });
+    expect(recentFoodChoices([
+      frequent("y1", "2026-03-06"),
+      frequent("y2", "2026-03-07"),
+      recent,
+    ]).map((item) => item.id)).toEqual(["y2", "latest"]);
+  });
+
   it("estimează aportul caloric și macronutrienții în funcție de scop și respectă pragurile de siguranță", () => {
     const maintenance = calculateDailyCalorieGoal({
       goal_type: "mentinere",
