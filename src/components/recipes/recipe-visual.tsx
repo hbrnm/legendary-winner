@@ -60,7 +60,7 @@ const MEAL_BADGE_STYLES: Record<MealBadgeKey, { classes: string; Icon: typeof Me
   mic_dejun: { classes: "bg-meal-morning text-meal-morning-ink", Icon: MealMorningIcon },
   pranz: { classes: "bg-meal-noon text-meal-noon-ink", Icon: MealNoonIcon },
   cina: { classes: "bg-meal-evening text-meal-evening-ink", Icon: MealEveningIcon },
-  gustari: { classes: "bg-meal-snack text-meal-snack-ink", Icon: MealSnackIcon },
+  gustari: { classes: "bg-surface-2 text-ink-2", Icon: MealSnackIcon },
   alte: { classes: "bg-surface-2 text-brand", Icon: ChefHat },
 };
 
