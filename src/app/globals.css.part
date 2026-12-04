@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Household palette: Plum & Teal Bento, including dark mode. */
+:root,
+::backdrop {
+  --bg: #F7F6F9;
+  --surface: #FFFFFF;

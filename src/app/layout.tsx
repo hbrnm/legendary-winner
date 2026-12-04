@@ -17,7 +17,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Cămara", statusBarStyle: "default" },
   other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    shortcut: "/icons/icon-192.png",
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
