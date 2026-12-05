@@ -30,6 +30,8 @@ copy("pwa-icons/icon-dark-maskable-192x192.png", "icons/icon-dark-maskable-192.p
 copy("pwa-icons/icon-dark-maskable-512x512.png", "icons/icon-dark-maskable-512.png");
 copy("pwa-icons/apple-touch-icon-light.png", "icons/apple-touch-icon-light.png");
 copy("pwa-icons/apple-touch-icon-dark.png", "icons/apple-touch-icon-dark.png");
+// Fallback for clients that request the conventional name directly.
+copy("pwa-icons/apple-touch-icon-light.png", "icons/apple-touch-icon.png");
 copy("pwa-icons/favicon.ico", "icons/favicon.ico");
 
 // Fixed-color vector variants let app theme overrides work for the header image too.

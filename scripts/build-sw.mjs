@@ -22,7 +22,12 @@ const precache = files
   .sort();
 
 const hash = createHash("sha1");
-for (const f of files.filter((x) => x.startsWith("/_next/static/") || x.endsWith(".html") || /^\/retete\/[a-z0-9-]+\.webp$/.test(x)).sort()) hash.update(f).update(readFileSync(join(OUT, f)));
+// Iconițele și manifestul nu au hash în nume, deci intră și ele în versiune:
+// altfel un client cu cache vechi ar păstra la nesfârșit iconița veche.
+for (const f of files
+  .filter((x) => x.startsWith("/_next/static/") || x.startsWith("/icons/") || x === "/manifest.webmanifest" || x === "/favicon.ico" || x.endsWith(".html") || /^\/retete\/[a-z0-9-]+\.webp$/.test(x))
+  .sort())
+  hash.update(f).update(readFileSync(join(OUT, f)));
 const version = hash.digest("hex").slice(0, 12);
 
 const template = readFileSync(new URL("../src/sw/sw.template.js", import.meta.url), "utf8");
