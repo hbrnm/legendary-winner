@@ -48,6 +48,8 @@ export function Sheet({
   open,
   onClose,
   title,
+  description,
+  variant = "default",
   fullscreen = false,
   compact = false,
   headerAction,
@@ -57,6 +59,8 @@ export function Sheet({
   open: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
+  variant?: "default" | "quick-actions";
   fullscreen?: boolean;
   compact?: boolean;
   headerAction?: ReactNode;
@@ -88,22 +92,25 @@ export function Sheet({
       }}
       aria-label={title}
       style={keyboardStyle}
-      className={`w-full overflow-hidden border-0 bg-surface-container-low p-0 text-on-surface shadow-elevated backdrop:bg-backdrop-overlay ${fullscreen ? "inset-0 m-0 h-dvh max-h-none max-w-none min-[600px]:m-auto min-[600px]:h-[min(760px,92dvh)] min-[600px]:max-w-2xl min-[600px]:rounded-[28px]" : "m-0 mt-auto max-h-[92dvh] max-w-none rounded-t-[28px] min-[600px]:m-auto min-[600px]:max-w-lg min-[600px]:rounded-[28px]"}`}
+      className={`w-full overflow-hidden border-0 p-0 text-on-surface shadow-elevated backdrop:bg-backdrop-overlay ${variant === "quick-actions" ? "bg-surface-container rounded-t-[32px] min-[600px]:rounded-[32px]" : "bg-surface-container-low"} ${fullscreen ? "inset-0 m-0 h-dvh max-h-none max-w-none min-[600px]:m-auto min-[600px]:h-[min(760px,92dvh)] min-[600px]:max-w-2xl min-[600px]:rounded-[28px]" : `m-0 mt-auto max-h-[92dvh] max-w-none ${variant === "quick-actions" ? "rounded-t-[32px]" : "rounded-t-[28px]"} min-[600px]:m-auto min-[600px]:max-w-lg min-[600px]:rounded-[28px]`}`}
     >
       {open && (
         <div
           className={`flex max-h-[inherit] min-h-0 flex-1 flex-col overflow-hidden ${fullscreen ? "h-full" : ""}`}
           style={keyboardStyle?.maxHeight ? { maxHeight: keyboardStyle.maxHeight } : undefined}
         >
-          <div className={`flex shrink-0 items-center justify-between gap-2 ${compact ? "px-4 pb-0 pt-1 sm:px-6 sm:pb-2 sm:pt-5" : `px-6 pb-2 ${fullscreen ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-5"}`}`}>
-            <h2 className={`min-w-0 break-words font-bold leading-tight tracking-tight ${compact ? "text-xl sm:text-2xl" : "text-2xl"}`}>{title}</h2>
+          <div className={`flex shrink-0 items-center justify-between gap-3 ${compact ? "px-4 pb-0 pt-1 sm:px-6 sm:pb-2 sm:pt-5" : `px-6 pb-2 ${variant === "quick-actions" ? "pt-6" : fullscreen ? "pt-[max(1.25rem,env(safe-area-inset-top))]" : "pt-5"}`}`}>
+            <div className="min-w-0 flex-1">
+              <h2 className={`min-w-0 break-words font-bold leading-tight tracking-tight ${compact ? "text-xl sm:text-2xl" : "text-2xl"}`}>{title}</h2>
+              {description && <p className="mt-1.5 text-sm leading-5 text-ink-2">{description}</p>}
+            </div>
             <div className="flex items-center gap-2">
               {headerAction}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Închide"
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand ${variant === "quick-actions" ? "border border-brand/45" : ""}`}
               >
                 <X size={20} />
               </button>
