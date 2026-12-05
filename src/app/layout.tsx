@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import "./brand.css";
 import "./navigation.css";
 import { fontVariables } from "./fonts";
 import { ActiveShoppingListProvider } from "@/components/shopping/active-list-provider";
@@ -18,9 +19,15 @@ export const metadata: Metadata = {
   other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-    shortcut: "/icons/icon-192.png",
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/favicon.ico", type: "image/x-icon" },
+    ],
+    shortcut: "/icons/favicon.ico",
+    apple: [
+      { url: "/icons/apple-touch-icon-light.png", sizes: "180x180", type: "image/png", media: "(prefers-color-scheme: light)" },
+      { url: "/icons/apple-touch-icon-dark.png", sizes: "180x180", type: "image/png", media: "(prefers-color-scheme: dark)" },
+    ],
   },
 };
 

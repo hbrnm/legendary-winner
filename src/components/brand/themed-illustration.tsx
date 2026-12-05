@@ -20,18 +20,23 @@ export function ThemedIllustration({
   fallback?: ReactNode;
 }) {
   return (
-    <picture className={className}>
-      <source media="(prefers-color-scheme: dark)" srcSet={`/illustrations/${scene}-dark.svg`} />
+    <div className={`camara-illustration ${className}`}>
       <img
         src={`/illustrations/${scene}-light.svg`}
         alt={alt}
-        className="h-auto w-full"
+        className="camara-illustration-light"
         loading="lazy"
-        onError={(event) => {
-          event.currentTarget.style.display = "none";
-        }}
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
+      />
+      <img
+        src={`/illustrations/${scene}-dark.svg`}
+        alt=""
+        aria-hidden="true"
+        className="camara-illustration-dark"
+        loading="lazy"
+        onError={(event) => { event.currentTarget.style.display = "none"; }}
       />
       {fallback && <span className="block" aria-hidden="true">{fallback}</span>}
-    </picture>
+    </div>
   );
 }

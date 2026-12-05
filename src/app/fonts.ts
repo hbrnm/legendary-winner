@@ -1,14 +1,16 @@
-import localFont from "next/font/local";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 
-// DM Sans din fișiere locale (licență OFL, src/app/fonts/LICENSE-dm-sans.txt),
-// ca aplicația să nu depindă de rețea la build și să meargă offline. Fiecare font
-// are două fișiere: latin și latin-ext (ă, ș, ț). În globals.css stau unul după
-// altul în aceeași listă de fonturi, deci browserul ia din al doilea doar literele
-// care lipsesc din primul. Fără font de rezervă ajustat: l-ar prinde înaintea
-// fișierului latin-ext.
-// (Opțiunile se scriu de fiecare dată: next/font le cere literale.)
-const dmSans = localFont({ src: "./fonts/dm-sans-latin-wght-normal.woff2", variable: "--font-dm-sans", weight: "100 900", display: "swap", adjustFontFallback: false, preload: true });
-const dmSansExt = localFont({ src: "./fonts/dm-sans-latin-ext-wght-normal.woff2", variable: "--font-dm-sans-ext", weight: "100 900", display: "swap", adjustFontFallback: false, preload: false });
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-inter",
+  display: "swap",
+});
 
-/** Clasele care definesc variabilele fonturilor; se pun pe <html>. */
-export const fontVariables = [dmSans, dmSansExt].map((f) => f.variable).join(" ");
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-plus-jakarta-sans",
+  display: "swap",
+});
+
+/** Clasele pentru fonturi se atașează pe <html>; latin-ext acoperă diacriticele românești. */
+export const fontVariables = [inter, plusJakartaSans].map((font) => font.variable).join(" ");
