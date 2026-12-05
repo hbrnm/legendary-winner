@@ -1,8 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Monograma Cămara">
   <style>
-    .camara-icon { --c-stroke: #6750A4; --c-fill: #D0BCFF; --c-accent: #E9C46A; }
+    .camara-icon {
+      --c-stroke: #6750A4;
+      --c-fill: #D0BCFF;
+      --c-accent: #E9C46A;
+    }
     @media (prefers-color-scheme: dark) {
-      .camara-icon { --c-stroke: #D0BCFF; --c-fill: #6750A4; --c-accent: #E9C46A; }
+      .camara-icon {
+        --c-stroke: #D0BCFF;
+        --c-fill: #6750A4;
+        --c-accent: #E9C46A;
+      }
     }
   </style>
   <g class="camara-icon" fill="none" stroke-linecap="round" stroke-linejoin="round">
