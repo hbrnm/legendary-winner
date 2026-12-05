@@ -17,6 +17,8 @@ function copy(from, to) {
 }
 
 copy("camara-monogram.svg", "brand/camara-monogram.svg");
+// Use the original color-scheme-aware vector mark as the canonical favicon/app icon.
+copy("camara-monogram.svg", "icons/camara.svg");
 copy("horizontal-logos/logo-orizontal-light-1200w.png", "brand/logo-orizontal-light-1200w.png");
 copy("horizontal-logos/logo-orizontal-dark-1200w.png", "brand/logo-orizontal-dark-1200w.png");
 copy("pwa-icons/icon-light-192x192.png", "icons/icon-192.png");

@@ -19,11 +19,10 @@ export const metadata: Metadata = {
   other: { "apple-mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
   icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/favicon.ico", type: "image/x-icon" },
-    ],
-    shortcut: "/icons/favicon.ico",
+    // The SVG monogram from the brand package is the canonical browser icon.
+    // Its embedded prefers-color-scheme rules select the proper light/dark artwork.
+    icon: [{ url: "/icons/camara.svg", type: "image/svg+xml" }],
+    shortcut: [{ url: "/icons/camara.svg", type: "image/svg+xml" }],
     apple: [
       { url: "/icons/apple-touch-icon-light.png", sizes: "180x180", type: "image/png", media: "(prefers-color-scheme: light)" },
       { url: "/icons/apple-touch-icon-dark.png", sizes: "180x180", type: "image/png", media: "(prefers-color-scheme: dark)" },
