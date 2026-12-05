@@ -1,6 +1,6 @@
 "use client";
 
-import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { BasketIcon, Camera, Check, ChevronDown, Copy, PurseIcon, ReceiptIcon } from "@/components/ui/icons";
@@ -33,6 +33,32 @@ const SHORTCUTS: { id: ExpenseShortcut; name: string }[] = [
 ];
 const chip = "inline-flex shrink-0 items-center rounded-full text-sm focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2 transition-colors duration-150 ease-out";
 const compactChip = `${chip} min-h-11 px-3`;
+
+function QuickAction({ icon, title, description, onClick, primary = false }: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  onClick: () => void;
+  primary?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group flex min-h-[76px] w-full items-center gap-3 rounded-[24px] p-3 text-left transition duration-150 ease-out active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${primary
+        ? "bg-brand text-brand-ink shadow-card hover:brightness-[1.03]"
+        : "bg-surface-2 text-ink hover:bg-surface-container-high"}`}
+    >
+      <span className={`flex size-12 shrink-0 items-center justify-center rounded-[17px] ${primary ? "bg-black/10 text-brand-ink" : "bg-surface-container text-brand"}`}>
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold leading-5">{title}</span>
+        <span className={`mt-1 block text-xs leading-4 ${primary ? "text-brand-ink/75" : "text-ink-2"}`}>{description}</span>
+      </span>
+    </button>
+  );
+}
 
 /** One capture host per visible application shell; every entry point uses it. */
 export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | null } = {}) {
@@ -179,22 +205,34 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
     {pantryOpen&&<PantryItemSheet onClose={()=>setPantryOpen(false)}/>}
     {copyOpen&&<ListActionsSheet open={copyOpen} onClose={()=>setCopyOpen(false)}/>}
     {importOpen&&<ListImportSheet open={importOpen} onClose={()=>setImportOpen(false)}/>}
-    <Sheet open={menu} onClose={() => setMenu(false)} title={menuTitle}>
-      <div className="flex flex-col gap-3">
-        {context==='recipes'?<>
-          <Button block onClick={()=>{setMenu(false);router.push('/retete/editare/');}}>Adaugă rețetă nouă</Button>
-          <Button block variant="secondary" onClick={()=>{setMenu(false);router.push('/retete/import/');}}>Importă rețetă</Button>
-        </>:context==='shopping'?<>
+    <Sheet
+      open={menu}
+      onClose={() => setMenu(false)}
+      title={menuTitle}
+      description={context === "home" ? "Alege ce vrei să adaugi în Cămara." : "Alege acțiunea pe care vrei să o faci."}
+      variant="quick-actions"
+    >
+      <div className="flex flex-col gap-3 pb-2">
+        {context === "recipes" ? <>
+          <QuickAction icon={<ReceiptIcon size={22} />} title="Adaugă rețetă nouă" description="Creează o rețetă proprie" onClick={() => { setMenu(false); router.push("/retete/editare/"); }} primary />
+          <QuickAction icon={<Copy size={22} />} title="Importă rețetă" description="Adaugă o rețetă dintr-o sursă existentă" onClick={() => { setMenu(false); router.push("/retete/import/"); }} />
+        </> : context === "shopping" ? <>
           {pathname.startsWith("/cumparaturi/lista") && (
-            <Button block variant="secondary" icon={<BasketIcon size={20} />} onClick={() => dispatchCapture({mode:"shopping",listId:new URLSearchParams(window.location.search).get("id")??undefined})}>Adaugă pe listă</Button>
+            <QuickAction icon={<BasketIcon size={22} />} title="Adaugă pe listă" description="Caută și adaugă produse" onClick={() => dispatchCapture({mode:"shopping",listId:new URLSearchParams(window.location.search).get("id")??undefined})} primary />
           )}
-          <Button block onClick={createDatedList}>Listă nouă</Button>
-          <Button block variant="secondary" icon={<Copy size={18} />} onClick={()=>{setMenu(false);setCopyOpen(true);}}>Copiază o listă mai veche</Button>
-          <Button block variant="secondary" onClick={()=>{setMenu(false);setImportOpen(true);}}>Importă listă</Button>
-        </>:<>
-          {context!=='budget'&&<Button block variant="secondary" icon={<BasketIcon size={20} />} onClick={() => dispatchCapture({mode:"shopping",listId:pathname.startsWith("/cumparaturi/lista") ? new URLSearchParams(window.location.search).get("id")??undefined : undefined})}>Adaugă pe listă</Button>}
-          <Button block icon={<PurseIcon size={20} />} onClick={() => dispatchCapture({mode:"manual"})}>Adaugă cheltuială</Button>
-          {context==='budget'?<Button block variant="secondary" onClick={()=>{setMenu(false);window.dispatchEvent(new Event('camara:income'));}}>Adaugă venit</Button>:context==='home'&&<Button block variant="secondary" icon={<Camera size={20} />} onClick={() => {cameraInput.current?.click();setMenu(false);}}>Scanează bon</Button>}
+          <QuickAction icon={<BasketIcon size={22} />} title="Listă nouă" description="Începe o listă de cumpărături" onClick={createDatedList} primary={!pathname.startsWith("/cumparaturi/lista")} />
+          <QuickAction icon={<Copy size={22} />} title="Copiază o listă mai veche" description="Pornește de la cumpărături anterioare" onClick={() => { setMenu(false); setCopyOpen(true); }} />
+          <QuickAction icon={<ReceiptIcon size={22} />} title="Importă listă" description="Încarcă o listă existentă" onClick={() => { setMenu(false); setImportOpen(true); }} />
+        </> : <>
+          {context !== "budget" && (
+            <QuickAction icon={<BasketIcon size={22} />} title="Adaugă pe listă" description="Adaugă produse de cumpărat" onClick={() => dispatchCapture({mode:"shopping",listId:pathname.startsWith("/cumparaturi/lista") ? new URLSearchParams(window.location.search).get("id")??undefined : undefined})} />
+          )}
+          <QuickAction icon={<PurseIcon size={22} />} title="Adaugă cheltuială" description="Înregistrează o cumpărătură" onClick={() => dispatchCapture({mode:"manual"})} primary />
+          {context === "budget" ? (
+            <QuickAction icon={<ReceiptIcon size={22} />} title="Adaugă venit" description="Înregistrează un venit nou" onClick={() => { setMenu(false); window.dispatchEvent(new Event("camara:income")); }} />
+          ) : context === "home" ? (
+            <QuickAction icon={<Camera size={22} />} title="Scanează bon" description="Extrage automat produsele și totalul" onClick={() => { cameraInput.current?.click(); setMenu(false); }} />
+          ) : null}
         </>}
       </div>
     </Sheet>
