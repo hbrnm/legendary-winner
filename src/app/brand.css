@@ -29,6 +29,9 @@
   --on-surface-variant: #49454F;
   --outline: #79747E;
   --outline-variant: #CAC4D0;
+  --camara-mark-stroke: #6750A4;
+  --camara-mark-fill: #D0BCFF;
+  --camara-mark-accent: #E9C46A;
   color-scheme: light;
 }
 
@@ -62,6 +65,9 @@
     --on-surface-variant: #CAC4D0;
     --outline: #938F99;
     --outline-variant: #49454F;
+    --camara-mark-stroke: #D0BCFF;
+    --camara-mark-fill: #6750A4;
+    --camara-mark-accent: #E9C46A;
     color-scheme: dark;
   }
 }
@@ -95,6 +101,9 @@
   --on-surface-variant: #CAC4D0;
   --outline: #938F99;
   --outline-variant: #49454F;
+  --camara-mark-stroke: #D0BCFF;
+  --camara-mark-fill: #6750A4;
+  --camara-mark-accent: #E9C46A;
   color-scheme: dark;
 }
 
@@ -108,24 +117,30 @@ h1, h2, h3, h4, .kitchen-display, .kitchen-collection h1, .kitchen-meal-title, .
   font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The existing shell title slot doubles as a compact wordmark, with the
-   household date retained below it. The two assets swap without client JS. */
+/* The app header uses the same monogram as the sidebar and login screen. */
+.app-topbar a[href="/"] {
+  flex-direction: row;
+  align-items: center;
+  min-width: 44px;
+  width: 44px;
+  height: 48px;
+}
 .app-topbar a[href="/"]::before {
   content: "";
   display: block;
-  width: 156px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
-  background: url("/brand/logo-orizontal-light-1200w.png") left center / contain no-repeat;
+  background: url("/brand/camara-monogram-light.svg") center / contain no-repeat;
 }
-.app-topbar a[href="/"] > span:first-child { display: none; }
+.app-topbar a[href="/"] > span { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="luminos"]) .app-topbar a[href="/"]::before {
-    background-image: url("/brand/logo-orizontal-dark-1200w.png");
+    background-image: url("/brand/camara-monogram-dark.svg");
   }
 }
 :root[data-theme="intunecat"] .app-topbar a[href="/"]::before {
-  background-image: url("/brand/logo-orizontal-dark-1200w.png");
+  background-image: url("/brand/camara-monogram-dark.svg");
 }
 
 /* Theme-aware illustrations use stable markup; CSS selection avoids hydration differences. */

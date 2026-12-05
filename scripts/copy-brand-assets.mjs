@@ -1,6 +1,6 @@
 // Copies the checked-in Cămara identity package into the public paths consumed by the app.
 // This keeps the original package intact while making runtime URLs explicit and stable.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,7 +17,6 @@ function copy(from, to) {
 }
 
 copy("camara-monogram.svg", "brand/camara-monogram.svg");
-// Use the original color-scheme-aware vector mark as the canonical favicon/app icon.
 copy("camara-monogram.svg", "icons/camara.svg");
 copy("horizontal-logos/logo-orizontal-light-1200w.png", "brand/logo-orizontal-light-1200w.png");
 copy("horizontal-logos/logo-orizontal-dark-1200w.png", "brand/logo-orizontal-dark-1200w.png");
@@ -32,6 +31,17 @@ copy("pwa-icons/icon-dark-maskable-512x512.png", "icons/icon-dark-maskable-512.p
 copy("pwa-icons/apple-touch-icon-light.png", "icons/apple-touch-icon-light.png");
 copy("pwa-icons/apple-touch-icon-dark.png", "icons/apple-touch-icon-dark.png");
 copy("pwa-icons/favicon.ico", "icons/favicon.ico");
+
+// Fixed-color vector variants let app theme overrides work for the header image too.
+const monogram = (stroke, fill, accent) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="${stroke}" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="${fill}" fill-opacity="0.22" stroke="${stroke}" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="${stroke}" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="${accent}" stroke="${stroke}" stroke-width="5.5"/></g></svg>`;
+for (const [name, svg] of [
+  ["camara-monogram-light.svg", monogram("#6750A4", "#D0BCFF", "#E9C46A")],
+  ["camara-monogram-dark.svg", monogram("#D0BCFF", "#6750A4", "#E9C46A")],
+]) {
+  const destination = join(publicRoot, "brand", name);
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, svg);
+}
 
 // The current uploaded package does not include illustrations. Copy them when the
 // design assets are added later, without making the existing package a build blocker.
