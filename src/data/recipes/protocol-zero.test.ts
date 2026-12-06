@@ -39,7 +39,7 @@ describe("Protocol Zero pantry integration", () => {
   it("imports all 300 recipes into the shared recipe model", () => {
     expect(PROTOCOL_ZERO_RECIPE_SEEDS).toHaveLength(300);
     expect(new Set(PROTOCOL_ZERO_RECIPE_SEEDS.map((recipe) => recipe.id)).size).toBe(300);
-    expect(PROTOCOL_ZERO_RECIPE_SEEDS.every((recipe) => recipe.id.startsWith("protocol-zero-"))).toBe(true);
+    expect(PROTOCOL_ZERO_RECIPE_SEEDS.every((recipe) => /^protocol-zero-[a-z0-9-]+$/.test(recipe.id))).toBe(true);
   });
 
   it("links every structured ingredient to an existing catalog product", () => {
