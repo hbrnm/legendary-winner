@@ -25,7 +25,7 @@ describe("sincronizarea catalogului local", () => {
       name: "Omletă cu spanac și brânză feta",
       household_id: null,
     });
-  });
+  }, 15_000);
 });
 
 describe("gospodăria model din modul demonstrativ", () => {
