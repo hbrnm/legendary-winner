@@ -263,14 +263,16 @@ const pantryInput = z.object({
 export async function addPantryItem(ctx: AppCtx, input: z.input<typeof pantryInput>): Promise<string> {
   const v = parse(pantryInput, input);
   const id = newId();
-  await insertRow(ctx.db, "pantry_items", { id, household_id: ctx.householdId, ...v }, w(ctx));
-  await recordInventoryMovement(ctx, {
-    pantry_item_id: id,
-    product_id: v.product_id,
-    item_name: v.name,
-    kind: "adaugare",
-    delta_quantity: v.quantity,
-    unit: v.unit,
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    await insertRow(ctx.db, "pantry_items", { id, household_id: ctx.householdId, ...v }, w(ctx));
+    await recordInventoryMovement(ctx, {
+      pantry_item_id: id,
+      product_id: v.product_id,
+      item_name: v.name,
+      kind: "adaugare",
+      delta_quantity: v.quantity,
+      unit: v.unit,
+    });
   });
   return id;
 }
@@ -278,7 +280,22 @@ export async function addPantryItem(ctx: AppCtx, input: z.input<typeof pantryInp
 export async function updatePantryItem(ctx: AppCtx, id: string, patch: Partial<z.input<typeof pantryInput>>) {
   const v = parsePatch(pantryInput, patch);
   const clean = Object.fromEntries(Object.entries(v).filter(([, val]) => val !== undefined));
-  await updateRow(ctx.db, "pantry_items", id, clean as Partial<PantryItem>, w(ctx));
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    const item = await ctx.db.pantry_items.get(id);
+    if (!item || item.deleted_at || item.household_id !== ctx.householdId) throw new UserError("Produsul nu mai e în cămară.");
+    await updateRow(ctx.db, "pantry_items", id, clean as Partial<PantryItem>, w(ctx));
+    if (typeof clean.quantity === "number" && clean.quantity !== item.quantity) {
+      await recordInventoryMovement(ctx, {
+        pantry_item_id: item.id,
+        product_id: item.product_id,
+        item_name: item.name,
+        kind: "ajustare",
+        delta_quantity: clean.quantity - item.quantity,
+        unit: item.unit,
+        note: "Cantitate editată",
+      });
+    }
+  });
 }
 
 /** Scade (sau adaugă, cu delta pozitiv) din cantitate; nu coboară sub zero (tranzacție atomică F07). */
@@ -302,9 +319,10 @@ export async function adjustPantry(ctx: AppCtx, id: string, delta: number) {
 }
 
 export async function removePantryItem(ctx: AppCtx, id: string) {
-  const item = await ctx.db.pantry_items.get(id);
-  await softDelete(ctx.db, "pantry_items", id, w(ctx));
-  if (item && !item.deleted_at) {
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    const item = await ctx.db.pantry_items.get(id);
+    if (!item || item.deleted_at || item.household_id !== ctx.householdId) throw new UserError("Produsul nu mai e în cămară.");
+    await softDelete(ctx.db, "pantry_items", id, w(ctx));
     await recordInventoryMovement(ctx, {
       pantry_item_id: item.id,
       product_id: item.product_id,
@@ -313,22 +331,35 @@ export async function removePantryItem(ctx: AppCtx, id: string) {
       delta_quantity: -item.quantity,
       unit: item.unit,
     });
-  }
+  });
 }
 
 /** Șterge logic mai multe produse din cămară dintr-o singură tranzacție outbox. */
 export async function removePantryItems(ctx: AppCtx, ids: string[]) {
   if (ids.length === 0) return;
-  for (const id of ids) {
-    await softDelete(ctx.db, "pantry_items", id, w(ctx));
-  }
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    for (const id of [...new Set(ids)]) {
+      const item = await ctx.db.pantry_items.get(id);
+      if (!item || item.deleted_at || item.household_id !== ctx.householdId) continue;
+      await softDelete(ctx.db, "pantry_items", id, w(ctx));
+      await recordInventoryMovement(ctx, {
+        pantry_item_id: item.id,
+        product_id: item.product_id,
+        item_name: item.name,
+        kind: "stergere",
+        delta_quantity: -item.quantity,
+        unit: item.unit,
+      });
+    }
+  });
 }
 
 /** Anulează ștergerea unui produs din cămară (butonul „Anulează” de după ștergere). */
 export async function restorePantryItem(ctx: AppCtx, id: string) {
-  await updateRow(ctx.db, "pantry_items", id, { deleted_at: null }, w(ctx));
-  const item = await ctx.db.pantry_items.get(id);
-  if (item) {
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    const item = await ctx.db.pantry_items.get(id);
+    if (!item || !item.deleted_at || item.household_id !== ctx.householdId) return;
+    await updateRow(ctx.db, "pantry_items", id, { deleted_at: null }, w(ctx));
     await recordInventoryMovement(ctx, {
       pantry_item_id: item.id,
       product_id: item.product_id,
@@ -337,15 +368,27 @@ export async function restorePantryItem(ctx: AppCtx, id: string) {
       delta_quantity: item.quantity,
       unit: item.unit,
     });
-  }
+  });
 }
 
 /** Anulează ștergerea mai multor produse din cămară (butonul „Anulează”). */
 export async function restorePantryItems(ctx: AppCtx, ids: string[]) {
   if (ids.length === 0) return;
-  for (const id of ids) {
-    await updateRow(ctx.db, "pantry_items", id, { deleted_at: null }, w(ctx));
-  }
+  await ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    for (const id of [...new Set(ids)]) {
+      const item = await ctx.db.pantry_items.get(id);
+      if (!item || !item.deleted_at || item.household_id !== ctx.householdId) continue;
+      await updateRow(ctx.db, "pantry_items", id, { deleted_at: null }, w(ctx));
+      await recordInventoryMovement(ctx, {
+        pantry_item_id: item.id,
+        product_id: item.product_id,
+        item_name: item.name,
+        kind: "restaurare",
+        delta_quantity: item.quantity,
+        unit: item.unit,
+      });
+    }
+  });
 }
 
 // --- Setări ----------------------------------------------------------------------
@@ -362,7 +405,20 @@ export type { UnitCode };
  * rezultat. Întoarce câte a scos.
  */
 export async function sweepConsumed(ctx: AppCtx, today: ISODate): Promise<number> {
-  const gone = consumedBy(await owned(ctx.db, "pantry_items", ctx.householdId), today);
-  for (const i of gone) await softDelete(ctx.db, "pantry_items", i.id, w(ctx));
-  return gone.length;
+  return ctx.db.transaction("rw", [ctx.db.pantry_items, ctx.db.inventory_movements, ctx.db.outbox], async () => {
+    const gone = consumedBy(await owned(ctx.db, "pantry_items", ctx.householdId), today);
+    for (const item of gone) {
+      await softDelete(ctx.db, "pantry_items", item.id, w(ctx));
+      await recordInventoryMovement(ctx, {
+        pantry_item_id: item.id,
+        product_id: item.product_id,
+        item_name: item.name,
+        kind: "ajustare",
+        delta_quantity: -item.quantity,
+        unit: item.unit,
+        note: "Consum automat",
+      });
+    }
+    return gone.length;
+  });
 }
