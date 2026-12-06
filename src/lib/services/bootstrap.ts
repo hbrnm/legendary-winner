@@ -5,13 +5,12 @@ import { newId } from "@/lib/db/ids";
 import { seedDemoExample } from "./demo-seed";
 
 /**
- * Reconciliază catalogul inițial (produse, rețete etc.) cu baza locală.
- * Verifică și rândurile lipsă chiar dacă versiunea declarată este actuală:
- * catalogul poate primi elemente noi între două versiuni publicate.
- * Nu suprascrie rândurile mai noi venite de la server (ex. un produs corectat
- * de administrator).
+ * Încarcă catalogul inițial (produse, rețete etc.) în baza locală, o singură
+ * dată per versiune. Nu suprascrie rândurile mai noi venite de la server
+ * (ex. un produs corectat de administrator).
  */
 export async function seedCatalog(db: CamaraDB): Promise<void> {
+  if ((await getMeta<string>(db, "catalog_version")) === CATALOG_VERSION) return;
   const catalog = buildCatalog();
   for (const table of Object.keys(catalog) as (keyof Catalog & TableName)[]) {
     const rows = catalog[table] as unknown as { id: string; updated_at: string }[];
