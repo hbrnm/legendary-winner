@@ -194,7 +194,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 </span>
                 <span className="tabular">· {r.servings} porții</span>
                 {c && c.priced_count > 0 && (
-                  <span className="tabular">· {perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>
+                  <span className="min-w-0 break-words tabular">· {perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>
                 )}
                 {r.household_id && <Badge tone="brand">a gospodăriei</Badge>}
                 {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
