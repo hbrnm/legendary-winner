@@ -1,4 +1,5 @@
 import type { ProductSeed, RecipeSeed } from "../seed-types";
+import type { UnitCode } from "@/lib/domain/types";
 import collection from "./meal-catalog.json";
 import protocolZero from "./protocol-zero.json";
 
@@ -18,6 +19,6 @@ export const PROTOCOL_ZERO_RECIPE_SEEDS: RecipeSeed[] = protocolZero.recipes.map
   cook: 0,
   difficulty: "usor",
   nutrition: { kcal: recipe.kcal, protein_g: recipe.protein_g, carbs_g: recipe.carbs_g, fat_g: recipe.fat_g, fiber_g: recipe.fiber_g },
-  ingredients: recipe.ingredient_items.map((ingredient) => ({ p: ingredient.p, q: ingredient.q, u: ingredient.u, note: ingredient.note, opt: ingredient.opt })),
+  ingredients: recipe.ingredient_items.map((ingredient) => ({ p: ingredient.p, q: ingredient.q, u: ingredient.u as UnitCode | null, note: ingredient.note, opt: ingredient.opt })),
   steps: [recipe.preparation],
 }));
