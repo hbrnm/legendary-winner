@@ -24,6 +24,7 @@ test("cont, gospodărie, invitație, listă comună sincronizată, gospodării i
   await expect(bogdan.getByRole("heading", { name: "Intră în „Familia Popescu”" })).toBeVisible();
   await bogdan.getByRole("button", { name: "Accept invitația" }).click();
   await bogdan.waitForURL((u) => u.pathname === "/");
+  await bogdan.goto("/gospodarie/");
   await expect(bogdan.getByText("Familia Popescu").first()).toBeVisible();
 
   // Ana vede noul membru.
