@@ -263,7 +263,7 @@ test("la Prețuri, cantitățile cu zecimale se scriu cu virgulă", async ({ pag
   await expect(page.getByText(/\d\.\d+ (kg|l)\b/)).toHaveCount(0);
 });
 
-test("alergenii ca etichetă de borcan, numele gospodăriei vizibil în header pe desktop", async ({ page }) => {
+test("alergenii ca etichetă de borcan, monograma Cămara vizibilă în header pe desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await startModel(page, "/retete/");
   await (await searchRecipe(page, "clatite americane", "Clătite americane cu banane")).click();
@@ -272,8 +272,9 @@ test("alergenii ca etichetă de borcan, numele gospodăriei vizibil în header p
   await expect(allergens).toContainText("ouă");
   await expect(allergens).toContainText("Verifică și eticheta produselor folosite.");
   await expect(allergens).toHaveCSS("border-top-style", "dashed");
-  const name = page.locator("header.app-topbar a[href='/'] span").first();
-  await expect(name).toBeVisible();
-  await expect(name).toHaveText("Gospodăria mea");
-  expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Inter/);
+  const brand = page.getByTestId("camara-header-monogram");
+  await expect(brand).toBeVisible();
+  await expect(brand.locator("img")).toHaveAttribute("src", /camara-monogram/);
+  await expect(page.locator("header.app-topbar a[href='/']")).toHaveAttribute("aria-label", "Cămara — Acasă");
+  await expect(page.locator("header.app-topbar a[href='/']")).toContainText("duminică");
 });
