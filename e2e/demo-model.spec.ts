@@ -263,7 +263,7 @@ test("la Prețuri, cantitățile cu zecimale se scriu cu virgulă", async ({ pag
   await expect(page.getByText(/\d\.\d+ (kg|l)\b/)).toHaveCount(0);
 });
 
-test("alergenii ca etichetă de borcan și monograma brandului în header pe desktop", async ({ page }) => {
+test("alergenii ca etichetă de borcan, numele gospodăriei vizibil în header pe desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await startModel(page, "/retete/");
   await (await searchRecipe(page, "clatite americane", "Clătite americane cu banane")).click();
@@ -272,8 +272,8 @@ test("alergenii ca etichetă de borcan și monograma brandului în header pe des
   await expect(allergens).toContainText("ouă");
   await expect(allergens).toContainText("Verifică și eticheta produselor folosite.");
   await expect(allergens).toHaveCSS("border-top-style", "dashed");
-  const home = page.locator("header.app-topbar a[href='/']");
-  await expect(home).toBeVisible();
-  const mark = await home.evaluate((el) => getComputedStyle(el, "::before").backgroundImage);
-  expect(mark).toContain("/brand/camara-monogram");
+  const name = page.locator("header.app-topbar a[href='/'] span").first();
+  await expect(name).toBeVisible();
+  await expect(name).toHaveText("Gospodăria mea");
+  expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Inter/);
 });
