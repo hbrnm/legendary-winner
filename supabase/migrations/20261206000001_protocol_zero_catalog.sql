@@ -1,6 +1,28 @@
 -- Protocol Zero catalog data migration. Safe to re-run: deterministic IDs + ON CONFLICT upserts.
 -- Only global catalog rows are inserted; household-owned rows and pantry stock are untouched.
 
+-- Ensure every category referenced by the imported global products exists before inserting them.
+insert into public.product_categories (id, name, icon, sort_order, is_food, created_at, updated_at) values
+  ('fructe', 'Fructe', 'apple', 10, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('legume', 'Legume și verdețuri', 'carrot', 20, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('carne', 'Carne', 'beef', 30, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('peste', 'Pește și fructe de mare', 'fish', 40, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('lactate', 'Lactate', 'milk', 50, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('branzeturi', 'Brânzeturi', 'triangle', 60, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('cereale-paste', 'Cereale, orez și paste', 'wheat', 100, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('copt', 'Făină, zahăr și ingrediente de copt', 'cake-slice', 110, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('conserve', 'Conserve și murături', 'cylinder', 120, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('uleiuri-condimente', 'Uleiuri și condimente', 'droplet', 130, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('congelate', 'Produse congelate', 'snowflake', 140, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('bauturi', 'Băuturi', 'cup-soda', 150, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('ingrediente-retete', 'Ingrediente diverse', 'tag', 210, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
+on conflict (id) do update set
+  name = excluded.name,
+  icon = excluded.icon,
+  sort_order = excluded.sort_order,
+  is_food = excluded.is_food,
+  deleted_at = null;
+
 insert into public.products (id, name, category_id, subcategory, default_unit, season_months, is_traditional, is_market_typical, allergens, piece_grams, grams_per_ml, created_at, updated_at) values
   ('pz-seminte-canepa', 'Semințe de cânepă', 'copt', null, 'pachet', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('pz-seminte-chia', 'Semințe de chia', 'copt', null, 'pachet', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
