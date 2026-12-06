@@ -2730,7 +2730,7 @@
           "opt": false
         },
         {
-          "p": "pz-menta-busuioc",
+          "p": "menta-proaspata",
           "q": null,
           "u": null,
           "note": "mentă/busuioc",
@@ -3437,7 +3437,7 @@
           "opt": false
         },
         {
-          "p": "pz-chefir-iaurt",
+          "p": "kefir",
           "q": 100,
           "u": "ml",
           "note": "100 ml chefir/iaurt",
@@ -4417,7 +4417,7 @@
           "opt": false
         },
         {
-          "p": "pz-seminte-floarea-soarelui",
+          "p": "seminte-floarea-soarelui",
           "q": 10,
           "u": "g",
           "note": "10 g semințe floarea-soarelui",
@@ -6027,7 +6027,7 @@
           "opt": false
         },
         {
-          "p": "pz-seminte-de-canepa",
+          "p": "pz-seminte-canepa",
           "q": 25,
           "u": "g",
           "note": "25 g semințe de cânepă",
@@ -6090,7 +6090,7 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "pz-fulgi-ovaz-fierti-in-supa-de-legume",
+          "p": "fulgi-ovaz",
           "q": 50,
           "u": "g",
           "note": "50 g fulgi ovăz fierți în supă de legume",
@@ -6307,7 +6307,7 @@
           "opt": false
         },
         {
-          "p": "pz-lapte-de-soia",
+          "p": "lapte-vegetal",
           "q": 150,
           "u": "ml",
           "note": "150 ml lapte de soia simplu",
@@ -6363,7 +6363,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pz-fulgi-boabe-hrisca-hidratate",
+          "p": "pz-hrisca",
           "q": 45,
           "u": "g",
           "note": "45 g fulgi/boabe hrișcă hidratate",
@@ -6601,7 +6601,7 @@
           "opt": false
         },
         {
-          "p": "pz-piure-dovleac",
+          "p": "dovleac",
           "q": 80,
           "u": "g",
           "note": "80 g piure dovleac copt",
@@ -7441,7 +7441,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pz-muschi-pulpa-vita-fasii",
+          "p": "pz-carne-vita",
           "q": 170,
           "u": "g",
           "note": "170 g mușchi/pulpă vită slabă fâșii",
@@ -7980,7 +7980,7 @@
           "opt": false
         },
         {
-          "p": "pz-arahide-caju",
+          "p": "pz-mix-arahide-caju",
           "q": 15,
           "u": "g",
           "note": "15 g arahide/caju",
@@ -8022,7 +8022,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pz-muschiuleț-porc",
+          "p": "muschi-porc",
           "q": 170,
           "u": "g",
           "note": "170 g mușchiuleț porc (fără grăsime vizibilă)",
@@ -8099,7 +8099,7 @@
           "opt": false
         },
         {
-          "p": "pz-iaurt-cu-hrean",
+          "p": "iaurt-grecesc",
           "q": 50,
           "u": "g",
           "note": "50 g iaurt cu hrean",
@@ -8155,7 +8155,7 @@
           "opt": false
         },
         {
-          "p": "pz-iaurt-cu-castravete-si-menta",
+          "p": "iaurt-grecesc",
           "q": 80,
           "u": "g",
           "note": "80 g iaurt cu castravete și mentă",
@@ -8281,7 +8281,7 @@
           "opt": false
         },
         {
-          "p": "pz-dovlecei-copti",
+          "p": "dovlecei",
           "q": 150,
           "u": "g",
           "note": "150 g dovlecei copți",
@@ -8351,7 +8351,7 @@
           "opt": false
         },
         {
-          "p": "pz-orez-brun-basmati",
+          "p": "orez",
           "q": 130,
           "u": "g",
           "note": "130 g orez brun/basmati fiert",
@@ -8715,7 +8715,7 @@
           "opt": false
         },
         {
-          "p": "pz-varza-cu-morcov-si-marar",
+          "p": "varza-alba",
           "q": 150,
           "u": "g",
           "note": "150 g varză cu morcov și mărar",
@@ -9331,7 +9331,7 @@
           "opt": false
         },
         {
-          "p": "pz-usturoi-si-oregano",
+          "p": "usturoi",
           "q": null,
           "u": null,
           "note": "usturoi și oregano",
@@ -9800,7 +9800,7 @@
           "opt": false
         },
         {
-          "p": "pz-fulgi-migdale",
+          "p": "migdale",
           "q": 20,
           "u": "g",
           "note": "20 g fulgi migdale",
@@ -9856,7 +9856,7 @@
           "opt": false
         },
         {
-          "p": "pz-cartof-dulce-bastonase",
+          "p": "cartofi-dulci",
           "q": 150,
           "u": "g",
           "note": "150 g cartof dulce bastonașe",
@@ -9996,7 +9996,7 @@
           "opt": false
         },
         {
-          "p": "pz-radacina-telina-bastonase",
+          "p": "telina-radacina",
           "q": 220,
           "u": "g",
           "note": "220 g rădăcină țelină bastonașe (boia, usturoi)",
@@ -10696,7 +10696,7 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "pz-steak-de-ton",
+          "p": "ton-proaspat",
           "q": 180,
           "u": "g",
           "note": "180 g steak de ton",
@@ -10857,7 +10857,7 @@
           "opt": false
         },
         {
-          "p": "pz-fulgi-ovaz",
+          "p": "fulgi-ovaz",
           "q": 30,
           "u": "ml",
           "note": "2 lg fulgi ovăz",
@@ -11039,7 +11039,7 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "pz-carne-midii-mix-fructe",
+          "p": "midii",
           "q": 220,
           "u": "g",
           "note": "220 g carne midii / mix fructe mare",
@@ -11753,7 +11753,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pz-supa-crema-linte-rosie",
+          "p": "linte",
           "q": 350,
           "u": "ml",
           "note": "350 ml supă cremă linte roșie (70 g linte crudă, morcov, țelină, ceapă, ghimbir, turmeric)",
@@ -13664,7 +13664,7 @@
           "opt": false
         },
         {
-          "p": "pz-buchetele-broccoli-blansate-2-min",
+          "p": "broccoli",
           "q": 180,
           "u": "g",
           "note": "180 g buchețele mici broccoli blanșate 2 min",
@@ -14567,7 +14567,7 @@
           "opt": false
         },
         {
-          "p": "pz-dovlecei-fasii-subtiri",
+          "p": "dovlecei",
           "q": 250,
           "u": "g",
           "note": "250 g dovlecei fâșii subțiri",
@@ -14700,7 +14700,7 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "pz-steak-ton",
+          "p": "ton-proaspat",
           "q": 190,
           "u": "g",
           "note": "190 g steak ton",
@@ -15015,7 +15015,7 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "pz-carne-midii",
+          "p": "midii",
           "q": 240,
           "u": "g",
           "note": "240 g carne midii (sau 500 g în cochilie)",
@@ -15379,7 +15379,7 @@
           "opt": false
         },
         {
-          "p": "pz-tulpini-apio-tocate",
+          "p": "telina-apio",
           "q": 100,
           "u": "g",
           "note": "100 g tulpini apio tocate",
@@ -16863,7 +16863,7 @@
           "opt": false
         },
         {
-          "p": "pz-foi-salata-romaine",
+          "p": "salata-verde",
           "q": 120,
           "u": "g",
           "note": "120 g foi salată Romaine",
@@ -17794,7 +17794,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pz-radacina-telina",
+          "p": "telina-radacina",
           "q": 200,
           "u": "g",
           "note": "200 g rădăcină țelină",
