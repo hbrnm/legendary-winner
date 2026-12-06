@@ -52,7 +52,7 @@ insert into public.products (id, name, category_id, subcategory, default_unit, s
   ('pz-somon-afumat', 'Somon afumat', 'peste', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('pz-pastrav-afumat', 'Păstrăv afumat', 'peste', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('pz-fasole-alba-fiarta', 'Fasole albă fiartă', 'conserve', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
-  ('pz-salata-varza', 'Salată de varză cu morcov și mărar', 'legume', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
+  ('pz-salata-varza', 'Salată de varză cu morcov și mărar', 'legume', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('apa', 'Apă', 'bauturi', null, 'l', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z') ,
 on conflict (id) do update set name = excluded.name, category_id = excluded.category_id, subcategory = excluded.subcategory, default_unit = excluded.default_unit, season_months = excluded.season_months, is_traditional = excluded.is_traditional, is_market_typical = excluded.is_market_typical, allergens = excluded.allergens, piece_grams = excluded.piece_grams, grams_per_ml = excluded.grams_per_ml, deleted_at = null;
 
