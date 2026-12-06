@@ -2836,8 +2836,8 @@
         },
         {
           "p": "pz-fasole-alba-fiarta",
-          "q": null,
-          "u": null,
+          "q": 80,
+          "u": "g",
           "note": "80 g fasole albă pasată",
           "opt": false
         },
@@ -5993,8 +5993,8 @@
         },
         {
           "p": "pz-salata-varza",
-          "q": null,
-          "u": null,
+          "q": 120,
+          "u": "g",
           "note": "120 g salată de varză cu morcov și mărar",
           "opt": false
         },
@@ -8051,8 +8051,8 @@
         },
         {
           "p": "pz-salata-varza",
-          "q": null,
-          "u": null,
+          "q": 150,
+          "u": "g",
           "note": "150 g salată de varză cu mărar",
           "opt": false
         },
