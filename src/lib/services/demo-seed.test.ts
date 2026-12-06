@@ -17,6 +17,18 @@ beforeEach(async () => {
 });
 afterEach(() => setClock(null));
 
+describe("actualizarea catalogului local", () => {
+  it("încarcă rețetele noi când versiunea catalogului se schimbă", async () => {
+    await db.recipes.delete("omleta-spanac-feta");
+    await db.meta.put({ key: "catalog_version", value: "2026-11-26T00:00:00.000Z" });
+    await seedCatalog(db);
+    expect(await db.recipes.get("omleta-spanac-feta")).toMatchObject({
+      name: "Omletă cu spanac și brânză feta",
+      household_id: null,
+    });
+  }, 15_000);
+});
+
 describe("gospodăria model din modul demonstrativ", () => {
   it("fără `example`, rămâne o singură listă goală", async () => {
     await ensureDemoHousehold(db);
