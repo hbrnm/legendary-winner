@@ -10,7 +10,7 @@ export const MEAL_INGREDIENT_PRODUCTS = collection.products as ProductSeed[];
 export const PROTOCOL_ZERO_RECIPE_SEEDS: RecipeSeed[] = protocolZero.recipes.map((recipe) => ({
   id: recipe.catalog_recipe_id,
   name: recipe.name,
-  description: [recipe.family, recipe.protocol_note].filter(Boolean).join(" · "),
+  description: ["Protocol Zero", recipe.family, recipe.protocol_note].filter(Boolean).join(" · "),
   categories: [recipe.meal === "Dimineață" ? "mic_dejun" : recipe.meal === "Prânz" ? "pranz" : recipe.meal === "Seară" ? "cina" : "gustari", ...(recipe.meal_prep ? ["meal_prep" as const] : [])],
   cuisine: "internationala",
   servings: 1,
