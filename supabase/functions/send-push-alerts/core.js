@@ -1,5 +1,5 @@
 // Generat de scripts/build-functions.mjs din src/lib/server/. Nu edita de mână: npm run build:functions.
-function buildExpiryAlerts(items, today, daysAhead = 3) {
+function buildExpiryAlerts(items, today, daysAhead = 1) {
   const end = new Date(`${today}T12:00:00.000Z`);
   end.setUTCDate(end.getUTCDate() + daysAhead);
   const until = end.toISOString().slice(0, 10);
