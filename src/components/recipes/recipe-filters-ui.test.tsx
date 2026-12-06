@@ -29,7 +29,7 @@ describe("recipe collection controls", () => {
     expect(mainCategory?.hasAttribute("open")).toBe(false);
     expect(mainCategory?.querySelectorAll("li")).toHaveLength(3);
     const soupCard = screen.getByRole("link", { name: /Supă rapidă/ });
-    expect(soupCard.getAttribute("href")).toBe("/retete/reteta/?id=soup");
+    expect(soupCard.getAttribute("href")).toBe("/retete/reteta?id=soup");
     expect(soupCard.className).toContain("p-4");
     expect(soupCard.textContent).toContain("320 kcal");
     expect(soupCard.textContent).toContain("18 g proteine");
