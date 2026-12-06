@@ -21,7 +21,7 @@ afterEach(async () => {
   await Dexie.delete(ctx.db.name);
 });
 
-const add = (name: string, quantity: number, extra: Record<string, unknown> = {}) =>
+const add = (name: string, quantity: number, extra: { auto_consume_on?: string } = {}) =>
   addPantryItem(ctx, {
     product_id: null,
     name,
