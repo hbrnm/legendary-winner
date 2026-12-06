@@ -19,15 +19,33 @@ Nu salva cheile în Git și nu le trimite în conversații.
 
 ## Programare zilnică
 
-Proiectul nu avea `pg_cron` și `pg_net` activate la audit. După configurarea secretelor, activează extensiile în Supabase (Database → Extensions), apoi creează un job Cron zilnic care face POST la:
+Proiectul nu avea `pg_cron` și `pg_net` activate la audit. După configurarea secretelor și publicarea funcției:
 
-`https://wvgmwpvivospyetpznzv.supabase.co/functions/v1/send-push-alerts`
+1. Activează extensiile `pg_cron` și `pg_net` în Supabase (Database → Extensions).
+2. În Supabase Vault, salvează trei valori cu numele exacte `project_url`, `publishable_key` și `push_cron_secret`:
+   - URL-ul proiectului: `https://wvgmwpvivospyetpznzv.supabase.co`
+   - cheia publishable/anon a proiectului (folosită numai ca header `apikey`)
+   - aceeași valoare configurată ca `PUSH_CRON_SECRET` în Edge Function Secrets
+3. Creează jobul în Supabase → Integrations → Cron sau rulează SQL-ul de mai jos:
 
-Headere:
-- `Content-Type: application/json`
-- `x-push-cron-secret: <aceeași valoare ca PUSH_CRON_SECRET>`
-
-Corp JSON: `{}`
+```sql
+select cron.schedule(
+  'camara-push-expiry-daily',
+  '0 6 * * *',
+  $
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url')
+      || '/functions/v1/send-push-alerts',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'apikey', (select decrypted_secret from vault.decrypted_secrets where name = 'publishable_key'),
+      'x-push-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'push_cron_secret')
+    ),
+    body := '{}'::jsonb
+  );
+  $
+);
+```
 
 Program recomandat: zilnic la `0 6 * * *` UTC. Funcția calculează ziua calendaristică în fusul `Europe/Bucharest` și trimite un singur reminder pentru produsele cu data expirării mâine.
 
