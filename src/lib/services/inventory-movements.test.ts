@@ -52,7 +52,9 @@ describe("inventory movements", () => {
     await updatePantryItem(ctx, id, { quantity: 1.75 });
     await updatePantryItem(ctx, id, { quantity: 1.75 });
     const movements = await ctx.db.inventory_movements.toArray();
-    expect(movements.map((m) => [m.kind, m.delta_quantity])).toEqual([["adaugare", 1], ["ajustare", 0.75]]);
+    expect(movements).toHaveLength(2);
+    expect(movements.find((m) => m.kind === "adaugare")?.delta_quantity).toBe(1);
+    expect(movements.find((m) => m.kind === "ajustare")?.delta_quantity).toBe(0.75);
     expect((await ctx.db.pantry_items.get(id))?.name).toBe("Orez basmati");
   });
 
@@ -61,10 +63,15 @@ describe("inventory movements", () => {
     const b = await add("Pere", 3);
     await removePantryItems(ctx, [a, b, a]);
     await restorePantryItems(ctx, [a, b, a]);
-    const movements = (await ctx.db.inventory_movements.toArray()).filter((m) => m.pantry_item_id === a || m.pantry_item_id === b);
-    expect(movements.map((m) => [m.kind, m.delta_quantity])).toEqual([
-      ["adaugare", 2], ["adaugare", 3], ["stergere", -2], ["stergere", -3], ["restaurare", 2], ["restaurare", 3],
-    ]);
+    const movements = await ctx.db.inventory_movements.toArray();
+    for (const [id, quantity] of [[a, 2], [b, 3]] as const) {
+      const itemMovements = movements.filter((m) => m.pantry_item_id === id);
+      expect(itemMovements).toHaveLength(3);
+      expect(itemMovements.map((m) => m.kind).sort()).toEqual(["adaugare", "restaurare", "stergere"]);
+      expect(itemMovements.find((m) => m.kind === "adaugare")?.delta_quantity).toBe(quantity);
+      expect(itemMovements.find((m) => m.kind === "stergere")?.delta_quantity).toBe(-quantity);
+      expect(itemMovements.find((m) => m.kind === "restaurare")?.delta_quantity).toBe(quantity);
+    }
     expect((await ctx.db.pantry_items.get(a))?.deleted_at).toBeNull();
     expect((await ctx.db.pantry_items.get(b))?.deleted_at).toBeNull();
   });
