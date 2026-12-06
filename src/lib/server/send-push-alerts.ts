@@ -33,7 +33,7 @@ export function buildExpiryAlerts(
     title: "Produse aproape de expirare",
     body: names.length === 1
       ? `${names[0]} expiră în curând.`
-      : `${names.slice(0, 3).join(", ")}${names.length > 3 ? ` și încă ${names.length - 3} produse` : ""} expiră în curând.`,
+      : `${names.slice(0, 3).join(", ")}${names.length > 3 ? ` și încă ${names.length - 3} ${names.length - 3 === 1 ? "produs" : "produse"}` : ""} expiră în curând.`,
     url: "/camara/",
   }));
 }
