@@ -200,7 +200,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               {r.categories.includes("meal_prep") && <span className="font-medium text-brand">Meal prep</span>}
               {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
               {r.household_id && <span className="font-medium text-brand">A gospodăriei</span>}
-              {data?.allergenEvals?.get(r.id) && <span>{data.allergenEvals.get(r.id)!.allergens.length ? "Conține alergeni" : "Fără alergeni identificați"}</span>}
+              {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
             </div>
             {extra && <div className="mt-2 text-xs text-ink-2">{extra}</div>}
           </Link>
