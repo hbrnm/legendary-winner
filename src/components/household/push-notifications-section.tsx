@@ -88,7 +88,7 @@ export function PushNotificationsSection() {
               checked={notifyExpiry}
               onChange={setNotifyExpiry}
               label="Produse care expiră curând"
-              description="Alertă cu 1–3 zile înainte de expirare."
+              description="Alertă cu o zi înainte de expirare."
             />
             <p className="text-xs text-ink-2">Alertele de buget vor fi activate într-o etapă ulterioară.</p>
             <div className="pt-1">
