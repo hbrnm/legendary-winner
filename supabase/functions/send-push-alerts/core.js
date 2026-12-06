@@ -1,10 +1,11 @@
 // Generat de scripts/build-functions.mjs din src/lib/server/. Nu edita de mână: npm run build:functions.
+
 // src/lib/server/send-push-alerts.ts
 function buildExpiryAlerts(items, today, daysAhead = 1) {
-  const end = new Date(`${today}T12:00:00.000Z`);
+  const end = /* @__PURE__ */ new Date(`${today}T12:00:00.000Z`);
   end.setUTCDate(end.getUTCDate() + daysAhead);
   const until = end.toISOString().slice(0, 10);
-  const grouped = new Map();
+  const grouped = /* @__PURE__ */ new Map();
   for (const item of items) {
     if (!item.household_id || !item.name || item.expires_on < today || item.expires_on > until) continue;
     const names = grouped.get(item.household_id) ?? [];
