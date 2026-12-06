@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app/shell";
 import { RecipeNavigation } from "@/components/recipes/navigation";
 import { EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
@@ -14,65 +14,14 @@ type SortMode = "name" | "protein" | "time" | "calories";
 
 const recipes = collection.recipes as Recipe[];
 
-function Macro({ label, value, unit = "g" }: { label: string; value: number | null; unit?: string }) {
-  return (
-    <div className="rounded-2xl bg-surface-container-low px-3 py-2">
-      <p className="text-xs text-ink-2">{label}</p>
-      <p className="mt-0.5 text-base font-semibold tabular-nums">{value ?? "—"}{value == null ? "" : unit}</p>
-    </div>
-  );
-}
-
-function RecipeDetail({ recipe }: { recipe: Recipe }) {
-  return (
-    <div>
-      <PageHeader
-        variant="compact"
-        back={{ href: "/retete/protocol-zero/", label: "Înapoi la Protocol Zero" }}
-        title={recipe.name}
-        subtitle={`${recipe.meal} · ${recipe.family} · ${recipe.minutes} min`}
-      />
-      <p className="mb-4 text-sm text-ink-2">Valorile nutriționale și ingredientele sunt preluate din fișierul sursă și se referă la o porție.</p>
-      <section aria-label="Valori nutriționale" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Macro label="Energie" value={recipe.kcal} unit=" kcal" />
-        <Macro label="Proteine" value={recipe.protein_g} />
-        <Macro label="Carbohidrați" value={recipe.carbs_g} />
-        <Macro label="Grăsimi" value={recipe.fat_g} />
-        <Macro label="Fibre" value={recipe.fiber_g} />
-        <Macro label="Plante" value={recipe.plants} unit="" />
-        <Macro label="Timp" value={recipe.minutes} unit=" min" />
-        <div className="rounded-2xl bg-surface-container-low px-3 py-2">
-          <p className="text-xs text-ink-2">Meal prep</p>
-          <p className="mt-0.5 text-base font-semibold">{recipe.meal_prep ? "Da" : "Nu"}</p>
-        </div>
-      </section>
-
-      <section className="mt-5 rounded-3xl border border-outline-variant bg-surface p-4">
-        <h2 className="text-base font-semibold">Ingrediente · 1 porție</h2>
-        <p className="mt-2 whitespace-pre-line text-sm leading-6 text-ink-2">{recipe.ingredients}</p>
-      </section>
-
-      <section className="mt-3 rounded-3xl border border-outline-variant bg-surface p-4">
-        <h2 className="text-base font-semibold">Mod de preparare</h2>
-        <p className="mt-2 text-sm leading-6 text-ink-2">{recipe.preparation}</p>
-        <p className="mt-3 text-xs text-ink-3">Metodă: {recipe.method}</p>
-      </section>
-
-      {recipe.protocol_note && (
-        <aside className="mt-3 rounded-3xl bg-surface-container-low p-4">
-          <h2 className="text-sm font-semibold">Notă din fișierul Protocol Zero</h2>
-          <p className="mt-1 text-sm leading-6 text-ink-2">{recipe.protocol_note}</p>
-          <p className="mt-2 text-xs text-ink-3">Notă informativă preluată din sursă, nu recomandare medicală.</p>
-        </aside>
-      )}
-    </div>
-  );
-}
-
 function ProtocolZeroScreen() {
   const params = useSearchParams();
+  const router = useRouter();
   const selectedId = params.get("id");
   const selected = selectedId ? recipes.find((recipe) => recipe.id === selectedId) : undefined;
+  useEffect(() => {
+    if (selected) router.replace(`/retete/reteta/?id=${encodeURIComponent(selected.catalog_recipe_id)}`);
+  }, [router, selected]);
   const [query, setQuery] = useState("");
   const [meal, setMeal] = useState<MealFilter>("Toate");
   const [family, setFamily] = useState("Toate");
@@ -87,12 +36,7 @@ function ProtocolZeroScreen() {
       .sort((a, b) => sort === "protein" ? b.protein_g - a.protein_g : sort === "time" ? a.minutes - b.minutes : sort === "calories" ? a.kcal - b.kcal : a.name.localeCompare(b.name, "ro"));
   }, [query, meal, family, sort]);
 
-  if (selectedId) {
-    if (!selected) {
-      return <EmptyState title="Rețeta nu a fost găsită" action={<Link className="font-medium text-brand underline" href="/retete/protocol-zero/">Înapoi la colecție</Link>}>Verifică rețeta selectată.</EmptyState>;
-    }
-    return <RecipeDetail recipe={selected} />;
-  }
+  if (selectedId) return selected ? <Spinner /> : <EmptyState title="Rețeta nu a fost găsită" action={<Link className="font-medium text-brand underline" href="/retete/protocol-zero/">Înapoi la colecție</Link>}>Verifică rețeta selectată.</EmptyState>;
 
   return (
     <div className="kitchen-collection">
@@ -136,7 +80,7 @@ function ProtocolZeroScreen() {
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {filtered.map((recipe) => (
             <li key={recipe.id}>
-              <Link href={`/retete/protocol-zero/?id=${encodeURIComponent(recipe.id)}`} className="block h-full rounded-3xl border border-outline-variant bg-surface p-4 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              <Link href={`/retete/reteta/?id=${encodeURIComponent(recipe.catalog_recipe_id)}`} className="block h-full rounded-3xl border border-outline-variant bg-surface p-4 transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-brand">{recipe.meal} · {recipe.family}</p>

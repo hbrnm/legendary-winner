@@ -10,19 +10,21 @@ import type {
 } from "@/lib/domain/types";
 import { CATEGORY_SEEDS } from "./categories";
 import { PRODUCT_SEEDS } from "./products";
-import { RECIPE_SEEDS } from "./recipes";
+import { RECIPE_SEEDS, PROTOCOL_ZERO_RECIPE_SEEDS } from "./recipes";
 import { RETAILER_SEEDS } from "./retailers";
 import { PANTRY_LOCATION_SEEDS } from "./pantry-locations";
 import { RECIPE_PHOTOS, recipePhotoUrl } from "./recipe-photos";
 
 /**
- * Versiunea catalogului inițial. Rândurile seed au acest updated_at; la
- * sincronizare, clientul cere de la server doar ce e mai nou de atât.
- * Se schimbă când se modifică datele din src/data.
+ * Versiunea logică a seed-ului local. Se incrementează când se schimbă
+ * structura catalogului, inclusiv când se adaugă rețete noi.
  */
-export const CATALOG_VERSION = "2026-11-26T00:00:00.000Z";
+export const CATALOG_VERSION = "2026-12-06T12:00:00.000Z";
 
-const meta = { household_id: null, created_at: CATALOG_VERSION, updated_at: CATALOG_VERSION, deleted_at: null };
+// Timestamp-ul rândurilor de catalog rămâne sincronizat cu supabase/seed.sql;
+// versiunea logică de mai sus poate avansa fără să regenereze seed-ul SQL.
+const CATALOG_DATA_TIMESTAMP = "2026-12-06T00:00:00.000Z";
+const meta = { household_id: null, created_at: CATALOG_DATA_TIMESTAMP, updated_at: CATALOG_DATA_TIMESTAMP, deleted_at: null };
 
 export interface Catalog {
   product_categories: ProductCategory[];
@@ -36,6 +38,7 @@ export interface Catalog {
 }
 
 export function buildCatalog(): Catalog {
+  const allRecipeSeeds = [...RECIPE_SEEDS, ...PROTOCOL_ZERO_RECIPE_SEEDS];
   const photos = new Map(RECIPE_PHOTOS.map((p) => [p.recipe_id, recipePhotoUrl(p)]));
   return {
     product_categories: CATEGORY_SEEDS.map((c, i) => ({ ...meta, id: c.id, name: c.name, icon: c.icon, sort_order: (i + 1) * 10, is_food: c.is_food })),
@@ -60,7 +63,7 @@ export function buildCatalog(): Catalog {
     ),
     retailers: RETAILER_SEEDS.map((r) => ({ ...meta, id: r.id, name: r.name, kind: r.kind, details: null })),
     pantry_locations: PANTRY_LOCATION_SEEDS.map((l, i) => ({ ...meta, id: l.id, name: l.name, sort_order: (i + 1) * 10 })),
-    recipes: RECIPE_SEEDS.map((r) => ({
+    recipes: allRecipeSeeds.map((r) => ({
       ...meta,
       id: r.id,
       name: r.name,
@@ -74,7 +77,7 @@ export function buildCatalog(): Catalog {
       image_url: photos.get(r.id) ?? null,
       nutrition: r.nutrition ?? null,
     })),
-    recipe_ingredients: RECIPE_SEEDS.flatMap((r) =>
+    recipe_ingredients: allRecipeSeeds.flatMap((r) =>
       r.ingredients.map((ing, i) => ({
         ...meta,
         id: `${r.id}:i${i + 1}`,
@@ -87,6 +90,6 @@ export function buildCatalog(): Catalog {
         sort_order: i,
       })),
     ),
-    recipe_steps: RECIPE_SEEDS.flatMap((r) => r.steps.map((text, i) => ({ ...meta, id: `${r.id}:s${i + 1}`, recipe_id: r.id, position: i, text }))),
+    recipe_steps: allRecipeSeeds.flatMap((r) => r.steps.map((text, i) => ({ ...meta, id: `${r.id}:s${i + 1}`, recipe_id: r.id, position: i, text }))),
   };
 }
