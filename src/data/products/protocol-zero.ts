@@ -45,13 +45,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": []
   },
   {
-    "id": "pz-passata",
-    "name": "Passata de roșii",
-    "category": "conserve",
-    "unit": "borcan",
-    "aliases": []
-  },
-  {
     "id": "pz-humus",
     "name": "Humus",
     "category": "conserve",
@@ -80,13 +73,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": []
   },
   {
-    "id": "pz-otet-balsamic",
-    "name": "Oțet balsamic",
-    "category": "uleiuri-condimente",
-    "unit": "sticla",
-    "aliases": []
-  },
-  {
     "id": "pz-turmeric",
     "name": "Turmeric",
     "category": "uleiuri-condimente",
@@ -110,13 +96,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
   {
     "id": "pz-tamari",
     "name": "Sos tamari",
-    "category": "uleiuri-condimente",
-    "unit": "sticla",
-    "aliases": []
-  },
-  {
-    "id": "pz-ulei-susan",
-    "name": "Ulei de susan",
     "category": "uleiuri-condimente",
     "unit": "sticla",
     "aliases": []
@@ -185,13 +164,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": []
   },
   {
-    "id": "pz-drojdie-inactiva",
-    "name": "Drojdie inactivă",
-    "category": "copt",
-    "unit": "pachet",
-    "aliases": []
-  },
-  {
     "id": "pz-faina-naut",
     "name": "Făină de năut",
     "category": "copt",
@@ -248,13 +220,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": []
   },
   {
-    "id": "pz-boia",
-    "name": "Boia",
-    "category": "uleiuri-condimente",
-    "unit": "plic",
-    "aliases": []
-  },
-  {
     "id": "pz-rozmarin",
     "name": "Rozmarin",
     "category": "uleiuri-condimente",
@@ -266,20 +231,6 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "name": "Apă",
     "category": "bauturi",
     "unit": "l",
-    "aliases": []
-  },
-  {
-    "id": "pz-unt-arahide",
-    "name": "Unt de arahide 100%",
-    "category": "copt",
-    "unit": "borcan",
-    "aliases": []
-  },
-  {
-    "id": "pz-unt-migdale",
-    "name": "Unt de migdale 100%",
-    "category": "copt",
-    "unit": "borcan",
     "aliases": []
   },
   {
