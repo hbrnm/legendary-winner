@@ -29,15 +29,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș lichid",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g baby spanac",
           "opt": false
         },
@@ -57,15 +57,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia (45 g)",
           "opt": false
         }
@@ -99,8 +99,8 @@
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g passata fără zahăr",
           "opt": false
         },
@@ -113,8 +113,8 @@
         },
         {
           "p": "usturoi",
-          "q": 2,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "2 căței usturoi",
           "opt": false
         },
@@ -134,15 +134,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g cottage 2%",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         }
@@ -176,15 +176,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g broccoli tocat mărunt",
           "opt": false
         },
@@ -253,15 +253,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci champignon",
           "opt": false
         },
@@ -288,8 +288,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -323,29 +323,29 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline feliate",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
@@ -365,8 +365,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -400,22 +400,22 @@
         },
         {
           "p": "spanac",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g spanac",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "usturoi",
-          "q": 1,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "1 cățel usturoi",
           "opt": false
         },
@@ -435,15 +435,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -477,8 +477,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
@@ -505,15 +505,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g cottage",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -554,8 +554,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -568,8 +568,8 @@
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
@@ -582,8 +582,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg semințe dovleac",
           "opt": false
         },
@@ -624,8 +624,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
@@ -638,8 +638,8 @@
         },
         {
           "p": "capere",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt capere",
           "opt": false
         },
@@ -659,15 +659,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g salată mixtă",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -701,8 +701,8 @@
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
@@ -736,15 +736,15 @@
         },
         {
           "p": "branza-capra",
-          "q": 45,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "45 g brânză de capră",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -778,8 +778,8 @@
         },
         {
           "p": "pz-humus",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g humus simplu",
           "opt": false
         },
@@ -806,15 +806,15 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "pz-sumac",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt sumac/boia",
           "opt": false
         }
@@ -848,15 +848,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g ciuperci pleurotus fâșii",
           "opt": false
         },
@@ -883,15 +883,15 @@
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -925,15 +925,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "sparanghel",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g sparanghel bucăți",
           "opt": false
         },
@@ -946,8 +946,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g cottage",
           "opt": false
         },
@@ -967,8 +967,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -1002,8 +1002,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -1030,15 +1030,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -1135,29 +1135,29 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 120,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "120 ml albuș",
           "opt": false
         },
         {
           "p": "kale",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g kale fără tulpini",
           "opt": false
         },
         {
           "p": "usturoi",
-          "q": 1,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "1 cățel usturoi",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -1177,8 +1177,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -1212,15 +1212,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 120,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "120 ml albuș",
           "opt": false
         },
         {
           "p": "ton-conserva",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ton în suc propriu scurs",
           "opt": false
         },
@@ -1240,8 +1240,8 @@
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt muștar Dijon",
           "opt": false
         },
@@ -1282,22 +1282,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "conopida-congelata",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g buchețele mici de conopidă",
           "opt": false
         },
         {
           "p": "feta",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g feta",
           "opt": false
         },
@@ -1352,8 +1352,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -1366,8 +1366,8 @@
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -1387,8 +1387,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -1422,8 +1422,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -1436,8 +1436,8 @@
         },
         {
           "p": "usturoi",
-          "q": 1,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "1 cățel usturoi",
           "opt": false
         },
@@ -1450,15 +1450,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g cottage",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         }
@@ -1492,8 +1492,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -1520,15 +1520,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         }
@@ -1569,8 +1569,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -1604,8 +1604,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -1639,8 +1639,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 120,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "120 ml albuș",
           "opt": false
         },
@@ -1653,15 +1653,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
@@ -1709,8 +1709,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -1744,8 +1744,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -1807,8 +1807,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -1835,15 +1835,15 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia (90 g)",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -1905,22 +1905,22 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "sardine-conserva",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g sardine scurse",
           "opt": false
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt muștar Dijon",
           "opt": false
         },
@@ -1975,15 +1975,15 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "branza-cottage",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g cottage",
           "opt": false
         },
@@ -2010,8 +2010,8 @@
         },
         {
           "p": "pz-seminte-in",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt semințe in măcinate",
           "opt": false
         }
@@ -2038,29 +2038,29 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "ton-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "capere",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt capere",
           "opt": false
         },
@@ -2080,8 +2080,8 @@
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         }
@@ -2108,8 +2108,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2136,15 +2136,15 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -2177,16 +2177,16 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "mere",
-          "q": 1,
-          "u": "felie",
+          "p": "paine-neagra",
+          "q": null,
+          "u": null,
           "note": "1 felie mare secară cu maia (60 g)",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci",
           "opt": false
         },
@@ -2199,8 +2199,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri",
           "opt": false
         },
@@ -2220,8 +2220,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -2248,15 +2248,15 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "pz-humus",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g humus",
           "opt": false
         },
@@ -2311,13 +2311,13 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 100,
           "u": "g",
           "note": "100 g macrou afumat",
@@ -2332,15 +2332,15 @@
         },
         {
           "p": "hrean-borcan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt hrean simplu",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g iaurt grecesc",
           "opt": false
         },
@@ -2374,8 +2374,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2388,22 +2388,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt muștar",
           "opt": false
         },
@@ -2444,29 +2444,29 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g tofu ferm feliate (rumenit 6 min)",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -2507,15 +2507,15 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "ton-conserva",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ton în suc propriu",
           "opt": false
         },
@@ -2528,8 +2528,8 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
@@ -2549,8 +2549,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -2577,8 +2577,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2598,8 +2598,8 @@
         },
         {
           "p": "ridichi",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g ridichi feliate",
           "opt": false
         },
@@ -2612,8 +2612,8 @@
         },
         {
           "p": "pz-seminte-in",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt semințe de in",
           "opt": false
         }
@@ -2639,9 +2639,9 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "mere",
-          "q": 1,
-          "u": "felie",
+          "p": "paine-neagra",
+          "q": null,
+          "u": null,
           "note": "1 felie mare secară cu maia (60 g)",
           "opt": false
         },
@@ -2703,8 +2703,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2724,8 +2724,8 @@
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
@@ -2738,8 +2738,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -2766,8 +2766,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2780,15 +2780,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g iaurt grecesc",
           "opt": false
         },
         {
           "p": "castraveti-murati",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g castraveți murați în saramură",
           "opt": false
         },
@@ -2828,16 +2828,16 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "mere",
-          "q": 1,
-          "u": "felie",
+          "p": "paine-neagra",
+          "q": null,
+          "u": null,
           "note": "1 felie mare secară cu maia (60 g)",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g fasole albă pasată cu usturoi și 1 lgt EVOO",
           "opt": false
         },
@@ -2850,8 +2850,8 @@
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         }
@@ -2878,8 +2878,8 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
@@ -2892,15 +2892,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri",
           "opt": false
         },
         {
           "p": "pz-pesto",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg pesto rapid (pătrunjel, nuci, usturoi, EVOO)",
           "opt": false
         },
@@ -2934,22 +2934,22 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
           "p": "branza-cottage",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g cottage",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -2962,8 +2962,8 @@
         },
         {
           "p": "pz-susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe susan",
           "opt": false
         },
@@ -3004,13 +3004,13 @@
       "ingredient_items": [
         {
           "p": "paine-neagra",
-          "q": 2,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "2 felii secară cu maia",
           "opt": false
         },
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 110,
           "u": "g",
           "note": "110 g macrou în suc propriu",
@@ -3018,8 +3018,8 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g iaurt grecesc",
           "opt": false
         },
@@ -3073,9 +3073,9 @@
       "meal_prep": false,
       "ingredient_items": [
         {
-          "p": "mere",
-          "q": 1,
-          "u": "felie",
+          "p": "paine-neagra",
+          "q": null,
+          "u": null,
           "note": "1 felie mare secară cu maia (60 g)",
           "opt": false
         },
@@ -3088,22 +3088,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
         {
           "p": "branza-capra",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g brânză de capră",
           "opt": false
         },
@@ -3144,15 +3144,15 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g pudră proteică simplă (sau 100 g cottage)",
           "opt": false
         },
@@ -3165,22 +3165,22 @@
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
         {
           "p": "pz-seminte-in",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g in măcinat",
           "opt": false
         },
         {
           "p": "afine",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g afine",
           "opt": false
         },
@@ -3214,8 +3214,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g cottage 2%",
           "opt": false
         },
@@ -3235,22 +3235,22 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "pz-seminte-in",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt in măcinat",
           "opt": false
         },
@@ -3263,8 +3263,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -3305,29 +3305,29 @@
         },
         {
           "p": "zmeura",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g zmeură",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g migdale crude",
           "opt": false
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe chia",
           "opt": false
         },
         {
           "p": "pz-psyllium",
-          "q": 5,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "5 g psyllium",
           "opt": false
         }
@@ -3354,8 +3354,8 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g iaurt grecesc 2%",
           "opt": false
         },
@@ -3396,8 +3396,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -3445,8 +3445,8 @@
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
@@ -3466,8 +3466,8 @@
         },
         {
           "p": "cacao",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt cacao crudă",
           "opt": false
         },
@@ -3501,8 +3501,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g cottage",
           "opt": false
         },
@@ -3515,22 +3515,22 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g roșii cherry",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -3543,8 +3543,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -3571,15 +3571,15 @@
       "ingredient_items": [
         {
           "p": "pz-skyr",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g skyr (0% grăsime)",
           "opt": false
         },
         {
           "p": "fulgi-ovaz",
-          "q": 35,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "35 g fulgi de ovăz integral",
           "opt": false
         },
@@ -3599,8 +3599,8 @@
         },
         {
           "p": "pz-seminte-in",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g in măcinat",
           "opt": false
         },
@@ -3648,15 +3648,15 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
@@ -3676,8 +3676,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe dovleac",
           "opt": false
         }
@@ -3704,22 +3704,22 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "dovleac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g dovleac plăcintar copt",
           "opt": true
         },
@@ -3732,8 +3732,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe dovleac",
           "opt": false
         },
@@ -3774,15 +3774,15 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g cottage",
           "opt": false
         },
         {
           "p": "ton-conserva",
-          "q": 110,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "110 g ton în suc propriu",
           "opt": false
         },
@@ -3802,15 +3802,15 @@
         },
         {
           "p": "capere",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt capere",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -3844,15 +3844,15 @@
       "ingredient_items": [
         {
           "p": "pz-skyr",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g skyr",
           "opt": false
         },
         {
           "p": "pz-seminte-chia",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g chia",
           "opt": false
         },
@@ -3865,15 +3865,15 @@
         },
         {
           "p": "pz-fistic",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g fistic crud nesărat",
           "opt": false
         },
         {
           "p": "pz-fulgi-cocos",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g fulgi cocos neîndulciți",
           "opt": false
         },
@@ -3907,8 +3907,8 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g iaurt grecesc 2%",
           "opt": false
         },
@@ -3928,8 +3928,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri",
           "opt": false
         },
@@ -3942,8 +3942,8 @@
         },
         {
           "p": "rodii",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g rodie",
           "opt": false
         },
@@ -3956,8 +3956,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -3984,8 +3984,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g cottage",
           "opt": false
         },
@@ -3998,15 +3998,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci trase",
           "opt": false
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -4026,8 +4026,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -4054,22 +4054,22 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "pere",
-          "q": 0.5,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "½ pară fermă cu coajă",
           "opt": false
         },
@@ -4082,8 +4082,8 @@
         },
         {
           "p": "pz-seminte-in",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g in măcinat",
           "opt": false
         },
@@ -4131,15 +4131,15 @@
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g semințe dovleac",
           "opt": false
         },
@@ -4152,8 +4152,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -4194,8 +4194,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g cottage",
           "opt": false
         },
@@ -4215,8 +4215,8 @@
         },
         {
           "p": "pz-susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan prăjit ușor",
           "opt": false
         },
@@ -4257,8 +4257,8 @@
       "ingredient_items": [
         {
           "p": "pz-skyr",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g skyr",
           "opt": false
         },
@@ -4278,15 +4278,15 @@
         },
         {
           "p": "afine",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g afine",
           "opt": false
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
@@ -4320,8 +4320,8 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g iaurt grecesc 2%",
           "opt": false
         },
@@ -4341,8 +4341,8 @@
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
@@ -4404,8 +4404,8 @@
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline verzi",
           "opt": false
         },
@@ -4418,8 +4418,8 @@
         },
         {
           "p": "seminte-floarea-soarelui",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe floarea-soarelui",
           "opt": false
         },
@@ -4432,8 +4432,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -4460,36 +4460,36 @@
       "ingredient_items": [
         {
           "p": "iaurt-grecesc",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "mure",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g mure",
           "opt": false
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g migdale",
           "opt": false
         },
@@ -4530,29 +4530,29 @@
         },
         {
           "p": "ton-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g spanac",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
@@ -4592,7 +4592,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 110,
           "u": "g",
           "note": "110 g file macrou sau hering (simplu/copt)",
@@ -4614,15 +4614,15 @@
         },
         {
           "p": "ridichi",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g ridichi",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         },
@@ -4663,15 +4663,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g cottage",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -4684,8 +4684,8 @@
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         }
@@ -4733,8 +4733,8 @@
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g mix salată",
           "opt": false
         },
@@ -4754,8 +4754,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -4796,15 +4796,15 @@
         },
         {
           "p": "pz-humus",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g humus",
           "opt": false
         },
         {
           "p": "varza-rosie",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g varză roșie fideluță",
           "opt": false
         },
@@ -4852,8 +4852,8 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g sardine",
           "opt": false
         },
@@ -4887,8 +4887,8 @@
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         }
@@ -4922,15 +4922,15 @@
         },
         {
           "p": "ton-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "branza-cottage",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g cottage",
           "opt": false
         },
@@ -4957,8 +4957,8 @@
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -5020,8 +5020,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         }
@@ -5055,15 +5055,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -5083,8 +5083,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -5125,8 +5125,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș lichid",
           "opt": false
         },
@@ -5146,15 +5146,15 @@
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g avocado",
           "opt": false
         },
@@ -5188,8 +5188,8 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ton în suc propriu",
           "opt": false
         },
@@ -5202,8 +5202,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
@@ -5223,8 +5223,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -5265,8 +5265,8 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g iaurt grecesc cu castravete și mărar",
           "opt": false
         },
@@ -5279,8 +5279,8 @@
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -5321,29 +5321,29 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         },
         {
           "p": "grepfrut",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g grapefruit",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -5384,8 +5384,8 @@
         },
         {
           "p": "sparanghel",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g sparanghel",
           "opt": false
         },
@@ -5412,8 +5412,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -5454,8 +5454,8 @@
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -5510,29 +5510,29 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g tofu ferm sfărâmat",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
         {
           "p": "reteta-drojdie-inactiva",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg drojdie inactivă",
           "opt": false
         },
@@ -5559,15 +5559,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -5594,8 +5594,8 @@
       "ingredient_items": [
         {
           "p": "pz-faina-naut",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g făină de năut",
           "opt": false
         },
@@ -5608,8 +5608,8 @@
         },
         {
           "p": "pz-tofu",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g tofu cubulețe",
           "opt": false
         },
@@ -5643,8 +5643,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -5671,29 +5671,29 @@
       "ingredient_items": [
         {
           "p": "pz-edamame",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g edamame decojite",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g tofu afumat",
           "opt": false
         },
         {
           "p": "quinoa",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
@@ -5706,8 +5706,8 @@
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
@@ -5748,22 +5748,22 @@
         },
         {
           "p": "pz-humus",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g humus",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g tofu/edamame",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g spanac",
           "opt": false
         },
@@ -5804,8 +5804,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g tofu cuburi",
           "opt": false
         },
@@ -5818,15 +5818,15 @@
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g passata",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -5853,8 +5853,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -5888,8 +5888,8 @@
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g proteină vegetală simplă",
           "opt": false
         },
@@ -5902,22 +5902,22 @@
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
         {
           "p": "pz-seminte-in",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g in măcinat",
           "opt": false
         },
         {
           "p": "afine",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g afine",
           "opt": false
         },
@@ -5951,15 +5951,15 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g tofu ferm cuburi",
           "opt": false
         },
         {
           "p": "pz-tamari",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tamari",
           "opt": false
         },
@@ -5972,22 +5972,22 @@
         },
         {
           "p": "pz-humus",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g humus",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g salată de varză cu morcov și mărar",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         }
@@ -6021,15 +6021,15 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g semințe de cânepă",
           "opt": false
         },
@@ -6042,8 +6042,8 @@
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
@@ -6056,8 +6056,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -6091,29 +6091,29 @@
       "ingredient_items": [
         {
           "p": "fulgi-ovaz",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g fulgi ovăz fierți în supă de legume",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g edamame",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci trase",
           "opt": false
         },
         {
           "p": "reteta-drojdie-inactiva",
-          "q": 30,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "2 lg drojdie inactivă",
           "opt": false
         },
@@ -6126,8 +6126,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -6161,22 +6161,22 @@
       "ingredient_items": [
         {
           "p": "pz-tempeh",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g tempeh (sau tofu ferm)",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g broccoli la abur",
           "opt": false
         },
         {
           "p": "pz-tahini",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g tahini",
           "opt": false
         },
@@ -6196,8 +6196,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         }
@@ -6224,29 +6224,29 @@
       "ingredient_items": [
         {
           "p": "fulgi-ovaz",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g ovăz integral",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
@@ -6259,8 +6259,8 @@
         },
         {
           "p": "afine",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g afine",
           "opt": false
         },
@@ -6294,15 +6294,15 @@
       "ingredient_items": [
         {
           "p": "pz-seminte-chia",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g semințe chia",
           "opt": false
         },
         {
           "p": "pz-skyr",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g skyr",
           "opt": false
         },
@@ -6315,22 +6315,22 @@
         },
         {
           "p": "cacao",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg cacao crudă",
           "opt": false
         },
         {
           "p": "zmeura",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g zmeură",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g migdale",
           "opt": false
         },
@@ -6378,15 +6378,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g cottage",
           "opt": false
         },
         {
           "p": "pz-seminte-in",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g in măcinat",
           "opt": false
         },
@@ -6398,7 +6398,7 @@
           "opt": false
         },
         {
-          "p": "mere-verzi",
+          "p": "mere",
           "q": 0.5,
           "u": "buc",
           "note": "½ măr verde",
@@ -6441,8 +6441,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g cottage",
           "opt": false
         },
@@ -6469,8 +6469,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -6518,8 +6518,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -6539,15 +6539,15 @@
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g roșii cherry",
           "opt": false
         },
@@ -6581,43 +6581,43 @@
       "ingredient_items": [
         {
           "p": "fulgi-ovaz",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g ovăz",
           "opt": false
         },
         {
           "p": "pz-skyr",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g skyr",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "dovleac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g piure dovleac copt",
           "opt": true
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
@@ -6651,29 +6651,29 @@
       "ingredient_items": [
         {
           "p": "pz-seminte-chia",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g chia",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "pz-pudra-matcha",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt pudră matcha",
           "opt": false
         },
@@ -6686,15 +6686,15 @@
         },
         {
           "p": "pz-fistic",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g fistic crud",
           "opt": false
         },
         {
           "p": "afine",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g afine",
           "opt": false
         }
@@ -6728,22 +6728,22 @@
         },
         {
           "p": "ton-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
@@ -6763,8 +6763,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -6791,8 +6791,8 @@
       "ingredient_items": [
         {
           "p": "pz-pate-linte",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g pate de linte (linte, nuci, usturoi, cimbru, EVOO)",
           "opt": false
         },
@@ -6805,8 +6805,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -6819,8 +6819,8 @@
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         }
@@ -6847,43 +6847,43 @@
       "ingredient_items": [
         {
           "p": "quinoa",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g quinoa fiartă (din meal prep)",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "pz-proteina-pudra",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g proteină simplă",
           "opt": false
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
         {
           "p": "mure",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g mure",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g migdale",
           "opt": false
         }
@@ -6924,15 +6924,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g mix salată/spanac",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -6966,8 +6966,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -7001,29 +7001,29 @@
         },
         {
           "p": "quinoa",
-          "q": 130,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "130 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g broccoli la abur",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g edamame",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -7043,8 +7043,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -7085,8 +7085,8 @@
         },
         {
           "p": "pz-edamame",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g edamame",
           "opt": false
         },
@@ -7120,8 +7120,8 @@
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         }
@@ -7155,8 +7155,8 @@
         },
         {
           "p": "pz-humus",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g humus",
           "opt": false
         },
@@ -7183,15 +7183,15 @@
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -7232,22 +7232,22 @@
         },
         {
           "p": "broccoli",
-          "q": 130,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "130 g broccoli la abur",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g edamame",
           "opt": false
         },
         {
           "p": "pz-tamari",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tamari",
           "opt": false
         },
@@ -7267,8 +7267,8 @@
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
@@ -7316,15 +7316,15 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde",
           "opt": false
         },
@@ -7379,8 +7379,8 @@
         },
         {
           "p": "patrunjel-verde",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g pătrunjel tocat",
           "opt": false
         },
@@ -7400,22 +7400,22 @@
         },
         {
           "p": "bulgur",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g bulgur fiert",
           "opt": false
         },
         {
           "p": "pz-tahini",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g tahini cu lămâie",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -7456,15 +7456,15 @@
         },
         {
           "p": "pz-kimchi",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g kimchi (fermentat natural)",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac tras",
           "opt": false
         },
@@ -7484,8 +7484,8 @@
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         }
@@ -7512,8 +7512,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g tofu ferm (boia, usturoi)",
           "opt": false
         },
@@ -7526,36 +7526,36 @@
         },
         {
           "p": "pz-humus",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g humus",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g broccoli",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -7582,8 +7582,8 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ton în suc propriu",
           "opt": false
         },
@@ -7596,8 +7596,8 @@
         },
         {
           "p": "rucola",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g rucola",
           "opt": false
         },
@@ -7617,8 +7617,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -7666,22 +7666,22 @@
         },
         {
           "p": "quinoa",
-          "q": 130,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "130 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
         {
           "p": "mango",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g mango cuburi",
           "opt": false
         },
@@ -7708,8 +7708,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -7750,8 +7750,8 @@
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
@@ -7764,8 +7764,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -7813,15 +7813,15 @@
         },
         {
           "p": "pz-edamame",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g edamame",
           "opt": false
         },
         {
           "p": "varza-rosie",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g varză roșie fideluță",
           "opt": false
         },
@@ -7834,15 +7834,15 @@
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
         {
           "p": "pz-tamari",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tamari",
           "opt": false
         },
@@ -7897,15 +7897,15 @@
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -7981,8 +7981,8 @@
         },
         {
           "p": "pz-mix-arahide-caju",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g arahide/caju",
           "opt": false
         },
@@ -8037,15 +8037,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g salată de varză cu mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -8093,15 +8093,15 @@
         },
         {
           "p": "rucola",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g rucola",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g iaurt cu hrean",
           "opt": false
         },
@@ -8114,8 +8114,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -8156,15 +8156,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g iaurt cu castravete și mentă",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         }
@@ -8191,8 +8191,8 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g sardine scurse",
           "opt": false
         },
@@ -8212,8 +8212,8 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
@@ -8233,8 +8233,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -8289,8 +8289,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g roșii cherry",
           "opt": false
         },
@@ -8310,8 +8310,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -8345,8 +8345,8 @@
       "ingredient_items": [
         {
           "p": "pz-tempeh",
-          "q": 190,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "190 g tempeh (sau tofu ferm)",
           "opt": false
         },
@@ -8359,8 +8359,8 @@
         },
         {
           "p": "broccoli",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g broccoli",
           "opt": false
         },
@@ -8394,8 +8394,8 @@
         },
         {
           "p": "pz-susan",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g susan/caju",
           "opt": false
         }
@@ -8429,8 +8429,8 @@
         },
         {
           "p": "halloumi",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g halloumi la grătar",
           "opt": false
         },
@@ -8464,8 +8464,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -8513,8 +8513,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ciuperci trase",
           "opt": false
         },
@@ -8534,8 +8534,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -8561,7 +8561,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 160,
           "u": "g",
           "note": "160 g file macrou",
@@ -8569,15 +8569,15 @@
         },
         {
           "p": "quinoa",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g avocado",
           "opt": false
         },
@@ -8604,8 +8604,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -8674,8 +8674,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -8716,22 +8716,22 @@
         },
         {
           "p": "varza-alba",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g varză cu morcov și mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "otet-mere",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg oțet de mere",
           "opt": false
         }
@@ -8772,8 +8772,8 @@
         },
         {
           "p": "broccoli",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g broccoli",
           "opt": false
         },
@@ -8793,8 +8793,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO crud la final",
           "opt": false
         }
@@ -8842,8 +8842,8 @@
         },
         {
           "p": "pz-couscous",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g couscous integral hidratat",
           "opt": false
         },
@@ -8856,8 +8856,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -8898,22 +8898,22 @@
         },
         {
           "p": "conopida",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g conopidă (turmeric, boia)",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde cu castraveți",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -8954,8 +8954,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g mazăre fiartă și pasată cu mentă și 1 lg EVOO",
           "opt": false
         },
@@ -9031,8 +9031,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9094,8 +9094,8 @@
         },
         {
           "p": "iaurt-natural",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt",
           "opt": false
         }
@@ -9171,8 +9171,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO la final",
           "opt": false
         }
@@ -9199,8 +9199,8 @@
       "ingredient_items": [
         {
           "p": "pui-intreg",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g pui tocat",
           "opt": false
         },
@@ -9241,8 +9241,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9297,8 +9297,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9346,15 +9346,15 @@
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9388,8 +9388,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ciuperci",
           "opt": false
         },
@@ -9423,8 +9423,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9479,22 +9479,22 @@
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline",
           "opt": false
         },
         {
           "p": "feta",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g feta",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -9528,8 +9528,8 @@
         },
         {
           "p": "dovleac",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g dovleac plăcintar cuburi",
           "opt": false
         },
@@ -9549,15 +9549,15 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -9591,15 +9591,15 @@
         },
         {
           "p": "spanac",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g spanac",
           "opt": false
         },
         {
           "p": "branza-cottage",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g cottage",
           "opt": false
         },
@@ -9619,15 +9619,15 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -9661,8 +9661,8 @@
         },
         {
           "p": "varza-alba",
-          "q": 280,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "280 g varză albă fideluță",
           "opt": false
         },
@@ -9689,15 +9689,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO la final",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie maia",
           "opt": false
         }
@@ -9745,15 +9745,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g iaurt grecesc cu usturoi și mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -9794,15 +9794,15 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g fulgi migdale",
           "opt": false
         },
@@ -9815,15 +9815,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "quinoa",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g quinoa fiartă",
           "opt": false
         }
@@ -9864,15 +9864,15 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde",
           "opt": false
         },
@@ -9920,8 +9920,8 @@
         },
         {
           "p": "broccoli",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g broccoli",
           "opt": false
         },
@@ -10004,15 +10004,15 @@
         },
         {
           "p": "branza-cottage",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g cottage cu mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -10053,8 +10053,8 @@
         },
         {
           "p": "sparanghel",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g sparanghel",
           "opt": false
         },
@@ -10067,8 +10067,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg pesto de busuioc cu EVOO și nuci",
           "opt": false
         },
@@ -10109,8 +10109,8 @@
         },
         {
           "p": "varza-rosie",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g varză roșie",
           "opt": false
         },
@@ -10144,8 +10144,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10179,15 +10179,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci portobello",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -10207,8 +10207,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10249,15 +10249,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc",
           "opt": false
         }
@@ -10312,8 +10312,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -10347,15 +10347,15 @@
         },
         {
           "p": "quinoa",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g broccoli la abur",
           "opt": false
         },
@@ -10368,8 +10368,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -10410,15 +10410,15 @@
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline",
           "opt": false
         },
         {
           "p": "capere",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt capere",
           "opt": false
         },
@@ -10445,8 +10445,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10472,7 +10472,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 180,
           "u": "g",
           "note": "180 g file macrou",
@@ -10501,15 +10501,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -10564,8 +10564,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
@@ -10592,8 +10592,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10669,8 +10669,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10711,29 +10711,29 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -10781,8 +10781,8 @@
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g baby spanac",
           "opt": false
         },
@@ -10795,8 +10795,8 @@
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt Dijon",
           "opt": false
         },
@@ -10809,8 +10809,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -10858,8 +10858,8 @@
         },
         {
           "p": "fulgi-ovaz",
-          "q": 30,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "2 lg fulgi ovăz",
           "opt": false
         },
@@ -10872,15 +10872,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g salată varză cu morcov",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -10928,8 +10928,8 @@
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
@@ -10949,8 +10949,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -10991,15 +10991,15 @@
         },
         {
           "p": "conopida",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g conopidă",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g mazăre fierte și pasate cu usturoi și 1 lg EVOO",
           "opt": false
         },
@@ -11075,15 +11075,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "paine-neagra",
-          "q": 1,
-          "u": "felie",
+          "q": null,
+          "u": null,
           "note": "1 felie secară cu maia",
           "opt": false
         }
@@ -11124,8 +11124,8 @@
         },
         {
           "p": "salata-verde",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g salată mixtă cu roșii",
           "opt": false
         },
@@ -11152,8 +11152,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -11180,29 +11180,29 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g sardine proaspete sau scurse",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g roșii cherry",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline",
           "opt": false
         },
         {
           "p": "bulgur",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g bulgur integral",
           "opt": false
         },
@@ -11222,8 +11222,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -11257,8 +11257,8 @@
         },
         {
           "p": "sparanghel",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g sparanghel",
           "opt": false
         },
@@ -11271,15 +11271,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g iaurt grecesc cu mărar și lămâie",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -11313,22 +11313,22 @@
         },
         {
           "p": "pz-lapte-cocos",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml lapte cocos light",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g passata",
           "opt": false
         },
@@ -11425,8 +11425,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -11453,29 +11453,29 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "pz-paste-linte",
-          "q": 65,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "65 g paste din linte roșie (cântărite crude)",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g roșii cherry",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
@@ -11495,8 +11495,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -11522,7 +11522,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 170,
           "u": "g",
           "note": "170 g file macrou",
@@ -11537,8 +11537,8 @@
         },
         {
           "p": "kale",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g varză kale",
           "opt": false
         },
@@ -11558,8 +11558,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -11600,15 +11600,15 @@
         },
         {
           "p": "pz-taitei-soba",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g tăiței soba (100% hrișcă, cruzi)",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g edamame",
           "opt": false
         },
@@ -11642,8 +11642,8 @@
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         }
@@ -11684,15 +11684,15 @@
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g passata",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
@@ -11726,8 +11726,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO la final",
           "opt": false
         }
@@ -11754,8 +11754,8 @@
       "ingredient_items": [
         {
           "p": "linte",
-          "q": 350,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "350 ml supă cremă linte roșie (70 g linte crudă, morcov, țelină, ceapă, ghimbir, turmeric)",
           "opt": false
         },
@@ -11768,15 +11768,15 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -11852,15 +11852,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "iaurt-natural",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g iaurt",
           "opt": false
         }
@@ -11929,8 +11929,8 @@
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
@@ -11943,8 +11943,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -11985,8 +11985,8 @@
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g passata",
           "opt": false
         },
@@ -12013,8 +12013,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO crud la servire",
           "opt": false
         }
@@ -12097,8 +12097,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -12132,8 +12132,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g ciuperci",
           "opt": false
         },
@@ -12153,8 +12153,8 @@
         },
         {
           "p": "reteta-passata-de-rosii",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g passata/supă",
           "opt": false
         },
@@ -12167,8 +12167,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -12209,8 +12209,8 @@
         },
         {
           "p": "fasole-conserva",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g fasole roșie fiartă",
           "opt": false
         },
@@ -12265,8 +12265,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -12293,8 +12293,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g tofu ferm (sau 150 g piept pui)",
           "opt": false
         },
@@ -12307,15 +12307,15 @@
         },
         {
           "p": "pz-lapte-cocos",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml lapte cocos light",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -12412,8 +12412,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -12503,8 +12503,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -12538,8 +12538,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci",
           "opt": false
         },
@@ -12566,8 +12566,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -12594,8 +12594,8 @@
       "ingredient_items": [
         {
           "p": "broccoli",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g broccoli",
           "opt": false
         },
@@ -12615,8 +12615,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g cottage (blenduit în supă)",
           "opt": false
         },
@@ -12629,15 +12629,15 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -12664,8 +12664,8 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ton în suc propriu",
           "opt": false
         },
@@ -12713,8 +12713,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -12741,8 +12741,8 @@
       "ingredient_items": [
         {
           "p": "dovleac",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g dovleac plăcintar",
           "opt": false
         },
@@ -12769,22 +12769,22 @@
         },
         {
           "p": "pz-tofu",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g tofu crocant la Airfryer",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -12818,8 +12818,8 @@
         },
         {
           "p": "ton-conserva",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g ton în suc propriu",
           "opt": false
         },
@@ -12839,8 +12839,8 @@
         },
         {
           "p": "masline",
-          "q": 30,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "30 g măsline",
           "opt": false
         },
@@ -12853,8 +12853,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -12895,22 +12895,22 @@
         },
         {
           "p": "salata-verde",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g salată Romaine",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc",
           "opt": false
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt Dijon",
           "opt": false
         },
@@ -12965,8 +12965,8 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ton în suc propriu",
           "opt": false
         },
@@ -12993,22 +12993,22 @@
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -13063,15 +13063,15 @@
         },
         {
           "p": "feta",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g feta",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
@@ -13091,8 +13091,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -13126,8 +13126,8 @@
         },
         {
           "p": "varza-alba",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g varză albă & roșie fideluță",
           "opt": false
         },
@@ -13140,22 +13140,22 @@
         },
         {
           "p": "pz-edamame",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g edamame",
           "opt": false
         },
         {
           "p": "pz-arahide-susan",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g arahide/susan",
           "opt": false
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         },
@@ -13203,22 +13203,22 @@
         },
         {
           "p": "quinoa",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g baby spanac",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -13245,8 +13245,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -13301,8 +13301,8 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -13329,8 +13329,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -13371,8 +13371,8 @@
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
@@ -13399,8 +13399,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -13448,15 +13448,15 @@
         },
         {
           "p": "branza-capra",
-          "q": 45,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "45 g brânză de capră",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g mix salată",
           "opt": false
         },
@@ -13469,8 +13469,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -13504,8 +13504,8 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g sardine scurse",
           "opt": false
         },
@@ -13546,8 +13546,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -13588,15 +13588,15 @@
         },
         {
           "p": "quinoa",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g quinoa fiartă",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -13609,15 +13609,15 @@
         },
         {
           "p": "mango",
-          "q": 40,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "40 g mango",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
@@ -13630,8 +13630,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -13665,36 +13665,36 @@
         },
         {
           "p": "broccoli",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g buchețele mici broccoli blanșate 2 min",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc",
           "opt": false
         },
         {
           "p": "mustar",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt Dijon",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g semințe dovleac",
           "opt": false
         },
         {
           "p": "pz-merisoare",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g merișoare fără zahăr (opț.)/ceapă roșie",
           "opt": true
         }
@@ -13720,7 +13720,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 160,
           "u": "g",
           "note": "160 g macrou afumat",
@@ -13742,15 +13742,15 @@
         },
         {
           "p": "castraveti-murati",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g castraveți murați în saramură",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g salată verde",
           "opt": false
         },
@@ -13763,8 +13763,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -13791,8 +13791,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g tofu afumat cuburi",
           "opt": false
         },
@@ -13812,22 +13812,22 @@
         },
         {
           "p": "spanac",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g spanac",
           "opt": false
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g semințe cânepă",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -13875,36 +13875,36 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată Romaine",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -13945,15 +13945,15 @@
         },
         {
           "p": "sparanghel",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g sparanghel (sau fasole verde)",
           "opt": false
         },
         {
           "p": "usturoi",
-          "q": 1,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "1 cățel usturoi",
           "opt": false
         },
@@ -13973,8 +13973,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -14000,7 +14000,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 180,
           "u": "g",
           "note": "180 g file macrou",
@@ -14008,8 +14008,8 @@
         },
         {
           "p": "salata-verde",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g salată verde",
           "opt": false
         },
@@ -14078,15 +14078,15 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g măsline",
           "opt": false
         },
@@ -14099,8 +14099,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -14134,15 +14134,15 @@
         },
         {
           "p": "broccoli",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g broccoli la abur",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc 2% cu usturoi și mărar",
           "opt": false
         },
@@ -14183,22 +14183,22 @@
         },
         {
           "p": "spanac",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g baby spanac",
           "opt": false
         },
         {
           "p": "usturoi",
-          "q": 2,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "2 căței usturoi",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -14253,8 +14253,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
@@ -14274,8 +14274,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -14302,8 +14302,8 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ton în suc propriu",
           "opt": false
         },
@@ -14323,22 +14323,22 @@
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g măsline",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -14379,8 +14379,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 240,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "240 g conopidă fiartă și pasată cu 1 lg EVOO",
           "opt": false
         },
@@ -14449,15 +14449,15 @@
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
         {
           "p": "pz-tamari",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt tamari",
           "opt": false
         },
@@ -14491,8 +14491,8 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g sardine scurse",
           "opt": false
         },
@@ -14526,8 +14526,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -14575,8 +14575,8 @@
         },
         {
           "p": "usturoi",
-          "q": 2,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "2 căței usturoi",
           "opt": false
         },
@@ -14596,8 +14596,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -14638,15 +14638,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g baby spanac",
           "opt": false
         },
@@ -14666,8 +14666,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -14708,8 +14708,8 @@
         },
         {
           "p": "broccoli",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g broccoli la abur",
           "opt": false
         },
@@ -14722,22 +14722,22 @@
         },
         {
           "p": "pz-tamari",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tamari",
           "opt": false
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         }
@@ -14778,8 +14778,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
@@ -14799,8 +14799,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -14834,8 +14834,8 @@
         },
         {
           "p": "varza-rosie",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g varză roșie fină",
           "opt": false
         },
@@ -14848,8 +14848,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -14904,8 +14904,8 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g iaurt grecesc (la servire)",
           "opt": false
         },
@@ -14960,15 +14960,15 @@
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
@@ -14988,8 +14988,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -15023,8 +15023,8 @@
         },
         {
           "p": "usturoi",
-          "q": 3,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "3 căței usturoi",
           "opt": false
         },
@@ -15044,15 +15044,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g salată mixtă",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -15107,22 +15107,22 @@
         },
         {
           "p": "pz-tarate-ovaz",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tărâțe ovăz",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g iaurt grecesc cu castravete",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată",
           "opt": false
         }
@@ -15148,7 +15148,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "oua",
+          "p": "macrou",
           "q": 170,
           "u": "g",
           "note": "170 g macrou afumat",
@@ -15156,8 +15156,8 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -15170,15 +15170,15 @@
         },
         {
           "p": "ridichi",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g ridichi",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         },
@@ -15233,15 +15233,15 @@
         },
         {
           "p": "capere",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt capere",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 20,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "20 g măsline",
           "opt": false
         },
@@ -15261,15 +15261,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         }
@@ -15331,8 +15331,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -15366,15 +15366,15 @@
       "ingredient_items": [
         {
           "p": "ton-conserva",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -15387,15 +15387,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată verde",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -15443,15 +15443,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 240,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "240 g broccoli fiert 6 min și pasat cu 1 lgt EVOO și usturoi",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 50,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "50 g rucola",
           "opt": false
         },
@@ -15499,15 +15499,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g salată varză cu mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -15569,8 +15569,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -15618,8 +15618,8 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline verzi",
           "opt": false
         },
@@ -15632,8 +15632,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -15667,15 +15667,15 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
@@ -15702,8 +15702,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -15737,15 +15737,15 @@
         },
         {
           "p": "sparanghel",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g sparanghel",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
@@ -15758,8 +15758,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -15793,8 +15793,8 @@
       "ingredient_items": [
         {
           "p": "sardine-conserva",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g sardine scurse",
           "opt": false
         },
@@ -15807,8 +15807,8 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g iaurt grecesc 2%",
           "opt": false
         },
@@ -15828,8 +15828,8 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe dovleac",
           "opt": false
         },
@@ -15870,22 +15870,22 @@
         },
         {
           "p": "broccoli",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g broccoli la abur",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g iaurt grecesc 2% cu usturoi și mărar",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO crud",
           "opt": false
         }
@@ -15919,8 +15919,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ciuperci",
           "opt": false
         },
@@ -15947,8 +15947,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO la servire",
           "opt": false
         }
@@ -16003,15 +16003,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g iaurt grecesc cu castravete",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g salată",
           "opt": false
         }
@@ -16045,15 +16045,15 @@
         },
         {
           "p": "spanac",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g baby spanac",
           "opt": false
         },
         {
           "p": "usturoi",
-          "q": 2,
-          "u": "catel",
+          "q": null,
+          "u": null,
           "note": "2 căței usturoi",
           "opt": false
         },
@@ -16066,15 +16066,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         }
@@ -16115,8 +16115,8 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
@@ -16136,8 +16136,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -16185,8 +16185,8 @@
         },
         {
           "p": "salata-verde",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g salată verde",
           "opt": false
         },
@@ -16199,8 +16199,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16241,8 +16241,8 @@
         },
         {
           "p": "conopida",
-          "q": 250,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "250 g conopidă tocată fin la robot",
           "opt": false
         },
@@ -16269,15 +16269,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "migdale",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g migdale",
           "opt": false
         }
@@ -16311,36 +16311,36 @@
         },
         {
           "p": "kale",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g varză kale (masată cu lămâie)",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -16374,15 +16374,15 @@
         },
         {
           "p": "sparanghel",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g sparanghel",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci",
           "opt": false
         },
@@ -16402,8 +16402,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16451,8 +16451,8 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g iaurt grecesc 2%",
           "opt": false
         },
@@ -16472,8 +16472,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -16507,8 +16507,8 @@
         },
         {
           "p": "varza-alba",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g varză albă",
           "opt": false
         },
@@ -16535,15 +16535,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "otet-mere",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg oțet de mere",
           "opt": false
         }
@@ -16605,22 +16605,22 @@
         },
         {
           "p": "pz-tamari",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg tamari",
           "opt": false
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         }
@@ -16661,15 +16661,15 @@
         },
         {
           "p": "iaurt-grecesc",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g iaurt grecesc cu mentă și usturoi",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16710,15 +16710,15 @@
         },
         {
           "p": "rucola",
-          "q": 90,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "90 g rucola",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
@@ -16738,8 +16738,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16787,8 +16787,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g ciuperci",
           "opt": false
         },
@@ -16808,8 +16808,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16850,8 +16850,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci tocate mărunt",
           "opt": false
         },
@@ -16864,15 +16864,15 @@
         },
         {
           "p": "salata-verde",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g foi salată Romaine",
           "opt": false
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         }
@@ -16913,22 +16913,22 @@
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
         {
           "p": "pz-seminte-in",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt semințe in măcinate",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -16990,8 +16990,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -17025,8 +17025,8 @@
         },
         {
           "p": "broccoli",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g broccoli",
           "opt": false
         },
@@ -17053,8 +17053,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17123,8 +17123,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17151,15 +17151,15 @@
       "ingredient_items": [
         {
           "p": "pui-intreg",
-          "q": 190,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "190 g pui tocat",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g spanac tocat",
           "opt": false
         },
@@ -17179,22 +17179,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 1,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "1 albuș",
           "opt": false
         },
         {
           "p": "salata-verde",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g salată verde cu ridichi",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17242,8 +17242,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -17284,15 +17284,15 @@
         },
         {
           "p": "pleurotus",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g ciuperci pleurotus",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g rucola",
           "opt": false
         },
@@ -17312,8 +17312,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -17361,15 +17361,15 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g roșii cherry",
           "opt": false
         },
@@ -17382,8 +17382,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -17459,8 +17459,8 @@
       "ingredient_items": [
         {
           "p": "conopida",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g conopidă",
           "opt": false
         },
@@ -17487,15 +17487,15 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -17550,8 +17550,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g cottage (blenduit)",
           "opt": false
         },
@@ -17564,8 +17564,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -17627,8 +17627,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17655,15 +17655,15 @@
       "ingredient_items": [
         {
           "p": "ciuperci-champignon",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g ciuperci",
           "opt": false
         },
         {
           "p": "conopida",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g conopidă (pentru cremozitate)",
           "opt": false
         },
@@ -17697,8 +17697,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17725,15 +17725,15 @@
       "ingredient_items": [
         {
           "p": "broccoli",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g broccoli",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -17753,8 +17753,8 @@
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
@@ -17767,8 +17767,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -17837,8 +17837,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -17865,8 +17865,8 @@
       "ingredient_items": [
         {
           "p": "sparanghel",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g sparanghel",
           "opt": false
         },
@@ -17907,8 +17907,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -17935,8 +17935,8 @@
       "ingredient_items": [
         {
           "p": "dovleac",
-          "q": 240,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "240 g dovleac plăcintar",
           "opt": false
         },
@@ -17970,15 +17970,15 @@
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18040,8 +18040,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -18103,8 +18103,8 @@
         },
         {
           "p": "spanac",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g spanac",
           "opt": false
         },
@@ -18124,8 +18124,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18159,29 +18159,29 @@
         },
         {
           "p": "pz-tofu",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g tofu cuburi",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci",
           "opt": false
         },
         {
           "p": "pz-miso",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg pastă miso (adăugată după oprirea focului)",
           "opt": false
         },
         {
           "p": "pz-wakame",
-          "q": 5,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "5 g alge wakame",
           "opt": false
         },
@@ -18236,8 +18236,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g cottage",
           "opt": false
         },
@@ -18257,8 +18257,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18327,8 +18327,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -18383,15 +18383,15 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g semințe dovleac",
           "opt": false
         }
@@ -18418,22 +18418,22 @@
       "ingredient_items": [
         {
           "p": "spanac",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g spanac",
           "opt": false
         },
         {
           "p": "conopida",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g conopidă",
           "opt": false
         },
         {
           "p": "branza-cottage",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g cottage",
           "opt": false
         },
@@ -18446,8 +18446,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri",
           "opt": false
         },
@@ -18467,8 +18467,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -18502,8 +18502,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 200,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "200 ml albuș lichid",
           "opt": false
         },
@@ -18516,8 +18516,8 @@
         },
         {
           "p": "branza-cottage",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g cottage",
           "opt": false
         },
@@ -18530,15 +18530,15 @@
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18565,8 +18565,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g cottage 2%",
           "opt": false
         },
@@ -18635,22 +18635,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -18670,8 +18670,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18698,8 +18698,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g cottage 2%",
           "opt": false
         },
@@ -18726,8 +18726,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -18768,8 +18768,8 @@
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
@@ -18782,15 +18782,15 @@
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -18803,8 +18803,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18838,15 +18838,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
         {
           "p": "sparanghel",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g sparanghel",
           "opt": false
         },
@@ -18873,8 +18873,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18936,8 +18936,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -18971,22 +18971,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 2,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "2 albușuri fierte",
           "opt": false
         },
         {
           "p": "iaurt-grecesc",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g iaurt grecesc 2%",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g broccoli la abur",
           "opt": false
         },
@@ -19006,8 +19006,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19041,22 +19041,22 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
         {
           "p": "ton-conserva",
-          "q": 110,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "110 g ton în suc propriu",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -19076,8 +19076,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19104,8 +19104,8 @@
       "ingredient_items": [
         {
           "p": "pz-skyr",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g skyr simplu",
           "opt": false
         },
@@ -19146,8 +19146,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19181,15 +19181,15 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 150,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "150 ml albuș",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g broccoli",
           "opt": false
         },
@@ -19202,8 +19202,8 @@
         },
         {
           "p": "branza-capra",
-          "q": 45,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "45 g brânză de capră",
           "opt": false
         },
@@ -19258,8 +19258,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 3,
-          "u": "buc",
+          "q": null,
+          "u": null,
           "note": "3 albușuri fierte",
           "opt": false
         },
@@ -19279,8 +19279,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         },
@@ -19314,8 +19314,8 @@
       "ingredient_items": [
         {
           "p": "branza-cottage",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g cottage 2%",
           "opt": false
         },
@@ -19328,22 +19328,22 @@
         },
         {
           "p": "ridichi",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g ridichi",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
@@ -19384,8 +19384,8 @@
         },
         {
           "p": "albus-de-ou",
-          "q": 100,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "100 ml albuș",
           "opt": false
         },
@@ -19398,15 +19398,15 @@
         },
         {
           "p": "kale",
-          "q": 70,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "70 g kale",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g ciuperci",
           "opt": false
         },
@@ -19419,8 +19419,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19454,8 +19454,8 @@
         },
         {
           "p": "dovleac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g dovleac plăcintar copt",
           "opt": true
         },
@@ -19468,8 +19468,8 @@
         },
         {
           "p": "pz-seminte-chia",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g chia",
           "opt": false
         },
@@ -19510,36 +19510,36 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu ferm (tamari, ghimbir, usturoi)",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g ciuperci",
           "opt": false
         },
         {
           "p": "broccoli",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g broccoli",
           "opt": false
         },
         {
           "p": "susan",
-          "q": 10,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "10 g susan",
           "opt": false
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         }
@@ -19566,8 +19566,8 @@
       "ingredient_items": [
         {
           "p": "pz-tempeh",
-          "q": 190,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "190 g tempeh felii (boia, usturoi, tamari)",
           "opt": false
         },
@@ -19580,15 +19580,15 @@
         },
         {
           "p": "rosii-cherry",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g roșii cherry",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -19622,15 +19622,15 @@
       "ingredient_items": [
         {
           "p": "pz-edamame",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g edamame decojite",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g tofu afumat",
           "opt": false
         },
@@ -19643,8 +19643,8 @@
         },
         {
           "p": "ciuperci-champignon",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ciuperci",
           "opt": false
         },
@@ -19664,8 +19664,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19692,8 +19692,8 @@
       "ingredient_items": [
         {
           "p": "conopida",
-          "q": 240,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "240 g conopidă",
           "opt": false
         },
@@ -19713,22 +19713,22 @@
         },
         {
           "p": "pz-tofu",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g tofu cuburi crocante la Airfryer",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19755,8 +19755,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu sfărâmat cu 2 lg drojdie inactivă",
           "opt": false
         },
@@ -19797,8 +19797,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -19825,36 +19825,36 @@
       "ingredient_items": [
         {
           "p": "pz-tempeh",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g tempeh",
           "opt": false
         },
         {
           "p": "sparanghel",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g sparanghel",
           "opt": false
         },
         {
           "p": "pleurotus",
-          "q": 140,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "140 g pleurotus",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g rucola",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -19888,15 +19888,15 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu ferm cuburi",
           "opt": false
         },
         {
           "p": "pz-bok-choy",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g varză bok choy sau varză albă fină",
           "opt": false
         },
@@ -19930,8 +19930,8 @@
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         }
@@ -19958,15 +19958,15 @@
       "ingredient_items": [
         {
           "p": "broccoli",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g broccoli",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 150,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "150 g edamame (blenduite parțial pentru proteine)",
           "opt": false
         },
@@ -19979,22 +19979,22 @@
         },
         {
           "p": "pz-tofu",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g tofu cuburi",
           "opt": false
         },
         {
           "p": "seminte-dovleac",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe dovleac",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -20028,15 +20028,15 @@
         },
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu ferm sfărâmat",
           "opt": false
         },
         {
           "p": "ciuperci-champignon",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g ciuperci tocate",
           "opt": false
         },
@@ -20063,8 +20063,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 15,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lg EVOO",
           "opt": false
         }
@@ -20091,43 +20091,43 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu afumat cuburi",
           "opt": false
         },
         {
           "p": "avocado",
-          "q": 60,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "60 g avocado",
           "opt": false
         },
         {
           "p": "rucola",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g rucola",
           "opt": false
         },
         {
           "p": "rosii-cherry",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g roșii cherry",
           "opt": false
         },
         {
           "p": "masline",
-          "q": 25,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "25 g măsline",
           "opt": false
         },
         {
           "p": "pz-seminte-canepa",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g semințe cânepă",
           "opt": false
         },
@@ -20168,8 +20168,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu ferm",
           "opt": false
         },
@@ -20189,8 +20189,8 @@
         },
         {
           "p": "pz-tahini",
-          "q": 15,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "15 g tahini",
           "opt": false
         },
@@ -20238,22 +20238,22 @@
       "ingredient_items": [
         {
           "p": "conopida",
-          "q": 240,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "240 g conopidă tocată mărunt",
           "opt": false
         },
         {
           "p": "pz-edamame",
-          "q": 120,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "120 g edamame",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 160,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "160 g tofu cuburi",
           "opt": false
         },
@@ -20280,8 +20280,8 @@
         },
         {
           "p": "reteta-ulei-de-susan",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt ulei susan",
           "opt": false
         },
@@ -20322,8 +20322,8 @@
         },
         {
           "p": "spanac",
-          "q": 100,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "100 g spanac",
           "opt": false
         },
@@ -20343,15 +20343,15 @@
         },
         {
           "p": "pz-tempeh",
-          "q": 180,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "180 g tempeh cuburi coapte la Airfryer",
           "opt": false
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
@@ -20385,22 +20385,22 @@
       "ingredient_items": [
         {
           "p": "ciuperci-champignon",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g ciuperci portobello mari",
           "opt": false
         },
         {
           "p": "pz-tofu",
-          "q": 200,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "200 g tofu pasat cu 2 lg drojdie inactivă",
           "opt": false
         },
         {
           "p": "spanac",
-          "q": 80,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "80 g spanac",
           "opt": false
         },
@@ -20420,8 +20420,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         }
@@ -20448,8 +20448,8 @@
       "ingredient_items": [
         {
           "p": "pz-tofu",
-          "q": 220,
-          "u": "g",
+          "q": null,
+          "u": null,
           "note": "220 g tofu afumat",
           "opt": false
         },
@@ -20476,8 +20476,8 @@
         },
         {
           "p": "ulei-masline",
-          "q": 5,
-          "u": "ml",
+          "q": null,
+          "u": null,
           "note": "1 lgt EVOO",
           "opt": false
         },
