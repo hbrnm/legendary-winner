@@ -41,20 +41,23 @@ function QuickAction({ icon, title, description, onClick, primary = false }: {
   onClick: () => void;
   primary?: boolean;
 }) {
+  const descriptionId = useId();
   return (
     <button
       type="button"
+      aria-label={title}
+      aria-describedby={descriptionId}
       onClick={onClick}
       className={`group flex min-h-[76px] w-full items-center gap-3 rounded-[24px] p-3 text-left transition duration-150 ease-out active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${primary
         ? "bg-brand text-brand-ink shadow-card hover:brightness-[1.03]"
         : "bg-surface-2 text-ink hover:bg-surface-container-high"}`}
     >
-      <span className={`flex size-12 shrink-0 items-center justify-center rounded-[17px] ${primary ? "bg-black/10 text-brand-ink" : "bg-surface-container text-brand"}`}>
+      <span className={`flex size-12 shrink-0 items-center justify-center rounded-[17px] ${primary ? "bg-brand-ink/10 text-brand-ink" : "bg-surface-container text-brand"}`}>
         {icon}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold leading-5">{title}</span>
-        <span className={`mt-1 block text-xs leading-4 ${primary ? "text-brand-ink/75" : "text-ink-2"}`}>{description}</span>
+        <span id={descriptionId} className={`mt-1 block text-xs leading-4 ${primary ? "text-brand-ink/75" : "text-ink-2"}`}>{description}</span>
       </span>
     </button>
   );
