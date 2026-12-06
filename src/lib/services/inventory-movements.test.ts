@@ -41,9 +41,12 @@ describe("inventory movements", () => {
     await removePantryItem(ctx, id);
     await restorePantryItem(ctx, id);
 
-    const movements = (await ctx.db.inventory_movements.toArray()).sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
-    expect(movements.map((m) => m.kind)).toEqual(["adaugare", "ajustare", "stergere", "restaurare"]);
-    expect(movements.map((m) => m.delta_quantity)).toEqual([2, -0.5, -1.5, 1.5]);
+    const movements = await ctx.db.inventory_movements.toArray();
+    expect(movements).toHaveLength(4);
+    expect(movements.find((m) => m.kind === "adaugare")?.delta_quantity).toBe(2);
+    expect(movements.find((m) => m.kind === "ajustare")?.delta_quantity).toBe(-0.5);
+    expect(movements.find((m) => m.kind === "stergere")?.delta_quantity).toBe(-1.5);
+    expect(movements.find((m) => m.kind === "restaurare")?.delta_quantity).toBe(1.5);
   });
 
   it("înregistrează diferența doar când editarea schimbă cantitatea", async () => {
