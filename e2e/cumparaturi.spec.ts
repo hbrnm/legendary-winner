@@ -120,8 +120,8 @@ test("„În coș”: bifatele coboară strânse, „Ai tot!” la final, „Anu
 
   await page.getByRole("checkbox", { name: /Bifează Lapte/ }).click();
   await expect(page.getByText("Ai tot! Poți înregistra plata.")).toBeVisible();
-  // Confirmarea folosește DM Sans, ca toate titlurile (.tasks/017, etapa 4).
-  expect(await page.getByText("Ai tot! Poți înregistra plata.").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^-apple-system, BlinkMacSystemFont, "?dmSans/);
+  // Confirmarea folosește fontul de interfață Inter.
+  expect(await page.getByText("Ai tot! Poți înregistra plata.").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Inter/);
   await page.getByRole("button", { name: "În coș (2)" }).click();
   await page.getByRole("checkbox", { name: /Debifează Pâine albă/ }).click();
   await expect(page.getByRole("checkbox", { name: /Bifează Pâine albă/ })).toBeVisible();

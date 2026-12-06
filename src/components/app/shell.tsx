@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { CamaraMonogram } from "@/components/brand/camara-monogram";
 import { isCloudConfigured } from "@/lib/supabase/client";
 import { useApp } from "./app-provider";
 import { Spinner } from "@/components/ui/misc";
@@ -173,9 +174,17 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
       <div className="min-w-0 flex-1">
         <header className="app-topbar sticky top-0 z-30">
           <div className={`mx-auto flex h-16 w-full items-center justify-between gap-2 px-5 min-[600px]:px-6 min-[1200px]:px-8 ${wide ? "max-w-[1200px]" : "max-w-[960px]"}`}>
-            <Link href="/" className="flex min-h-12 min-w-0 flex-col justify-center rounded-md focus-visible:outline-2 focus-visible:outline-brand">
-              <span className="truncate font-sans text-base font-semibold tracking-tight">{app.household?.name ?? "Cămara"}</span>
-              <span className="text-xs capitalize text-ink-2">{app.status === "ready" ? new Intl.DateTimeFormat("ro-RO", {weekday:"long", day:"numeric", month:"short"}).format(now()) : "\u00a0"}</span>
+            <Link
+              href="/"
+              aria-label="Cămara — Acasă"
+              className="inline-flex h-12 min-w-0 items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <span data-testid="camara-header-monogram" className="flex size-11 shrink-0 items-center justify-center">
+                <CamaraMonogram size={42} />
+              </span>
+              <span className="truncate text-xs font-medium capitalize text-ink-2">
+                {app.status === "ready" ? new Intl.DateTimeFormat("ro-RO", {weekday:"long", day:"numeric", month:"short"}).format(now()) : "\u00a0"}
+              </span>
             </Link>
             <div className="flex items-center gap-2">
               <SyncIndicator />
