@@ -402,11 +402,11 @@ h1 {
 .app-sidebar { display: none; }
 .app-topbar { background: var(--bg); }
 /* The fixed bar floats above the safe area; reserved space includes its lower gap. */
-.app-mobile-nav { left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin-inline: auto; height: 76px; padding: 5px 6px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--nav-surface) 88%, transparent); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: var(--shadow-panel); }
-.app-mobile-item { flex: 1 1 0%; min-height: 64px; min-width: 0; border-radius: 20px; padding-inline: 2px; font-size: 11.5px; letter-spacing: -0.01em; line-height: 1.1; text-align: center; white-space: nowrap; gap: 4px; transition: color 150ms ease-out; }
+.app-mobile-nav { left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 360px; margin-inline: auto; height: 68px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--nav-surface) 88%, transparent); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: var(--shadow-panel); }
+.app-mobile-item { flex: 1 1 0%; min-height: 58px; min-width: 0; border-radius: 20px; padding-inline: 2px; font-size: 11.5px; letter-spacing: -0.01em; line-height: 1.1; text-align: center; white-space: nowrap; gap: 4px; transition: color 150ms ease-out; }
 
 .app-mobile-item:active { transform: scale(0.96); }
-.app-mobile-indicator { display: flex; width: min(44px, 100%); height: 28px; align-items: center; justify-content: center; border-radius: 999px; transition: color 150ms ease-out, background-color 150ms ease-out; }
+.app-mobile-indicator { display: flex; width: min(52px, 100%); height: 32px; align-items: center; justify-content: center; border-radius: 999px; transition: color 150ms ease-out, background-color 150ms ease-out; }
 .app-mobile-item[aria-current="page"] { color: var(--brand); font-weight: 600; }
 .app-mobile-item[aria-current="page"] .app-mobile-indicator { color: var(--brand); background: var(--brand-soft); }
 .app-mobile-item:hover:not([aria-current="page"]) { color: var(--ink); }
