@@ -56,7 +56,11 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  try {\n    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);\n  } catch {\n    return json({ error: "Cheile VAPID de pe server sunt invalide." }, 503);\n  }
+  try {
+    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+  } catch {
+    return json({ error: "Cheile VAPID de pe server sunt invalide." }, 503);
+  }
 
   const { data: pantryItems, error: pantryError } = await supabase
     .from("pantry_items")
