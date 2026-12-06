@@ -98,7 +98,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 200,
           "u": "g",
           "note": "200 g passata fără zahăr",
@@ -4158,7 +4158,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": null,
           "u": null,
           "note": "oțet balsamic",
@@ -4263,7 +4263,7 @@
           "opt": false
         },
         {
-          "p": "pz-unt-migdale",
+          "p": "reteta-unt-de-migdale-100",
           "q": 15,
           "u": "g",
           "note": "15 g unt de migdale 100%",
@@ -5530,7 +5530,7 @@
           "opt": false
         },
         {
-          "p": "pz-drojdie-inactiva",
+          "p": "reteta-drojdie-inactiva",
           "q": 15,
           "u": "ml",
           "note": "1 lg drojdie inactivă",
@@ -5817,7 +5817,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 200,
           "u": "g",
           "note": "200 g passata",
@@ -6111,7 +6111,7 @@
           "opt": false
         },
         {
-          "p": "pz-drojdie-inactiva",
+          "p": "reteta-drojdie-inactiva",
           "q": 30,
           "u": "ml",
           "note": "2 lg drojdie inactivă",
@@ -7483,7 +7483,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -9009,7 +9009,7 @@
           "opt": false
         },
         {
-          "p": "pz-boia",
+          "p": "reteta-boia",
           "q": null,
           "u": null,
           "note": "boia",
@@ -9457,7 +9457,7 @@
           "opt": false
         },
         {
-          "p": "pz-boia",
+          "p": "reteta-boia",
           "q": null,
           "u": null,
           "note": "boia)",
@@ -9940,7 +9940,7 @@
           "opt": false
         },
         {
-          "p": "pz-unt-arahide",
+          "p": "reteta-unt-de-arahide-100",
           "q": 15,
           "u": "g",
           "note": "15 g unt de arahide 100%",
@@ -11326,7 +11326,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 100,
           "u": "g",
           "note": "100 g passata",
@@ -11641,7 +11641,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -11683,7 +11683,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 200,
           "u": "g",
           "note": "200 g passata",
@@ -11984,7 +11984,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 150,
           "u": "g",
           "note": "150 g passata",
@@ -12152,7 +12152,7 @@
           "opt": false
         },
         {
-          "p": "pz-passata",
+          "p": "reteta-passata-de-rosii",
           "q": 150,
           "u": "g",
           "note": "150 g passata/supă",
@@ -13153,7 +13153,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -13405,7 +13405,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": null,
           "u": null,
           "note": "oțet balsamic",
@@ -14735,7 +14735,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -16618,7 +16618,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -16744,7 +16744,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": null,
           "u": null,
           "note": "oțet balsamic",
@@ -17248,7 +17248,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": 5,
           "u": "ml",
           "note": "1 lgt oțet balsamic",
@@ -18732,7 +18732,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": null,
           "u": null,
           "note": "oțet balsamic",
@@ -19537,7 +19537,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
@@ -19859,7 +19859,7 @@
           "opt": false
         },
         {
-          "p": "pz-otet-balsamic",
+          "p": "reteta-otet-balsamic",
           "q": null,
           "u": null,
           "note": "oțet balsamic",
@@ -20279,7 +20279,7 @@
           "opt": false
         },
         {
-          "p": "pz-ulei-susan",
+          "p": "reteta-ulei-de-susan",
           "q": 5,
           "u": "ml",
           "note": "1 lgt ulei susan",
