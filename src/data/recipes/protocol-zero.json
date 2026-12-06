@@ -630,7 +630,7 @@
           "opt": false
         },
         {
-          "p": "somon-file",
+          "p": "pz-somon-afumat",
           "q": 70,
           "u": "g",
           "note": "70 g somon afumat",
@@ -1848,7 +1848,7 @@
           "opt": false
         },
         {
-          "p": "somon-file",
+          "p": "pz-somon-afumat",
           "q": 80,
           "u": "g",
           "note": "80 g somon afumat",
@@ -1988,7 +1988,7 @@
           "opt": false
         },
         {
-          "p": "pastrav",
+          "p": "pz-pastrav-afumat",
           "q": 90,
           "u": "g",
           "note": "90 g păstrăv afumat",
@@ -2317,7 +2317,7 @@
           "opt": false
         },
         {
-          "p": "macrou",
+          "p": "pastrama-peste",
           "q": 100,
           "u": "g",
           "note": "100 g macrou afumat",
@@ -2835,10 +2835,24 @@
           "opt": false
         },
         {
+          "p": "pz-fasole-alba-fiarta",
+          "q": null,
+          "u": null,
+          "note": "80 g fasole albă pasată",
+          "opt": false
+        },
+        {
+          "p": "usturoi",
+          "q": null,
+          "u": null,
+          "note": "usturoi (în pasta de fasole)",
+          "opt": false
+        },
+        {
           "p": "ulei-masline",
           "q": null,
           "u": null,
-          "note": "80 g fasole albă pasată cu usturoi și 1 lgt EVOO",
+          "note": "EVOO (în pasta de fasole)",
           "opt": false
         },
         {
@@ -3640,7 +3654,7 @@
           "opt": false
         },
         {
-          "p": "somon-file",
+          "p": "pz-somon-afumat",
           "q": 80,
           "u": "g",
           "note": "80 g somon afumat",
@@ -4991,7 +5005,7 @@
           "opt": false
         },
         {
-          "p": "pastrav",
+          "p": "pz-pastrav-afumat",
           "q": 100,
           "u": "g",
           "note": "100 g păstrăv afumat",
@@ -5138,7 +5152,7 @@
           "opt": false
         },
         {
-          "p": "somon-file",
+          "p": "pz-somon-afumat",
           "q": 70,
           "u": "g",
           "note": "70 g somon afumat",
@@ -5978,7 +5992,7 @@
           "opt": false
         },
         {
-          "p": "salata-verde",
+          "p": "pz-salata-varza",
           "q": null,
           "u": null,
           "note": "120 g salată de varză cu morcov și mărar",
@@ -8029,14 +8043,14 @@
           "opt": false
         },
         {
-          "p": "fasole-boabe-uscata",
+          "p": "pz-fasole-alba-fiarta",
           "q": 120,
           "u": "g",
           "note": "120 g fasole albă pasată cu usturoi",
           "opt": false
         },
         {
-          "p": "salata-verde",
+          "p": "pz-salata-varza",
           "q": null,
           "u": null,
           "note": "150 g salată de varză cu mărar",
@@ -10906,7 +10920,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "pastrav",
+          "p": "pz-pastrav-afumat",
           "q": 170,
           "u": "g",
           "note": "170 g file păstrăv afumat",
@@ -13720,7 +13734,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "macrou",
+          "p": "pastrama-peste",
           "q": 160,
           "u": "g",
           "note": "160 g macrou afumat",
@@ -15148,7 +15162,7 @@
       "meal_prep": true,
       "ingredient_items": [
         {
-          "p": "macrou",
+          "p": "pastrama-peste",
           "q": 170,
           "u": "g",
           "note": "170 g macrou afumat",
@@ -18571,7 +18585,7 @@
           "opt": false
         },
         {
-          "p": "somon-file",
+          "p": "pz-somon-afumat",
           "q": 90,
           "u": "g",
           "note": "90 g somon afumat",
@@ -19320,7 +19334,7 @@
           "opt": false
         },
         {
-          "p": "pastrav",
+          "p": "pz-pastrav-afumat",
           "q": 90,
           "u": "g",
           "note": "90 g păstrăv afumat",
