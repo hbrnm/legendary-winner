@@ -14,7 +14,7 @@ export interface ExpiryAlert {
 export function buildExpiryAlerts(
   items: ExpiringPantryItem[],
   today: string,
-  daysAhead = 3,
+  daysAhead = 1,
 ): ExpiryAlert[] {
   const end = new Date(`${today}T12:00:00.000Z`);
   end.setUTCDate(end.getUTCDate() + daysAhead);
