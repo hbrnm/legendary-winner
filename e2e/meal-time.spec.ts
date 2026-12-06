@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { RECIPE_SEEDS } from "../src/data/recipes";
+import { RECIPE_SEEDS, PROTOCOL_ZERO_RECIPE_SEEDS } from "../src/data/recipes";
 import { start } from "./helpers";
 
 test("sugestiile urmează ora locală și alegerea mesei, chiar dacă altă masă este deja planificată", async ({ page }) => {
@@ -19,7 +19,7 @@ test("sugestiile urmează ora locală și alegerea mesei, chiar dacă altă mas�
     for (const choice of await choices.all()) {
       const href = await choice.locator("..").getByRole("link").getAttribute("href");
       const id = new URL(href!, "http://localhost").searchParams.get("id");
-      const recipe = RECIPE_SEEDS.find(r => r.id === id)!;
+      const recipe = [...RECIPE_SEEDS, ...PROTOCOL_ZERO_RECIPE_SEEDS].find(r => r.id === id)!;
       expect(recipe.categories).toContain(category);
       expect(recipe.prep + recipe.cook).toBeLessThanOrEqual(30);
     }
