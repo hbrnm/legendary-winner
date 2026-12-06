@@ -16,13 +16,15 @@ import { PANTRY_LOCATION_SEEDS } from "./pantry-locations";
 import { RECIPE_PHOTOS, recipePhotoUrl } from "./recipe-photos";
 
 /**
- * Versiunea catalogului inițial. Rândurile seed au acest updated_at; la
- * sincronizare, clientul cere de la server doar ce e mai nou de atât.
- * Se schimbă când se modifică datele din src/data.
+ * Versiunea logică a seed-ului local. Se incrementează când se schimbă
+ * structura catalogului, inclusiv când se adaugă rețete noi.
  */
 export const CATALOG_VERSION = "2026-12-06T12:00:00.000Z";
 
-const meta = { household_id: null, created_at: CATALOG_VERSION, updated_at: CATALOG_VERSION, deleted_at: null };
+// Timestamp-ul rândurilor de catalog rămâne sincronizat cu supabase/seed.sql;
+// versiunea logică de mai sus poate avansa fără să regenereze seed-ul SQL.
+const CATALOG_DATA_TIMESTAMP = "2026-12-06T00:00:00.000Z";
+const meta = { household_id: null, created_at: CATALOG_DATA_TIMESTAMP, updated_at: CATALOG_DATA_TIMESTAMP, deleted_at: null };
 
 export interface Catalog {
   product_categories: ProductCategory[];
