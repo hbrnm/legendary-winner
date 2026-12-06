@@ -32,7 +32,7 @@ describe("alerte push pentru expirări", () => {
     const alert = buildExpiryAlerts([
       "Lapte", "Iaurt", "Unt", "Brânză"
     ].map((name) => ({ household_id: "h1", name, expires_on: "2026-12-07" })), "2026-12-06")[0];
-    expect(alert.body).toBe("Lapte, Iaurt, Unt și încă 1 produse expiră în curând.");
+    expect(alert.body).toBe("Lapte, Iaurt, Unt și încă 1 produs expiră în curând.");
   });
 });
 
