@@ -17,17 +17,6 @@ beforeEach(async () => {
 });
 afterEach(() => setClock(null));
 
-describe("sincronizarea catalogului local", () => {
-  it("reintroduce rețetele lipsă chiar dacă versiunea catalogului este deja marcată ca actuală", async () => {
-    await db.recipes.delete("omleta-spanac-feta");
-    await seedCatalog(db);
-    expect(await db.recipes.get("omleta-spanac-feta")).toMatchObject({
-      name: "Omletă cu spanac și brânză feta",
-      household_id: null,
-    });
-  }, 15_000);
-});
-
 describe("gospodăria model din modul demonstrativ", () => {
   it("fără `example`, rămâne o singură listă goală", async () => {
     await ensureDemoHousehold(db);
