@@ -413,7 +413,7 @@ export async function sweepConsumed(ctx: AppCtx, today: ISODate): Promise<number
         pantry_item_id: item.id,
         product_id: item.product_id,
         item_name: item.name,
-        kind: "consumat",
+        kind: "ajustare",
         delta_quantity: -item.quantity,
         unit: item.unit,
         note: "Consum automat",
