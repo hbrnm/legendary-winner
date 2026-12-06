@@ -28,6 +28,7 @@ it("confirms only one complete checkout, preserves retries and rolls back a reje
     const line = randomUUID();
     const stock = randomUUID();
     const price = randomUUID();
+    const movement = randomUUID();
     return [
       { table: "shopping_transactions", row_id: trip, op: "insert", payload: {
         id: trip, household_id: household, list_id: list, list_cycle: 1,
@@ -44,6 +45,10 @@ it("confirms only one complete checkout, preserves retries and rolls back a reje
       { table: "pantry_items", row_id: stock, op: "insert", payload: {
         id: stock, household_id: household, product_id: product, name,
         quantity: 1, unit: "kg", location_id: "camara", purchased_on: "2026-11-16",
+      } },
+      { table: "inventory_movements", row_id: movement, op: "insert", payload: {
+        id: movement, household_id: household, pantry_item_id: stock, product_id: product,
+        item_name: name, kind: "bon", delta_quantity: 1, unit: "kg", occurred_at: date,
       } },
       { table: "shopping_list_items", row_id: item, op: "update", payload: { deleted_at: date } },
       { table: "shopping_lists", row_id: list, op: "update", payload: { cycle: 2 } },
@@ -79,7 +84,13 @@ it("confirms only one complete checkout, preserves retries and rolls back a reje
     const listItems = await query("select id from shopping_list_items where list_id = $1 and deleted_at is null", [list]);
     expect(listItems.rows).toEqual([{ id: anaWon ? potatoes : tomatoes }]);
     const expectedProduct = { product_id: anaWon ? "rosii" : "cartofi-albi" };
-    expect((await query("select product_id from pantry_items where household_id = $1", [household])).rows).toEqual([expectedProduct]);
+    const stock = await query("select id, product_id from pantry_items where household_id = $1", [household]);
+    expect(stock.rows).toEqual([{ id: expect.any(String), product_id: expectedProduct.product_id }]);
     expect((await query("select product_id from product_prices where household_id = $1", [household])).rows).toEqual([expectedProduct]);
+    const movements = await query(
+      "select product_id, pantry_item_id, kind, delta_quantity::integer as quantity from inventory_movements where household_id = $1",
+      [household],
+    );
+    expect(movements.rows).toEqual([{ product_id: expectedProduct.product_id, pantry_item_id: stock.rows[0].id, kind: "bon", quantity: 1 }]);
   });
 });
