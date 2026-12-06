@@ -1,50 +1,47 @@
-const CORS = {
-  "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, x-client-info, apikey, content-type",
-};
-
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...CORS, "content-type": "application/json" },
-  });
+export interface ExpiringPantryItem {
+  household_id: string;
+  name: string;
+  expires_on: string;
 }
 
-export interface PushAlertPayload {
+export interface ExpiryAlert {
+  householdId: string;
   title: string;
   body: string;
-  url?: string;
+  url: string;
 }
 
-export async function handlePushAlertsRequest(
-  req: Request,
-  env: { vapidPublicKey: string; vapidPrivateKey: string },
-): Promise<Response> {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ error: "Metodă nepermisă." }, 405);
+export function buildExpiryAlerts(
+  items: ExpiringPantryItem[],
+  today: string,
+  daysAhead = 3,
+): ExpiryAlert[] {
+  const end = new Date(`${today}T12:00:00.000Z`);
+  end.setUTCDate(end.getUTCDate() + daysAhead);
+  const until = end.toISOString().slice(0, 10);
+  const grouped = new Map<string, string[]>();
 
-  const auth = req.headers.get("authorization");
-  if (!auth?.startsWith("Bearer ")) return json({ error: "Autentificare necesară." }, 401);
-
-  if (!env.vapidPublicKey || !env.vapidPrivateKey) {
-    return json({
-      configured: false,
-      message: "Cheile VAPID nu sunt configurate încă pe server (VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY).",
-    }, 503);
+  for (const item of items) {
+    if (!item.household_id || !item.name || item.expires_on < today || item.expires_on > until) continue;
+    const names = grouped.get(item.household_id) ?? [];
+    if (!names.includes(item.name)) names.push(item.name);
+    grouped.set(item.household_id, names);
   }
 
-  let body: { title?: string; body?: string; url?: string } = {};
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
-    return json({ error: "Corp JSON invalid." }, 400);
-  }
+  return [...grouped].map(([householdId, names]) => ({
+    householdId,
+    title: "Produse aproape de expirare",
+    body: names.length === 1
+      ? `${names[0]} expiră în curând.`
+      : `${names.slice(0, 3).join(", ")}${names.length > 3 ? ` și încă ${names.length - 3} produse` : ""} expiră în curând.`,
+    url: "/camara/",
+  }));
+}
 
-  const alert: PushAlertPayload = {
-    title: typeof body.title === "string" && body.title.trim() ? body.title.trim().slice(0, 80) : "Cămara",
-    body: typeof body.body === "string" && body.body.trim() ? body.body.trim().slice(0, 200) : "Verifică produsele care expiră sau bugetul.",
-    url: typeof body.url === "string" && body.url.startsWith("/") ? body.url : "/",
-  };
-
-  return json({ configured: true, queued: true, alert });
+/** Comparație fără oprire la primul caracter diferit. */
+export function secretMatches(expected: string, received: string | null): boolean {
+  if (!received || expected.length === 0 || received.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ received.charCodeAt(i);
+  return diff === 0;
 }
