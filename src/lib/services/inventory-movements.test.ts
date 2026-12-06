@@ -2,35 +2,92 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Dexie from "dexie";
 import { CamaraDB } from "@/lib/db/database";
 import type { AppCtx } from "./context";
-import { addPantryItem, adjustPantry, removePantryItem, restorePantryItem } from "./kitchen";
+import {
+  addPantryItem,
+  adjustPantry,
+  removePantryItem,
+  removePantryItems,
+  restorePantryItem,
+  restorePantryItems,
+  sweepConsumed,
+  updatePantryItem,
+} from "./kitchen";
 
 let ctx: AppCtx;
 beforeEach(() => {
-  ctx = { db: new CamaraDB(`movements-${Math.random()}`), householdId: "h1", userId: "u1", sync: false };
+  ctx = { db: new CamaraDB(`movements-${Math.random()}`), householdId: "h1", userId: "u1", sync: true };
 });
 afterEach(async () => {
   await Dexie.delete(ctx.db.name);
 });
 
+const add = (name: string, quantity: number, extra: Record<string, unknown> = {}) =>
+  addPantryItem(ctx, {
+    product_id: null,
+    name,
+    quantity,
+    unit: "kg",
+    location_id: "camara",
+    purchased_on: null,
+    expires_on: null,
+    note: null,
+    ...extra,
+  });
+
 describe("inventory movements", () => {
-  it("înregistrează mișcări la adăugare, ajustare, ștergere și restaurare în cămară", async () => {
-    const id = await addPantryItem(ctx, {
-      product_id: null,
-      name: "Făină",
-      quantity: 2,
-      unit: "kg",
-      location_id: "camara",
-      purchased_on: null,
-      expires_on: null,
-      note: null,
-    });
+  it("înregistrează mișcări la adăugare, ajustare, ștergere și restaurare", async () => {
+    const id = await add("Făină", 2);
     await adjustPantry(ctx, id, -0.5);
     await removePantryItem(ctx, id);
     await restorePantryItem(ctx, id);
 
     const movements = (await ctx.db.inventory_movements.toArray()).sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
     expect(movements.map((m) => m.kind)).toEqual(["adaugare", "ajustare", "stergere", "restaurare"]);
-    expect(movements[0].delta_quantity).toBe(2);
-    expect(movements[1].delta_quantity).toBe(-0.5);
+    expect(movements.map((m) => m.delta_quantity)).toEqual([2, -0.5, -1.5, 1.5]);
+  });
+
+  it("înregistrează diferența doar când editarea schimbă cantitatea", async () => {
+    const id = await add("Orez", 1);
+    await updatePantryItem(ctx, id, { name: "Orez basmati" });
+    await updatePantryItem(ctx, id, { quantity: 1.75 });
+    await updatePantryItem(ctx, id, { quantity: 1.75 });
+    const movements = await ctx.db.inventory_movements.toArray();
+    expect(movements.map((m) => [m.kind, m.delta_quantity])).toEqual([["adaugare", 1], ["ajustare", 0.75]]);
+    expect((await ctx.db.pantry_items.get(id))?.name).toBe("Orez basmati");
+  });
+
+  it("înregistrează ștergerea și restaurarea în operațiile bulk", async () => {
+    const a = await add("Mere", 2);
+    const b = await add("Pere", 3);
+    await removePantryItems(ctx, [a, b, a]);
+    await restorePantryItems(ctx, [a, b, a]);
+    const movements = (await ctx.db.inventory_movements.toArray()).filter((m) => m.pantry_item_id === a || m.pantry_item_id === b);
+    expect(movements.map((m) => [m.kind, m.delta_quantity])).toEqual([
+      ["adaugare", 2], ["adaugare", 3], ["stergere", -2], ["stergere", -3], ["restaurare", 2], ["restaurare", 3],
+    ]);
+    expect((await ctx.db.pantry_items.get(a))?.deleted_at).toBeNull();
+    expect((await ctx.db.pantry_items.get(b))?.deleted_at).toBeNull();
+  });
+
+  it("înregistrează consumul automat și îl execută o singură dată", async () => {
+    const id = await add("Lapte", 1, { auto_consume_on: "2026-12-05" });
+    expect(await sweepConsumed(ctx, "2026-12-06")).toBe(1);
+    expect(await sweepConsumed(ctx, "2026-12-06")).toBe(0);
+    const movement = (await ctx.db.inventory_movements.toArray()).find((m) => m.kind === "ajustare");
+    expect(movement).toMatchObject({ pantry_item_id: id, delta_quantity: -1, note: "Consum automat" });
+    expect((await ctx.db.pantry_items.get(id))?.deleted_at).not.toBeNull();
+  });
+
+  it("face rollback la stoc și outbox dacă nu poate salva mișcarea", async () => {
+    const hook = () => { throw new Error("movement write failed"); };
+    ctx.db.inventory_movements.hook("creating", hook);
+    try {
+      await expect(add("Făină", 2)).rejects.toThrow("movement write failed");
+      expect(await ctx.db.pantry_items.count()).toBe(0);
+      expect(await ctx.db.inventory_movements.count()).toBe(0);
+      expect(await ctx.db.outbox.count()).toBe(0);
+    } finally {
+      ctx.db.inventory_movements.hook("creating").unsubscribe(hook);
+    }
   });
 });
