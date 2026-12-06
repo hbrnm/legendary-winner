@@ -184,7 +184,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     return (
       <li key={r.id} className="min-w-0 overflow-hidden rounded-3xl border border-outline-variant bg-surface transition-colors hover:bg-surface-container-low">
         <div className="flex items-start gap-2">
-          <RecipeImage recipe={r} size="md" avatar />
+          <RecipeImage recipe={r} size="md" />
           <Link href={`/retete/reteta/?id=${encodeURIComponent(r.id)}`} className="block min-w-0 flex-1 p-4 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
