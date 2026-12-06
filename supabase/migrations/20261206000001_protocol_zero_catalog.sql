@@ -9,6 +9,7 @@ insert into public.product_categories (id, name, icon, sort_order, is_food, crea
   ('peste', 'Pește și fructe de mare', 'fish', 40, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('lactate', 'Lactate', 'milk', 50, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('branzeturi', 'Brânzeturi', 'triangle', 60, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+  ('panificatie', 'Panificație', 'croissant', 90, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('cereale-paste', 'Cereale, orez și paste', 'wheat', 100, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('copt', 'Făină, zahăr și ingrediente de copt', 'cake-slice', 110, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('conserve', 'Conserve și murături', 'cylinder', 120, true, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
@@ -77,6 +78,25 @@ insert into public.products (id, name, category_id, subcategory, default_unit, s
   ('pz-salata-varza', 'Salată de varză cu morcov și mărar', 'legume', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
   ('apa', 'Apă', 'bauturi', null, 'l', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
 on conflict (id) do update set name = excluded.name, category_id = excluded.category_id, subcategory = excluded.subcategory, default_unit = excluded.default_unit, season_months = excluded.season_months, is_traditional = excluded.is_traditional, is_market_typical = excluded.is_market_typical, allergens = excluded.allergens, piece_grams = excluded.piece_grams, grams_per_ml = excluded.grams_per_ml, deleted_at = null;
+
+-- Seed the existing catalog products referenced by aliases when running against a clean database.
+-- In production these rows already exist; ON CONFLICT DO NOTHING preserves their catalog metadata.
+insert into public.products (id, name, category_id, subcategory, default_unit, season_months, is_traditional, is_market_typical, allergens, piece_grams, grams_per_ml, created_at, updated_at) values
+('mere', 'Mere', 'fructe', 'Fructe românești', 'kg', array[8, 9, 10, 11, 12, 1, 2, 3]::smallint[], false, true, '{}'::text[], 180, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('spanac', 'Spanac', 'legume', 'Varzoase și frunzoase', 'legatura', array[4, 5, 6, 9, 10]::smallint[], false, true, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('pastrav', 'Păstrăv', 'peste', 'Pește de apă dulce', 'kg', '{}'::smallint[], false, false, array['peste']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('macrou', 'Macrou', 'peste', 'Pește de mare', 'kg', '{}'::smallint[], false, false, array['peste']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('file-cod', 'File de cod', 'peste', 'Pește de mare', 'kg', '{}'::smallint[], false, false, array['peste']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('iaurt-grecesc', 'Iaurt grecesc', 'lactate', 'Iaurt', 'buc', '{}'::smallint[], false, false, array['lapte']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('branza-cottage', 'Brânză cottage', 'branzeturi', 'Proaspete', 'buc', '{}'::smallint[], false, false, array['lapte']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('paine-neagra', 'Pâine neagră', 'panificatie', null, 'buc', '{}'::smallint[], false, false, array['gluten']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('orez', 'Orez', 'cereale-paste', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('linte', 'Linte', 'cereale-paste', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('naut', 'Năut', 'cereale-paste', null, 'kg', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('seminte-dovleac', 'Semințe de dovleac', 'copt', null, 'pachet', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('ton-conserva', 'Ton la conservă', 'conserve', null, 'conserva', '{}'::smallint[], false, false, array['peste']::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
+('ulei-masline', 'Ulei de măsline', 'uleiuri-condimente', null, 'sticla', '{}'::smallint[], false, false, '{}'::text[], null, null, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
+on conflict (id) do nothing;
 
 insert into public.product_aliases (id, product_id, alias, created_at, updated_at) values
   ('mere:a1', 'mere', 'măr', '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z'),
