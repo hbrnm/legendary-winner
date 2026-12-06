@@ -8,7 +8,7 @@ const TURKEY_SOUP = "Ciorbă de perișoare de curcan";
 async function searchRecipe(page: Page, query: string, name: string) {
   await page.goto("/retete/");
   await page.getByLabel("Caută rețete").fill(query);
-  const recipe = page.getByRole("link", { name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)")) });
+  const recipe = page.getByRole("link", { name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
   await expect(recipe).toBeVisible();
   return recipe;
 }
