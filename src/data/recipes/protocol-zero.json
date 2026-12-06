@@ -5600,7 +5600,7 @@
           "opt": false
         },
         {
-          "p": "pz-apa",
+          "p": "apa",
           "q": 120,
           "u": "ml",
           "note": "120 ml apă",
@@ -6251,7 +6251,7 @@
           "opt": false
         },
         {
-          "p": "pz-apa",
+          "p": "apa",
           "q": 100,
           "u": "ml",
           "note": "100 ml apă/lapte migdale",
@@ -6678,7 +6678,7 @@
           "opt": false
         },
         {
-          "p": "pz-apa",
+          "p": "apa",
           "q": 120,
           "u": "ml",
           "note": "120 ml apă",
@@ -13692,7 +13692,7 @@
           "opt": false
         },
         {
-          "p": "pz-merisoare-fara-zahar-opt-ceapa-rosie",
+          "p": "pz-merisoare",
           "q": 20,
           "u": "g",
           "note": "20 g merișoare fără zahăr (opț.)/ceapă roșie",
