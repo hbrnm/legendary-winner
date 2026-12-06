@@ -7,7 +7,8 @@ describe("căutarea valorilor nutriționale din catalog și etichete", () => {
   it("calculează contribuțiile ingredientelor cu cantitate din toate rețetele de catalog", () => {
     const catalog = buildCatalog();
     const lookup = catalogNutrition(new Map(catalog.products.map((product) => [product.id, product])));
-    const missing = catalog.recipes.flatMap((recipe) => {
+    // Protocol Zero has source-declared nutrition; its product links serve pantry matching, not ingredient-level nutrition lookup.
+    const missing = catalog.recipes.filter((recipe) => !recipe.id.startsWith("protocol-zero-")).flatMap((recipe) => {
       const ingredients = catalog.recipe_ingredients.filter((item) => item.recipe_id === recipe.id);
       return recipeNutrition(recipe, ingredients, lookup).missing.map(({ product_id }) => `${recipe.id}: ${product_id}`);
     });
