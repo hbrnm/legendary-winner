@@ -1,4 +1,4 @@
--- Includește istoricul mișcărilor în tranzacția atomică de checkout.
+-- Include istoricul mișcărilor în tranzacția atomică de checkout.
 -- Fără această listă, checkout-ul respinge rândurile inventory_movements
 -- generate când produsele cumpărate sunt adăugate în cămară.
 create or replace function public.finalize_shopping_checkout(
