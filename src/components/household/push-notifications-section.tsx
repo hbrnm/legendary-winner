@@ -19,7 +19,6 @@ export function PushNotificationsSection() {
   const vapidReady = isVapidConfigured();
   const [active, setActive] = useState(false);
   const [notifyExpiry, setNotifyExpiry] = useState(true);
-  const [notifyBudget, setNotifyBudget] = useState(true);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -42,10 +41,10 @@ export function PushNotificationsSection() {
         householdId: app.household.id,
         userId: app.userId,
         notifyExpiry,
-        notifyBudget,
+        notifyBudget: false,
       });
       setActive(true);
-      setStatus("Notificările push sunt activate pe acest dispozitiv.");
+      setStatus("Abonamentul pentru alertele de expirare a fost înregistrat pe acest dispozitiv.");
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Nu am putut activa notificările.");
     } finally {
@@ -72,7 +71,7 @@ export function PushNotificationsSection() {
       <SectionTitle>Notificări Push (VAPID)</SectionTitle>
       <Card className="space-y-3 p-4">
         <p className="text-xs text-ink-2">
-          Primește alerte pentru produse care expiră curând și depășiri de buget, chiar când aplicația este închisă.
+          Primește alerte pentru produsele care se apropie de data expirării, chiar și când aplicația este închisă.
         </p>
 
         {!supported ? (
@@ -91,12 +90,7 @@ export function PushNotificationsSection() {
               label="Produse care expiră curând"
               description="Alertă cu 1–3 zile înainte de expirare."
             />
-            <Toggle
-              checked={notifyBudget}
-              onChange={setNotifyBudget}
-              label="Alerte de buget"
-              description="Când cheltuielile se apropie sau depășesc plafonul."
-            />
+            <p className="text-xs text-ink-2">Alertele de buget vor fi activate într-o etapă ulterioară.</p>
             <div className="pt-1">
               {active ? (
                 <Button variant="secondary" disabled={busy} onClick={() => void disable()}>
