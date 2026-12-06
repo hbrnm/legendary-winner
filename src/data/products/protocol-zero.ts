@@ -347,5 +347,44 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": [
       "arahide/caju"
     ]
+  },
+  {
+    "id": "pz-somon-afumat",
+    "name": "Somon afumat",
+    "category": "peste",
+    "unit": "kg",
+    "aliases": [
+      "somon afumat"
+    ]
+  },
+  {
+    "id": "pz-pastrav-afumat",
+    "name": "Păstrăv afumat",
+    "category": "peste",
+    "unit": "kg",
+    "aliases": [
+      "păstrăv afumat",
+      "file păstrăv afumat"
+    ]
+  },
+  {
+    "id": "pz-fasole-alba-fiarta",
+    "name": "Fasole albă fiartă",
+    "category": "conserve",
+    "unit": "kg",
+    "aliases": [
+      "fasole albă pasată",
+      "fasole albă fiartă"
+    ]
+  },
+  {
+    "id": "pz-salata-varza",
+    "name": "Salată de varză cu morcov și mărar",
+    "category": "legume",
+    "unit": "kg",
+    "aliases": [
+      "salată de varză",
+      "salată de varză cu mărar"
+    ]
   }
 ];
