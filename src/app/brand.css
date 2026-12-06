@@ -117,32 +117,7 @@ h1, h2, h3, h4, .kitchen-display, .kitchen-collection h1, .kitchen-meal-title, .
   font-family: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The app header uses the same monogram as the sidebar and login screen. */
-.app-topbar a[href="/"] {
-  flex-direction: row;
-  align-items: center;
-  min-width: 44px;
-  width: 44px;
-  height: 48px;
-}
-.app-topbar a[href="/"]::before {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 44px;
-  flex: 0 0 auto;
-  background: url("/brand/camara-monogram-light.svg") center / contain no-repeat;
-}
-.app-topbar a[href="/"] > span { display: none; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="luminos"]) .app-topbar a[href="/"]::before {
-    background-image: url("/brand/camara-monogram-dark.svg");
-  }
-}
-:root[data-theme="intunecat"] .app-topbar a[href="/"]::before {
-  background-image: url("/brand/camara-monogram-dark.svg");
-}
-
+/* Keep the household name and date visible in the top bar on every viewport. */
 /* Theme-aware illustrations use stable markup; CSS selection avoids hydration differences. */
 .camara-illustration { display: block; width: min(100%, 28rem); margin: 0 auto 1.5rem; }
 .camara-illustration img { width: 100%; height: auto; object-fit: contain; }
