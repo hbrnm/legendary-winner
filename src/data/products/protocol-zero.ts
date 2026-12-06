@@ -387,5 +387,14 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": [
       "merișoare fără zahăr (opț.)/ceapă roșie"
     ]
+  },
+  {
+    "id": "pz-mix-arahide-caju",
+    "name": "Mix arahide și caju",
+    "category": "copt",
+    "unit": "pachet",
+    "aliases": [
+      "arahide/caju"
+    ]
   }
 ];
