@@ -1353,7 +1353,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -2200,7 +2200,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri",
           "opt": false
         },
@@ -2389,7 +2389,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -2893,7 +2893,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri",
           "opt": false
         },
@@ -3586,7 +3586,7 @@
         {
           "p": "mere",
           "q": 0.5,
-          "u": null,
+          "u": "buc",
           "note": "½ măr verde cuburi",
           "opt": false
         },
@@ -3929,7 +3929,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri",
           "opt": false
         },
@@ -4006,7 +4006,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -6400,7 +6400,7 @@
         {
           "p": "mere-verzi",
           "q": 0.5,
-          "u": null,
+          "u": "buc",
           "note": "½ măr verde",
           "opt": false
         },
@@ -6806,7 +6806,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -10117,7 +10117,7 @@
         {
           "p": "mere",
           "q": 0.5,
-          "u": null,
+          "u": "buc",
           "note": "½ măr felii",
           "opt": false
         },
@@ -10243,7 +10243,7 @@
         {
           "p": "ardei-gras",
           "q": 1,
-          "u": null,
+          "u": "buc",
           "note": "1 ardei mare (umplut cu 100 g quinoa fiartă, 80 g roșii, ceapă, pătrunjel)",
           "opt": false
         },
@@ -13736,7 +13736,7 @@
         {
           "p": "mere",
           "q": 0.5,
-          "u": null,
+          "u": "buc",
           "note": "½ măr verde cuburi",
           "opt": false
         },
@@ -17180,7 +17180,7 @@
         {
           "p": "albus-de-ou",
           "q": 1,
-          "u": null,
+          "u": "buc",
           "note": "1 albuș",
           "opt": false
         },
@@ -18447,7 +18447,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri",
           "opt": false
         },
@@ -18790,7 +18790,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -18972,7 +18972,7 @@
         {
           "p": "albus-de-ou",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 albușuri fierte",
           "opt": false
         },
@@ -19259,7 +19259,7 @@
         {
           "p": "albus-de-ou",
           "q": 3,
-          "u": null,
+          "u": "buc",
           "note": "3 albușuri fierte",
           "opt": false
         },
@@ -20022,7 +20022,7 @@
         {
           "p": "ardei-gras",
           "q": 2,
-          "u": null,
+          "u": "buc",
           "note": "2 ardei grași medii",
           "opt": false
         },
