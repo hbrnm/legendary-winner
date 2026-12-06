@@ -52,6 +52,11 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
         <p className="mt-2 whitespace-pre-line text-sm leading-6 text-ink-2">{recipe.ingredients}</p>
       </section>
 
+      <Link href={"/retete/reteta/?id=" + encodeURIComponent(recipe.catalog_recipe_id)} className="mt-3 flex min-h-12 items-center justify-center rounded-full bg-primary px-5 py-3 text-center text-sm font-semibold text-on-primary transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+        Verifică ingredientele în cămară
+      </Link>
+      <p className="mt-2 text-center text-xs text-ink-3">Vezi stocul disponibil, ingredientele lipsă și adaugă ce lipsește pe lista de cumpărături.</p>
+
       <section className="mt-3 rounded-3xl border border-outline-variant bg-surface p-4">
         <h2 className="text-base font-semibold">Mod de preparare</h2>
         <p className="mt-2 text-sm leading-6 text-ink-2">{recipe.preparation}</p>
