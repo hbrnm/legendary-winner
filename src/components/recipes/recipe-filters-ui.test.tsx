@@ -10,7 +10,7 @@ vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: 
 vi.mock("@/components/recipes/recipe-photo", () => ({ RecipeImage: () => null }));
 vi.mock("@/components/app/hooks", () => ({ useAction: () => ({ run: vi.fn(), busy: false }), useData: () => {
   const recipes = [
-    recipe({ id: "soup", name: "Supă rapidă", categories: ["pranz", "supe_ciorbe"], prep_minutes: 10, cook_minutes: 10 }),
+    recipe({ id: "soup", name: "Supă rapidă", categories: ["pranz", "supe_ciorbe"], prep_minutes: 10, cook_minutes: 10, nutrition: { kcal: 320, protein_g: 18, carbs_g: 42, fat_g: 8, fiber_g: 6 } }),
     recipe({ id: "main", name: "Pilaf", categories: ["pranz", "cina", "vegetariene"], prep_minutes: 15, cook_minutes: 30 }),
     recipe({ id: "prep", name: "Tocană", categories: ["pranz", "carne", "meal_prep"], prep_minutes: 20, cook_minutes: 60 }),
   ];
@@ -28,6 +28,11 @@ describe("recipe collection controls", () => {
     expect(mainCategory?.querySelector("summary")?.textContent).toBe("Prânz3 rețete");
     expect(mainCategory?.hasAttribute("open")).toBe(false);
     expect(mainCategory?.querySelectorAll("li")).toHaveLength(3);
+    const soupCard = screen.getByRole("link", { name: /Supă rapidă/ });
+    expect(soupCard.getAttribute("href")).toBe("/retete/reteta/?id=soup");
+    expect(soupCard.className).toContain("p-4");
+    expect(soupCard.textContent).toContain("320 kcal");
+    expect(soupCard.textContent).toContain("18 g proteine");
     expect(screen.getByText("Cină").closest("details")?.querySelectorAll("li")).toHaveLength(1);
     expect(screen.getByText(/Unele rețete apar la mai multe mese/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Vezi toate rețetele" }));
