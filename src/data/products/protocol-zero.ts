@@ -262,7 +262,7 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     "aliases": []
   },
   {
-    "id": "pz-apa",
+    "id": "apa",
     "name": "Apă",
     "category": "bauturi",
     "unit": "l",
@@ -354,8 +354,8 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
   },
   {
     "id": "pz-iaurt-de-soia",
-    "name": "Iaurt De Soia",
-    "category": "branzeturi",
+    "name": "Iaurt de soia simplu",
+    "category": "ingrediente-retete",
     "unit": "kg",
     "aliases": [
       "iaurt de soia simplu"
@@ -363,8 +363,8 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
   },
   {
     "id": "pz-pudra-matcha",
-    "name": "Pudra Matcha",
-    "category": "ingrediente-retete",
+    "name": "Pudră matcha",
+    "category": "copt",
     "unit": "pachet",
     "aliases": [
       "pudră matcha"
@@ -372,7 +372,7 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
   },
   {
     "id": "pz-arahide-susan",
-    "name": "Arahide Susan",
+    "name": "Mix arahide și susan",
     "category": "copt",
     "unit": "pachet",
     "aliases": [
@@ -380,10 +380,10 @@ export const PROTOCOL_ZERO_PRODUCTS: ProductSeed[] = [
     ]
   },
   {
-    "id": "pz-merisoare-fara-zahar-opt-ceapa-rosie",
-    "name": "Merisoare Fara Zahar Opt Ceapa Rosie",
-    "category": "legume",
-    "unit": "l",
+    "id": "pz-merisoare",
+    "name": "Merișoare fără zahăr",
+    "category": "fructe",
+    "unit": "pachet",
     "aliases": [
       "merișoare fără zahăr (opț.)/ceapă roșie"
     ]
