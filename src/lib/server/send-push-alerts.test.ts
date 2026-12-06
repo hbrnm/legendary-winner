@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildExpiryAlerts, secretMatches } from "./send-push-alerts";
 
 describe("alerte push pentru expirări", () => {
-  it("grupează produsele pe gospodărie și include doar următoarele 3 zile", () => {
+  it("grupează produsele pe gospodărie și include ziua curentă și ziua următoare", () => {
     const alerts = buildExpiryAlerts([
       { household_id: "h1", name: "Lapte", expires_on: "2026-12-06" },
       { household_id: "h1", name: "Iaurt", expires_on: "2026-12-07" },
