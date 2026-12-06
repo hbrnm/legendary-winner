@@ -40,15 +40,15 @@ it("confirms only one complete checkout, preserves retries and rolls back a reje
       } },
       { table: "product_prices", row_id: price, op: "insert", payload: {
         id: price, household_id: household, product_id: product, source: "supermarket",
-        amount, quantity: 1, unit: "kg", price_type: "platit", observed_on: "2026-11-16", transaction_item_id: line,
+        amount, quantity: 1, unit: "pachet", price_type: "platit", observed_on: "2026-11-16", transaction_item_id: line,
       } },
       { table: "pantry_items", row_id: stock, op: "insert", payload: {
         id: stock, household_id: household, product_id: product, name,
-        quantity: 1, unit: "kg", location_id: "camara", purchased_on: "2026-11-16",
+        quantity: 1, unit: "pachet", location_id: "camara", purchased_on: "2026-11-16",
       } },
       { table: "inventory_movements", row_id: movement, op: "insert", payload: {
         id: movement, household_id: household, pantry_item_id: stock, product_id: product,
-        item_name: name, kind: "bon", delta_quantity: 1, unit: "kg", occurred_at: date,
+        item_name: name, kind: "bon", delta_quantity: 1, unit: "pachet", occurred_at: date,
       } },
       { table: "shopping_list_items", row_id: item, op: "update", payload: { deleted_at: date } },
       { table: "shopping_lists", row_id: list, op: "update", payload: { cycle: 2 } },
