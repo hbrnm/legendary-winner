@@ -56,17 +56,16 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-  webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+  try {\n    webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);\n  } catch {\n    return json({ error: "Cheile VAPID de pe server sunt invalide." }, 503);\n  }
 
   const { data: pantryItems, error: pantryError } = await supabase
     .from("pantry_items")
     .select("household_id, name, expires_on")
     .is("deleted_at", null)
     .gt("quantity", 0)
-    .gte("expires_on", today)
-    .lte("expires_on", (() => {
+    .eq("expires_on", (() => {
       const d = new Date(`${today}T12:00:00.000Z`);
-      d.setUTCDate(d.getUTCDate() + 3);
+      d.setUTCDate(d.getUTCDate() + 1);
       return d.toISOString().slice(0, 10);
     })());
 
