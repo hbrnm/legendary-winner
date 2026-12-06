@@ -176,38 +176,40 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const c = data!.costs.get(r.id);
     const perServing = c ? costAmount(c.per_serving, c.priced_count, c.costable_count) : null;
     const isFav = data!.favorites.has(r.id);
-    const styleId = r.categories.find((c) => !["mic_dejun", "pranz", "cina", "gustari"].includes(c));
-    const primaryTag = styleId ? RECIPE_CATEGORY_LABELS[styleId] : null;
+    const mealCategory = r.categories.find((category) => ["mic_dejun", "pranz", "cina", "gustari"].includes(category));
+    const familyCategory = r.categories.find((category) => ["carne", "peste", "vegetariene", "de_post", "traditionale"].includes(category));
+    const mealLabel = mealCategory ? RECIPE_CATEGORY_LABELS[mealCategory] : "Alte rețete";
+    const familyLabel = familyCategory ? RECIPE_CATEGORY_LABELS[familyCategory] : (r.cuisine === "romaneasca" ? "Bucătărie românească" : "Bucătărie internațională");
+    const minutes = totalMinutes(r);
     return (
-      <li key={r.id} className="min-w-0 overflow-hidden app-card transition-all duration-150 ease-out hover:bg-surface-2/40 active:scale-[0.99]">
-        <div className="flex items-center gap-2 pr-2">
-          <Link href={`/retete/reteta/?id=${r.id}`} className="group flex min-w-0 flex-1 items-center gap-3.5 p-4 transition-colors duration-150 ease-out">
-            <RecipeImage recipe={r} avatar />
-            <div className="min-w-0 flex-1">
-              {primaryTag && <span className="block text-xs font-semibold uppercase tracking-wider text-ink-2">{primaryTag}</span>}
-              <p className="line-clamp-2 font-sans text-lg font-semibold leading-snug text-ink transition-colors group-hover:text-brand">
-                {r.name}
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-2">
-                <span className="inline-flex items-center gap-1 tabular">
-                  <Clock size={13} strokeWidth={1.75} /> {totalMinutes(r)} min
-                </span>
-                <span className="tabular">· {r.servings} porții</span>
-                {c && c.priced_count > 0 && (
-                  <span className="min-w-0 break-words tabular">· {perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>
-                )}
-                {r.household_id && <Badge tone="brand">a gospodăriei</Badge>}
-                {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
+      <li key={r.id} className="min-w-0 overflow-hidden rounded-3xl border border-outline-variant bg-surface transition-colors hover:bg-surface-container-low">
+        <div className="flex items-start gap-2">
+          <Link href={`/retete/reteta/?id=${encodeURIComponent(r.id)}`} className="block min-w-0 flex-1 p-4 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-brand">{mealLabel} · {familyLabel}</p>
+                <h2 className="mt-1 font-semibold leading-snug text-ink">{r.name}</h2>
               </div>
-              {extra}
+              <span className="shrink-0 rounded-full bg-surface-container-low px-2.5 py-1 text-xs font-semibold tabular-nums">{minutes} min</span>
             </div>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
+              {r.nutrition && <span>{r.nutrition.kcal} kcal</span>}
+              {r.nutrition && <span>{r.nutrition.protein_g} g proteine</span>}
+              {r.nutrition?.fiber_g != null && <span>{r.nutrition.fiber_g} g fibre</span>}
+              {!r.nutrition && <span>{r.servings} porții</span>}
+              {r.categories.includes("meal_prep") && <span className="font-medium text-brand">Meal prep</span>}
+              {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
+              {r.household_id && <span className="font-medium text-brand">A gospodăriei</span>}
+              {data?.allergenEvals?.get(r.id) && <span>{data.allergenEvals.get(r.id)!.allergens.length ? "Conține alergeni" : "Fără alergeni identificați"}</span>}
+            </div>
+            {extra && <div className="mt-2 text-xs text-ink-2">{extra}</div>}
           </Link>
           <button
             type="button"
             aria-label={isFav ? `Scoate ${r.name} de la favorite` : `Adaugă ${r.name} la favorite`}
             aria-pressed={isFav}
             onClick={() => void run((ctx) => toggleFavorite(ctx, r.id))}
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-2 hover:text-accent focus-visible:outline-2 focus-visible:outline-brand"
+            className="mr-2 mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-surface-container hover:text-accent focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Heart size={18} className={isFav ? "fill-accent text-accent" : ""} />
           </button>
