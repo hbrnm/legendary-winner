@@ -232,7 +232,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
   const currentMonthLabel = formatMonth(today).split(" ")[0]?.toUpperCase() ?? "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <header className="flex items-center justify-between gap-3">
         <h1 className="kitchen-display min-w-0 flex-1 break-words text-on-surface">
           {greeting}
@@ -264,6 +264,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
           icon={<BasketIcon size={17} />}
           tone="brand"
           href={data.next ? "/cumparaturi/lista/?id=" + data.next.list.id : "/cumparaturi/"}
+          className="order-1"
         />
         <StatTile
           label={data.budget?.over ? "Peste buget" : "Buget rămas"}
@@ -272,6 +273,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
           icon={<PurseIcon size={17} />}
           tone={data.budget?.over ? "accent" : "info"}
           href="/buget/"
+          className="order-3 col-span-2 md:order-2 md:col-span-1"
         />
         <StatTile
           label="În cămară"
@@ -280,11 +282,11 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
           icon={<JarIcon size={17} />}
           tone={data.expiringCount > 0 ? "warn" : "neutral"}
           href="/camara/"
-          className="col-span-2 md:col-span-1"
+          className="order-2 md:order-3"
         />
       </BentoGrid>
 
-      <div className="grid grid-cols-1 items-start gap-6 min-[900px]:grid-cols-[1.25fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-5 min-[900px]:grid-cols-[1.25fr_1fr]">
         <div className="min-w-0 space-y-3">
           <section aria-labelledby="today-meal-title">
             <div className={`group/meal overflow-hidden text-ink ${data.cooking ? "bento-card" : "bento-card-hero"}`} data-testid="home-meal">
@@ -444,7 +446,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
         </section>
       </div>
 
-      <div className="grid grid-cols-1 items-start gap-6 min-[600px]:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-5 min-[600px]:grid-cols-2">
         <section aria-labelledby="use-soon-title">
           <div className="mb-2 flex min-h-10 items-center justify-between gap-2">
             <h2 id="use-soon-title" className="text-section-title font-semibold text-ink">De folosit curând</h2>
@@ -453,8 +455,8 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
             </Link>
           </div>
           <div className="app-card px-4 py-3">
-            {data.urgentPreview.length > 0 && (
-              <ul className="mb-2 space-y-2 border-b border-line/70 pb-2.5">
+            {data.urgentPreview.length > 0 ? (
+              <ul className="space-y-2.5">
                 {data.urgentPreview.map((item) => (
                   <li key={item.id}>
                     <Link href="/camara/" className="flex items-center gap-3 rounded-xl py-0.5 text-sm hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
@@ -470,20 +472,15 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                   </li>
                 ))}
               </ul>
-            )}
-            <Link href="/camara/" className="flex min-h-12 items-center gap-3 text-sm transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
-              <span className={`inline-flex shrink-0 items-center justify-center ${data.expiringCount > 0 ? "text-accent" : "text-ink-2"}`} aria-hidden>
-                <JarIcon size={19} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">Cămară</span>
-                <span className="text-ink-2">
-                  {data.stockCount === 0 ? "Cămara este goală" : `${data.stockCount} în stoc`}
-                  {data.expiringCount > 0 && <span className="ml-2 font-medium text-accent"> {data.expiringCount} expiră curând</span>}
+            ) : (
+              <Link href="/camara/" className="flex min-h-12 items-center gap-3 text-sm text-ink-2 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
+                <JarIcon size={18} className="shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  {data.stockCount === 0 ? "Cămara este goală — adaugă ce ai acasă" : "Niciun produs cu termen apropiat"}
                 </span>
-              </span>
-              <ArrowRight size={16} className="shrink-0 text-ink-2" aria-hidden />
-            </Link>
+                <ArrowRight size={16} className="shrink-0" aria-hidden />
+              </Link>
+            )}
           </div>
         </section>
 
