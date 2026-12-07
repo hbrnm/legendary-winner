@@ -181,7 +181,7 @@ function PlanScreen() {
               setWeek(addDays(week, 7));
             }
           }}
-          className="bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]"
+          className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]"
         >
           <Copy size={18} />
         </IconButton>
@@ -210,10 +210,10 @@ function PlanScreen() {
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button block size="lg" icon={<BasketIcon size={20} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="px-5 transition-transform active:scale-[0.99] sm:px-8">
+        <Button block size="md" icon={<BasketIcon size={18} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="px-5 transition-transform active:scale-[0.99] sm:px-8">
           Generează lista de cumpărături
         </Button>
-        <Button block size="lg" variant="secondary" onClick={() => setMenuOpen(true)} className="transition-transform active:scale-[0.99]">
+        <Button block size="md" variant="secondary" onClick={() => setMenuOpen(true)} className="transition-transform active:scale-[0.99]">
           Propune meniu 7 zile
         </Button>
       </div>

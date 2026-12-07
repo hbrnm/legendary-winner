@@ -43,11 +43,11 @@ export function budgetSplit(value: string | null): SpendSplit {
 export function BudgetMonthPicker({ month, currentMonth, onChange }: { month: string; currentMonth: string; onChange: (month: string) => void }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
-      <IconButton label="Luna anterioară" onClick={() => onChange(addMonths(month, -1))} className="bg-surface-container-low shadow-card hover:bg-surface-container">
+      <IconButton label="Luna anterioară" onClick={() => onChange(addMonths(month, -1))} className="border border-outline-variant bg-surface-container-low shadow-card hover:bg-surface-container">
         <ChevronLeft size={20} aria-hidden />
       </IconButton>
       <h2 className="min-w-0 text-center text-section-title font-semibold tracking-tight text-on-surface" aria-live="polite">{capitalizeFirst(formatMonth(month))}</h2>
-      <IconButton label="Luna următoare" disabled={month >= currentMonth} onClick={() => onChange(addMonths(month, 1))} className="bg-surface-container-low shadow-card hover:bg-surface-container">
+      <IconButton label="Luna următoare" disabled={month >= currentMonth} onClick={() => onChange(addMonths(month, 1))} className="border border-outline-variant bg-surface-container-low shadow-card hover:bg-surface-container">
         <ChevronRight size={20} aria-hidden />
       </IconButton>
     </div>

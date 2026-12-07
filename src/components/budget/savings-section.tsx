@@ -107,9 +107,9 @@ export function SavingsSection({
 
   return (
     <section aria-label="Obiective de economisire" className="mt-6">
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <SectionTitle className="mt-0 mb-0">Obiective de economisire</SectionTitle>
-        <Button variant="secondary" icon={<AddMark size={16} />} onClick={openNewGoal}>
+        <Button size="sm" variant="secondary" icon={<AddMark size={16} />} onClick={openNewGoal}>
           Obiectiv nou
         </Button>
       </div>

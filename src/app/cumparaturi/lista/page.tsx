@@ -442,7 +442,7 @@ function ListScreen() {
               type="button"
               onClick={() => setGroupBy(groupBy === "raioane" ? "magazine" : "raioane")}
               aria-label={groupBy === "raioane" ? "Grupează pe magazine" : "Grupează pe raioane"}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-xs font-semibold text-ink-2 transition-colors hover:bg-surface-container-high hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
             >
               <Store size={14} aria-hidden />
               <span>{groupBy === "raioane" ? "Raioane" : "Magazine"}</span>

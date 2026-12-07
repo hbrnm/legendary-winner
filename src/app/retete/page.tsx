@@ -253,7 +253,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <Chip active={showAll && !hasFilters} onClick={() => {
           clearFilters();
           setShowAll(!showAll || hasFilters);
-        }}>{showAll && !hasFilters ? "Pe categorii" : "Vezi toate rețetele"}</Chip>
+        }}>{showAll && !hasFilters ? "Pe categorii" : "Toate"}</Chip>
         <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> Favorite</Chip>
         <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>Gata de gătit</Chip>
       </div>
