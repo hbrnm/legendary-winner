@@ -313,7 +313,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               </section>
             );
           })()}
-          <div className="mt-4 grid grid-cols-2 items-start gap-3">
+          <div className="mt-4 grid grid-cols-1 items-start gap-3 min-[350px]:grid-cols-2">
             {groups.map(({ id, label, recipes }) => (
               <details key={id} name="recipe-categories" className="app-card kitchen-category group/category min-w-0">
                 <summary className="relative flex min-h-24 cursor-pointer list-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 pr-10 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">

@@ -399,6 +399,7 @@ h1 {
 .app-layout::before, .ritm-standalone::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 340px; pointer-events: none; background: var(--bg); }
 .app-sidebar { display: none; }
 .app-topbar {
+  padding-top: env(safe-area-inset-top, 0px);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   backdrop-filter: blur(12px) saturate(140%);
