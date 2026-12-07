@@ -161,13 +161,13 @@ function PlanScreen() {
       <RecipeNavigation active="plan" />
 
       <div className="mb-4 flex items-center gap-2">
-        <IconButton label="Săptămâna trecută" onClick={() => setWeek(addDays(week, -7))} className="bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
+        <IconButton label="Săptămâna trecută" onClick={() => setWeek(addDays(week, -7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
           <ChevronLeft size={20} />
         </IconButton>
         <Button variant="secondary" size="sm" onClick={() => setWeek(startOfWeek(today))} disabled={week === startOfWeek(today)} className="transition-transform active:scale-[0.98]">
           Săptămâna asta
         </Button>
-        <IconButton label="Săptămâna viitoare" onClick={() => setWeek(addDays(week, 7))} className="bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
+        <IconButton label="Săptămâna viitoare" onClick={() => setWeek(addDays(week, 7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
           <ChevronRight size={20} />
         </IconButton>
         <div className="flex-1" />
@@ -210,7 +210,7 @@ function PlanScreen() {
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button block size="lg" icon={<BasketIcon size={20} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="transition-transform active:scale-[0.99]">
+        <Button block size="lg" icon={<BasketIcon size={20} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="px-5 transition-transform active:scale-[0.99] sm:px-8">
           Generează lista de cumpărături
         </Button>
         <Button block size="lg" variant="secondary" onClick={() => setMenuOpen(true)} className="transition-transform active:scale-[0.99]">

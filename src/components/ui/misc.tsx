@@ -52,7 +52,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm transition duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "bg-secondary-container font-semibold text-on-secondary-container" : "bg-surface-container text-on-surface-variant hover:bg-surface-container-high"}`}
+      className={`inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "border-brand/25 bg-secondary-container font-semibold text-on-secondary-container" : "border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container"}`}
     >
       {children}
     </button>

@@ -370,13 +370,13 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
         </div>
 
         <section aria-labelledby="active-list-title" data-testid="home-shopping-pantry">
-          <div className="mb-2 flex min-h-10 items-center justify-between gap-2">
+          <div className="mb-2 flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <h2 id="active-list-title" className="text-section-title font-semibold text-ink">Lista ta activă</h2>
             {data.next && data.next.remaining > 0 ? (
               <Link
                 ref={focusList}
                 href={"/cumparaturi/lista/?id=" + data.next.list.id}
-                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <span>Deschide lista</span>
                 <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs tabular-nums text-brand">{data.next.remaining} de luat</span>
