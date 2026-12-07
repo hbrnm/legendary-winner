@@ -21,26 +21,56 @@ describe("Sheet cu tastatura deschisă", () => {
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
       this.open = true;
     };
-    const { getByRole } = render(
-      <Sheet open onClose={() => {}} title="Prânz">
+    const { getByRole, queryByText } = render(
+      <Sheet open onClose={() => {}} title="Prânz" description="Descriere lungă">
         <input aria-label="Caută rețeta" />
       </Sheet>,
     );
-    const dialog = getByRole("dialog", { hidden: true });
+    const dialog = getByRole("dialog", { name: "Prânz", hidden: true });
     expect(dialog.style.marginBottom).toBe("");
+    expect(queryByText("Descriere lungă")).not.toBeNull();
 
     act(() => {
       vv.height = 460;
       vv.dispatchEvent(new Event("resize"));
     });
+    expect(dialog.style.marginTop).toBe("4px");
     expect(dialog.style.marginBottom).toBe("340px");
     expect(dialog.style.maxHeight).toBe(`${Math.round(460 * 0.92)}px`);
+    expect(queryByText("Descriere lungă")).toBeNull();
 
     act(() => {
       vv.height = 800;
       vv.dispatchEvent(new Event("resize"));
     });
+    expect(dialog.style.marginTop).toBe("");
     expect(dialog.style.marginBottom).toBe("");
+    expect(queryByText("Descriere lungă")).not.toBeNull();
+  });
+
+  it("se compactează și se ancorează sus pe Android când innerHeight scade odată cu tastatura", () => {
+    const vv = Object.assign(new EventTarget(), { height: 800, offsetTop: 0 });
+    Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });
+    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.open = true;
+    };
+    const { getByRole, getByLabelText } = render(
+      <Sheet open onClose={() => {}} title="Sumă">
+        <input aria-label="Valoare sumă" />
+      </Sheet>,
+    );
+    const dialog = getByRole("dialog", { name: "Sumă", hidden: true });
+    const input = getByLabelText("Valoare sumă");
+    act(() => {
+      input.focus();
+      Object.defineProperty(window, "innerHeight", { value: 440, configurable: true });
+      vv.height = 440;
+      vv.dispatchEvent(new Event("resize"));
+    });
+    expect(dialog.style.marginTop).toBe("4px");
+    expect(dialog.style.marginBottom).toBe("0px");
+    expect(dialog.style.maxHeight).toBe(`${Math.floor(440 * 0.92)}px`);
   });
 });
 
