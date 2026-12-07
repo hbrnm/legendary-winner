@@ -188,7 +188,12 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
             </Link>
             <div className="flex items-center gap-2">
               <SyncIndicator />
-              <Link href="/gospodarie/" aria-label="Gospodărie și setări" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-brand">
+              <Link
+                href="/gospodarie/"
+                aria-label="Gospodărie și setări"
+                aria-current={pathname.startsWith("/gospodarie") ? "page" : undefined}
+                className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${pathname.startsWith("/gospodarie") ? "bg-brand-soft text-brand ring-1 ring-brand/40" : "bg-surface-2 text-ink-2 hover:bg-surface-container-high"}`}
+              >
                 <Settings size={20} strokeWidth={1.75} />
               </Link>
             </div>

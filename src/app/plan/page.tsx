@@ -226,7 +226,7 @@ function PlanScreen() {
               <span className="text-xs text-ink-2 tabular">{formatShortDate(d)}</span>
               {d === today && <span className="text-xs font-semibold uppercase tracking-wider text-brand">azi</span>}
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
               {SLOTS.map((slot) => {
                 const meals = data.meals.filter((m) => m.date === d && m.slot === slot);
                 return (
@@ -304,7 +304,7 @@ function PlanScreen() {
                   {data.favs.has(r.id) && <Heart size={14} className="ml-1.5 inline fill-accent text-accent align-middle" aria-label="Favorită" />}
                 </span>
                 <span className="shrink-0 text-xs text-ink-2">
-                  <span>{r.servings}</span> porții
+                  <span>{r.servings}</span> {r.servings === 1 ? "porție" : "porții"}
                 </span>
               </button>
             </li>
@@ -336,7 +336,7 @@ function PlanScreen() {
                 ))}
               </LabeledSelect>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
               <Button
                 variant="secondary"
                 onClick={async () => {

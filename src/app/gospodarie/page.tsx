@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
+import { Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
 import { FamilyProfilesSection } from "@/components/household/family-profiles-section";
 import { AppShell } from "@/components/app/shell";
@@ -349,6 +349,7 @@ function Places() {
       )}
       <Button
         variant="secondary"
+        block
         icon={<AddMark size={18} />}
         onClick={() => {
           setEditing("nou");
@@ -672,11 +673,7 @@ function HouseholdScreen() {
       <p className="mb-2 text-sm text-ink-2">Locurile tale de cumpărături, pe lângă lanțurile de magazine. Le alegi la produse și la prețuri.</p>
       <Places />
 
-      <SectionTitle>
-        <span className="inline-flex items-center gap-1.5">
-          <Bell size={14} /> Setări
-        </span>
-      </SectionTitle>
+      <SectionTitle>Setări</SectionTitle>
       <Settings />
 
       <SectionTitle>Ghid de folosire</SectionTitle>

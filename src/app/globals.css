@@ -299,19 +299,17 @@ body {
     font-size: max(16px, 1em);
   }
 
-  /* Elimină săgeata nativă a browser-ului pentru select-urile cu appearance-none
-     (unele versiuni Chromium embedded ignoră appearance:none și afișează în continuare
-     săgeata nativă; forțăm ascunderea ei prin -webkit-appearance + padding-right suficient) */
-  select.appearance-none {
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-  }
-
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
+}
+
+/* Elimină săgeata nativă a browser-ului pentru select-urile cu appearance-none */
+select.appearance-none {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
 
 body {

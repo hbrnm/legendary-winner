@@ -320,11 +320,12 @@ function ListScreen() {
 
   return (
     <AppShell captureTarget={captureTarget} mainClassName={`shopping-list ${showCheckout ? "shopping-list-with-checkout" : ""}`}>
-      <div className="mb-3 flex items-center gap-1.5">
-        <Link href="/cumparaturi/?toate=1" aria-label="Toate listele" className="-ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2">
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <Link href="/cumparaturi/?toate=1" aria-label="Toate listele" className="order-1 -ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2">
           <ArrowLeft size={20} />
         </Link>
-        <div className="min-w-0 flex-1">
+        <div className="order-2 flex-1 min-[520px]:hidden" />
+        <div className="order-5 w-full min-w-0 min-[520px]:order-2 min-[520px]:w-auto min-[520px]:flex-1">
           {editingTitle ? (
             <form onSubmit={saveTitle}>
               <input
@@ -353,10 +354,10 @@ function ListScreen() {
             </div>
           )}
         </div>
-        <IconButton label="Opțiunile listei" onClick={() => setMenu(true)}>
+        <IconButton label="Opțiunile listei" onClick={() => setMenu(true)} className="order-3">
           <MoreHorizontal size={20} />
         </IconButton>
-        <div ref={setCaptureTarget} className="shrink-0" />
+        <div ref={setCaptureTarget} className="order-4 shrink-0" />
       </div>
 
       {!!totals?.item_count && (
