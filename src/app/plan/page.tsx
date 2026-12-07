@@ -81,7 +81,9 @@ function PlanScreen() {
       const ingByRecipe = new Map<string, typeof ingredients>();
       for (const ing of ingredients) {
         if (ing.deleted_at) continue;
-        ingByRecipe.set(ing.recipe_id, [...(ingByRecipe.get(ing.recipe_id) ?? []), ing]);
+        let list = ingByRecipe.get(ing.recipe_id);
+        if (!list) { list = []; ingByRecipe.set(ing.recipe_id, list); }
+        list.push(ing);
       }
       const mealPantry = new Map<string, { have: number; total: number }>();
       for (const m of weekMeals) {

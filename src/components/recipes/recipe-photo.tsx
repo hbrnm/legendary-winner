@@ -55,7 +55,7 @@ export function useHouseholdPhoto(recipeId: string): { photo: RecipePhoto | null
 export function RecipeImage({ recipe, size = "md", avatar = false, priority = false }: { recipe: Pick<Recipe, "id" | "image_url"> & Partial<Pick<Recipe, "name" | "categories">>; size?: RecipeVisualSize; avatar?: boolean; priority?: boolean }) {
   const { src } = useHouseholdPhoto(recipe.id);
   // eslint-disable-next-line @next/next/no-img-element
-  if (src) return <img src={src} alt="" className={`${visualDims(size)} shrink-0 object-cover`} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />;
+  if (src) return <img src={src} alt="" className={`${visualDims(size)} shrink-0 object-cover`} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : undefined} />;
   if (hasRecipeVisual(recipe)) return <RecipeVisual recipe={recipe} size={size} priority={priority} />;
   if (avatar) return <RecipeMealBadge categories={recipe.categories} size={size === "lg" ? "md" : size} />;
   return null;

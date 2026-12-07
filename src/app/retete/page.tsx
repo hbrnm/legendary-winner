@@ -8,7 +8,7 @@ import { ArrowRight, ChevronDown, Clock, Heart, Search, SlidersHorizontal, Users
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
-import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
+import { Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
 import { evaluateRecipeAllergens } from "@/lib/domain/allergens";
 import { RECIPE_CATEGORY_LABELS, RecipeMealBadge } from "@/components/recipes/recipe-visual";
@@ -68,8 +68,12 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const byRecipe = new Map<string, string[]>();
     const ingByRecipe = new Map<string, typeof ingredients>();
     for (const i of ingredients) {
-      byRecipe.set(i.recipe_id, [...(byRecipe.get(i.recipe_id) ?? []), i.product_id]);
-      ingByRecipe.set(i.recipe_id, [...(ingByRecipe.get(i.recipe_id) ?? []), i]);
+      let pList = byRecipe.get(i.recipe_id);
+      if (!pList) { pList = []; byRecipe.set(i.recipe_id, pList); }
+      pList.push(i.product_id);
+      let iList = ingByRecipe.get(i.recipe_id);
+      if (!iList) { iList = []; ingByRecipe.set(i.recipe_id, iList); }
+      iList.push(i);
     }
     const allergenEvals = new Map(
       recipes.map((r) => [r.id, evaluateRecipeAllergens(ingByRecipe.get(r.id) ?? [], productById, familyProfiles)]),
@@ -77,7 +81,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const searchText = new Map(recipes.map((r) => [r.id, normalize(`${r.name} ${(byRecipe.get(r.id) ?? []).map((p) => productName.get(p) ?? "").join(" ")}`)]));
     const costs = new Map(
       recipes.map((r) => {
-        const c = recipeCost(r, ingredients.filter((i) => i.recipe_id === r.id), r.servings, prices);
+        const c = recipeCost(r, ingByRecipe.get(r.id) ?? [], r.servings, prices);
         return [r.id, c];
       }),
     );

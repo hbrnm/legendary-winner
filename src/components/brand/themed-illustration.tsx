@@ -26,6 +26,7 @@ export function ThemedIllustration({
         alt={alt}
         className="camara-illustration-light"
         loading="lazy"
+        decoding="async"
         onError={(event) => { event.currentTarget.style.display = "none"; }}
       />
       <img
@@ -34,6 +35,7 @@ export function ThemedIllustration({
         aria-hidden="true"
         className="camara-illustration-dark"
         loading="lazy"
+        decoding="async"
         onError={(event) => { event.currentTarget.style.display = "none"; }}
       />
       {fallback && <span className="block" aria-hidden="true">{fallback}</span>}
