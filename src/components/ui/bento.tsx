@@ -141,7 +141,7 @@ export function StatTile({
       </div>
       <div className="min-w-0">
         <div className={`tabular text-xl font-bold leading-tight tracking-tight ${VALUE_TONES[tone]}`}>{value}</div>
-        {hint && <div className="mt-0.5 break-words text-xs leading-snug text-ink-3">{hint}</div>}
+        {hint && <div className="mt-0.5 truncate text-xs leading-snug text-ink-3">{hint}</div>}
       </div>
     </BentoCard>
   );

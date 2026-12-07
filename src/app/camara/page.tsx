@@ -368,7 +368,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       )}
       <div className="mb-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder="Caută în toate locurile" aria-label="Caută în cămară" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder="Caută în cămară..." aria-label="Caută în cămară" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         {(data.movements?.length ?? 0) > 0 && (
           <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
             Istoric
@@ -483,7 +483,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               <details key={id} name="pantry-locations" className="group/location overflow-hidden app-card">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                   <span className="min-w-0 flex-1 font-semibold text-ink">{name}</span>
-                  <span className="flex flex-col items-end gap-0.5 text-right text-xs text-ink-2">
+                  <span className="flex flex-wrap items-center justify-end gap-1.5 text-right text-xs text-ink-2">
                     <span>{items.length} {items.length === 1 ? "produs" : "produse"}</span>
                     {urgent > 0 && <Badge tone="warn">{urgent} cu termen apropiat</Badge>}
                   </span>

@@ -398,7 +398,12 @@ h1 {
 .app-layout, .ritm-standalone { min-height: 100dvh; isolation: isolate; position: relative; }
 .app-layout::before, .ritm-standalone::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 340px; pointer-events: none; background: var(--bg); }
 .app-sidebar { display: none; }
-.app-topbar { background: var(--bg); }
+.app-topbar {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
 /* The fixed bar floats above the safe area; reserved space includes its lower gap. */
 .app-mobile-nav { left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 360px; margin-inline: auto; height: 68px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--nav-surface) 88%, transparent); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: var(--shadow-panel); }
 .app-mobile-item { flex: 1 1 0%; min-height: 58px; min-width: 0; border-radius: 20px; padding-inline: 2px; font-size: 11.5px; letter-spacing: -0.01em; line-height: 1.1; text-align: center; white-space: nowrap; gap: 4px; transition: color 150ms ease-out; }
