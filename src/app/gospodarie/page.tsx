@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Bell, Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
 import { FamilyProfilesSection } from "@/components/household/family-profiles-section";
-import { PushNotificationsSection } from "@/components/household/push-notifications-section";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
@@ -668,8 +667,6 @@ function HouseholdScreen() {
       {cloud ? <Members /> : <p className="text-sm text-ink-2">În modul demonstrativ nu există conturi. Membrii și invitațiile funcționează după configurarea Supabase.</p>}
 
       <FamilyProfilesSection />
-
-      <PushNotificationsSection />
 
       <SectionTitle>Piețe și producători</SectionTitle>
       <p className="mb-2 text-sm text-ink-2">Locurile tale de cumpărături, pe lângă lanțurile de magazine. Le alegi la produse și la prețuri.</p>

@@ -23,7 +23,7 @@ Cămara acoperă deja nucleul tehnic și funcțional descris în `idee chatgpt/`
 3. **Finanțe avansate:** lipsesc obiectivele de economisire (`SavingsGoal`, separate de cheltuieli) și analiza economiilor reale vs. estimate.
 4. **Cumpărături inteligente:** lipsesc promoțiile structurate (2+1, reduceri cu card de fidelitate), cardurile de fidelitate și optimizarea coșului pe mai multe magazine.
 5. **AI Governance & Confidențialitate adult:** propunerile AI au nevoie de format unitar (rezumat, date folosite, încredere, confirmare); jurnalul caloric adult trebuie să rămână strict privat la nivel de utilizator.
-6. **Generator meniu AI, Foto mese & Push:** lipsesc generarea automată a meniului pe 7 zile (cu confirmare), recunoașterea foto a meselor și notificările push (VAPID).
+6. **Generator meniu AI & Foto mese:** lipsesc generarea automată a meniului pe 7 zile (cu confirmare) și recunoașterea foto a meselor.
 
 ---
 
@@ -49,8 +49,7 @@ Cămara acoperă deja nucleul tehnic și funcțional descris în `idee chatgpt/`
 - **Etapa 3.1 — AI Governance & Generator meniu 7 zile:**
   - Contract unitar pentru propunerile AI (rezumat, surse, nivel de încredere, posibile erori, confirmare obligatorie, respectare strictă a alergiilor).
   - Generare meniu săptămânal din buget + cămară + expirări + preferințe.
-- **Etapa 3.2 — Notificări Push (VAPID) & Foto mese:**
-  - Alerte push pentru produse care expiră curând și depășiri de buget.
+- **Etapa 3.2 — Foto mese:**
   - Estimare nutrițională din fotografia mesei cu afișarea explicită a incertitudinii.
 - **Etapa 3.3 — Pregătire Beta & Lansare publică:**
   - Completare date operator GDPR, verificare `test:db` / `test:e2e:cloud`, beta cu 10–20 de familii, opțional ambalare nativă (Capacitor) pentru Google Play / App Store.

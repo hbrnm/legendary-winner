@@ -1,6 +1,5 @@
 // Notificări locale pentru produsele care expiră. Se arată cel mult o dată pe
-// zi, când aplicația e deschisă. (Notificările trimise de server, cu aplicația
-// închisă, cer chei VAPID și un serviciu de trimitere; vezi DEPLOYMENT.md.)
+// zi, când aplicația e deschisă.
 
 const KEY = "camara-notificari-expirare";
 

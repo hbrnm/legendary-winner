@@ -60,7 +60,6 @@ Capturi salvate local în `design/sleek/`:
 ### Faza D — Produs finit & creștere post-lansare (v1.0+)
 1. **Lansare publică PWA** (eventual domeniu propriu + SMTP dedicat, la decizia proprietarului).
 2. **Funcționalități cu valoare mare din `docs/ROADMAP.md`**:
-   - **Notificări push de pe server** (chei VAPID) pentru alimente care expiră curând, chiar cu aplicația închisă.
    - **Scanare cod de bare + Open Food Facts** integrate peste variantele comerciale existente (`@zxing/browser` este deja în `package.json`).
    - **Valori nutriționale** completate dintr-o sursă verificată pentru rețete și catalog.
    - **Realtime în testele E2E cloud** și automatizarea backup-urilor de bază de date.

@@ -26,6 +26,5 @@ Stare (18 oct. 2026): variantele comerciale sunt implementate și migrația lor 
 2. ~~**Comparația pe magazine a unei liste întregi**~~: implementată (PR #17).
 3. ~~**Densități pentru lingurile de zahăr și făină**~~: implementate (PR #19).
 4. **Realtime în E2E-ul local**: testul cloud acoperă acum sincronizarea la cerere, nu notificările Realtime. Valoare medie (încredere), complexitate medie.
-5. **Notificări push de pe server** (alimente care expiră, cu aplicația închisă). Cer chei VAPID și o funcție pe server. Acum există doar notificări locale. Valoare medie, complexitate mare.
-6. **Prețuri din cataloagele magazinelor**, doar din surse permise (parteneriate, fișiere publice, Open Food Facts pentru produse, nu pentru prețuri). Fără scraping. Valoare mare, complexitate mare și dependentă de parteneri.
+5. **Prețuri din cataloagele magazinelor**, doar din surse permise (parteneriate, fișiere publice, Open Food Facts pentru produse, nu pentru prețuri). Fără scraping. Valoare mare, complexitate mare și dependentă de parteneri.
 7. ~~**Fotografii pentru rețete**~~: implementate ([.tasks/008](../.tasks/008-fotografii-retete.md)). Rămân **valori nutriționale** dintr-o sursă verificată (acum `null`). Valoare medie, cer surse și drepturi.

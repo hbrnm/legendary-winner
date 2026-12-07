@@ -64,4 +64,4 @@ Fără aceste variabile, build-ul pornește în **mod demonstrativ** (date doar 
 - **Utilizatorul**: din „Gospodărie și setări” poate descărca datele gospodăriei ca fișier JSON (`exportHouseholdData`). Fișierul se readuce cu „Încarcă o copie” (`importHouseholdData`): adaugă rândurile lipsă și le actualizează doar pe cele mai vechi decât copia; nu șterge nimic.
 
 ## 5. Ce nu face aplicația (încă)
-Notificări push de pe server (cer chei VAPID), import automat din cataloagele magazinelor. Vezi [ROADMAP.md](ROADMAP.md).
+Import automat din cataloagele magazinelor. Vezi [ROADMAP.md](ROADMAP.md).
