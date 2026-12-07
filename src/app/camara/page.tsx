@@ -305,7 +305,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           type="button"
           onClick={() => setExpiryOnly(!expiryOnly)}
           aria-pressed={expiryOnly}
-          className="bento-card-tint mb-4 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
+          className="bento-card-tint mb-3 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
         >
           <span className="inline-flex shrink-0 items-center justify-center text-accent" aria-hidden>
             <Clock size={18} />
@@ -366,11 +366,11 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           </div>
         </div>
       )}
-      <div className="mb-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
+      <div className="mb-3 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder="Caută în cămară..." aria-label="Caută în cămară" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         {(data.movements?.length ?? 0) > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setHistoryOpen(true)}>
+          <Button variant="ghost" size="sm" className="-mr-2 border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setHistoryOpen(true)}>
             Istoric
           </Button>
         )}
@@ -378,10 +378,10 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
       {data.items.length > 0 && (
         <div role="group" aria-label="Filtre pentru stoc" className="mb-3 flex flex-wrap items-center gap-2">
-          {(data.soon.length > 0 || expiryOnly) && (
-            <Chip active={expiryOnly} onClick={() => setExpiryOnly(!expiryOnly)}>
+          {expiryOnly && data.soon.length === 0 && (
+            <Chip active onClick={() => setExpiryOnly(false)}>
               <AlertTriangle size={16} className="text-warn" />
-              Expiră curând ({data.soon.length})
+              Expiră curând (0)
             </Chip>
           )}
           {isCloudConfigured && data.soon.length > 0 && (
