@@ -487,7 +487,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                     <span>{items.length} {items.length === 1 ? "produs" : "produse"}</span>
                     {urgent > 0 && <Badge tone="warn">{urgent} cu termen apropiat</Badge>}
                   </span>
-                  <ChevronDown size={18} className="shrink-0 text-ink-2 group-open/location:rotate-180" />
+                  <ChevronDown size={18} className="shrink-0 text-ink-2 transition-transform duration-200 ease-out group-open/location:rotate-180" />
                 </summary>
                 <div className="border-t border-line">{renderItems(items)}</div>
               </details>
