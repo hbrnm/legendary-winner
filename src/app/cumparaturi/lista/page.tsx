@@ -447,10 +447,10 @@ function ListScreen() {
               <Store size={14} aria-hidden />
               <span>{groupBy === "raioane" ? "Raioane" : "Magazine"}</span>
             </button>
-            <Button variant="ghost" size="sm" onClick={() => setCardsOpen(true)}>
+            <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setCardsOpen(true)}>
               Carduri
             </Button>
-            <Button variant="ghost" size="sm" icon={<SlidersHorizontal size={16} />} onClick={() => setDetails(true)}>
+            <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" icon={<SlidersHorizontal size={16} />} onClick={() => setDetails(true)}>
               Filtre
             </Button>
           </div>

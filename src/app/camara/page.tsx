@@ -442,7 +442,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             </Chip>
           )}
           <Button
-            className="ml-auto"
+            className={`ml-auto ${selectionMode ? "" : "border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2"}`}
             variant={selectionMode ? "secondary" : "ghost"}
             size="sm"
             onClick={() => {

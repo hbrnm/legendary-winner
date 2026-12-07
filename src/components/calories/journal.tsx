@@ -898,10 +898,11 @@ export function HomeCalories({ today }: { today: string }) {
   return (
     <>
       <Button
-        variant={active ? "ghost" : "ghost"}
+        variant="ghost"
         size="auto"
-        block={Boolean(active)}
-        className={active ? "bento-card !rounded-[22px] px-4 py-3.5 text-left font-normal text-ink hover:border-brand/40 hover:bg-surface-container-low" : ""}
+        block
+        aria-label={!active ? "Jurnal calorii" : undefined}
+        className="bento-card !rounded-[22px] px-4 py-3.5 text-left font-normal text-ink hover:border-brand/40 hover:bg-surface-container-low"
         onClick={() => { setSelectedDate(null); setOpen(true); }}
       >
         {active ? (
@@ -922,7 +923,15 @@ export function HomeCalories({ today }: { today: string }) {
               <span className="ml-auto font-medium text-brand">Deschide jurnalul <span aria-hidden>→</span></span>
             </span>
           </span>
-        ) : "Jurnal calorii"}
+        ) : (
+          <span className="flex w-full items-center justify-between gap-3 text-left">
+            <span>
+              <span className="block font-semibold text-ink">Jurnal calorii</span>
+              <span className="block text-xs text-ink-2">Mesele și obiectivele tale zilnice</span>
+            </span>
+            <span className="shrink-0 text-xs font-medium text-brand">Deschide <span aria-hidden>→</span></span>
+          </span>
+        )}
       </Button>
       <Sheet
         open={open}
