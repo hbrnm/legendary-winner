@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
+import { useData } from "@/components/app/hooks";
+import { calorieDatabase } from "@/lib/db/calorie-database";
+import { owned, visible } from "@/lib/services/queries";
 import { Button } from "@/components/ui/button";
 import { Card, Chip, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
@@ -19,12 +22,13 @@ import {
   PLANT_CATEGORY_LABELS,
   PLANT_FOODS,
   calculateDailyConsistency,
+  detectPlantsInNames,
   generateProtocolIcs,
   type DailyHabitLog,
   type PlantCategory,
 } from "@/lib/protocol-zero/data";
 import { now } from "@/lib/clock";
-import { toISODate } from "@/lib/domain/dates";
+import { addDays, startOfWeek, toISODate } from "@/lib/domain/dates";
 
 type Tab = "azi" | "plante" | "fmd" | "antrenament" | "analize";
 
@@ -57,6 +61,40 @@ export default function SanatatePage() {
     [ctx?.userId, week],
   );
   const fmdState = useLiveQuery(() => (ctx ? db.fmdCycles.get(ctx.userId) : undefined), [ctx?.userId]);
+  const weekStart = startOfWeek(today);
+  const weekEnd = addDays(weekStart, 6);
+  const planPlantNames = useData(async (c) => {
+    const [meals, recipes, ingredients, products] = await Promise.all([
+      owned(c.db, "meal_plan_items", c.householdId),
+      visible(c.db, "recipes", c.householdId),
+      visible(c.db, "recipe_ingredients", c.householdId),
+      visible(c.db, "products", c.householdId),
+    ]);
+    const weekMeals = meals.filter((m) => m.date >= weekStart && m.date <= weekEnd);
+    const recipeMap = new Map(recipes.map((r) => [r.id, r]));
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    const names: string[] = [];
+    for (const m of weekMeals) {
+      const r = recipeMap.get(m.recipe_id);
+      if (r) names.push(r.name);
+      for (const ing of ingredients) {
+        if (!ing.deleted_at && ing.recipe_id === m.recipe_id) {
+          const p = productMap.get(ing.product_id);
+          if (p) names.push(p.name);
+        }
+      }
+    }
+    return names;
+  }, [weekStart, weekEnd]);
+  const calorieEntries = useLiveQuery(
+    () => (ctx ? calorieDatabase().entries.where("[user_id+date]").between([ctx.userId, weekStart], [ctx.userId, weekEnd]).toArray() : []),
+    [ctx?.userId, weekStart, weekEnd],
+    [],
+  );
+  const autoPlantIds = useMemo(() => {
+    const calNames = calorieEntries.flatMap((e) => [e.recipe?.name ?? "", e.food?.name ?? "", e.label ?? ""]);
+    return new Set(detectPlantsInNames([...(planPlantNames ?? []), ...calNames]));
+  }, [planPlantNames, calorieEntries]);
 
   if (!ctx) return <AppShell><div /></AppShell>;
   const userId = ctx.userId;
@@ -123,7 +161,8 @@ export default function SanatatePage() {
 
   const todayLog = logs.find((l) => l.date === today);
   const summary = calculateDailyConsistency(logs, today);
-  const selectedPlants = new Set(weeklyPlants?.plant_ids ?? []);
+  const manualPlants = new Set(weeklyPlants?.plant_ids ?? []);
+  const selectedPlants = new Set([...manualPlants, ...autoPlantIds]);
   const completedFmd = new Set(fmdState?.completed_days ?? []);
 
   return (
@@ -220,7 +259,9 @@ export default function SanatatePage() {
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h2 className="text-base font-semibold text-ink">Diversitate săptămânală: {selectedPlants.size} / 30 plante</h2>
-                    <p className="text-xs text-ink-2">Săptămâna {week} · Bifează plantele consumate săptămâna asta.</p>
+                    <p className="text-xs text-ink-2">
+                      Săptămâna {week} · {autoPlantIds.size > 0 ? `${autoPlantIds.size} detectate din plan și jurnal · ` : ""}Bifează și manual ce ai mâncat.
+                    </p>
                   </div>
                 </div>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">

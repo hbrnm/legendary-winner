@@ -11,6 +11,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { defaultFoodFromItem, loadCalorieSearchCatalog, searchCalorieCatalog } from "@/data/calorie-search";
 import { calorieDatabase } from "@/lib/db/calorie-database";
+import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
+import { WalkTimerCard } from "@/components/protocol-zero/walk-timer-card";
 import { isGtin } from "@/lib/domain/barcode";
 import {
   ACTIVITY_LEVEL_OPTIONS,
@@ -836,6 +838,7 @@ export function HomeCalories({ today }: { today: string }) {
   const date = selectedDate ?? today;
 
   const active = useLiveQuery(() => ctx ? calorieDatabase().preferences.get(ctx.userId) : undefined, [ctx?.userId], null);
+  const p0Pref = useLiveQuery(() => ctx ? protocolZeroDatabase().preferences.get(ctx.userId) : undefined, [ctx?.userId], null);
   const todayRows = useLiveQuery(() => ctx ? calorieDatabase().entries.where("[user_id+date]").equals([ctx.userId, today]).toArray() : [], [ctx?.userId, today]);
   const otherRows = useLiveQuery(() => ctx && open && date !== today ? calorieDatabase().entries.where("[user_id+date]").equals([ctx.userId, date]).toArray() : [], [ctx?.userId, date, open, today]);
   const allEntries = useLiveQuery(
@@ -1027,6 +1030,14 @@ export function HomeCalories({ today }: { today: string }) {
                     })}
                   </div>
                 )}
+              </div>
+            )}
+            {p0Pref?.enabled && (
+              <div className="space-y-2">
+                <p className="rounded-xl bg-brand-soft/60 px-3 py-2 text-xs font-medium text-ink">
+                  Protocol 0: mănâncă în ordinea Fibre → Proteine/Grăsimi → Carbohidrați.
+                </p>
+                <WalkTimerCard compact />
               </div>
             )}
             {rows?.length === 0 && <p className="text-sm text-ink-2">Nu ai intrări pentru ziua aleasă.</p>}

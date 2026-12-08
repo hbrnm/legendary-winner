@@ -83,7 +83,9 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
   }
 
   const latest = panels[0];
+  const previous = panels[1];
   const evaluated = latest ? evaluateLabPanel(latest.values) : [];
+  const prevMap = new Map(previous ? evaluateLabPanel(previous.values).map((e) => [e.def.key, e.value]) : []);
   const omegaResult = parseOmega3Label({
     totalOilMg: Number(omTotal) || 0,
     epaMg: Number(omEpa) || 0,
@@ -132,12 +134,18 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
                 <Trash2 size={15} />
               </button>
             </div>
-            {evaluated.map(({ def, value, zone }) => (
+            {evaluated.map(({ def, value, zone }) => {
+              const prevVal = prevMap.get(def.key);
+              const delta = prevVal != null ? Math.round((value - prevVal) * 100) / 100 : null;
+              return (
               <div key={def.key} className="space-y-1.5 px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-ink">{def.label}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-ink tabular-nums">{value} {def.unit}</span>
+                    {delta != null && delta !== 0 && (
+                      <span className="text-xs text-ink-2 tabular-nums">({delta > 0 ? `+${delta}` : delta})</span>
+                    )}
                     <Badge tone={ZONE_TONE[zone]}>{ZONE_LABEL[zone]}</Badge>
                   </div>
                 </div>
@@ -148,7 +156,8 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
                   />
                 </div>
               </div>
-            ))}
+              );
+            })}
           </Card>
         ) : (
           <Card className="p-4 text-sm text-ink-2">

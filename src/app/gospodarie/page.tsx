@@ -580,7 +580,17 @@ function HouseholdScreen() {
           onClick={async () => {
             setBusyAccount(true);
             try {
+              const uid = app.ctx?.userId;
               await app.deleteAccount();
+              if (uid) {
+                const cal = calorieDatabase();
+                await Promise.all([
+                  cal.entries.where("user_id").equals(uid).delete(),
+                  cal.preferences.delete(uid),
+                  cal.labels.where("user_id").equals(uid).delete(),
+                  protocolZeroDatabase().delete(),
+                ]).catch(() => undefined);
+              }
               setDeletingAccount(false);
               toast("Contul tău a fost șters definitiv.");
               router.push("/autentificare");
