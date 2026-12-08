@@ -1,0 +1,250 @@
+"use client";
+
+import { useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { Button } from "@/components/ui/button";
+import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
+import { Badge, Card, Chip } from "@/components/ui/misc";
+import { Sheet } from "@/components/ui/sheet";
+import { useToast } from "@/components/ui/toast";
+import { Download, Plus, Trash2 } from "@/components/ui/icons";
+import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
+import {
+  BIOMARKER_DEFS,
+  SUPPLEMENTS_LIST,
+  evaluateLabPanel,
+  parseMagnesiumLabel,
+  parseOmega3Label,
+  type LabValues,
+} from "@/lib/protocol-zero/health";
+
+const ZONE_TONE = {
+  optimal: "info",
+  standard: "warn",
+  out_of_range: "accent",
+} as const;
+
+const ZONE_LABEL = {
+  optimal: "Optim",
+  standard: "Standard",
+  out_of_range: "În afara intervalului",
+} as const;
+
+export function LabsAndSupplementsTab({ userId, today }: { userId: string; today: string }) {
+  const toast = useToast();
+  const db = protocolZeroDatabase();
+  const panels = useLiveQuery(
+    () => db.labPanels.where("[user_id+date]").between([userId, ""], [userId, "\uffff"]).reverse().sortBy("date"),
+    [userId],
+    [],
+  );
+
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [panelDate, setPanelDate] = useState(today);
+  const [draftValues, setDraftValues] = useState<Record<string, string>>({});
+  const [tierFilter, setTierFilter] = useState<0 | 1 | 2 | 3>(0);
+
+  // Calculator etichetă Omega-3 & Magneziu
+  const [omTotal, setOmTotal] = useState("1000");
+  const [omEpa, setOmEpa] = useState("400");
+  const [omDha, setOmDha] = useState("300");
+  const [omForm, setOmForm] = useState<"rTG" | "EE">("rTG");
+  const [omPrice, setOmPrice] = useState("120");
+  const [omCaps, setOmCaps] = useState("90");
+
+  const [magMg, setMagMg] = useState("100");
+  const [magForm, setMagForm] = useState<"bisglycinate" | "citrate" | "oxide">("bisglycinate");
+
+  async function savePanel() {
+    const parsed: LabValues = {};
+    for (const def of BIOMARKER_DEFS) {
+      if (def.derived) continue;
+      const raw = draftValues[def.key]?.trim();
+      if (!raw) continue;
+      const num = Number(raw.replace(",", "."));
+      if (Number.isFinite(num) && num >= 0) {
+        (parsed as Record<string, number>)[def.key] = num;
+      }
+    }
+    if (Object.keys(parsed).length === 0) {
+      toast("Introdu cel puțin o valoare.", { tone: "error" });
+      return;
+    }
+    await db.labPanels.add({
+      id: crypto.randomUUID(),
+      user_id: userId,
+      date: panelDate || today,
+      values: parsed,
+      updated_at: new Date().toISOString(),
+    });
+    setDraftValues({});
+    setPanelOpen(false);
+    toast("Buletinul de analize a fost salvat local.");
+  }
+
+  const latest = panels[0];
+  const evaluated = latest ? evaluateLabPanel(latest.values) : [];
+  const omegaResult = parseOmega3Label({
+    totalOilMg: Number(omTotal) || 0,
+    epaMg: Number(omEpa) || 0,
+    dhaMg: Number(omDha) || 0,
+    form: omForm,
+    bottlePrice: Number(omPrice) || undefined,
+    capsulesPerBottle: Number(omCaps) || undefined,
+  });
+  const magResult = parseMagnesiumLabel({
+    elementalMg: Number(magMg) || 0,
+    form: magForm,
+  });
+
+  const filteredSupplements = SUPPLEMENTS_LIST.filter((s) => tierFilter === 0 || s.tier === tierFilter);
+
+  return (
+    <div className="space-y-5">
+      <section aria-label="Analize și biomarkeri" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold text-ink">Analize & Biomarkeri (19 markeri)</h2>
+            <p className="text-xs text-ink-2">Calcul automat HOMA-IR, TG/HDL și NLR. Scop educațional, nu diagnostic.</p>
+          </div>
+          <div className="flex gap-2">
+            {latest && (
+              <Button size="sm" variant="secondary" icon={<Download size={15} />} onClick={() => window.print()}>
+                Print / PDF
+              </Button>
+            )}
+            <Button size="sm" icon={<Plus size={15} />} onClick={() => { setPanelDate(today); setPanelOpen(true); }}>
+              Adaugă analize
+            </Button>
+          </div>
+        </div>
+
+        {latest ? (
+          <Card className="divide-y divide-line/70">
+            <div className="flex items-center justify-between gap-2 px-4 py-3">
+              <span className="text-xs font-semibold text-ink-2">Ultimul buletin: {latest.date}</span>
+              <button
+                type="button"
+                aria-label="Șterge buletinul"
+                onClick={() => void db.labPanels.delete(latest.id)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-error"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+            {evaluated.map(({ def, value, zone }) => (
+              <div key={def.key} className="space-y-1.5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-ink">{def.label}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-ink tabular-nums">{value} {def.unit}</span>
+                    <Badge tone={ZONE_TONE[zone]}>{ZONE_LABEL[zone]}</Badge>
+                  </div>
+                </div>
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+                  <div
+                    className={`h-full rounded-full ${zone === "optimal" ? "bg-info" : zone === "standard" ? "bg-warn" : "bg-accent"}`}
+                    style={{ width: `${Math.min(100, Math.max(8, (value / def.displayMax) * 100))}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </Card>
+        ) : (
+          <Card className="p-4 text-sm text-ink-2">
+            Niciun buletin salvat încă. Adaugă valorile analizelor pentru calculul automat al HOMA-IR, TG/HDL și NLR.
+          </Card>
+        )}
+      </section>
+
+      <section aria-label="Suplimente și calculatoare" className="space-y-3">
+        <h2 className="text-base font-semibold text-ink">Suplimente (Filtru dovezi 1–3)</h2>
+        <div className="flex flex-wrap gap-2">
+          <Chip active={tierFilter === 0} onClick={() => setTierFilter(0)}>Toate</Chip>
+          <Chip active={tierFilter === 1} onClick={() => setTierFilter(1)}>Nivel 1 (Bază)</Chip>
+          <Chip active={tierFilter === 2} onClick={() => setTierFilter(2)}>Nivel 2 (Țintit)</Chip>
+          <Chip active={tierFilter === 3} onClick={() => setTierFilter(3)}>Nivel 3 (Evită)</Chip>
+        </div>
+        <div className="space-y-2">
+          {filteredSupplements.map((s) => (
+            <Card key={s.id} className="p-4">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">{s.name}</p>
+                <Badge tone={s.tier === 1 ? "info" : s.tier === 2 ? "warn" : "accent"}>Nivel {s.tier}</Badge>
+              </div>
+              <p className="mt-1 text-xs font-medium text-brand">{s.dosage}</p>
+              <p className="mt-1 text-xs text-ink-2">{s.verdict}</p>
+              <p className="mt-1 text-xs text-ink-3">Evită: {s.avoid}</p>
+            </Card>
+          ))}
+        </div>
+
+        <Card className="space-y-3 p-4">
+          <h3 className="text-sm font-semibold text-ink">Calculator etichetă Omega-3 (țintă 2.000 mg EPA+DHA)</h3>
+          <div className="grid grid-cols-3 gap-2">
+            <LabeledInput label="Ulei/caps (mg)" type="number" value={omTotal} onChange={(e) => setOmTotal(e.target.value)} />
+            <LabeledInput label="EPA (mg)" type="number" value={omEpa} onChange={(e) => setOmEpa(e.target.value)} />
+            <LabeledInput label="DHA (mg)" type="number" value={omDha} onChange={(e) => setOmDha(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <LabeledSelect label="Formă" value={omForm} onChange={(e) => setOmForm(e.target.value as "rTG" | "EE")}>
+              <option value="rTG">rTG / TG</option>
+              <option value="EE">EE (esteri etilici)</option>
+            </LabeledSelect>
+            <LabeledInput label="Preț (RON)" type="number" value={omPrice} onChange={(e) => setOmPrice(e.target.value)} />
+            <LabeledInput label="Caps./cutie" type="number" value={omCaps} onChange={(e) => setOmCaps(e.target.value)} />
+          </div>
+          {omegaResult && (
+            <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink">
+              Concentrație: <strong>{omegaResult.concentrationPct}% ({omegaResult.rating})</strong> · Necesar: <strong>{omegaResult.capsulesFor2000mg} caps./zi</strong>
+              {omegaResult.monthlyCost != null && <> · Cost lunar: <strong>{omegaResult.monthlyCost} RON</strong></>}
+              {omegaResult.isEthylEsterWarning && <span className="mt-1 block text-warn">Atenție: forma EE se absoarbe mai slab fără o masă bogată în grăsimi.</span>}
+            </p>
+          )}
+        </Card>
+
+        <Card className="space-y-3 p-4">
+          <h3 className="text-sm font-semibold text-ink">Calculator Magneziu (țintă 300 mg elemental)</h3>
+          <div className="grid grid-cols-2 gap-2">
+            <LabeledInput label="Magneziu/caps (mg)" type="number" value={magMg} onChange={(e) => setMagMg(e.target.value)} />
+            <LabeledSelect label="Formă" value={magForm} onChange={(e) => setMagForm(e.target.value as "bisglycinate" | "citrate" | "oxide")}>
+              <option value="bisglycinate">Bisglicinat / Malat</option>
+              <option value="citrate">Citrat</option>
+              <option value="oxide">Oxid</option>
+            </LabeledSelect>
+          </div>
+          {magResult && (
+            <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink">
+              Absorbție: <strong>{magResult.absorption}</strong> · Necesar: <strong>{magResult.capsulesFor300mg} caps./zi</strong>
+              {magResult.isOxideWarning && <span className="mt-1 block text-accent">Evită oxidul de magneziu (~4% absorbție).</span>}
+            </p>
+          )}
+        </Card>
+      </section>
+
+      <Sheet
+        open={panelOpen}
+        onClose={() => setPanelOpen(false)}
+        title="Adaugă analize"
+        description="Unități convenționale (mg/dL, U/L, ng/mL). Rămân strict pe acest telefon."
+        footer={<Button block onClick={() => void savePanel()}>Salvează buletinul</Button>}
+      >
+        <div className="space-y-3">
+          <LabeledInput label="Data recoltării" type="date" value={panelDate} onChange={(e) => setPanelDate(e.target.value)} />
+          <div className="grid grid-cols-2 gap-2.5">
+            {BIOMARKER_DEFS.filter((d) => !d.derived).map((def) => (
+              <LabeledInput
+                key={def.key}
+                label={`${def.label} (${def.unit})`}
+                inputMode="decimal"
+                placeholder="—"
+                value={draftValues[def.key] ?? ""}
+                onChange={(e) => setDraftValues((prev) => ({ ...prev, [def.key]: e.target.value }))}
+              />
+            ))}
+          </div>
+        </div>
+      </Sheet>
+    </div>
+  );
+}

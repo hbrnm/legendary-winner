@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { DailyHabitLog } from "@/lib/protocol-zero/data";
+import type { LabValues, WorkoutSession } from "@/lib/protocol-zero/health";
 
 export interface ProtocolZeroPreferences {
   user_id: string;
@@ -22,11 +23,22 @@ export interface FmdCycleState {
   updated_at: string;
 }
 
+export interface LabPanelEntry {
+  id: string;
+  user_id: string;
+  date: string;
+  notes?: string;
+  values: LabValues;
+  updated_at: string;
+}
+
 class ProtocolZeroDatabase extends Dexie {
   preferences!: Table<ProtocolZeroPreferences, string>;
   dailyLogs!: Table<DailyHabitLog, string>;
   weeklyPlants!: Table<WeeklyPlantsEntry, string>;
   fmdCycles!: Table<FmdCycleState, string>;
+  workoutSessions!: Table<WorkoutSession, string>;
+  labPanels!: Table<LabPanelEntry, string>;
 
   constructor() {
     super("camara-protocol-zero");
@@ -35,6 +47,14 @@ class ProtocolZeroDatabase extends Dexie {
       dailyLogs: "&id, [user_id+date]",
       weeklyPlants: "&id, [user_id+iso_week]",
       fmdCycles: "&user_id",
+    });
+    this.version(2).stores({
+      preferences: "&user_id",
+      dailyLogs: "&id, [user_id+date]",
+      weeklyPlants: "&id, [user_id+iso_week]",
+      fmdCycles: "&user_id",
+      workoutSessions: "&id, [user_id+iso_week], date",
+      labPanels: "&id, [user_id+date]",
     });
   }
 }

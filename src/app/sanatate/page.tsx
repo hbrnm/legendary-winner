@@ -9,6 +9,8 @@ import { Card, Chip, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { Download, Heart } from "@/components/ui/icons";
 import { FmdShoppingSheet } from "@/components/protocol-zero/fmd-sheet";
+import { LabsAndSupplementsTab } from "@/components/protocol-zero/labs-supplements-tab";
+import { TrainingTab } from "@/components/protocol-zero/training-tab";
 import { WalkTimerCard } from "@/components/protocol-zero/walk-timer-card";
 import { isoWeekKey, protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import {
@@ -24,7 +26,7 @@ import {
 import { now } from "@/lib/clock";
 import { toISODate } from "@/lib/domain/dates";
 
-type Tab = "azi" | "plante" | "fmd";
+type Tab = "azi" | "plante" | "fmd" | "antrenament" | "analize";
 
 const HABITS: Array<{ key: keyof Pick<DailyHabitLog, "morningLight" | "screensOff" | "postMealWalk" | "nsdr">; label: string; hint: string }> = [
   { key: "morningLight", label: "Lumină naturală dimineața (10–15 min)", hint: "Afară, nu prin geam, pentru ritmul circadian." },
@@ -146,6 +148,8 @@ export default function SanatatePage() {
             <Chip active={tab === "azi"} onClick={() => setTab("azi")}>Azi ({summary.completedToday}/4)</Chip>
             <Chip active={tab === "plante"} onClick={() => setTab("plante")}>30 Plante ({selectedPlants.size}/30)</Chip>
             <Chip active={tab === "fmd"} onClick={() => setTab("fmd")}>FMD ({completedFmd.size}/6)</Chip>
+            <Chip active={tab === "antrenament"} onClick={() => setTab("antrenament")}>Antrenament</Chip>
+            <Chip active={tab === "analize"} onClick={() => setTab("analize")}>Analize & Suplimente</Chip>
           </div>
 
           {tab === "azi" && (
@@ -285,6 +289,9 @@ export default function SanatatePage() {
               </Card>
             </div>
           )}
+
+          {tab === "antrenament" && <TrainingTab userId={userId} today={today} />}
+          {tab === "analize" && <LabsAndSupplementsTab userId={userId} today={today} />}
         </div>
       )}
 
