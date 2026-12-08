@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLiveQuery } from "dexie-react-hooks";
+import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
 import { FamilyProfilesSection } from "@/components/household/family-profiles-section";
@@ -409,12 +411,17 @@ function Places() {
 }
 
 function Settings() {
+  const app = useApp();
   const { run } = useAction();
   const toast = useToast();
   // Se afișează doar pe client (AppShell așteaptă încărcarea), deci putem citi direct preferințele locale.
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [notify, setNotify] = useState(expiryNotificationsEnabled);
   const settings = useData(async (ctx) => (await ctx.db.household_settings.get(ctx.householdId)) ?? null);
+  const p0Pref = useLiveQuery(
+    () => (app.ctx ? protocolZeroDatabase().preferences.get(app.ctx.userId) : undefined),
+    [app.ctx?.userId],
+  );
   return (
     <Card className="flex flex-col gap-4 p-4">
       <InstallApp />
@@ -462,6 +469,29 @@ function Settings() {
         label="Anunță-mă când expiră ceva"
         description="O notificare pe zi, când deschizi aplicația, pe acest telefon."
       />
+      {app.ctx && (
+        <div className="border-t border-line/70 pt-3">
+          <Toggle
+            checked={Boolean(p0Pref?.enabled)}
+            onChange={async (enabled) => {
+              if (!app.ctx) return;
+              await protocolZeroDatabase().preferences.put({
+                user_id: app.ctx.userId,
+                enabled,
+                updated_at: new Date().toISOString(),
+              });
+              toast(enabled ? "Protocol 0 activat pe acest telefon." : "Protocol 0 oprit.");
+            }}
+            label="Mod Protocol 0 (Sănătate)"
+            description="Strict local pe telefon: 30 plante, FMD, cronometru 10 min și rutină zilnică."
+          />
+          {p0Pref?.enabled && (
+            <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
+              Deschide Protocol 0 →
+            </Link>
+          )}
+        </div>
+      )}
     </Card>
   );
 }

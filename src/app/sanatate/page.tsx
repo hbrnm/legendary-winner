@@ -1,0 +1,294 @@
+"use client";
+
+import { useState } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
+import { AppShell } from "@/components/app/shell";
+import { useApp } from "@/components/app/app-provider";
+import { Button } from "@/components/ui/button";
+import { Card, Chip, EmptyState, PageHeader } from "@/components/ui/misc";
+import { useToast } from "@/components/ui/toast";
+import { Download, Heart } from "@/components/ui/icons";
+import { FmdShoppingSheet } from "@/components/protocol-zero/fmd-sheet";
+import { WalkTimerCard } from "@/components/protocol-zero/walk-timer-card";
+import { isoWeekKey, protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
+import {
+  FMD_DAYS,
+  GLYCEMIC_LEVERS,
+  PLANT_CATEGORY_LABELS,
+  PLANT_FOODS,
+  calculateDailyConsistency,
+  generateProtocolIcs,
+  type DailyHabitLog,
+  type PlantCategory,
+} from "@/lib/protocol-zero/data";
+import { now } from "@/lib/clock";
+import { toISODate } from "@/lib/domain/dates";
+
+type Tab = "azi" | "plante" | "fmd";
+
+const HABITS: Array<{ key: keyof Pick<DailyHabitLog, "morningLight" | "screensOff" | "postMealWalk" | "nsdr">; label: string; hint: string }> = [
+  { key: "morningLight", label: "Lumină naturală dimineața (10–15 min)", hint: "Afară, nu prin geam, pentru ritmul circadian." },
+  { key: "postMealWalk", label: "Mișcare 10 min după masă", hint: "Mers lejer sau genuflexiuni în primele 30 min." },
+  { key: "nsdr", label: "NSDR / Respirație lentă 4–6", hint: "10–15 min relaxare profundă pentru tonusul vagal." },
+  { key: "screensOff", label: "Fără ecrane cu 2h înainte de somn", hint: "Lumină caldă pentru secreția naturală de melatonină." },
+];
+
+const CATEGORIES = Object.keys(PLANT_CATEGORY_LABELS) as PlantCategory[];
+
+export default function SanatatePage() {
+  const { ctx } = useApp();
+  const toast = useToast();
+  const today = toISODate(now());
+  const week = isoWeekKey(today);
+  const [tab, setTab] = useState<Tab>("azi");
+  const [fmdSheetOpen, setFmdSheetOpen] = useState(false);
+
+  const db = protocolZeroDatabase();
+  const pref = useLiveQuery(() => (ctx ? db.preferences.get(ctx.userId) : undefined), [ctx?.userId], null);
+  const logs = useLiveQuery(
+    () => (ctx ? db.dailyLogs.where("[user_id+date]").between([ctx.userId, ""], [ctx.userId, "\uffff"]).toArray() : []),
+    [ctx?.userId],
+    [],
+  );
+  const weeklyPlants = useLiveQuery(
+    () => (ctx ? db.weeklyPlants.get(`${ctx.userId}:${week}`) : undefined),
+    [ctx?.userId, week],
+  );
+  const fmdState = useLiveQuery(() => (ctx ? db.fmdCycles.get(ctx.userId) : undefined), [ctx?.userId]);
+
+  if (!ctx) return <AppShell><div /></AppShell>;
+  const userId = ctx.userId;
+
+  async function setEnabled(enabled: boolean) {
+    await db.preferences.put({ user_id: userId, enabled, updated_at: now().toISOString() });
+    toast(enabled ? "Protocol 0 activat pe acest dispozitiv." : "Protocol 0 dezactivat.");
+  }
+
+  async function patchToday(patch: Partial<DailyHabitLog>) {
+    const id = `${userId}:${today}`;
+    const existing = logs.find((l) => l.date === today);
+    await db.dailyLogs.put({
+      id,
+      user_id: userId,
+      date: today,
+      morningLight: existing?.morningLight ?? false,
+      screensOff: existing?.screensOff ?? false,
+      postMealWalk: existing?.postMealWalk ?? false,
+      nsdr: existing?.nsdr ?? false,
+      sleepHours: existing?.sleepHours ?? null,
+      ...patch,
+      updated_at: now().toISOString(),
+    });
+  }
+
+  async function togglePlant(plantId: string) {
+    const id = `${userId}:${week}`;
+    const current = new Set(weeklyPlants?.plant_ids ?? []);
+    if (current.has(plantId)) current.delete(plantId);
+    else current.add(plantId);
+    await db.weeklyPlants.put({
+      id,
+      user_id: userId,
+      iso_week: week,
+      plant_ids: [...current],
+      updated_at: now().toISOString(),
+    });
+  }
+
+  async function toggleFmdDay(day: number) {
+    const current = new Set(fmdState?.completed_days ?? []);
+    if (current.has(day)) current.delete(day);
+    else current.add(day);
+    await db.fmdCycles.put({
+      user_id: userId,
+      started_on: fmdState?.started_on ?? today,
+      completed_days: [...current].sort((a, b) => a - b),
+      updated_at: now().toISOString(),
+    });
+  }
+
+  function downloadIcs() {
+    const content = generateProtocolIcs(today);
+    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "protocol-0-alarme.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+    toast("Am descărcat alarmele pentru calendar (.ics).");
+  }
+
+  const todayLog = logs.find((l) => l.date === today);
+  const summary = calculateDailyConsistency(logs, today);
+  const selectedPlants = new Set(weeklyPlants?.plant_ids ?? []);
+  const completedFmd = new Set(fmdState?.completed_days ?? []);
+
+  return (
+    <AppShell>
+      <PageHeader
+        title="Protocol 0"
+        subtitle="Strict local pe acest telefon · informații educaționale"
+        back={{ href: "/gospodarie/", label: "Setări" }}
+      />
+
+      {pref && !pref.enabled ? (
+        <EmptyState
+          icon={<Heart size={32} />}
+          title="Modul Protocol 0 este oprit"
+          action={<Button onClick={() => void setEnabled(true)}>Activează Protocol 0</Button>}
+        >
+          Include rutină circadiană zilnică, 30 plante/săptămână, cronometru 10 min post-masă și ciclul FMD cu listă de cumpărături.
+        </EmptyState>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Secțiuni Protocol 0">
+            <Chip active={tab === "azi"} onClick={() => setTab("azi")}>Azi ({summary.completedToday}/4)</Chip>
+            <Chip active={tab === "plante"} onClick={() => setTab("plante")}>30 Plante ({selectedPlants.size}/30)</Chip>
+            <Chip active={tab === "fmd"} onClick={() => setTab("fmd")}>FMD ({completedFmd.size}/6)</Chip>
+          </div>
+
+          {tab === "azi" && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-2">
+                <Card className="p-3 text-center">
+                  <p className="text-xl font-bold text-brand tabular-nums">{summary.consecutiveDays}</p>
+                  <p className="text-xs text-ink-2">Zile la rând</p>
+                </Card>
+                <Card className="p-3 text-center">
+                  <p className="text-xl font-bold text-ink tabular-nums">{summary.activeLast7Days}/7</p>
+                  <p className="text-xs text-ink-2">Active (7 zile)</p>
+                </Card>
+                <Card className="p-3 text-center">
+                  <p className="text-xl font-bold text-ink tabular-nums">{summary.avgSleepLast7Days ?? "—"}h</p>
+                  <p className="text-xs text-ink-2">Somn mediu</p>
+                </Card>
+              </div>
+
+              <WalkTimerCard />
+
+              <Card className="divide-y divide-line/70">
+                {HABITS.map((h) => {
+                  const checked = Boolean(todayLog?.[h.key]);
+                  return (
+                    <label key={h.key} className="flex cursor-pointer items-start gap-3 p-4">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => void patchToday({ [h.key]: e.target.checked })}
+                        className="mt-0.5 h-5 w-5 shrink-0"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-ink">{h.label}</span>
+                        <span className="block text-xs text-ink-2">{h.hint}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <label htmlFor="p0-sleep" className="text-sm font-semibold text-ink">Ore de somn azi</label>
+                  <input
+                    id="p0-sleep"
+                    type="number"
+                    min={0}
+                    max={16}
+                    step={0.5}
+                    value={todayLog?.sleepHours ?? ""}
+                    placeholder="7.5"
+                    onChange={(e) => {
+                      const val = e.target.value === "" ? null : Number(e.target.value);
+                      void patchToday({ sleepHours: val != null && Number.isFinite(val) ? val : null });
+                    }}
+                    className="h-11 w-24 rounded-xl border border-outline-variant bg-surface-container-high px-3 text-right text-sm text-ink tabular-nums"
+                  />
+                </div>
+              </Card>
+
+              <Button variant="secondary" block icon={<Download size={18} />} onClick={downloadIcs}>
+                Descarcă alarme zilnice pentru calendar (.ics)
+              </Button>
+            </div>
+          )}
+
+          {tab === "plante" && (
+            <div className="space-y-4">
+              <Card className="p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-base font-semibold text-ink">Diversitate săptămânală: {selectedPlants.size} / 30 plante</h2>
+                    <p className="text-xs text-ink-2">Săptămâna {week} · Bifează plantele consumate săptămâna asta.</p>
+                  </div>
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
+                  <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${Math.min(100, (selectedPlants.size / 30) * 100)}%` }} />
+                </div>
+              </Card>
+
+              {CATEGORIES.map((cat) => (
+                <Card key={cat} className="p-4">
+                  <h3 className="mb-2.5 text-sm font-semibold text-ink">{PLANT_CATEGORY_LABELS[cat]}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {PLANT_FOODS.filter((p) => p.category === cat).map((plant) => (
+                      <Chip key={plant.id} active={selectedPlants.has(plant.id)} onClick={() => void togglePlant(plant.id)}>
+                        {plant.name}
+                      </Chip>
+                    ))}
+                  </div>
+                </Card>
+              ))}
+
+              <Card className="space-y-3 p-4">
+                <h2 className="text-base font-semibold text-ink">5 pârghii pentru control glicemic</h2>
+                {GLYCEMIC_LEVERS.map((lever) => (
+                  <div key={lever.id} className="border-t border-line/70 pt-2.5 first:border-t-0 first:pt-0">
+                    <p className="text-sm font-semibold text-ink">{lever.order}. {lever.title}</p>
+                    <p className="mt-0.5 text-xs text-ink-2">{lever.detail}</p>
+                    {lever.caution && <p className="mt-1 text-xs font-medium text-warn">{lever.caution}</p>}
+                  </div>
+                ))}
+              </Card>
+            </div>
+          )}
+
+          {tab === "fmd" && (
+            <div className="space-y-4">
+              <Card className="p-4">
+                <h2 className="text-base font-semibold text-ink">Ciclu FMD (5–6 zile)</h2>
+                <p className="mt-1 text-xs text-ink-2">
+                  Protocol vegetal cu restricție dozată. Verifică întâi contraindicațiile înainte de a genera lista de cumpărături.
+                </p>
+                <div className="mt-3">
+                  <Button block onClick={() => setFmdSheetOpen(true)}>
+                    Verificare siguranță & Listă cumpărături FMD
+                  </Button>
+                </div>
+              </Card>
+
+              <Card className="divide-y divide-line/70">
+                {FMD_DAYS.map((d) => (
+                  <label key={d.day} className="flex cursor-pointer items-start gap-3 p-4">
+                    <input
+                      type="checkbox"
+                      checked={completedFmd.has(d.day)}
+                      onChange={() => void toggleFmdDay(d.day)}
+                      className="mt-0.5 h-5 w-5 shrink-0"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-ink">{d.title}</span>
+                        <span className="text-xs font-medium text-brand">{d.kcal}</span>
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink-2">{d.detail}</span>
+                    </span>
+                  </label>
+                ))}
+              </Card>
+            </div>
+          )}
+        </div>
+      )}
+
+      <FmdShoppingSheet open={fmdSheetOpen} onClose={() => setFmdSheetOpen(false)} />
+    </AppShell>
+  );
+}
