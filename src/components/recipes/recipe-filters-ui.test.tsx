@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { recipe } from "@/test/factories";
 import RecipesPage from "@/app/retete/page";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/recipes/recipe-photo", () => ({ RecipeImage: () => null }));
 vi.mock("@/components/app/hooks", () => ({ useAction: () => ({ run: vi.fn(), busy: false }), useData: () => {
@@ -35,7 +35,7 @@ describe("recipe collection controls", () => {
     expect(soupCard.textContent).toContain("18 g proteine");
     expect(screen.getByText("Cină").closest("details")?.querySelectorAll("li")).toHaveLength(1);
     expect(screen.getByText(/Unele rețete apar la mai multe mese/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Vezi toate rețetele" }));
+    fireEvent.click(screen.getByRole("button", { name: "Toate" }));
     expect(screen.queryByText("Prânz")).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
     fireEvent.click(screen.getByRole("button", { name: "Pe categorii" }));

@@ -28,12 +28,14 @@ export const MEAL_CATEGORIES = [
 export type MealCategory = typeof MEAL_CATEGORIES[number]["id"];
 export type RecipeTimeFilter = "30" | "60" | "meal_prep";
 export type RecipeStyle = Extract<RecipeCategoryId, "carne" | "peste" | "vegetariene" | "de_post" | "traditionale">;
+export type RecipeSort = "name" | "protein" | "time" | "calories";
 export interface RecipeFilters {
   query?: string;
   category?: MealCategory;
   favoritesOnly?: boolean;
   pantryOnly?: boolean;
   readyOnly?: boolean;
+  protocolZeroOnly?: boolean;
   time?: RecipeTimeFilter | null;
   style?: RecipeStyle | null;
 }
@@ -56,6 +58,7 @@ export function filterRecipes(recipes: Recipe[], filters: RecipeFilters, context
   const words = normalize(filters.query ?? "").split(" ").filter(Boolean);
   return recipes.filter((r) => {
     if (!matchesMealCategory(r, filters.category ?? "toate")) return false;
+    if (filters.protocolZeroOnly && !r.id.startsWith("protocol-zero-")) return false;
     if (filters.favoritesOnly && !context.favorites.has(r.id)) return false;
     if (filters.readyOnly && !context.readyRecipeIds?.has(r.id)) return false;
     if (filters.pantryOnly && !context.pantryRecipeIds.has(r.id)) return false;
@@ -64,5 +67,14 @@ export function filterRecipes(recipes: Recipe[], filters: RecipeFilters, context
     if (filters.time && filters.time !== "meal_prep" && totalMinutes(r) > Number(filters.time)) return false;
     const text = normalize(context.searchText.get(r.id) ?? r.name);
     return words.every((word) => text.includes(word));
+  });
+}
+
+export function sortRecipes(recipes: Recipe[], sort: RecipeSort): Recipe[] {
+  if (sort === "name") return recipes;
+  return [...recipes].sort((a, b) => {
+    if (sort === "protein") return (b.nutrition?.protein_g ?? -1) - (a.nutrition?.protein_g ?? -1) || a.name.localeCompare(b.name, "ro");
+    if (sort === "time") return totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro");
+    return (a.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) - (b.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "ro");
   });
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState, type Ref } from "react";
+import { Suspense, useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { RecipeNavigation } from "@/components/recipes/navigation";
 import { ArrowRight, ChevronDown, Clock, Heart, Search, SlidersHorizontal, Users } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
@@ -26,7 +26,7 @@ import { createList } from "@/lib/services/shopping";
 import { pantryStock } from "@/lib/domain/pantry";
 import { costAmount, partialCostLabel } from "@/components/recipes/recipe-cost";
 import type { Recipe } from "@/lib/domain/types";
-import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
+import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
 import { isAvailableRecipe } from "@/data/recipes/visibility";
 
 const STYLES: RecipeStyle[] = ["carne", "peste", "vegetariene", "de_post", "traditionale"];
@@ -34,6 +34,7 @@ const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "alte", label: "Alte r
 
 function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const router = useRouter();
+  const params = useSearchParams();
   const { run, busy } = useAction();
   const toast = useToast();
   const submitting = useRef(false);
@@ -47,8 +48,10 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [readyOnly, setReadyOnly] = useState(false);
   const [pantryOnly, setPantryOnly] = useState(false);
+  const [protocolZeroOnly, setProtocolZeroOnly] = useState(() => params.get("protocol") === "1");
+  const [sort, setSort] = useState<RecipeSort>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilters = Number(favoritesOnly) + Number(pantryOnly) + Number(readyOnly) + Number(!!time) + Number(!!style);
+  const activeFilters = Number(favoritesOnly) + Number(pantryOnly) + Number(readyOnly) + Number(protocolZeroOnly) + Number(!!time) + Number(!!style) + Number(sort !== "name");
   const hasFilters = Boolean(query.trim() || activeFilters);
 
   const data = useData(async (ctx) => {
@@ -78,7 +81,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const allergenEvals = new Map(
       recipes.map((r) => [r.id, evaluateRecipeAllergens(ingByRecipe.get(r.id) ?? [], productById, familyProfiles)]),
     );
-    const searchText = new Map(recipes.map((r) => [r.id, normalize(`${r.name} ${(byRecipe.get(r.id) ?? []).map((p) => productName.get(p) ?? "").join(" ")}`)]));
+    const searchText = new Map(recipes.map((r) => [r.id, normalize(`${r.name} ${r.description ?? ""} ${(byRecipe.get(r.id) ?? []).map((p) => productName.get(p) ?? "").join(" ")}`)]));
     const costs = new Map(
       recipes.map((r) => {
         const c = recipeCost(r, ingByRecipe.get(r.id) ?? [], r.servings, prices);
@@ -101,13 +104,14 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
   const filtered = useMemo(() => {
     if (!data) return [];
-    return filterRecipes(data.recipes, { query, time, style, favoritesOnly, pantryOnly, readyOnly }, {
+    const matched = filterRecipes(data.recipes, { query, time, style, favoritesOnly, pantryOnly, readyOnly, protocolZeroOnly }, {
       readyRecipeIds: data.ready,
       searchText: data.searchText,
       favorites: data.favorites,
       pantryRecipeIds: new Set(data.cook.map((m) => m.recipe.id)),
     });
-  }, [data, query, time, style, favoritesOnly, pantryOnly, readyOnly]);
+    return sortRecipes(matched, sort);
+  }, [data, query, time, style, favoritesOnly, pantryOnly, readyOnly, protocolZeroOnly, sort]);
 
   const near = useMemo(() => {
     if (!data || !readyOnly) return [];
@@ -173,6 +177,8 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     setFavoritesOnly(false);
     setPantryOnly(false);
     setReadyOnly(false);
+    setProtocolZeroOnly(false);
+    setSort("name");
   }
 
   // Tonal recipe cards remain compact on phones and form a grid on larger screens.
@@ -258,6 +264,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           clearFilters();
           setShowAll(!showAll || hasFilters);
         }}>{showAll && !hasFilters ? "Pe categorii" : "Toate"}</Chip>
+        <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
         <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> Favorite</Chip>
         <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>Gata de gătit</Chip>
       </div>
@@ -273,6 +280,14 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           <p className="mb-2 mt-3 text-xs font-medium text-ink-2">Stil</p>
           <div className="flex flex-wrap gap-2">
             {STYLES.map((s) => <Chip key={s} active={style === s} onClick={() => setStyle(style === s ? null : s)}>{RECIPE_CATEGORY_LABELS[s]}</Chip>)}
+          </div>
+          <div className="mt-3">
+            <LabeledSelect label="Sortează" value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
+              <option value="name">Alfabetic</option>
+              <option value="protein">Cele mai bogate în proteine</option>
+              <option value="time">Cele mai rapide</option>
+              <option value="calories">Cele mai puține calorii</option>
+            </LabeledSelect>
           </div>
         </div>
       )}
@@ -385,7 +400,9 @@ export default function Page() {
 
   return (
     <AppShell captureTarget={captureTarget}>
-      <RecipesScreen captureRef={setCaptureTarget} />
+      <Suspense fallback={<Spinner />}>
+        <RecipesScreen captureRef={setCaptureTarget} />
+      </Suspense>
     </AppShell>
   );
 }
