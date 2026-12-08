@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
+import { calorieDatabase } from "@/lib/db/calorie-database";
 import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
@@ -422,6 +423,10 @@ function Settings() {
     () => (app.ctx ? protocolZeroDatabase().preferences.get(app.ctx.userId) : undefined),
     [app.ctx?.userId],
   );
+  const calPref = useLiveQuery(
+    () => (app.ctx ? calorieDatabase().preferences.get(app.ctx.userId) : undefined),
+    [app.ctx?.userId],
+  );
   return (
     <Card className="flex flex-col gap-4 p-4">
       <InstallApp />
@@ -470,26 +475,44 @@ function Settings() {
         description="O notificare pe zi, când deschizi aplicația, pe acest telefon."
       />
       {app.ctx && (
-        <div className="border-t border-line/70 pt-3">
+        <div className="space-y-4 border-t border-line/70 pt-3">
           <Toggle
-            checked={Boolean(p0Pref?.enabled)}
+            checked={Boolean(calPref)}
             onChange={async (enabled) => {
               if (!app.ctx) return;
-              await protocolZeroDatabase().preferences.put({
-                user_id: app.ctx.userId,
-                enabled,
-                updated_at: new Date().toISOString(),
-              });
-              toast(enabled ? "Protocol 0 activat pe acest telefon." : "Protocol 0 oprit.");
+              const calDb = calorieDatabase();
+              if (enabled) {
+                await calDb.preferences.put({ user_id: app.ctx.userId });
+                toast("Jurnalul de calorii a fost activat pe acest telefon.");
+              } else {
+                await calDb.preferences.delete(app.ctx.userId);
+                toast("Jurnalul de calorii a fost ascuns de pe Acasă.");
+              }
             }}
-            label="Mod Protocol 0 (Sănătate)"
-            description="Strict local pe telefon: 30 plante, FMD, cronometru 10 min și rutină zilnică."
+            label="Jurnal calorii (Privat)"
+            description="Strict local pe telefon: mese, calorii, macronutrienți și obiectiv zilnic."
           />
-          {p0Pref?.enabled && (
-            <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
-              Deschide Protocol 0 →
-            </Link>
-          )}
+          <div>
+            <Toggle
+              checked={Boolean(p0Pref?.enabled)}
+              onChange={async (enabled) => {
+                if (!app.ctx) return;
+                await protocolZeroDatabase().preferences.put({
+                  user_id: app.ctx.userId,
+                  enabled,
+                  updated_at: new Date().toISOString(),
+                });
+                toast(enabled ? "Protocol 0 activat pe acest telefon." : "Protocol 0 oprit.");
+              }}
+              label="Mod Protocol 0 (Sănătate)"
+              description="Strict local pe telefon: 30 plante, FMD, cronometru 10 min și rutină zilnică."
+            />
+            {p0Pref?.enabled && (
+              <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
+                Deschide Protocol 0 →
+              </Link>
+            )}
+          </div>
         </div>
       )}
     </Card>

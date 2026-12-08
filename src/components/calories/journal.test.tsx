@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCatalog } from "@/data/catalog";
 import { buildCalorieSearchCatalog } from "@/data/calorie-search";
 import type { CalorieEntry, CaloriePreferences } from "@/lib/domain/calories";
-import { HomeCalories } from "./journal";
+import { HomeCalories, AddRecipeCalories } from "./journal";
 
 const state = vi.hoisted(() => ({
   active: null as CaloriePreferences | null,
@@ -83,11 +83,19 @@ afterEach(() => {
 });
 
 describe("jurnalul de calorii de pe Acasă", () => {
-  it("activează jurnalul, adaugă intrare manuală și afișează singularul pentru 1 porție și macronutrienții", async () => {
-    const { rerender } = render(<HomeCalories today="2026-03-08" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jurnal calorii" }));
+  it("ascunde cardul pe Acasă când jurnalul e dezactivat, activează jurnalul și afișează singularul și macronutrienții", async () => {
+    const emptyView = render(<HomeCalories today="2026-03-08" />);
+    expect(screen.queryByRole("button", { name: "Jurnal calorii" })).toBeNull();
+    emptyView.unmount();
+
+    const recipeBtn = render(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă în jurnal" }));
     fireEvent.click(screen.getByRole("button", { name: "Activează jurnalul" }));
     await waitFor(() => expect(state.putPref).toHaveBeenCalledWith({ user_id: "u1" }));
+    recipeBtn.unmount();
+
+    const { rerender } = render(<HomeCalories today="2026-03-08" />);
+    fireEvent.click(screen.getByRole("button", { name: /Calorii azi/ }));
 
     state.entries = [
       {
@@ -142,6 +150,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     }));
 
     const { rerender } = render(<HomeCalories today="2026-03-08" />);
+    fireEvent.click(screen.getByRole("button", { name: /Calorii azi/ }));
     expect(screen.getByText("Nicio intrare azi")).toBeTruthy();
     expect(screen.getByText(/Deschide jurnalul/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Calorii azi/ }));
@@ -204,8 +213,8 @@ describe("jurnalul de calorii de pe Acasă", () => {
   });
 
   it("permite înrolarea ghidată la activare și calculează obiectivul zilnic în funcție de scop", async () => {
-    render(<HomeCalories today="2026-03-08" />);
-    fireEvent.click(screen.getByRole("button", { name: "Jurnal calorii" }));
+    render(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă în jurnal" }));
     fireEvent.click(screen.getByRole("button", { name: "Configurează obiectivul zilnic" }));
 
     fireEvent.click(screen.getByRole("radio", { name: "Menținere" }));

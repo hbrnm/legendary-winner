@@ -852,7 +852,7 @@ export function HomeCalories({ today }: { today: string }) {
   );
 
   const rows = date === today ? todayRows : otherRows;
-  if (!ctx) return null;
+  if (!ctx || !active) return null;
   const { userId } = ctx;
   const db = calorieDatabase();
   const goal = active?.goal ?? null;

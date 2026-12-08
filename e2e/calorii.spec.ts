@@ -139,9 +139,10 @@ test("eticheta produsului propriu se aplică ingredientului exact, la 100 ml", a
 });
 
 test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obiectivul zilnic", async ({ page }) => {
-  await start(page, "/");
-  await page.getByRole("button", { name: "Jurnal calorii" }).click();
-  await page.getByRole("dialog", { name: "Jurnal calorii" }).getByRole("button", { name: "Activează jurnalul" }).click();
+  await start(page, "/gospodarie/");
+  await page.getByRole("switch", { name: "Jurnal calorii (Privat)" }).click();
+  await page.goto("/");
+  await page.getByRole("button", { name: /Calorii azi/ }).click();
 
   const journal = page.getByRole("dialog", { name: "Jurnal calorii" });
   await journal.getByRole("button", { name: "Setează obiectiv" }).click();
