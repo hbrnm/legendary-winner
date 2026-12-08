@@ -4,7 +4,7 @@ import { Suspense, useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RecipeNavigation } from "@/components/recipes/navigation";
-import { ArrowRight, ChevronDown, Clock, Heart, Search, SlidersHorizontal, Users } from "@/components/ui/icons";
+import { ArrowRight, ChefHat, ChevronDown, Clock, Heart, Search, SlidersHorizontal, Users } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,7 @@ import { RECIPE_CATEGORY_LABELS, RecipeMealBadge } from "@/components/recipes/re
 import { RecipeImage } from "@/components/recipes/recipe-photo";
 import { owned, priceIndex, visible } from "@/lib/services/queries";
 import { normalize } from "@/lib/domain/search";
-import { recipeCost, totalMinutes, whatCanICook, readyToCook } from "@/lib/domain/recipes";
+import { recipeCost, recipesUsingProducts, totalMinutes, whatCanICook, readyToCook } from "@/lib/domain/recipes";
 import { productUnitsOf, toShoppingNeed } from "@/lib/domain/quantities";
 import { Sheet } from "@/components/ui/sheet";
 import { LabeledSelect } from "@/components/ui/fields";
@@ -23,7 +23,9 @@ import { useToast } from "@/components/ui/toast";
 import { formatQuantity } from "@/lib/domain/units";
 import { addRecipeToList, toggleFavorite } from "@/lib/services/kitchen";
 import { createList } from "@/lib/services/shopping";
-import { pantryStock } from "@/lib/domain/pantry";
+import { expiringSoon, expiryState, pantryStock } from "@/lib/domain/pantry";
+import { toISODate } from "@/lib/domain/dates";
+import { now } from "@/lib/clock";
 import { costAmount, partialCostLabel } from "@/components/recipes/recipe-cost";
 import type { Recipe } from "@/lib/domain/types";
 import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
@@ -51,6 +53,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [protocolZeroOnly, setProtocolZeroOnly] = useState(() => params.get("protocol") === "1");
   const [sort, setSort] = useState<RecipeSort>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [chefOpen, setChefOpen] = useState(false);
   const activeFilters = Number(favoritesOnly) + Number(pantryOnly) + Number(readyOnly) + Number(protocolZeroOnly) + Number(!!time) + Number(!!style) + Number(sort !== "name");
   const hasFilters = Boolean(query.trim() || activeFilters);
 
@@ -88,13 +91,41 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         return [r.id, c];
       }),
     );
+    const today = toISODate(now());
+    const activeStock = pantryStock(pantry.filter((p) => expiryState(p, today) !== "expirat"));
+    const units = productUnitsOf(products);
+    const ready = readyToCook(recipes, ingredients, activeStock, units);
+    const allMatches = whatCanICook(recipes, ingredients, activeStock, 0.01, units);
+    const matchByRecipe = new Map(allMatches.map((m) => [m.recipe.id, m]));
+    const matchRatios = new Map(allMatches.map((m) => [m.recipe.id, m.ratio]));
+    const urgentPantry = expiringSoon(pantry.filter((p) => p.quantity > 0), today, 3);
+    const urgentIds = new Set(urgentPantry.map((p) => p.product_id).filter((pid): pid is string => Boolean(pid)));
+    const urgentUses = new Map(recipesUsingProducts(recipes, ingredients, urgentIds).map((u) => [u.recipe.id, u.uses]));
+    const chefSuggestions = [...recipes]
+      .filter((r) => (urgentUses.get(r.id)?.length ?? 0) > 0 || (matchRatios.get(r.id) ?? 0) > 0)
+      .sort((a, b) =>
+        (urgentUses.get(b.id)?.length ?? 0) - (urgentUses.get(a.id)?.length ?? 0) ||
+        (matchRatios.get(b.id) ?? 0) - (matchRatios.get(a.id) ?? 0) ||
+        totalMinutes(a) - totalMinutes(b) ||
+        a.name.localeCompare(b.name, "ro"),
+      )
+      .slice(0, 5)
+      .map((recipe) => ({
+        recipe,
+        ratio: ready.has(recipe.id) ? 1 : (matchRatios.get(recipe.id) ?? 0),
+        missingCount: matchByRecipe.get(recipe.id)?.missing.length ?? 0,
+        usesUrgent: (urgentUses.get(recipe.id) ?? []).map((pid) => productById.get(pid)?.name ?? pid),
+      }));
     return {
       recipes: recipes.sort((a, b) => a.name.localeCompare(b.name, "ro")),
       searchText,
       favorites: new Set(favorites.map((f) => f.recipe_id)),
       costs,
-      ready: readyToCook(recipes,ingredients,pantryStock(pantry),productUnitsOf(products)),
-      cook: whatCanICook(recipes, ingredients, pantryStock(pantry), 0.5, productUnitsOf(products)),
+      ready,
+      cook: allMatches.filter((m) => m.ratio >= 0.5),
+      matchByRecipe,
+      matchRatios,
+      chefSuggestions,
       products: productById,
       allergenEvals,
       lists: lists.filter(list => !list.archived_at).sort((a, b) => a.sort_order - b.sort_order),
@@ -110,7 +141,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       favorites: data.favorites,
       pantryRecipeIds: new Set(data.cook.map((m) => m.recipe.id)),
     });
-    return sortRecipes(matched, sort);
+    return sortRecipes(matched, sort, data.matchRatios);
   }, [data, query, time, style, favoritesOnly, pantryOnly, readyOnly, protocolZeroOnly, sort]);
 
   const near = useMemo(() => {
@@ -191,6 +222,8 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const mealLabel = mealCategory ? RECIPE_CATEGORY_LABELS[mealCategory] : "Alte rețete";
     const familyLabel = familyCategory ? RECIPE_CATEGORY_LABELS[familyCategory] : (r.cuisine === "romaneasca" ? "Bucătărie românească" : "Bucătărie internațională");
     const minutes = totalMinutes(r);
+    const match = data!.matchByRecipe?.get(r.id);
+    const matchPercent = data!.ready.has(r.id) ? 100 : match ? Math.round(match.ratio * 100) : 0;
     return (
       <li key={r.id} className="min-w-0 overflow-hidden rounded-3xl border border-outline-variant bg-surface transition-colors hover:bg-surface-container-low">
         <div className="flex items-start gap-2">
@@ -212,6 +245,11 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
               {r.household_id && <span className="font-medium text-brand">A gospodăriei</span>}
               {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
+              {data!.pantryCount > 0 && matchPercent > 0 && (
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${matchPercent === 100 ? "bg-brand-soft text-brand" : "bg-surface-container-high text-ink-2"}`}>
+                  {matchPercent}% în cămară
+                </span>
+              )}
             </div>
             {extra && <div className="mt-2 text-xs text-ink-2">{extra}</div>}
           </Link>
@@ -267,6 +305,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
         <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> Favorite</Chip>
         <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>Gata de gătit</Chip>
+        <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> Ce gătim din cămară</Chip>
       </div>
       {filtersOpen && (
         <div id="recipe-filters" className="mt-2 app-card p-3">
@@ -284,6 +323,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           <div className="mt-3">
             <LabeledSelect label="Sortează" value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
               <option value="name">Alfabetic</option>
+              <option value="pantry">Potrivire cu cămara</option>
               <option value="protein">Cele mai bogate în proteine</option>
               <option value="time">Cele mai rapide</option>
               <option value="calories">Cele mai puține calorii</option>
@@ -390,6 +430,71 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           {!targetList && <option value="">O listă nouă „Cumpărături”</option>}
           {data.lists?.map(list => <option key={list.id} value={list.id}>{list.name}</option>)}
         </LabeledSelect>
+      </Sheet>
+      <Sheet open={chefOpen} onClose={() => setChefOpen(false)} title="Ce gătim din cămară">
+        {data.pantryCount === 0 ? (
+          <div className="space-y-3 text-sm text-ink-2">
+            <p>Cămara este goală. Adaugă ingredientele pe care le ai acasă ca să îți recomandăm rețete potrivite.</p>
+            <Link href="/camara/" className="inline-flex min-h-10 items-center font-semibold text-brand underline">
+              Deschide Cămara →
+            </Link>
+          </div>
+        ) : !(data.chefSuggestions?.length) ? (
+          <p className="text-sm text-ink-2">Nu am găsit încă rețete care să folosească produsele din cămară.</p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-ink-2">Rețete ordonate după ingredientele care expiră curând și ce ai deja în cămară.</p>
+            <ul className="space-y-2.5">
+              {(data.chefSuggestions ?? []).map(({ recipe, ratio, missingCount, usesUrgent }) => {
+                const pct = Math.round(ratio * 100);
+                const isReady = data.ready.has(recipe.id) || pct === 100;
+                return (
+                  <li key={recipe.id} className="rounded-2xl border border-outline-variant bg-surface p-3.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link href={`/retete/reteta/?id=${encodeURIComponent(recipe.id)}`} className="font-semibold text-ink hover:text-brand">
+                        {recipe.name}
+                      </Link>
+                      <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${isReady ? "bg-brand-soft text-brand" : "bg-surface-container-high text-ink-2"}`}>
+                        {pct}% în cămară
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-ink-2">
+                      {totalMinutes(recipe)} min · {recipe.servings} {recipe.servings === 1 ? "porție" : "porții"}
+                      {missingCount > 0 ? ` · lipsesc ${missingCount}` : " · ai tot ce trebuie"}
+                    </p>
+                    {usesUrgent.length > 0 && (
+                      <p className="mt-1.5 text-xs font-medium text-warn">
+                        Folosește ce expiră curând: {usesUrgent.join(", ")}
+                      </p>
+                    )}
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <Link
+                        href={isReady ? `/retete/reteta/?id=${encodeURIComponent(recipe.id)}&gatit=incepe` : `/retete/reteta/?id=${encodeURIComponent(recipe.id)}`}
+                        className="inline-flex min-h-9 items-center rounded-full bg-primary px-3.5 text-xs font-semibold text-on-primary"
+                      >
+                        {isReady ? "Începe să gătești" : "Vezi rețeta"}
+                      </Link>
+                      {!isReady && missingCount > 0 && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setChefOpen(false);
+                            setPreviewError(false);
+                            setPreviewId(recipe.id);
+                            setListId("");
+                          }}
+                        >
+                          Adaugă ce lipsește
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </Sheet>
     </div>
   );

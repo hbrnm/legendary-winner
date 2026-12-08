@@ -21,7 +21,7 @@ import { addMeal, cookRecipe } from "@/lib/services/kitchen";
 import { budgetStatus } from "@/lib/domain/budget";
 import { listTotals } from "@/lib/domain/shopping";
 import { cookingPriorities, expiringSoon, expiryState, pantryStock } from "@/lib/domain/pantry";
-import { readyToCook, totalMinutes } from "@/lib/domain/recipes";
+import { readyToCook, recipesUsingProducts, totalMinutes } from "@/lib/domain/recipes";
 import { productUnitsOf } from "@/lib/domain/quantities";
 import { formatShortDate, localDateOf, daysBetween, formatMonth } from "@/lib/domain/dates";
 import { formatRon } from "@/lib/domain/money";
@@ -110,36 +110,45 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
     }
     const availableRecipes = recipes.filter(isAvailableRecipe);
     const stock = pantryStock(pantry.filter(item => expiryState(item, today) !== "expirat"));
+    const urgentAll = expiringSoon(pantry.filter((p) => p.quantity > 0), today, 3);
+    let urgentRecipes: { id: string; name: string; count: number }[] = [];
     let readyRecipe: Recipe | undefined;
     let readyReason: string | undefined;
-    if (!cooking && stock.length > 0) {
+    if ((!cooking && stock.length > 0) || urgentAll.length > 0) {
       const [ingredients, products] = await Promise.all([
         visible(ctx.db, "recipe_ingredients", ctx.householdId),
         visible(ctx.db, "products", ctx.householdId),
       ]);
-      const readyIds = readyToCook(availableRecipes, ingredients, stock, productUnitsOf(products));
-      if (readyIds.size > 0) {
-        const steps = await ctx.db.recipe_steps.where("recipe_id").anyOf([...readyIds]).toArray();
-        const guidedIds = new Set(steps.filter(step => !step.deleted_at).map(step => step.recipe_id));
-        const priorities = cookingPriorities(pantry, today);
-        const byRecipe = new Map<string, { rank: number; label: string }>();
-        for (const ingredient of ingredients) {
-          if (!guidedIds.has(ingredient.recipe_id) || ingredient.optional || !(ingredient.quantity && ingredient.unit)) continue;
-          const priority = priorities.get(ingredient.product_id);
-          if (priority && priority.rank < (byRecipe.get(ingredient.recipe_id)?.rank ?? Infinity)) {
-            byRecipe.set(ingredient.recipe_id, priority);
+      if (urgentAll.length > 0) {
+        const urgentProductIds = new Set(urgentAll.map((item) => item.product_id).filter((pid): pid is string => Boolean(pid)));
+        urgentRecipes = recipesUsingProducts(availableRecipes, ingredients, urgentProductIds)
+          .slice(0, 2)
+          .map(({ recipe, uses }) => ({ id: recipe.id, name: recipe.name, count: uses.length }));
+      }
+      if (!cooking && stock.length > 0) {
+        const readyIds = readyToCook(availableRecipes, ingredients, stock, productUnitsOf(products));
+        if (readyIds.size > 0) {
+          const steps = await ctx.db.recipe_steps.where("recipe_id").anyOf([...readyIds]).toArray();
+          const guidedIds = new Set(steps.filter(step => !step.deleted_at).map(step => step.recipe_id));
+          const priorities = cookingPriorities(pantry, today);
+          const byRecipe = new Map<string, { rank: number; label: string }>();
+          for (const ingredient of ingredients) {
+            if (!guidedIds.has(ingredient.recipe_id) || ingredient.optional || !(ingredient.quantity && ingredient.unit)) continue;
+            const priority = priorities.get(ingredient.product_id);
+            if (priority && priority.rank < (byRecipe.get(ingredient.recipe_id)?.rank ?? Infinity)) {
+              byRecipe.set(ingredient.recipe_id, priority);
+            }
           }
+          [readyRecipe] = availableRecipes.filter(recipe => guidedIds.has(recipe.id)).sort((a, b) => {
+            const rankA = byRecipe.get(a.id)?.rank ?? priorities.size;
+            const rankB = byRecipe.get(b.id)?.rank ?? priorities.size;
+            return rankA - rankB || totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro") || a.id.localeCompare(b.id);
+          });
+          readyReason = readyRecipe && byRecipe.get(readyRecipe.id)?.label;
         }
-        [readyRecipe] = availableRecipes.filter(recipe => guidedIds.has(recipe.id)).sort((a, b) => {
-          const rankA = byRecipe.get(a.id)?.rank ?? priorities.size;
-          const rankB = byRecipe.get(b.id)?.rank ?? priorities.size;
-          return rankA - rankB || totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro") || a.id.localeCompare(b.id);
-        });
-        readyReason = readyRecipe && byRecipe.get(readyRecipe.id)?.label;
       }
     }
     const recent = projectTransactions(spend, txs).filter((t) => !t.pending)[0];
-    const urgentAll = expiringSoon(pantry.filter((p) => p.quantity > 0), today, 3);
 
     return {
       householdId: ctx.householdId,
@@ -159,6 +168,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
         name: item.name,
         days: item.expires_on ? daysBetween(today, item.expires_on) : 0,
       })),
+      urgentRecipes,
       recent: recent
         ? { ...recent, title: recent.retailerId ? retailers.find((r) => r.id === recent.retailerId)?.name ?? recent.title : recent.title }
         : null,
@@ -457,6 +467,7 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
           </div>
           <div className="app-card px-4 py-3">
             {data.urgentPreview.length > 0 ? (
+              <>
               <ul className="space-y-2.5">
                 {data.urgentPreview.map((item) => (
                   <li key={item.id}>
@@ -473,6 +484,24 @@ export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> })
                   </li>
                 ))}
               </ul>
+              {data.urgentRecipes.length > 0 && (
+                <div className="mt-2.5 border-t border-line/70 pt-2.5">
+                  <p className="text-xs font-medium text-ink-2">Gătește cu ele:</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {data.urgentRecipes.map((recipe) => (
+                      <Link
+                        key={recipe.id}
+                        href={"/retete/reteta/?id=" + encodeURIComponent(recipe.id)}
+                        className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                      >
+                        <ChefHat size={13} aria-hidden />
+                        <span>{recipe.name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
             ) : (
               <Link href="/camara/" className="flex min-h-12 items-center gap-3 text-sm text-ink-2 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
                 <JarIcon size={18} className="shrink-0" aria-hidden />

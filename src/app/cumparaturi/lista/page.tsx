@@ -561,7 +561,18 @@ function ListScreen() {
               {allIn && <p className="mt-1 font-sans text-sm font-semibold text-sprout">Ai tot! Poți înregistra plata.</p>}
             </div>
             {showCheckout && (
-              <Button variant={allIn ? "primary" : "secondary"} size="sm" className="whitespace-nowrap px-5 shadow-card" onClick={() => setFinishing(true)} disabled={totals.checked_count === 0}>
+              <Button
+                variant={allIn ? "primary" : "secondary"}
+                size="sm"
+                className="whitespace-nowrap px-5 shadow-card"
+                onClick={() => {
+                  if (!totalPaid.trim() && totals.spent > 0) {
+                    setTotalPaid(totals.spent.toFixed(2).replace(".", ","));
+                  }
+                  setFinishing(true);
+                }}
+                disabled={totals.checked_count === 0}
+              >
                 Am plătit
               </Button>
             )}

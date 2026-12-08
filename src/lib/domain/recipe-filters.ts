@@ -28,7 +28,7 @@ export const MEAL_CATEGORIES = [
 export type MealCategory = typeof MEAL_CATEGORIES[number]["id"];
 export type RecipeTimeFilter = "30" | "60" | "meal_prep";
 export type RecipeStyle = Extract<RecipeCategoryId, "carne" | "peste" | "vegetariene" | "de_post" | "traditionale">;
-export type RecipeSort = "name" | "protein" | "time" | "calories";
+export type RecipeSort = "name" | "protein" | "time" | "calories" | "pantry";
 export interface RecipeFilters {
   query?: string;
   category?: MealCategory;
@@ -70,9 +70,10 @@ export function filterRecipes(recipes: Recipe[], filters: RecipeFilters, context
   });
 }
 
-export function sortRecipes(recipes: Recipe[], sort: RecipeSort): Recipe[] {
+export function sortRecipes(recipes: Recipe[], sort: RecipeSort, pantryRatios?: Map<string, number>): Recipe[] {
   if (sort === "name") return recipes;
   return [...recipes].sort((a, b) => {
+    if (sort === "pantry") return (pantryRatios?.get(b.id) ?? 0) - (pantryRatios?.get(a.id) ?? 0) || a.name.localeCompare(b.name, "ro");
     if (sort === "protein") return (b.nutrition?.protein_g ?? -1) - (a.nutrition?.protein_g ?? -1) || a.name.localeCompare(b.name, "ro");
     if (sort === "time") return totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro");
     return (a.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) - (b.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "ro");
