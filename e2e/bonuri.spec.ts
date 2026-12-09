@@ -108,6 +108,8 @@ test("fără bon: scrii cumpărăturile, le verifici, intră în istoric", async
 
   await page.getByText("Pune alimentele în cămară", { exact: true }).click();
   await page.getByRole("button", { name: "Salvează", exact: true }).click();
+  // Confirmare explicită bon → cămară: Sheet-ul apare, confirmăm toate produsele.
+  await page.getByRole("button", { name: "Confirmă cămară", exact: true }).click();
   // Verificăm rezultatele persistate după navigarea automată la buget.
   await page.waitForURL(/\/buget\//);
   await expect(page.getByText(/37,89/).first()).toBeVisible();

@@ -129,6 +129,9 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   // „Întreabă-mă”: la bon, cămara e o alegere conștientă, nu o consecință a scanării
   // (cămara se umplea singură la fiecare bon). Se pune în cămară doar dacă omul bifează.
   const [addToPantry, setAddToPantry] = useState(false);
+  // Confirmare explicită bon → cămară: cheile liniilor confirmate pentru cămară.
+  const [showPantryConfirm, setShowPantryConfirm] = useState(false);
+  const [pantryConfirmKeys, setPantryConfirmKeys] = useState<Set<number>>(new Set());
   const [picking, setPicking] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submissionId] = useState(newId);
@@ -280,6 +283,20 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
     if (bad) return setError(`Scrie suma pentru „${bad.product?.name ?? bad.receipt_text}”, de exemplu 12,50.`);
     const nameless = kept.find((l) => !l.product && !l.name.trim());
     if (nameless) return setError(typed ? "Un produs nu are nume. Alege-l din catalog sau scoate-l." : "Un produs nu are nume. Alege-l din catalog sau scoate-l de pe bon.");
+
+    // Confirmare explicită bon → cămară: dacă nu e listă și cămara e activată,
+    // arată pasul de confirmare înainte de salvare.
+    const addPantry = !listId && (data!.pantrySetting === "mereu" || (data!.pantrySetting === "intreaba" && addToPantry));
+    if (!listId && addPantry && !showPantryConfirm) {
+      const nonFood = new Set(data!.categories.filter((c) => !c.is_food).map((c) => c.id));
+      const eligible = kept.filter((l) => l.product && !nonFood.has(l.product.category_id) && l.quantity != null && l.unit != null);
+      if (eligible.length > 0) {
+        setPantryConfirmKeys(new Set(eligible.map((l) => l.key)));
+        setShowPantryConfirm(true);
+        return;
+      }
+    }
+
     saving.current = true;
     const r = await run(
       (ctx) =>
@@ -290,7 +307,7 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
           // Fără listă, cămara după alegerea făcută la bon, ca la „Gata” (.tasks/016).
           // Nu mai există scurtătură după punctul de intrare: „Întreabă-mă” întreabă mereu.
           add_to_pantry: !listId && (data!.pantrySetting === "mereu" || (data!.pantrySetting === "intreaba" && addToPantry)),
-          lines: kept.map((l) => ({ product_id: l.product?.id ?? null, name: l.product?.name ?? l.name.trim(), receipt_text: l.receipt_text, receipt_name: typed ? null : l.receipt_text.trim() || null, category_id: l.product ? null : l.category_id, quantity: l.quantity, unit: l.unit, amount: parseMoney(l.amount)! })),
+          lines: kept.map((l) => ({ product_id: l.product?.id ?? null, name: l.product?.name ?? l.name.trim(), receipt_text: l.receipt_text, receipt_name: typed ? null : l.receipt_text.trim() || null, category_id: l.product ? null : l.category_id, quantity: pantryConfirmKeys.has(l.key) ? l.quantity : null, unit: pantryConfirmKeys.has(l.key) ? l.unit : null, amount: parseMoney(l.amount)! })),
         }, {submissionId}),
       (res) => {
         const done = typed ? "Am pus cumpărăturile." : "Am pus bonul.";
@@ -301,6 +318,12 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
     );
     saving.current = false;
     if (r) { if (onSaved) onSaved(listId || null); else router.push(listId ? `/cumparaturi/lista/?id=${listId}` : "/buget/"); }
+  }
+
+  async function confirmPantry() {
+    setShowPantryConfirm(false);
+    // Dezbifatele rămân fără cantitate/unitate, deci nu intră în cămară (applyReceipt le ignora).
+    await save();
   }
 
   const header = embedded ? null : (
@@ -570,6 +593,60 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
             setPicking(null);
           }}
         />
+      </Sheet>
+
+      {/* Confirmare explicită bon → cămară: utilizatorul revizează fiecare produs care merge în cămară. */}
+      <Sheet
+        open={showPantryConfirm}
+        onClose={() => setShowPantryConfirm(false)}
+        title="Confirmează cămară"
+        description="Alege ce din bon să intre în cămară. Produsele dezbifate rămân în istoric, dar nu în stoc."
+      >
+        <p className="mb-4 text-sm text-ink-2">
+          Marcează produsele pe care vrei să le ai în cămară. Fără cantitate și unitate, un produs nu poate intra în stoc.
+        </p>
+        <ul className="divide-y divide-line overflow-hidden max-h-[40vh] overflow-y-auto">
+          {kept
+            .filter((l) => {
+              const product = l.product;
+              if (!product) return false;
+              const nonFood = new Set(data!.categories.filter((c) => !c.is_food).map((c) => c.id));
+              return !nonFood.has(product.category_id) && l.quantity != null && l.unit != null;
+            })
+            .map((l) => (
+              <li key={l.key} className="px-4 py-3 flex items-start gap-3">
+                <label className="flex min-h-12 items-center gap-2 text-sm text-ink-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 rounded border-line text-brand focus:ring-brand"
+                    checked={pantryConfirmKeys.has(l.key)}
+                    onChange={(e) => {
+                      setPantryConfirmKeys((prev) => {
+                        const next = new Set(prev);
+                        if (e.target.checked) next.add(l.key);
+                        else next.delete(l.key);
+                        return next;
+                      });
+                    }}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{l.product?.name ?? l.name}</p>
+                    <p className="text-xs text-ink-2">
+                      {formatQuantity(l.quantity!, l.unit!)} · {data!.products.get(l.product?.id ?? "")?.category_id ?? l.category_id}
+                    </p>
+                  </div>
+                </label>
+              </li>
+            ))}
+        </ul>
+        <div className="mt-4 flex gap-2">
+          <Button variant="ghost" onClick={() => setShowPantryConfirm(false)}>
+            Renunță
+          </Button>
+          <Button className="flex-1" onClick={confirmPantry} disabled={busy}>
+            Confirmă cămară
+          </Button>
+        </div>
       </Sheet>
     </>
   );
