@@ -10,8 +10,7 @@ export function resolveAppMode(cloudConfigured: boolean, search: string, storage
   if (requested === "1" || requested === "0") {
     try {
       if (persistSelection) {
-        if (requested === "1") storage?.setItem(DEMO_MODE_KEY, "1");
-        else storage?.removeItem(DEMO_MODE_KEY);
+        storage?.setItem(DEMO_MODE_KEY, requested);
       }
     } catch {
       // Alegerea explicită funcționează și când browserul nu poate păstra preferința.
