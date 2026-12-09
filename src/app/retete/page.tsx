@@ -28,16 +28,17 @@ import { toISODate } from "@/lib/domain/dates";
 import { now } from "@/lib/clock";
 import { costAmount, partialCostLabel } from "@/components/recipes/recipe-cost";
 import type { Recipe } from "@/lib/domain/types";
-import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
+import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, proteinDesserts, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
 import { isAvailableRecipe } from "@/data/recipes/visibility";
 
 const STYLES: RecipeStyle[] = ["carne", "peste", "vegetariene", "de_post", "traditionale"];
-const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "alte", label: "Alte rețete" }] as const;
+const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "desert", label: "Desert" }, { id: "alte", label: "Alte rețete" }] as const;
 const CATEGORY_CARD_TONES: Record<string, string> = {
   mic_dejun: "bg-meal-morning text-meal-morning-ink",
   pranz: "bg-meal-noon text-meal-noon-ink",
   cina: "bg-meal-evening text-meal-evening-ink",
   gustare: "bg-meal-snack text-meal-snack-ink",
+  desert: "bg-meal-snack text-meal-snack-ink",
   alte: "bg-surface-container text-ink",
 };
 
@@ -216,8 +217,10 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
   const grouped = !showAll && !hasFilters;
   const groups = grouped ? COLLECTION_CATEGORIES.map(({ id, label }) => ({
-    id, label, recipes: filtered.filter((recipe) => matchesCollectionMeal(recipe, id)),
-  })).filter(({ id, recipes }) => id !== "alte" || recipes.length > 0) : [];
+    id, label, recipes: id === "desert"
+      ? proteinDesserts(filtered)
+      : filtered.filter((recipe) => (id !== "alte" || !recipe.categories.includes("deserturi")) && matchesCollectionMeal(recipe, id)),
+  })) : [];
   const hasOverlappingCategories = groups.reduce((total, group) => total + group.recipes.length, 0) > filtered.length;
 
   function clearFilters() {
@@ -392,7 +395,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               <details key={id} name="recipe-categories" className="app-card kitchen-category group/category min-w-0 overflow-hidden">
                 <summary className={`relative flex min-h-24 cursor-pointer list-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 pr-10 transition-colors focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden ${CATEGORY_CARD_TONES[id] ?? "bg-surface-container text-ink"}`}>
                   <div className="flex flex-col items-start gap-2.5 min-[480px]:flex-row min-[480px]:items-center">
-                    <RecipeMealBadge meal={id} size="sm" plain />
+                    <RecipeMealBadge meal={id === "desert" ? "alte" : id} size="sm" plain />
                     <div className="min-w-0">
                       <span className="kitchen-category-title block">{label}</span>
                       <span className="text-sm opacity-85">{recipes.length} {recipes.length === 1 ? "rețetă" : "rețete"}</span>
