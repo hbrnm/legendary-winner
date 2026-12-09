@@ -6,7 +6,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await page.clock.setFixedTime(FIXED_NOW);
   const cloudRequests: string[] = [];
   page.on("request", request => {
-    if (/\\/auth\\/v1\\/|\\/rest\\/v1\\/|\\/storage\\/v1\\/|\\/functions\\/v1\\//.test(request.url())) cloudRequests.push(request.url());
+    if (/\/auth\/v1\/|\/rest\/v1\/|\/storage\/v1\/|\/functions\/v1\//.test(request.url())) cloudRequests.push(request.url());
   });
 
   await page.goto("/");
@@ -14,7 +14,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(page.getByRole("heading", { name: "Azi la masă", exact: true })).toBeVisible();
   const nav = page.locator('nav[aria-label="Navigare principală"]:visible');
   await nav.getByRole("link", { name: "Rețete", exact: true }).click();
-  await expect(page).toHaveURL(/\\/retete\\/$/);
+  await expect(page).toHaveURL(/\/retete\/$/);
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
@@ -22,19 +22,19 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
 
   await nav.getByRole("link", { name: "Acasă", exact: true }).click();
   const count = page.getByRole("link", { name: /^Deschide lista/ });
-  await expect(count).toContainText(/7\\s*de luat/);
+  await expect(count).toContainText(/7\s*de luat/);
   await count.click();
   const search = page.getByRole("combobox", { name: "Caută sau adaugă un produs" });
-  await expect(page).toHaveURL(/\\/cumparaturi\\/lista\\//);
+  await expect(page).toHaveURL(/\/cumparaturi\/lista\//);
   await search.click();
   await expect(search).toBeFocused();
   await search.pressSequentially("Produs pentru explorarea demo");
   await page.getByRole("option", { name: /Adaugă .*Produs pentru explorarea demo.* ca produs nou/ }).click();
   await expect(page.getByRole("checkbox", { name: "Bifează Produs pentru explorarea demo" })).toBeVisible();
   await page.goto("/");
-  await expect(count).toContainText(/8\\s*de luat/);
+  await expect(count).toContainText(/8\s*de luat/);
   await page.reload();
-  await expect(count).toContainText(/8\\s*de luat/);
+  await expect(count).toContainText(/8\s*de luat/);
   expect(cloudRequests).toEqual([]);
 
   await page.getByRole("link", { name: "Activează modul Cloud", exact: true }).click();
@@ -42,7 +42,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   // Revenirea explicită în modul privat păstrează baza locală și datele adăugate.
   await page.goto("/?demo=1");
   await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
-  await expect(count).toContainText(/8\\s*de luat/);
+  await expect(count).toContainText(/8\s*de luat/);
 });
 
 test("în demo, o invitație nu pornește operații pe server", async ({ page }) => {
