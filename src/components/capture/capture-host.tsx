@@ -193,7 +193,7 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
   const trigger = context && !request && !menu && !pantryOpen && !copyOpen && !importOpen && (
     <AddButton
       ref={fabRef}
-      className={inlineTarget ? "" : "app-capture-fab"}
+      className="app-capture-fab"
       aria-label={fabLabel}
       onClick={() => context === "pantry" ? setPantryOpen(true) : setMenu(true)}
     />

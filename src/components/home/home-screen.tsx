@@ -260,7 +260,7 @@ export function HomeScreen() {
           <ArrowRight size={18} className="shrink-0" aria-hidden />
         </Link>
       ) : data.urgentPreview.length > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-line bg-warn-soft px-4 py-3 text-sm text-warn">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-surface-2 px-4 py-3 text-sm text-ink-2">
           <Link href="/camara/" className="flex min-w-0 flex-1 items-center gap-2.5 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-brand">
             <Clock size={17} className="shrink-0" aria-hidden />
             <span className="min-w-0 truncate">
@@ -270,7 +270,7 @@ export function HomeScreen() {
           {data.urgentRecipes[0] && (
             <Link
               href={"/retete/reteta/?id=" + encodeURIComponent(data.urgentRecipes[0].id)}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-surface px-3 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-3 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
             >
               <ChefHat size={13} aria-hidden />
               Gătește cu ele

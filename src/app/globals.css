@@ -643,7 +643,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
   }
 
   .bento-card-hero {
-    border: 1px solid var(--meal-hero-border);
     border-radius: calc(var(--radius-bento) + 4px);
     background: var(--meal-hero-bg);
     color: var(--on-surface);

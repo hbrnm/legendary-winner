@@ -32,7 +32,7 @@ import type { PantryItem, UnitCode } from "@/lib/domain/types";
 const STEP: Partial<Record<UnitCode, number>> = { kg: 0.25, g: 100, l: 0.25, ml: 100 };
 
 /** Termenul ca o ștampilă, ca pe Acasă (decizia proprietarului, 18 oct. 2026). */
-const STAMP = "text-xs font-medium uppercase tracking-wider text-accent";
+const STAMP = "text-xs font-medium uppercase tracking-wider text-ink-2";
 
 function expiryBadge(item: PantryItem, today: string) {
   const s = expiryState(item, today);
@@ -307,7 +307,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           aria-pressed={expiryOnly}
           className="bento-card-tint mb-3 flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-brand"
         >
-          <span className="inline-flex shrink-0 items-center justify-center text-accent" aria-hidden>
+          <span className="inline-flex shrink-0 items-center justify-center text-ink-2" aria-hidden>
             <Clock size={18} />
           </span>
           <span className="min-w-0 flex-1">
