@@ -440,7 +440,7 @@ dialog[open]::backdrop {
 }
 
 /* Layout follows window size, including tablets in landscape. */
-:root { --app-nav-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+:root { --app-nav-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 .app-main { width: 100%; max-width: 960px; padding: 16px 16px calc(160px + env(safe-area-inset-bottom, 0px)); }
 .app-main-wide { max-width: 1200px; }
 .app-layout, .ritm-standalone { min-height: 100dvh; isolation: isolate; position: relative; }
