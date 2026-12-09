@@ -570,7 +570,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 }
 .add-button:hover:not(:disabled) { background: var(--surface-2); }
 .add-button:active:not(:disabled) { transform: scale(0.97); }
-.add-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.add-button:focus-visible { outline: none; outline-offset: 0; box-shadow: none; }
 .add-button:disabled { opacity: 0.5; }
 .app-capture-fab {
   position: fixed;
