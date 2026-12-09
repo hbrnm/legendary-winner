@@ -139,9 +139,9 @@ export function Sheet({
                 type="button"
                 onClick={onClose}
                 aria-label="Închide"
-                className={`inline-flex ${isCompact ? "h-9 w-9 sm:h-11 sm:w-11" : "h-11 w-11"} shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand ${variant === "quick-actions" ? "border border-brand/45" : ""}`}
+                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${variant === "quick-actions" ? "border border-brand/45" : ""}`}
               >
-                <X size={20} />
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
           </div>

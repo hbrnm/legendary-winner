@@ -215,11 +215,11 @@ function PlanScreen() {
                 setActiveDay(d);
                 document.getElementById(`plan-day-${d}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
               }}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-brand ${selected ? "bg-secondary text-on-secondary" : "text-ink hover:bg-surface-2"}`}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-brand ${selected ? "bg-primary text-on-primary" : "text-ink hover:bg-surface-2"}`}
             >
               <span className="text-xs font-medium capitalize opacity-80">{formatWeekdayShort(d).replace(".", "")}</span>
               <span className="text-sm font-bold tabular-nums">{Number(d.slice(8, 10))}</span>
-              <span className={`size-1.5 rounded-full ${hasMeals ? (selected ? "bg-on-secondary" : "bg-brand") : "bg-transparent"}`} aria-hidden />
+              <span className={`size-1.5 rounded-full ${hasMeals ? (selected ? "bg-on-primary" : "bg-brand") : "bg-transparent"}`} aria-hidden />
             </button>
           );
         })}
@@ -243,7 +243,7 @@ function PlanScreen() {
         );
         const plantTotal = new Set([...(p0Plants?.plant_ids ?? []), ...detectPlantsInNames([...mealNames, ...ingNames])]).size;
         return (
-          <Card className="mt-3 flex flex-wrap items-center justify-between gap-2 p-3.5">
+          <Card className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-info-soft! p-3.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Protocol 0 · {plantTotal}/30 plante săptămâna asta</p>
               <Link href="/sanatate/" className="text-xs font-medium text-brand hover:underline">
@@ -321,8 +321,8 @@ function PlanScreen() {
       </div>
 
       <Sheet open={Boolean(picker)} onClose={() => setPicker(null)} title={picker ? `${SLOT_LABELS[picker.slot]}, ${formatShortDate(picker.date)}` : ""}>
-        <div className="mb-3 flex items-center gap-2 rounded-full border border-transparent bg-surface-container-high px-4 transition-colors duration-150 ease-out focus-within:border-brand focus-within:bg-surface">
-          <Search size={16} className="text-ink-3" />
+        <div className="mb-3 flex items-center gap-2 rounded-full border border-transparent bg-surface-container-high px-4 transition-colors duration-150 ease-out focus-within:border-brand focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
+          <Search size={16} className="text-ink-3" aria-hidden="true" />
           <input value={pickQuery} onChange={(e) => setPickQuery(e.target.value)} placeholder="Caută rețeta" aria-label="Caută rețeta" className="h-12 min-w-0 flex-1 bg-transparent focus:outline-none" autoFocus />
         </div>
         <ul className="flex flex-col">

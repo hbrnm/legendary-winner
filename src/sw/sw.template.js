@@ -69,7 +69,7 @@ self.addEventListener("fetch", (event) => {
   // Fișierele cu hash din nume nu se schimbă: din cache, apoi rețea. Fotografiile
   // catalogului (/retete/*.webp; /retete/ e și pagina rețetelor, deci după extensie)
   // intră în cache la prima deschidere și se reîmprospătează la fiecare versiune nouă.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /^\/retete\/[a-z0-9-]+\.webp$/.test(url.pathname)) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/") || /^\/retete\/[a-z0-9-]+\.webp$/.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>

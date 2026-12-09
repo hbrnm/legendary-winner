@@ -1,138 +1,146 @@
 @import "tailwindcss";
 
-/* Household palette: Plum & Teal Bento, including dark mode. */
+/* Household palette: Salvie & Pergament (Warm Editorial Pantry), including dark mode. */
 :root,
 ::backdrop {
-  --bg: #F7F6F9;
+  --bg: #F8F6F2;
   --surface: #FFFFFF;
-  --surface-2: #EEEAF3;
-  --ink: #1D1824;
-  --ink-2: #524861;
-  --ink-3: #695E78;
-  --line: #DFDAE8;
-  --brand: #6D3B8E;
-  --brand-strong: #532970;
+  --surface-2: #EFECE6;
+  --ink: #1C1917;
+  --ink-2: #57534E;
+  --ink-3: #6B655E;
+  --line: #E3DFD6;
+  --brand: #1E6B5C;
+  --brand-strong: #155145;
   --brand-ink: #FFFFFF;
-  --brand-soft: #EFE5F7;
-  --accent: #B83358;
-  --accent-soft: #FFE4EC;
-  --warn: #7A5200;
-  --warn-soft: #F8E9C6;
-  --info: #166863;
-  --info-soft: #DDF2F0;
-  --sprout: #166863;
+  --brand-soft: #DCF0EC;
+  --accent: #B42348;
+  --accent-soft: #FCE5EB;
+  --warn: #7A4B00;
+  --warn-soft: #F9EAD0;
+  --info: #1E6B5C;
+  --info-soft: #DCF0EC;
+  --sprout: #1E6B5C;
   --sprout-ink: #FFFFFF;
-  --wood: #6D3B8E;
-  --primary: #6D3B8E;
+  --sprout-soft: #DCF0EC;
+  --wood: #1E6B5C;
+  --primary: #1E6B5C;
   --on-primary: #FFFFFF;
-  --primary-container: #EFE5F7;
-  --on-primary-container: #3B1A52;
-  --secondary: #166863;
+  --primary-container: #DCF0EC;
+  --on-primary-container: #103E35;
+  --secondary: #8A4B28;
   --on-secondary: #FFFFFF;
-  --secondary-container: #EEEAF3;
-  --on-secondary-container: #1D1824;
-  --tertiary: #7A5200;
+  --secondary-container: #EFECE6;
+  --on-secondary-container: #1C1917;
+  --tertiary: #7A4B00;
   --on-tertiary: #FFFFFF;
-  --tertiary-container: #F8E9C6;
-  --on-tertiary-container: #4A3000;
+  --tertiary-container: #F9EAD0;
+  --on-tertiary-container: #472B00;
   --surface-container-lowest: #FFFFFF;
   --surface-container-low: #FFFFFF;
-  --surface-container: #EEEAF3;
-  --surface-container-high: #E5DFED;
-  --surface-container-highest: #DAD2E5;
-  --on-surface: #1D1824;
-  --on-surface-variant: #524861;
-  --outline: #695E78;
-  --outline-variant: #DFDAE8;
-  --error: #B83358;
+  --surface-container: #EFECE6;
+  --surface-container-high: #E6E1D8;
+  --surface-container-highest: #DBD4C8;
+  --on-surface: #1C1917;
+  --on-surface-variant: #57534E;
+  --outline: #6B655E;
+  --outline-variant: #E3DFD6;
+  --error: #B42348;
   --on-error: #FFFFFF;
-  --error-container: #FFE4EC;
-  --on-error-container: #5C1127;
-  --meal-morning: #F9E9CC;
-  --meal-morning-ink: #5C3B00;
-  --meal-noon: #DDF2F0;
-  --meal-noon-ink: #0E423E;
-  --meal-evening: #EDE5F6;
-  --meal-evening-ink: #42215B;
-  --meal-snack: #FCE4EC;
-  --meal-snack-ink: #6B1835;
-  --meal-hero-bg: #EFE5F7;
-  --meal-hero-border: #D8C5EB;
+  --error-container: #FCE5EB;
+  --on-error-container: #5C1023;
+  --meal-morning: #F9EAD0;
+  --meal-morning-ink: #5C3900;
+  --meal-noon: #DCF0EC;
+  --meal-noon-ink: #0F4238;
+  --meal-evening: #F3E8E2;
+  --meal-evening-ink: #542B16;
+  --meal-snack: #FCE5EB;
+  --meal-snack-ink: #6B162E;
+  --meal-hero-bg: #DCEFE9;
+  --meal-hero-border: #AED5CA;
   --nav-surface: #FFFFFF;
-  --pill-active: #EFE5F7;
-  --pill-active-ink: #532970;
-  --radius-bento: 22px;
+  --pill-active: #DCF0EC;
+  --pill-active-ink: #103E35;
+  --camara-mark-stroke: #1E6B5C;
+  --camara-mark-fill: #9AD6C7;
+  --camara-mark-accent: #E9C46A;
+  --radius-bento: 20px;
   --radius-pill: 999px;
-  --shadow: 0 2px 10px rgb(29 24 36 / 0.04);
-  --shadow-panel: 0 10px 30px rgb(29 24 36 / 0.14);
-  --backdrop-overlay: rgb(20 17 24 / 0.45);
+  --shadow: 0 2px 10px rgb(28 25 23 / 0.04);
+  --shadow-panel: 0 10px 30px rgb(28 25 23 / 0.14);
+  --backdrop-overlay: rgb(20 18 16 / 0.45);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
 :root:not([data-theme="luminos"]),
 :root:not([data-theme="luminos"]) ::backdrop {
-  --bg: #141118;
-  --surface: #1E1A24;
-  --surface-2: #292331;
-  --ink: #F5F2F8;
-  --ink-2: #C5BCD1;
-  --ink-3: #A89DB8;
-  --line: #3B3347;
-  --brand: #C4A5DC;
-  --brand-strong: #D8C2EB;
-  --brand-ink: #241333;
-  --brand-soft: #31243E;
-  --accent: #F09FB3;
-  --accent-soft: #48202D;
-  --warn: #DFC180;
-  --warn-soft: #3A301B;
-  --info: #89BFA9;
-  --info-soft: #1B332B;
-  --sprout: #89BFA9;
-  --sprout-ink: #10261E;
-  --wood: #C4A5DC;
-  --primary: #C4A5DC;
-  --on-primary: #241333;
-  --primary-container: #31243E;
-  --on-primary-container: #EBDDF7;
-  --secondary: #89BFA9;
-  --on-secondary: #10261E;
-  --secondary-container: #292331;
-  --on-secondary-container: #F5F2F8;
-  --tertiary: #DFC180;
-  --on-tertiary: #3A2903;
-  --tertiary-container: #4A3A18;
+  --bg: #121110;
+  --surface: #1C1A18;
+  --surface-2: #272420;
+  --ink: #F5F3EF;
+  --ink-2: #C2BCB0;
+  --ink-3: #A39C90;
+  --line: #35312C;
+  --brand: #7CC4B2;
+  --brand-strong: #9AD6C7;
+  --brand-ink: #0D2620;
+  --brand-soft: #193831;
+  --accent: #F48FA5;
+  --accent-soft: #471E29;
+  --warn: #E8B86D;
+  --warn-soft: #3B2D17;
+  --info: #7CC4B2;
+  --info-soft: #193831;
+  --sprout: #7CC4B2;
+  --sprout-ink: #0D2620;
+  --sprout-soft: #193831;
+  --wood: #7CC4B2;
+  --primary: #7CC4B2;
+  --on-primary: #0D2620;
+  --primary-container: #193831;
+  --on-primary-container: #C9ECE3;
+  --secondary: #E8AE8C;
+  --on-secondary: #381A0B;
+  --secondary-container: #272420;
+  --on-secondary-container: #F5F3EF;
+  --tertiary: #E8B86D;
+  --on-tertiary: #3A2603;
+  --tertiary-container: #4A3818;
   --on-tertiary-container: #FAE3AA;
-  --surface-container-lowest: #141118;
-  --surface-container-low: #1E1A24;
-  --surface-container: #292331;
-  --surface-container-high: #342C3E;
-  --surface-container-highest: #3F364B;
-  --on-surface: #F5F2F8;
-  --on-surface-variant: #C5BCD1;
-  --outline: #A89DB8;
-  --outline-variant: #3B3347;
-  --error: #FFA6BD;
+  --surface-container-lowest: #121110;
+  --surface-container-low: #1C1A18;
+  --surface-container: #272420;
+  --surface-container-high: #322E29;
+  --surface-container-highest: #3D3832;
+  --on-surface: #F5F3EF;
+  --on-surface-variant: #C2BCB0;
+  --outline: #A39C90;
+  --outline-variant: #35312C;
+  --error: #FFA6B9;
   --on-error: #4A1222;
   --error-container: #4D202F;
   --on-error-container: #FFD8E2;
-  --meal-morning: #3C2F18;
+  --meal-morning: #3B2D17;
   --meal-morning-ink: #F5D596;
-  --meal-noon: #183836;
-  --meal-noon-ink: #9CE6DF;
-  --meal-evening: #312244;
-  --meal-evening-ink: #DEC4F7;
-  --meal-snack: #421F2D;
+  --meal-noon: #193831;
+  --meal-noon-ink: #9CE6D6;
+  --meal-evening: #36251D;
+  --meal-evening-ink: #F2CFC0;
+  --meal-snack: #471E29;
   --meal-snack-ink: #F7BBD0;
-  --meal-hero-bg: #271D36;
-  --meal-hero-border: #44325C;
-  --nav-surface: #1E1A24;
-  --pill-active: #342447;
-  --pill-active-ink: #E2C8F8;
-  --radius-bento: 22px;
+  --meal-hero-bg: #172E28;
+  --meal-hero-border: #2D5248;
+  --nav-surface: #1C1A18;
+  --pill-active: #193831;
+  --pill-active-ink: #C9ECE3;
+  --camara-mark-stroke: #7CC4B2;
+  --camara-mark-fill: #1E6B5C;
+  --camara-mark-accent: #E9C46A;
+  --radius-bento: 20px;
   --radius-pill: 999px;
-  --shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+  --shadow: 0 2px 10px rgb(0 0 0 / 0.16);
   --shadow-panel: 0 10px 30px rgb(0 0 0 / 0.45);
   --backdrop-overlay: rgb(0 0 0 / 0.62);
   color-scheme: dark;
@@ -140,73 +148,78 @@
 }
 :root[data-theme="intunecat"],
 :root[data-theme="intunecat"] ::backdrop {
-  --bg: #141118;
-  --surface: #1E1A24;
-  --surface-2: #292331;
-  --ink: #F5F2F8;
-  --ink-2: #C5BCD1;
-  --ink-3: #A89DB8;
-  --line: #3B3347;
-  --brand: #C4A5DC;
-  --brand-strong: #D8C2EB;
-  --brand-ink: #241333;
-  --brand-soft: #31243E;
-  --accent: #F09FB3;
-  --accent-soft: #48202D;
-  --warn: #DFC180;
-  --warn-soft: #3A301B;
-  --info: #89BFA9;
-  --info-soft: #1B332B;
-  --sprout: #89BFA9;
-  --sprout-ink: #10261E;
-  --wood: #C4A5DC;
-  --primary: #C4A5DC;
-  --on-primary: #241333;
-  --primary-container: #31243E;
-  --on-primary-container: #EBDDF7;
-  --secondary: #89BFA9;
-  --on-secondary: #10261E;
-  --secondary-container: #292331;
-  --on-secondary-container: #F5F2F8;
-  --tertiary: #DFC180;
-  --on-tertiary: #3A2903;
-  --tertiary-container: #4A3A18;
+  --bg: #121110;
+  --surface: #1C1A18;
+  --surface-2: #272420;
+  --ink: #F5F3EF;
+  --ink-2: #C2BCB0;
+  --ink-3: #A39C90;
+  --line: #35312C;
+  --brand: #7CC4B2;
+  --brand-strong: #9AD6C7;
+  --brand-ink: #0D2620;
+  --brand-soft: #193831;
+  --accent: #F48FA5;
+  --accent-soft: #471E29;
+  --warn: #E8B86D;
+  --warn-soft: #3B2D17;
+  --info: #7CC4B2;
+  --info-soft: #193831;
+  --sprout: #7CC4B2;
+  --sprout-ink: #0D2620;
+  --sprout-soft: #193831;
+  --wood: #7CC4B2;
+  --primary: #7CC4B2;
+  --on-primary: #0D2620;
+  --primary-container: #193831;
+  --on-primary-container: #C9ECE3;
+  --secondary: #E8AE8C;
+  --on-secondary: #381A0B;
+  --secondary-container: #272420;
+  --on-secondary-container: #F5F3EF;
+  --tertiary: #E8B86D;
+  --on-tertiary: #3A2603;
+  --tertiary-container: #4A3818;
   --on-tertiary-container: #FAE3AA;
-  --surface-container-lowest: #141118;
-  --surface-container-low: #1E1A24;
-  --surface-container: #292331;
-  --surface-container-high: #342C3E;
-  --surface-container-highest: #3F364B;
-  --on-surface: #F5F2F8;
-  --on-surface-variant: #C5BCD1;
-  --outline: #A89DB8;
-  --outline-variant: #3B3347;
-  --error: #FFA6BD;
+  --surface-container-lowest: #121110;
+  --surface-container-low: #1C1A18;
+  --surface-container: #272420;
+  --surface-container-high: #322E29;
+  --surface-container-highest: #3D3832;
+  --on-surface: #F5F3EF;
+  --on-surface-variant: #C2BCB0;
+  --outline: #A39C90;
+  --outline-variant: #35312C;
+  --error: #FFA6B9;
   --on-error: #4A1222;
   --error-container: #4D202F;
   --on-error-container: #FFD8E2;
-  --meal-morning: #3C2F18;
+  --meal-morning: #3B2D17;
   --meal-morning-ink: #F5D596;
-  --meal-noon: #183836;
-  --meal-noon-ink: #9CE6DF;
-  --meal-evening: #312244;
-  --meal-evening-ink: #DEC4F7;
-  --meal-snack: #421F2D;
+  --meal-noon: #193831;
+  --meal-noon-ink: #9CE6D6;
+  --meal-evening: #36251D;
+  --meal-evening-ink: #F2CFC0;
+  --meal-snack: #471E29;
   --meal-snack-ink: #F7BBD0;
-  --meal-hero-bg: #271D36;
-  --meal-hero-border: #44325C;
-  --nav-surface: #1E1A24;
-  --pill-active: #342447;
-  --pill-active-ink: #E2C8F8;
-  --radius-bento: 22px;
+  --meal-hero-bg: #172E28;
+  --meal-hero-border: #2D5248;
+  --nav-surface: #1C1A18;
+  --pill-active: #193831;
+  --pill-active-ink: #C9ECE3;
+  --camara-mark-stroke: #7CC4B2;
+  --camara-mark-fill: #1E6B5C;
+  --camara-mark-accent: #E9C46A;
+  --radius-bento: 20px;
   --radius-pill: 999px;
-  --shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+  --shadow: 0 2px 10px rgb(0 0 0 / 0.16);
   --shadow-panel: 0 10px 30px rgb(0 0 0 / 0.45);
   --backdrop-overlay: rgb(0 0 0 / 0.62);
   color-scheme: dark;
 }
 
 @theme inline {
+  --font-heading: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-primary-container: var(--primary-container);
@@ -256,6 +269,7 @@
   --color-info-soft: var(--info-soft);
   --color-sprout: var(--sprout);
   --color-sprout-ink: var(--sprout-ink);
+  --color-sprout-soft: var(--sprout-soft);
   --color-wood: var(--wood);
   --color-meal-morning: var(--meal-morning);
   --color-meal-morning-ink: var(--meal-morning-ink);
@@ -302,6 +316,12 @@ body {
   :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 
@@ -419,37 +439,49 @@ dialog[open]::backdrop {
   transform: scale(0.99);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* Layout follows window size, including tablets in landscape. */
-:root { --app-nav-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-.app-main { width: 100%; max-width: 960px; padding: 16px 20px calc(160px + env(safe-area-inset-bottom, 0px)); }
+:root { --app-nav-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+.app-main { width: 100%; max-width: 960px; padding: 16px 16px calc(160px + env(safe-area-inset-bottom, 0px)); }
 .app-main-wide { max-width: 1200px; }
 .app-layout, .ritm-standalone { min-height: 100dvh; isolation: isolate; position: relative; }
 .app-layout::before, .ritm-standalone::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 340px; pointer-events: none; background: var(--bg); }
 .app-sidebar { display: none; }
 .app-topbar {
   padding-top: env(safe-area-inset-top, 0px);
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
-  backdrop-filter: blur(12px) saturate(140%);
+  background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
-/* The fixed bar floats above the safe area; reserved space includes its lower gap. */
-.app-mobile-nav { left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 360px; margin-inline: auto; height: 68px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--nav-surface) 88%, transparent); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%); box-shadow: var(--shadow-panel); }
-.app-mobile-item { flex: 1 1 0%; min-height: 58px; min-width: 0; border-radius: 20px; padding-inline: 2px; font-size: 11.5px; letter-spacing: -0.01em; line-height: 1.1; text-align: center; white-space: nowrap; gap: 4px; transition: color 150ms ease-out; }
+/* Full-width anchored mobile dock with safe-area padding and >=48px touch targets. */
+.app-mobile-nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: calc(60px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--nav-surface);
+  box-shadow: var(--shadow);
+}
+.app-mobile-item {
+  flex: 1 1 0%;
+  min-height: 48px;
+  min-width: 0;
+  border-radius: 16px;
+  padding-inline: 2px;
+  font-size: 11.5px;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  gap: 3px;
+  transition: color 150ms ease-out;
+}
 
-.app-mobile-item:active { transform: scale(0.96); }
-.app-mobile-indicator { display: flex; width: min(52px, 100%); height: 32px; align-items: center; justify-content: center; border-radius: 999px; transition: color 150ms ease-out, background-color 150ms ease-out; }
-.app-mobile-item[aria-current="page"] { color: var(--brand); font-weight: 600; }
-.app-mobile-item[aria-current="page"] .app-mobile-indicator { color: var(--brand); background: var(--brand-soft); }
+.app-mobile-item:active { transform: scale(0.97); }
+.app-mobile-indicator { display: flex; width: min(48px, 100%); height: 28px; align-items: center; justify-content: center; border-radius: 999px; transition: color 150ms ease-out, background-color 150ms ease-out; }
+.app-mobile-item[aria-current="page"] { color: var(--pill-active-ink); font-weight: 600; }
+.app-mobile-item[aria-current="page"] .app-mobile-indicator { color: var(--pill-active-ink); background: var(--pill-active); }
 .app-mobile-item:hover:not([aria-current="page"]) { color: var(--ink); }
 .app-mobile-item:focus-visible { outline-offset: -2px; }
 .recipe-navigation { display: flex; gap: 4px; margin: 0 0 24px; border-bottom: 1px solid var(--outline-variant); }
@@ -510,10 +542,15 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .app-capture-fab {
   position: fixed;
   z-index: 41;
-  right: max(20px, env(safe-area-inset-right, 0px));
-  bottom: var(--app-nav-bottom);
+  width: 52px;
+  height: 52px;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(var(--app-nav-bottom) + 10px);
+  background: var(--brand);
+  color: var(--brand-ink);
   box-shadow: var(--shadow-panel);
 }
+.app-capture-fab:hover:not(:disabled) { background: var(--brand-strong); }
 body:has(dialog[open]) .app-capture-fab { visibility: hidden; }
 @media (pointer: coarse) {
   body:has(:is(textarea, [contenteditable="true"], input:not([type]):not([inputmode="none"]), input:is([type="text"], [type="search"], [type="email"], [type="tel"], [type="url"], [type="password"], [type="number"]):not([inputmode="none"])):focus) .app-capture-fab {
@@ -557,10 +594,10 @@ body:has(dialog[open]) .app-capture-fab { visibility: hidden; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 
-/* Tipografie unitară DM Sans pentru descoperire, liste și gătit. */
+/* Tipografie unitară (Inter și Plus Jakarta Sans) pentru descoperire, liste și gătit. */
 @layer components {
   .app-card {
-    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--outline) 55%, var(--surface-container-low));
     border-radius: var(--radius-bento);
     background: var(--surface-container-low);
     color: var(--on-surface);
@@ -591,7 +628,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
   }
 
   .bento-card {
-    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border: 1px solid color-mix(in srgb, var(--outline) 55%, var(--surface-container-low));
     border-radius: var(--radius-bento);
     background: var(--surface-container-low);
     color: var(--on-surface);
@@ -621,7 +658,7 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .kitchen-collection h1,
 .kitchen-meal-title,
 .kitchen-category-title {
-  font-family: var(--font-sans);
+  font-family: var(--font-heading);
   font-weight: 700;
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
@@ -632,8 +669,17 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .kitchen-category-title { font-size: clamp(1.0625rem, 0.98rem + 0.5vw, 1.25rem); line-height: 1.25; font-weight: 600; }
 .kitchen-category { background: var(--surface-container-low); color: var(--on-surface); }
 .kitchen-category[open] { grid-column: 1 / -1; }
-.kitchen-category summary:hover { background: var(--surface-container); }
+.kitchen-category summary:hover { box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 6%, transparent); }
 .kitchen-category > div { color: var(--on-surface); }
 .kitchen-meal-photo > img,
 .kitchen-recipe-photo > img { height: auto; aspect-ratio: 16 / 10; border-radius: 20px; }
 .kitchen-meal-photo-compact > img { aspect-ratio: 2.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -19,7 +19,7 @@ test("jurnalul păstrează jumătatea de porție și editarea offline după reî
   await page.getByRole("button", { name: "Mai multe porții" }).click();
   await expect(nutrition.getByText("Valori declarate de sursă pentru rețeta originală")).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/sanatate/");
   const card = page.getByRole("button", { name: /Calorii azi/ });
   await expect(card).toContainText("182,5 kcal");
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
@@ -98,7 +98,7 @@ test("jurnalul semnalează caloriile parțiale și necunoscute", async ({ page }
   await add.getByRole("button", { name: "Salvează intrarea" }).click();
   await expect(add).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/sanatate/");
   const card = page.getByRole("button", { name: /Calorii azi/ });
   await expect(card).toContainText("140 kcal · Total incomplet");
   await card.click();
@@ -141,7 +141,7 @@ test("eticheta produsului propriu se aplică ingredientului exact, la 100 ml", a
 test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obiectivul zilnic", async ({ page }) => {
   await start(page, "/gospodarie/");
   await page.getByRole("switch", { name: "Jurnal calorii (Privat)" }).click();
-  await page.goto("/");
+  await page.goto("/sanatate/");
   await page.getByRole("button", { name: /Calorii azi/ }).click();
 
   const journal = page.getByRole("dialog", { name: "Jurnal calorii" });

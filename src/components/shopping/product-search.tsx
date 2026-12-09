@@ -153,11 +153,11 @@ export function ProductSearch({
                 enterPending.current = false;
                 setActive(0);
                 inputRef.current?.focus();
-              }} className="min-h-11 min-w-11 shrink-0 rounded-xl bg-surface-container px-3 text-sm text-ink-2 hover:bg-surface-container-high">{quantity} {unit}</button>
+              }} className="min-h-11 min-w-11 shrink-0 rounded-xl bg-surface-container px-3 text-sm text-ink-2 hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{quantity} {unit}</button>
             ))}
           </div>
           {!parsed.text && (data?.frequent.length ?? 0) > 0 && <div role="group" aria-label="Cumperi des" className="flex gap-2 overflow-x-auto pb-1">
-            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={`Adaugă ${product.name}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick({ product, parsed: { ...parsed, text: product.name } }); setText(""); setActive(0); inputRef.current?.focus(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand"><AddMark size={15} />{product.name}</button>)}
+            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={`Adaugă ${product.name}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick({ product, parsed: { ...parsed, text: product.name } }); setText(""); setActive(0); inputRef.current?.focus(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><AddMark size={15} />{product.name}</button>)}
           </div>}
         </div>
       )}

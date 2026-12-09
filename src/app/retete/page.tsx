@@ -33,6 +33,13 @@ import { isAvailableRecipe } from "@/data/recipes/visibility";
 
 const STYLES: RecipeStyle[] = ["carne", "peste", "vegetariene", "de_post", "traditionale"];
 const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "alte", label: "Alte rețete" }] as const;
+const CATEGORY_CARD_TONES: Record<string, string> = {
+  mic_dejun: "bg-meal-morning text-meal-morning-ink",
+  pranz: "bg-meal-noon text-meal-noon-ink",
+  cina: "bg-meal-evening text-meal-evening-ink",
+  gustare: "bg-meal-snack text-meal-snack-ink",
+  alte: "bg-surface-container text-ink",
+};
 
 function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const router = useRouter();
@@ -49,8 +56,20 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [style, setStyle] = useState<RecipeStyle | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [readyOnly, setReadyOnly] = useState(false);
-  const [pantryOnly, setPantryOnly] = useState(false);
-  const [protocolZeroOnly, setProtocolZeroOnly] = useState(() => params.get("protocol") === "1");
+  const pantryParam = params.get("pantry") === "1";
+  const protocolParam = params.get("protocol") === "1";
+  const [pantryOnly, setPantryOnly] = useState(pantryParam);
+  const [prevPantryParam, setPrevPantryParam] = useState(pantryParam);
+  if (pantryParam !== prevPantryParam) {
+    setPrevPantryParam(pantryParam);
+    setPantryOnly(pantryParam);
+  }
+  const [protocolZeroOnly, setProtocolZeroOnly] = useState(protocolParam);
+  const [prevProtocolParam, setPrevProtocolParam] = useState(protocolParam);
+  if (protocolParam !== prevProtocolParam) {
+    setPrevProtocolParam(protocolParam);
+    setProtocolZeroOnly(protocolParam);
+  }
   const [sort, setSort] = useState<RecipeSort>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [chefOpen, setChefOpen] = useState(false);
@@ -288,7 +307,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         captureRef={captureRef}
         subtitle={`${filtered.length === data.recipes.length ? data.recipes.length : `${filtered.length} din ${data.recipes.length}`} rețete`}
       />
-      <RecipeNavigation active="retete" />
+      <RecipeNavigation active={pantryOnly ? "camara" : "retete"} />
 
       <div className="mt-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-colors duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
@@ -370,16 +389,16 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           })()}
           <div className="mt-4 grid grid-cols-1 items-start gap-3 min-[350px]:grid-cols-2">
             {groups.map(({ id, label, recipes }) => (
-              <details key={id} name="recipe-categories" className="app-card kitchen-category group/category min-w-0">
-                <summary className="relative flex min-h-24 cursor-pointer list-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 pr-10 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+              <details key={id} name="recipe-categories" className="app-card kitchen-category group/category min-w-0 overflow-hidden">
+                <summary className={`relative flex min-h-24 cursor-pointer list-none flex-col items-start justify-between gap-2 rounded-[20px] p-4 pr-10 transition-colors focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden ${CATEGORY_CARD_TONES[id] ?? "bg-surface-container text-ink"}`}>
                   <div className="flex flex-col items-start gap-2.5 min-[480px]:flex-row min-[480px]:items-center">
                     <RecipeMealBadge meal={id} size="sm" plain />
                     <div className="min-w-0">
                       <span className="kitchen-category-title block">{label}</span>
-                      <span className="text-sm text-ink-2">{recipes.length} {recipes.length === 1 ? "rețetă" : "rețete"}</span>
+                      <span className="text-sm opacity-85">{recipes.length} {recipes.length === 1 ? "rețetă" : "rețete"}</span>
                     </div>
                   </div>
-                  <ChevronDown size={18} aria-hidden className="absolute right-4 bottom-4 shrink-0 text-ink-2 group-open/category:rotate-180" />
+                  <ChevronDown size={18} aria-hidden className="absolute right-4 bottom-4 shrink-0 opacity-80 group-open/category:rotate-180" />
                 </summary>
                 <div className="rounded-b-[20px] border-t border-outline-variant bg-bg p-3">
                   {recipes.length ? renderRecipes(recipes) : <p className="px-2 text-sm text-ink-2">Încă nu sunt rețete pentru această masă.</p>}

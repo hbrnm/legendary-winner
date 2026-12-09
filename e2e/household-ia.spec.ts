@@ -35,7 +35,7 @@ test("IA: captură universală, categorie școală, sold și disponibil zilnic",
   await expect(page.getByText(/900,00\s+RON/).first()).toBeVisible();
   await expect(page.getByRole("heading",{name:"Azi la masă",exact:true})).toBeVisible();
   const nav=page.locator(".app-mobile-nav");
-  expect(await nav.getByRole("link").allTextContents()).toEqual(["Acasă","Rețete","Cămară","Cumpărături","Buget"]);
+  expect(await nav.getByRole("link").allTextContents()).toEqual(["Acasă","Rețete","Cămară","Listă","Buget"]);
   const bg=await page.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor);
   expect(await page.locator(".app-topbar").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(bg);
   await page.screenshot({path:"test-results/ia-home.png",fullPage:true});

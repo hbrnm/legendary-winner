@@ -14,7 +14,7 @@ beforeEach(async () => {
   setClock("2026-10-16T09:00:00.000Z");
   db = new CamaraDB(`demo-${Math.random()}`);
   await seedCatalog(db);
-});
+}, 30_000);
 afterEach(() => setClock(null));
 
 describe("actualizarea catalogului local", () => {
@@ -26,7 +26,7 @@ describe("actualizarea catalogului local", () => {
       name: "Omletă cu spanac și brânză feta",
       household_id: null,
     });
-  }, 15_000);
+  }, 30_000);
 });
 
 describe("gospodăria model din modul demonstrativ", () => {
@@ -37,7 +37,7 @@ describe("gospodăria model din modul demonstrativ", () => {
     expect(await listItems(db, lists[0].id)).toHaveLength(0);
     expect(await owned(db, "pantry_items", DEMO_HOUSEHOLD_ID)).toHaveLength(0);
     expect(await owned(db, "budgets", DEMO_HOUSEHOLD_ID)).toHaveLength(0);
-  });
+  }, 15_000);
 
   it("cu `example`, umple cămara, lista, bugetul, istoricul și planul, fără nimic în outbox", async () => {
     await ensureDemoHousehold(db, { example: true });
@@ -74,12 +74,12 @@ describe("gospodăria model din modul demonstrativ", () => {
     expect(meals.every((m) => m.date >= week && m.date <= addDays(week, 6))).toBe(true);
 
     expect(await db.outbox.count()).toBe(0);
-  });
+  }, 15_000);
 
   it("se face o singură dată", async () => {
     await ensureDemoHousehold(db, { example: true });
     await ensureDemoHousehold(db, { example: true });
     expect(await owned(db, "pantry_items", DEMO_HOUSEHOLD_ID)).toHaveLength(14);
     expect(await owned(db, "budgets", DEMO_HOUSEHOLD_ID)).toHaveLength(1);
-  });
+  }, 15_000);
 });

@@ -67,6 +67,12 @@ const PAIRS: [string, string, number][] = [
   ["accent", "surface", 4.5],
   ["brand-ink", "brand", 4.5],
   ["brand", "brand-soft", 4.5],
+  ["brand", "sprout-soft", 4.5],
+  ["on-primary-container", "sprout-soft", 4.5],
+  ["ink", "sprout-soft", 4.5],
+  ["ink-2", "brand-soft", 4.5],
+  ["ink-2", "warn-soft", 4.5],
+  ["ink-2", "accent-soft", 4.5],
   ["accent", "accent-soft", 4.5],
   ["warn", "warn-soft", 4.5],
   ["info", "info-soft", 4.5],
@@ -83,6 +89,7 @@ const PAIRS: [string, string, number][] = [
   ["meal-snack-ink", "meal-snack", 4.5],
   ["ink", "meal-hero-bg", 4.5],
   ["ink-2", "meal-hero-bg", 4.5],
+  ["on-primary-container", "meal-hero-bg", 4.5],
 ];
 
 const LIGHT = tokens(":root,\n::backdrop");

@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { AlertTriangle, BasketIcon, ChevronDown, Clock, JarIcon, Minus, MoreHorizontal, Search, Trash2 } from "@/components/ui/icons";
+import { BasketIcon, ChevronDown, Clock, JarIcon, Minus, MoreHorizontal, Search, Trash2 } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
@@ -378,12 +378,15 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
       {data.items.length > 0 && (
         <div role="group" aria-label="Filtre pentru stoc" className="mb-3 flex flex-wrap items-center gap-2">
-          {expiryOnly && data.soon.length === 0 && (
-            <Chip active onClick={() => setExpiryOnly(false)}>
-              <AlertTriangle size={16} className="text-warn" />
-              Expiră curând (0)
+          {(data.soon.length > 0 || expiryOnly) && (
+            <Chip active={expiryOnly} onClick={() => setExpiryOnly(!expiryOnly)}>
+              <Clock size={15} className={expiryOnly ? "text-brand-ink" : "text-warn"} aria-hidden />
+              Expiră curând ({data.soon.length})
             </Chip>
           )}
+          <Chip active={!expiryOnly && !locationFilter} onClick={() => { setExpiryOnly(false); setLocationFilter(null); }}>
+            Toate
+          </Chip>
           {isCloudConfigured && data.soon.length > 0 && (
             <Button
               variant="secondary"
@@ -456,13 +459,22 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         </div>
       )}
       {expiryOnly && data.useSoon.length > 0 && (
-        <details className="app-card mb-3 px-4">
-          <summary className="cursor-pointer py-3 text-sm font-medium text-ink">Rețete pentru produsele care expiră curând</summary>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 pb-3 text-sm text-brand">
+        <details open className="app-card mb-3 px-4">
+          <summary className="cursor-pointer py-3 text-sm font-semibold text-ink">Ce pot găti cu ele?</summary>
+          <ul className="flex flex-wrap gap-2 pb-3 text-sm">
             {data.useSoon.map(({ recipe }) => (
-              <li key={recipe.id}><Link className="underline" href={`/retete/reteta/?id=${recipe.id}`}>{recipe.name}</Link></li>
+              <li key={recipe.id}>
+                <Link className="inline-flex min-h-11 items-center rounded-full bg-brand-soft px-3.5 text-xs font-semibold text-brand hover:underline" href={`/retete/reteta/?id=${recipe.id}`}>
+                  {recipe.name}
+                </Link>
+              </li>
             ))}
           </ul>
+          <div className="border-t border-line pb-3 pt-2">
+            <Link href="/retete/?pantry=1" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand hover:underline">
+              Vezi toate rețetele din cămară →
+            </Link>
+          </div>
         </details>
       )}
 

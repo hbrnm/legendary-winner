@@ -85,18 +85,26 @@ export function BentoCard({
 
 type StatTone = "brand" | "info" | "warn" | "accent" | "neutral";
 
+const CARD_TONES: Record<StatTone, string> = {
+  brand: "bg-brand-soft! border-line/80!",
+  info: "bg-info-soft! border-line/80!",
+  warn: "bg-warn-soft! border-line/80!",
+  accent: "bg-accent-soft! border-line/80!",
+  neutral: "bg-surface-container! border-line/80!",
+};
+
 const ICON_TONES: Record<StatTone, string> = {
-  brand: "text-ink-2",
-  info: "text-ink-2",
-  warn: "text-warn",
-  accent: "text-accent",
-  neutral: "text-ink-2",
+  brand: "bg-surface text-brand",
+  info: "bg-surface text-info",
+  warn: "bg-surface text-warn",
+  accent: "bg-surface text-accent",
+  neutral: "bg-surface text-ink-2",
 };
 
 const VALUE_TONES: Record<StatTone, string> = {
   brand: "text-ink",
   info: "text-ink",
-  warn: "text-warn",
+  warn: "text-ink",
   accent: "text-accent",
   neutral: "text-ink",
 };
@@ -129,19 +137,19 @@ export function StatTile({
       padding="sm"
       href={href}
       onClick={onClick}
-      className={`flex min-h-[104px] flex-col justify-between gap-2 ${className}`}
+      className={`flex min-h-[104px] flex-col justify-between gap-2 ${CARD_TONES[tone]} ${className}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="min-w-0 text-xs font-medium leading-snug text-ink-2">{label}</span>
+        <span className="min-w-0 text-xs font-semibold leading-snug text-ink-2">{label}</span>
         {icon && (
-          <span className={`inline-flex shrink-0 items-center justify-center ${ICON_TONES[tone]}`} aria-hidden>
+          <span className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full shadow-card ${ICON_TONES[tone]}`} aria-hidden>
             {icon}
           </span>
         )}
       </div>
       <div className="min-w-0">
         <div className={`tabular text-xl font-bold leading-tight tracking-tight ${VALUE_TONES[tone]}`}>{value}</div>
-        {hint && <div className="mt-0.5 truncate text-xs leading-snug text-ink-3">{hint}</div>}
+        {hint && <div className="mt-0.5 truncate text-xs leading-snug text-ink-2">{hint}</div>}
       </div>
     </BentoCard>
   );

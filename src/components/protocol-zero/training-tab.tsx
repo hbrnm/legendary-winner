@@ -106,17 +106,17 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-3 gap-2">
-        <Card className="p-3 text-center">
+        <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-brand tabular-nums">{weekly.sessionsCount}</p>
-          <p className="text-xs text-ink-2">Sesiuni ({week})</p>
+          <p className="break-words text-[11px] text-ink-2 sm:text-xs">Sesiuni ({week})</p>
         </Card>
-        <Card className="p-3 text-center">
+        <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-ink tabular-nums">{weekly.totalTonnageKg}</p>
-          <p className="text-xs text-ink-2">Tonaj (kg)</p>
+          <p className="break-words text-[11px] text-ink-2 sm:text-xs">Tonaj (kg)</p>
         </Card>
-        <Card className="p-3 text-center">
+        <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-ink tabular-nums">{weekly.totalZone2Minutes}</p>
-          <p className="text-xs text-ink-2">Zone 2 (min)</p>
+          <p className="break-words text-[11px] text-ink-2 sm:text-xs">Zone 2 (min)</p>
         </Card>
       </div>
 
@@ -220,7 +220,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
               {exercises.map((ex, idx) => (
                 <div key={`${ex.name}-${idx}`} className="rounded-2xl border border-outline-variant p-3">
                   <p className="mb-2 text-sm font-medium text-ink">{ex.name}</p>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
                     <LabeledInput
                       label="Serii"
                       type="number"

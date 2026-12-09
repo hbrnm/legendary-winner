@@ -158,7 +158,7 @@ export function SavingsSection({
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-[15px] font-semibold text-ink">{goal.name}</h3>
                       {completed && (
-                        <span className="rounded-full bg-sprout-soft px-2 py-0.5 text-[11px] font-semibold text-sprout-ink">
+                        <span className="rounded-full bg-sprout-soft px-2 py-0.5 text-[11px] font-semibold text-on-primary-container">
                           Atins
                         </span>
                       )}
@@ -191,10 +191,10 @@ export function SavingsSection({
                 </div>
 
                 <div className="mt-3 flex gap-2">
-                  <Button variant="secondary" className="min-h-10 px-3 text-sm" onClick={() => openContribution(goal, "depunere")}>
+                  <Button variant="secondary" className="min-h-11 px-3 text-sm" onClick={() => openContribution(goal, "depunere")}>
                     + Depune
                   </Button>
-                  <Button variant="ghost" className="min-h-10 px-3 text-sm" onClick={() => openContribution(goal, "retragere")} disabled={saved <= 0}>
+                  <Button variant="ghost" className="min-h-11 px-3 text-sm" onClick={() => openContribution(goal, "retragere")} disabled={saved <= 0}>
                     − Retrage
                   </Button>
                 </div>

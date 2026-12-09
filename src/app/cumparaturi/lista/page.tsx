@@ -43,6 +43,7 @@ function ListScreen() {
   const { run, busy } = useAction();
   const { variantsEnabled } = useApp();
   const [groupBy, setGroupBy] = useState<"raioane" | "magazine">("raioane");
+  const [shopMode, setShopMode] = useState<"planificare" | "magazin">("planificare");
   const [editing, setEditing] = useState<{ id: string; focusPrice: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
   const [comparing, setComparing] = useState(false);
@@ -240,6 +241,7 @@ function ListScreen() {
   const itemRow = (item: ShoppingListItem) => {
     const est = lineEstimate(item, data.prices, today);
     const flag = estimateFlag(est);
+    const inStore = shopMode === "magazin";
     return (
       <li key={item.id} className={`flex items-stretch border-b border-line last:border-b-0 ${item.priority === "ridicata" && !item.checked ? "border-l-[3px] border-l-accent" : ""}`}>
         <button
@@ -248,16 +250,16 @@ function ListScreen() {
           aria-checked={item.checked}
           aria-label={`${item.checked ? "Debifează" : "Bifează"} ${item.name}`}
           onClick={() => toggle(item)}
-          className="flex w-12 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+          className={`flex shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${inStore ? "w-14 min-h-14" : "w-12 min-h-12"}`}
         >
           <CheckMark checked={item.checked} animate={lingering.has(item.id)} />
         </button>
         <button
           type="button"
           onClick={() => setEditing({ id: item.id, focusPrice: false })}
-          className="flex min-h-12 min-w-0 flex-1 flex-col justify-center py-2 pr-2 text-left transition-colors duration-150 ease-out hover:bg-surface-2/60 active:bg-surface-2 rounded-l-md focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
+          className={`flex min-w-0 flex-1 flex-col justify-center pr-2 text-left transition-colors duration-150 ease-out hover:bg-surface-2/60 active:bg-surface-2 rounded-l-md focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${inStore ? "min-h-14 py-2.5" : "min-h-12 py-2"}`}
         >
-          <span className={`text-[15px] leading-tight ${item.checked ? "text-ink-3 line-through" : "text-ink font-medium"}`}>
+          <span className={`${inStore ? "text-base" : "text-[15px]"} leading-tight ${item.checked ? "text-ink-3 line-through" : "text-ink font-medium"}`}>
             {item.name}
             {item.priority === "ridicata" && !item.checked && (
               <Badge tone="accent" className="ml-2 align-middle">
@@ -380,7 +382,7 @@ function ListScreen() {
             <div className="h-full rounded-full bg-sprout transition-[width]" style={{ width: `${(totals.checked_count / totals.item_count) * 100}%` }} />
           </div>
           {estimatedPromoSavings > 0 && (
-            <p className="mt-2 text-xs font-medium text-sprout-ink tabular-nums">
+            <p className="mt-2 text-xs font-medium text-on-primary-container tabular-nums">
               Economii estimate din promoții: ~{formatRon(estimatedPromoSavings)}
             </p>
           )}
@@ -424,7 +426,21 @@ function ListScreen() {
         </section>
       )}
 
-      {!list.archived_at && (
+      {!list.archived_at && data.items.length > 0 && (
+        <div className="mb-3">
+          <Segmented
+            value={shopMode}
+            onChange={(v) => setShopMode(v as "planificare" | "magazin")}
+            label="Mod afișare listă"
+            options={[
+              { value: "planificare", label: "Planificare" },
+              { value: "magazin", label: "În magazin" },
+            ]}
+          />
+        </div>
+      )}
+
+      {!list.archived_at && shopMode === "planificare" && (
         <div className="relative z-20 mb-2.5">
           <ProductSearch placeholder="Ce-ți trebuie? ex. 2 kg roșii" onPick={onPick} />
         </div>
@@ -500,7 +516,7 @@ function ListScreen() {
         </div>
       )}
 
-      {!list.archived_at && data.suggestions.length > 0 && (
+      {!list.archived_at && shopMode === "planificare" && data.suggestions.length > 0 && (
         <section aria-label="Poate-ți mai trebuie" className="mt-3">
           <details key={id} className="group/suggestions app-card">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[20px] px-3 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
@@ -561,20 +577,26 @@ function ListScreen() {
               {allIn && <p className="mt-1 font-sans text-sm font-semibold text-sprout">Ai tot! Poți înregistra plata.</p>}
             </div>
             {showCheckout && (
-              <Button
-                variant={allIn ? "primary" : "secondary"}
-                size="sm"
-                className="whitespace-nowrap px-5 shadow-card"
-                onClick={() => {
-                  if (!totalPaid.trim() && totals.spent > 0) {
-                    setTotalPaid(totals.spent.toFixed(2).replace(".", ","));
-                  }
-                  setFinishing(true);
-                }}
-                disabled={totals.checked_count === 0}
-              >
-                Am plătit
-              </Button>
+              <div className="flex shrink-0 items-center gap-2">
+                <IconButton
+                  label="Scanează bon"
+                  onClick={() => dispatchCapture({ mode: "scan", listId: id })}
+                  className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2"
+                >
+                  <ReceiptIcon size={18} />
+                </IconButton>
+                <Button
+                  variant={allIn ? "primary" : "secondary"}
+                  size="sm"
+                  className="whitespace-nowrap px-5 shadow-card"
+                  onClick={() => {
+                    setFinishing(true);
+                  }}
+                  disabled={totals.checked_count === 0}
+                >
+                  Am plătit
+                </Button>
+              </div>
             )}
           </div>
         </div>

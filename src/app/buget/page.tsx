@@ -337,6 +337,18 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
           {primary && isCurrentMonth && balance >= 0 && !(s === basketStatus && openUnknown > 0) && (
             <p className="inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink-2 tabular">Disponibil pe zi până la finalul lunii · ≈ {formatRon(dailyBudgetAvailable(balance, today))}</p>
           )}
+          {primary && isCurrentMonth && s.budget.period === "lunar" && (() => {
+            const [y, m, d] = today.split("-").map(Number);
+            const daysInMonth = new Date(y!, m!, 0).getDate();
+            const monthElapsedPct = Math.round((d! / daysInMonth) * 100);
+            const usedRounded = Math.round(s.used_pct);
+            const tone = usedRounded > monthElapsedPct + 10 ? "bg-accent-soft text-accent" : usedRounded > monthElapsedPct ? "bg-warn-soft text-warn" : "bg-info-soft text-info";
+            return (
+              <p className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${tone}`}>
+                Ai folosit {usedRounded}% din buget în ziua {d} din {daysInMonth}
+              </p>
+            );
+          })()}
           {primary && isCurrentMonth && s.projected != null && (
             <p className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tabular ${s.projected > s.budget.amount ? "bg-accent-soft text-accent" : "bg-surface text-info"}`}>
               Estimat ~{formatRon(s.projected)} la final de lună

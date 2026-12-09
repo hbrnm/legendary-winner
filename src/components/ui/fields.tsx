@@ -188,9 +188,9 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
         {description && <span className="text-xs text-ink-2">{description}</span>}
       </span>
       <span className="relative inline-flex">
-        <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-8 w-14 rounded-full border-2 border-outline bg-surface-container-high transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40" />
-        <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-full bg-surface shadow-card transition-transform peer-checked:translate-x-6" />
+        <input type="checkbox" role="switch" className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span className="h-8 w-14 rounded-full border-2 border-outline bg-surface-container-high transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 pointer-events-none" />
+        <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-full bg-surface shadow-card transition-transform peer-checked:translate-x-6 pointer-events-none" />
       </span>
     </label>
   );

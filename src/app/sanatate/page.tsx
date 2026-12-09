@@ -15,6 +15,7 @@ import { FmdShoppingSheet } from "@/components/protocol-zero/fmd-sheet";
 import { LabsAndSupplementsTab } from "@/components/protocol-zero/labs-supplements-tab";
 import { TrainingTab } from "@/components/protocol-zero/training-tab";
 import { WalkTimerCard } from "@/components/protocol-zero/walk-timer-card";
+import { HomeCalories } from "@/components/calories/journal";
 import { isoWeekKey, protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import {
   FMD_DAYS,
@@ -208,6 +209,7 @@ export default function SanatatePage() {
                 </Card>
               </div>
 
+              <HomeCalories key={ctx?.userId} today={today} />
               <WalkTimerCard />
 
               <Card className="divide-y divide-line/70">

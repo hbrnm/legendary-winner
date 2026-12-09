@@ -93,11 +93,9 @@ async function clipped(page: Page, selector: string) {
 
 test("Acasă, în gospodăria model: ultima tranzacție și rezumatul stocului păstrează detaliile accesibile", async ({ page }) => {
   await startModel(page);
-  // Home keeps one latest transaction; the complete register retains all three trips.
-  await expect(page.locator("main p").filter({ hasText: /^Kaufland ·/ })).toHaveCount(1);
-  const pantry = page.getByRole("link", { name: /^Cămară 14 în stoc.*1 expiră curând/ });
+  const pantry = page.getByRole("link", { name: /^În cămară 14 1 expiră curând/ });
   await expect(pantry).toHaveAttribute("href", "/camara/");
-  await page.getByRole("link", { name: "Istoric →" }).click();
+  await page.goto("/buget/tranzactii/");
   const recent = page.locator("main a[href^='/cumparaturi/istoric']").filter({ hasText: /RON/ });
   await expect(recent).toHaveCount(3);
   await expect(recent.nth(0)).toContainText("Kaufland");

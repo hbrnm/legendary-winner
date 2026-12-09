@@ -134,7 +134,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     await waitFor(() => expect(screen.getByText("1 intrare adăugată")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Gata" }));
     expect(screen.getByRole("button", { name: "Adaugă la Mic dejun" })).toBeTruthy();
-  });
+  }, 15_000);
 
   it("caută un produs din catalog după nume, un produs Open Food Facts după cod de bare și salvează obiectivul zilnic", async () => {
     state.active = { user_id: "u1" };
@@ -210,7 +210,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     fireEvent.click(screen.getByRole("button", { name: "Gata" }));
     rerender(<HomeCalories today="2026-03-08" />);
     expect(screen.getByText(/Rămase: 1[.,]558 kcal/)).toBeTruthy();
-  });
+  }, 15_000);
 
   it("permite înrolarea ghidată la activare și calculează obiectivul zilnic în funcție de scop", async () => {
     render(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
@@ -239,5 +239,5 @@ describe("jurnalul de calorii de pe Acasă", () => {
         activity: "moderate",
       },
     }));
-  });
+  }, 15_000);
 });

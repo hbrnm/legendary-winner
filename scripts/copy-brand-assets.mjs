@@ -16,8 +16,6 @@ function copy(from, to) {
   copyFileSync(source, destination);
 }
 
-copy("camara-monogram.svg", "brand/camara-monogram.svg");
-copy("camara-monogram.svg", "icons/camara.svg");
 copy("horizontal-logos/logo-orizontal-light-1200w.png", "brand/logo-orizontal-light-1200w.png");
 copy("horizontal-logos/logo-orizontal-dark-1200w.png", "brand/logo-orizontal-dark-1200w.png");
 copy("pwa-icons/icon-light-192x192.png", "icons/icon-192.png");
@@ -34,13 +32,16 @@ copy("pwa-icons/apple-touch-icon-dark.png", "icons/apple-touch-icon-dark.png");
 copy("pwa-icons/apple-touch-icon-light.png", "icons/apple-touch-icon.png");
 copy("pwa-icons/favicon.ico", "icons/favicon.ico");
 
-// Fixed-color vector variants let app theme overrides work for the header image too.
+// Fixed-color and adaptive vector variants in Salvie & Pergament palette.
 const monogram = (stroke, fill, accent) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="${stroke}" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="${fill}" fill-opacity="0.22" stroke="${stroke}" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="${stroke}" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="${accent}" stroke="${stroke}" stroke-width="5.5"/></g></svg>`;
-for (const [name, svg] of [
-  ["camara-monogram-light.svg", monogram("#6750A4", "#D0BCFF", "#E9C46A")],
-  ["camara-monogram-dark.svg", monogram("#D0BCFF", "#6750A4", "#E9C46A")],
+const adaptiveMonogram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Monograma Cămara"><style>.camara-icon{--c-stroke:#1E6B5C;--c-fill:#9AD6C7;--c-accent:#E9C46A}@media (prefers-color-scheme:dark){.camara-icon{--c-stroke:#7CC4B2;--c-fill:#1E6B5C;--c-accent:#E9C46A}}</style><g class="camara-icon" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="var(--c-stroke)" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="var(--c-fill)" fill-opacity="0.22" stroke="var(--c-stroke)" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="var(--c-stroke)" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="var(--c-accent)" stroke="var(--c-stroke)" stroke-width="5.5"/></g></svg>`;
+for (const [dir, name, svg] of [
+  ["brand", "camara-monogram.svg", adaptiveMonogram],
+  ["icons", "camara.svg", adaptiveMonogram],
+  ["brand", "camara-monogram-light.svg", monogram("#1E6B5C", "#9AD6C7", "#E9C46A")],
+  ["brand", "camara-monogram-dark.svg", monogram("#7CC4B2", "#1E6B5C", "#E9C46A")],
 ]) {
-  const destination = join(publicRoot, "brand", name);
+  const destination = join(publicRoot, dir, name);
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, svg);
 }

@@ -190,12 +190,12 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
 
         <Card className="space-y-3 p-4">
           <h3 className="text-sm font-semibold text-ink">Calculator etichetă Omega-3 (țintă 2.000 mg EPA+DHA)</h3>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
             <LabeledInput label="Ulei/caps (mg)" type="number" value={omTotal} onChange={(e) => setOmTotal(e.target.value)} />
             <LabeledInput label="EPA (mg)" type="number" value={omEpa} onChange={(e) => setOmEpa(e.target.value)} />
             <LabeledInput label="DHA (mg)" type="number" value={omDha} onChange={(e) => setOmDha(e.target.value)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
             <LabeledSelect label="Formă" value={omForm} onChange={(e) => setOmForm(e.target.value as "rTG" | "EE")}>
               <option value="rTG">rTG / TG</option>
               <option value="EE">EE (esteri etilici)</option>

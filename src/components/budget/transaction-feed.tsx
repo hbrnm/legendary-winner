@@ -70,9 +70,9 @@ export function TransactionFeed({ records, transactions, expenses, retailers, mo
           {row.unknownCount > 0 && <p className="mt-1 text-xs text-ink-2">{row.unknownCount} produse fără preț individual</p>}
           {expense?.note && expense.note.trim() !== expense.description.trim() && <p className="mt-1 break-words text-xs text-ink-2">{expense.note}</p>}
         </div>;
-        return <li key={row.id} className="p-3">{expense ? <div className="flex items-start gap-1">{content}<ManualExpenseActions expense={expense} retailers={retailers} /></div> : <Link className="flex min-h-12 items-center gap-2" href={row.href ?? "/cumparaturi/istoric/"}>{content}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link>}</li>;
+        return <li key={row.id} className="p-3">{expense ? <div className="flex items-start gap-1">{content}<ManualExpenseActions expense={expense} retailers={retailers} /></div> : <Link className="flex min-h-12 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={row.href ?? "/cumparaturi/istoric/"}>{content}<ChevronRight size={18} className="shrink-0 text-ink-3" aria-hidden="true" /></Link>}</li>;
       })}</ul>}
     </Card>
-    <Link className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-brand" href="/cumparaturi/istoric/">Istoricul cumpărăturilor <ChevronRight size={16} /></Link>
+    <Link className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/cumparaturi/istoric/">Istoricul cumpărăturilor <ChevronRight size={16} aria-hidden="true" /></Link>
   </div>;
 }

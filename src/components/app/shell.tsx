@@ -63,7 +63,7 @@ const NAV = [
   { href: "/", label: "Acasă", icon: HouseIcon, match: (p: string) => p === "/" },
   { href: "/retete/", label: "Rețete", icon: RecipeBookIcon, match: (p: string) => p.startsWith("/retete") || p.startsWith("/plan") },
   { href: "/camara/", label: "Cămară", icon: JarIcon, match: (p: string) => p.startsWith("/camara") },
-  { href: "/cumparaturi/", label: "Cumpărături", icon: BasketIcon, match: (p: string) => p.startsWith("/cumparaturi") },
+  { href: "/cumparaturi/", label: "Listă", icon: BasketIcon, match: (p: string) => p.startsWith("/cumparaturi") },
   { href: "/buget/", label: "Buget", icon: PurseIcon, match: (p: string) => p.startsWith("/buget") },
 ];
 
@@ -91,9 +91,9 @@ function SyncIndicator() {
       onClick={() => void syncNow()}
       title={`${label}. Apasă pentru a sincroniza acum.`}
       aria-label={`${label}. Sincronizează acum`}
-      className={`inline-flex h-12 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${state === "offline" ? "bg-warn-soft text-warn" : state === "eroare" ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2"}`}
+      className={`inline-flex h-12 items-center gap-1.5 rounded-full px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${state === "offline" ? "bg-warn-soft text-warn" : state === "eroare" ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2"}`}
     >
-      <span className="relative"><Icon size={20} className={state === "sincronizare" ? "animate-spin" : ""} />{pending === 0 && sync?.last_synced_at && state === "sincronizat" && <Check size={11} className="absolute -bottom-0.5 -right-1 rounded-full bg-surface text-info" strokeWidth={3} />}</span>
+      <span className="relative" aria-hidden="true"><Icon size={20} className={state === "sincronizare" ? "animate-spin" : ""} />{pending === 0 && sync?.last_synced_at && state === "sincronizat" && <Check size={11} className="absolute -bottom-0.5 -right-1 rounded-full bg-surface text-info" strokeWidth={3} />}</span>
       <span className="hidden sm:inline">{label}</span>
     </button>
   );
@@ -157,14 +157,14 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
         {NAV.map((n) => (
           <Link key={n.href} href={n.href} aria-current={n.match(pathname) ? "page" : undefined}
             className="app-sidebar-link transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            <n.icon size={24} strokeWidth={n.match(pathname) ? 2 : 1.75} />
+            <n.icon size={24} strokeWidth={n.match(pathname) ? 2 : 1.75} aria-hidden="true" />
             <span>{n.label}</span>
           </Link>
         ))}
         <div className="mt-auto pt-6">
           <Link href="/gospodarie/" aria-current={pathname.startsWith("/gospodarie") ? "page" : undefined}
             className="app-sidebar-link focus-visible:outline-2 focus-visible:outline-brand">
-            <Settings size={24} strokeWidth={1.75} />
+            <Settings size={24} strokeWidth={1.75} aria-hidden="true" />
             <span className="hidden min-[1200px]:inline">Gospodărie și setări</span>
             <span className="min-[1200px]:hidden">Setări</span>
           </Link>
@@ -194,7 +194,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                 aria-current={pathname.startsWith("/gospodarie") ? "page" : undefined}
                 className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${pathname.startsWith("/gospodarie") ? "bg-brand-soft text-brand ring-1 ring-brand/40" : "bg-surface-2 text-ink-2 hover:bg-surface-container-high"}`}
               >
-                <Settings size={20} strokeWidth={1.75} />
+                <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -231,7 +231,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                   aria-current={active ? "page" : undefined}
                   className={`app-mobile-item relative flex flex-col items-center justify-center font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${active ? "font-semibold" : "text-ink-2 active:text-ink"}`}
                 >
-                  <span className="app-mobile-indicator transition-colors"><n.icon size={22} strokeWidth={active ? 2.2 : 1.75} /></span>
+                  <span className="app-mobile-indicator transition-colors" aria-hidden="true"><n.icon size={22} strokeWidth={active ? 2.2 : 1.75} /></span>
                   {n.label}
                 </Link>
               );
