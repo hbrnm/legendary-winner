@@ -67,7 +67,7 @@
   --camara-mark-accent: #E9C46A;
   --radius-bento: 20px;
   --radius-pill: 999px;
-  --shadow: 0 2px 10px rgb(28 25 23 / 0.04);
+  --shadow: 0 2px 10px rgb(28 25 23 / 0.08);
   --shadow-panel: 0 10px 30px rgb(28 25 23 / 0.14);
   --backdrop-overlay: rgb(20 18 16 / 0.45);
   color-scheme: light;
@@ -597,7 +597,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 /* Tipografie unitară (Inter și Plus Jakarta Sans) pentru descoperire, liste și gătit. */
 @layer components {
   .app-card {
-    border: 1px solid color-mix(in srgb, var(--outline) 55%, var(--surface-container-low));
     border-radius: var(--radius-bento);
     background: var(--surface-container-low);
     color: var(--on-surface);
@@ -628,7 +627,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
   }
 
   .bento-card {
-    border: 1px solid color-mix(in srgb, var(--outline) 55%, var(--surface-container-low));
     border-radius: var(--radius-bento);
     background: var(--surface-container-low);
     color: var(--on-surface);
