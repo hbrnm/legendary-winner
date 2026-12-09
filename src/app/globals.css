@@ -440,7 +440,7 @@ dialog[open]::backdrop {
 }
 
 /* Layout follows window size, including tablets in landscape. */
-:root { --app-nav-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+:root { --app-nav-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 .app-main { width: 100%; max-width: 960px; padding: 16px 16px calc(160px + env(safe-area-inset-bottom, 0px)); }
 .app-main-wide { max-width: 1200px; }
 .app-layout, .ritm-standalone { min-height: 100dvh; isolation: isolate; position: relative; }
@@ -452,63 +452,59 @@ dialog[open]::backdrop {
   border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 /* Full-width anchored mobile dock with safe-area padding and >=48px touch targets. */
+/* Floating glass dock: icon-only navigation, safe-area aware on iPhone. */
 .app-mobile-nav {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  min-height: calc(60px + env(safe-area-inset-bottom, 0px));
-  padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
-  background: color-mix(in srgb, var(--nav-surface) 75%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 -8px 24px color-mix(in srgb, var(--shadow) 35%, transparent);
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease;
+  left: 50%;
+  right: auto;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: min(420px, calc(100% - 24px));
+  min-height: 72px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nav-surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--shadow) 38%, transparent);
+  transform: translateX(-50%);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, box-shadow 200ms ease;
   z-index: 40;
 }
 
-/* Ascunde bara la scroll în jos (ca în aplicațiile sociale), arată la scroll în sus. */
+/* Ascunde dock-ul la scroll în jos fără a pierde centrarea orizontală. */
 .app-mobile-nav.nav-hidden {
-  transform: translateY(100%);
+  transform: translate(-50%, calc(100% + 24px));
 }
 
 .app-mobile-item {
   flex: 1 1 0%;
-  min-height: 48px;
   min-width: 0;
-  border-radius: 14px;
-  padding-inline: 4px;
-  font-size: 11px;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
-  text-align: center;
-  white-space: nowrap;
-  gap: 3px;
-  transition: all 200ms ease;
+  min-height: 52px;
+  border-radius: 999px;
   color: var(--ink-2);
+  background: transparent;
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.app-mobile-item:active { transform: scale(0.96); }
+.app-mobile-item:active { transform: scale(0.92); }
 
 .app-mobile-indicator {
   display: flex;
-  width: min(40px, 100%);
-  height: 24px;
+  width: 48px;
+  height: 48px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  transition: all 200ms ease;
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 .app-mobile-item[aria-current="page"] {
   color: var(--brand);
-  font-weight: 600;
-  background: color-mix(in srgb, var(--brand-soft) 18%, transparent);
 }
 
 .app-mobile-item[aria-current="page"] .app-mobile-indicator {
-  background: color-mix(in srgb, var(--brand) 45%, transparent);
+  background: color-mix(in srgb, var(--brand) 17%, transparent);
 }
 
 .app-mobile-item:hover:not([aria-current="page"]) {
@@ -517,6 +513,7 @@ dialog[open]::backdrop {
 }
 
 .app-mobile-item:focus-visible { outline-offset: -2px; }
+
 .recipe-navigation { display: flex; gap: 4px; margin: 0 0 24px; border-bottom: 1px solid var(--outline-variant); }
 .recipe-navigation a { position: relative; min-height: 48px; flex: 1; display: flex; justify-content: center; align-items: center; padding: 0 12px 2px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); border-radius: 12px 12px 0 0; transition: color 150ms ease-out, background-color 150ms ease-out; }
 .recipe-navigation a[aria-current="page"] { color: var(--brand); font-weight: 600; }
@@ -613,6 +610,14 @@ body:has(dialog[open]) .app-capture-fab { visibility: hidden; }
 }
 @media (min-width: 600px) { .shopping-list-checkout { left: 120px; right: 24px; bottom: 20px; } }
 @media (min-width: 1200px) { .shopping-list-checkout { left: 288px; right: 32px; } }
+
+/* Când plata este fixată jos, păstrează acțiunile rapide deasupra ei. */
+body:has(.shopping-list-checkout) .app-capture-fab {
+  bottom: calc(var(--app-nav-bottom) + 134px);
+}
+@media (min-width: 600px) {
+  body:has(.shopping-list-checkout) .app-capture-fab { bottom: 144px; }
+}
 
 /* Progressive enhancement: older browsers retain a scrollable text field. */
 .growing-textarea {
