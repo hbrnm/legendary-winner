@@ -251,10 +251,11 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  className={`app-mobile-item relative flex flex-col items-center justify-center font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${active ? "font-semibold" : "text-ink-2 active:text-ink"}`}
+                  aria-label={n.label}
+                  title={n.label}
+                  className={`app-mobile-item relative flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "font-semibold" : ""}`}
                 >
-                  <span className="app-mobile-indicator transition-colors" aria-hidden="true"><n.icon size={22} strokeWidth={active ? 2.2 : 1.75} /></span>
-                  {n.label}
+                  <span className="app-mobile-indicator" aria-hidden="true"><n.icon size={24} strokeWidth={active ? 2.2 : 1.75} /></span>
                 </Link>
               );
             })}
