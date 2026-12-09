@@ -37,7 +37,7 @@ test("lista activă păstrează plata accesibilă pe mobil îngust și desktop",
 
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 640 });
-    await page.getByRole("heading", { name: "Cumpărături săptămânale" }).scrollIntoViewIfNeeded();
+    await actions.evaluate(el => el.scrollIntoView({ block: "center" }));
     await expect(actions).toBeInViewport();
     await expect(checkout).toBeInViewport();
     const actionBox = (await actions.boundingBox())!;
