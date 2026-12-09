@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -125,6 +125,24 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
   const pathname = usePathname();
   const router = useRouter();
 
+  const navRef = useRef<HTMLDivElement>(null);
+  const [navHidden, setNavHidden] = useState(false);
+  let lastScrollY = 0;
+
+  useEffect(() => {
+    const onScroll = () => {
+      const currentScrollY = window.scrollY;
+      if (currentScrollY > lastScrollY && currentScrollY > 80) {
+        setNavHidden(true);
+      } else {
+        setNavHidden(false);
+      }
+      lastScrollY = currentScrollY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     // Cu tot cu parametri: linkul partajat spre /retete/import/ ajunge acolo și după conectare.
     if (app.status === "signed_out") router.replace(`/autentificare/?inapoi=${encodeURIComponent(pathname + window.location.search)}`);
@@ -220,7 +238,11 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
       {app.status === "ready" && <CaptureHost key={`${app.mode}:${app.userId}:${app.ctx?.householdId}`} inlineTarget={captureTarget} />}
       {!hideMobileNav && <div aria-hidden="true" className="app-nav-fade" />}
       {!hideMobileNav && (
-        <nav aria-label="Navigare principală" className="app-mobile-nav fixed z-40">
+        <nav
+          ref={navRef}
+          aria-label="Navigare principală"
+          className={`app-mobile-nav fixed z-40 ${navHidden ? "nav-hidden" : ""}`}
+        >
           <div className="flex w-full items-center">
             {NAV.map((n) => {
               const active = n.match(pathname);

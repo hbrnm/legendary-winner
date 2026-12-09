@@ -459,30 +459,63 @@ dialog[open]::backdrop {
   width: 100%;
   min-height: calc(60px + env(safe-area-inset-bottom, 0px));
   padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
-  background: var(--nav-surface);
-  box-shadow: var(--shadow);
+  border-top: 1px solid color-mix(in srgb, var(--line) 40%, transparent);
+  background: color-mix(in srgb, var(--nav-surface) 75%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--shadow) 35%, transparent);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease;
+  z-index: 40;
 }
+
+/* Ascunde bara la scroll în jos (ca în aplicațiile sociale), arată la scroll în sus. */
+.app-mobile-nav.nav-hidden {
+  transform: translateY(100%);
+}
+
 .app-mobile-item {
   flex: 1 1 0%;
   min-height: 48px;
   min-width: 0;
-  border-radius: 16px;
-  padding-inline: 2px;
-  font-size: 11.5px;
+  border-radius: 14px;
+  padding-inline: 4px;
+  font-size: 11px;
   letter-spacing: -0.01em;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
   gap: 3px;
-  transition: color 150ms ease-out;
+  transition: all 200ms ease;
+  color: var(--ink-2);
 }
 
-.app-mobile-item:active { transform: scale(0.97); }
-.app-mobile-indicator { display: flex; width: min(48px, 100%); height: 28px; align-items: center; justify-content: center; border-radius: 999px; transition: color 150ms ease-out, background-color 150ms ease-out; }
-.app-mobile-item[aria-current="page"] { color: var(--pill-active-ink); font-weight: 600; }
-.app-mobile-item[aria-current="page"] .app-mobile-indicator { color: var(--pill-active-ink); background: var(--pill-active); }
-.app-mobile-item:hover:not([aria-current="page"]) { color: var(--ink); }
+.app-mobile-item:active { transform: scale(0.96); }
+
+.app-mobile-indicator {
+  display: flex;
+  width: min(40px, 100%);
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: all 200ms ease;
+}
+
+.app-mobile-item[aria-current="page"] {
+  color: var(--brand);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--brand-soft) 55%, transparent);
+}
+
+.app-mobile-item[aria-current="page"] .app-mobile-indicator {
+  background: var(--brand);
+}
+
+.app-mobile-item:hover:not([aria-current="page"]) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+
 .app-mobile-item:focus-visible { outline-offset: -2px; }
 .recipe-navigation { display: flex; gap: 4px; margin: 0 0 24px; border-bottom: 1px solid var(--outline-variant); }
 .recipe-navigation a { position: relative; min-height: 48px; flex: 1; display: flex; justify-content: center; align-items: center; padding: 0 12px 2px; font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); border-radius: 12px 12px 0 0; transition: color 150ms ease-out, background-color 150ms ease-out; }
@@ -649,6 +682,186 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
     box-shadow: var(--shadow);
     min-width: 0;
   }
+}
+
+/* From Uiverse.io by Pradeepsaranbishnoi - https://uiverse.io/Pradeepsaranbishnoi/strong-treefrog-90
+   MIT License, Copyright (c) Pradeepsaranbishnoi (Pradeep Saran) */
+.ut-main-circle {
+  width: 40rem;
+  height: 40rem;
+  border-radius: 100%;
+  background: linear-gradient(40deg, #FF0080, #FF8C00 70%);
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  transform: translate(-50%, -70%);
+}
+
+.ut-phone {
+  position: relative;
+  z-index: 2;
+  width: 18rem;
+  height: 17rem;
+  background-color: inherit;
+  box-shadow: 0 4px 35px rgba(0, 0, 0, 0.1);
+  border-radius: 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.ut-menu {
+  font-size: 80%;
+  opacity: 0.4;
+  padding: 0.8rem 1.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ut-icons {
+  display: flex;
+  margin-top: 0.5rem;
+}
+
+.ut-battery {
+  width: 0.85rem;
+  height: 0.45rem;
+  background-color: black;
+}
+
+.ut-network {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 6.8px 7.2px 6.8px;
+  border-color: transparent transparent black transparent;
+  transform: rotate(135deg);
+  margin: 0.12rem 0.5rem;
+}
+
+.ut-content {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  text-align: center;
+  width: 70%;
+  transform: translateY(5%);
+}
+
+.ut-circle {
+  position: relative;
+  border-radius: 100%;
+  width: 8rem;
+  height: 8rem;
+  background: linear-gradient(40deg, #FF0080, #FF8C00 70%);
+  margin: auto;
+}
+
+.ut-crescent {
+  position: absolute;
+  border-radius: 100%;
+  right: 0;
+  width: 6rem;
+  height: 6rem;
+  background: white;
+  transform: scale(0);
+  transform-origin: top right;
+  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.ut-label {
+  height: 2.8rem;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 100px;
+  position: relative;
+  margin: 1.8rem 0 4rem 0;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.ut-toggle {
+  height: 2.8rem;
+  width: 50%;
+  border-radius: 100px;
+  position: absolute;
+  background-color: #fff;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.ut-names {
+  font-size: 90%;
+  font-weight: bolder;
+  color: black;
+  width: 65%;
+  margin-left: 17.5%;
+  margin-top: 6.5%;
+  position: absolute;
+  display: flex;
+  justify-content: space-between;
+  user-select: none;
+}
+
+.ut-dark {
+  opacity: 0.5;
+}
+
+.ut-time {
+  color: black;
+}
+
+[id="ut-switch"] {
+  display: none;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-toggle {
+  transform: translateX(100%);
+  background-color: #34323D;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-dark {
+  opacity: 1;
+  color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-light {
+  opacity: 1;
+  color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-body {
+  background-color: #26242E;
+  color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-crescent {
+  transform: scale(1);
+  background: #26242E;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-circle {
+  background: linear-gradient(40deg, #8983F7, #A3DAFB 70%);
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-time {
+  color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-time {
+  color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-icons .ut-network {
+  border-color: transparent transparent white transparent;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-icons .ut-battery {
+  background-color: white;
+}
+
+[id="ut-switch"]:checked + .ut-app .ut-body {
+  border-radius: 40px;
 }
 
 .kitchen-display,
