@@ -504,11 +504,11 @@ dialog[open]::backdrop {
 .app-mobile-item[aria-current="page"] {
   color: var(--brand);
   font-weight: 600;
-  background: color-mix(in srgb, var(--brand-soft) 55%, transparent);
+  background: color-mix(in srgb, var(--brand-soft) 18%, transparent);
 }
 
 .app-mobile-item[aria-current="page"] .app-mobile-indicator {
-  background: var(--brand);
+  background: color-mix(in srgb, var(--brand) 45%, transparent);
 }
 
 .app-mobile-item:hover:not([aria-current="page"]) {
