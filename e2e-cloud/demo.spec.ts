@@ -13,7 +13,7 @@ test("demo înainte de cont: explorare, salvare locală, reîncărcare și reven
     if (/\/auth\/v1\/|\/rest\/v1\/|\/storage\/v1\/|\/functions\/v1\//.test(request.url())) cloudRequests.push(request.url());
   });
   await enter.click();
-  await expect(page.getByText("Mod demonstrativ", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Azi la masă", exact: true })).toBeVisible();
   const nav = page.locator('nav[aria-label="Navigare principală"]:visible');
   await nav.getByRole("link", { name: "Rețete", exact: true }).click();
@@ -21,7 +21,7 @@ test("demo înainte de cont: explorare, salvare locală, reîncărcare și reven
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
-  await expect(page.getByText("Mod demonstrativ", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
   await nav.getByRole("link", { name: "Acasă", exact: true }).click();
   const count = page.getByRole("link", { name: /^Deschide lista/ });
   await expect(count).toContainText(/7\s*de luat/);
@@ -40,7 +40,7 @@ test("demo înainte de cont: explorare, salvare locală, reîncărcare și reven
   expect(cloudRequests).toEqual([]);
   await page.getByRole("link", { name: "Intră în cont", exact: true }).click();
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
-  await expect(page.getByText("Mod demonstrativ", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Mod privat", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Încearcă fără cont", exact: true }).click();
   await expect(count).toContainText(/8\s*de luat/);
 });
