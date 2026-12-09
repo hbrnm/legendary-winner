@@ -611,6 +611,14 @@ body:has(dialog[open]) .app-capture-fab { visibility: hidden; }
 @media (min-width: 600px) { .shopping-list-checkout { left: 120px; right: 24px; bottom: 20px; } }
 @media (min-width: 1200px) { .shopping-list-checkout { left: 288px; right: 32px; } }
 
+/* Când plata este fixată jos, păstrează acțiunile rapide deasupra ei. */
+body:has(.shopping-list-checkout) .app-capture-fab {
+  bottom: calc(var(--app-nav-bottom) + 110px);
+}
+@media (min-width: 600px) {
+  body:has(.shopping-list-checkout) .app-capture-fab { bottom: 120px; }
+}
+
 /* Progressive enhancement: older browsers retain a scrollable text field. */
 .growing-textarea {
   field-sizing: content;
