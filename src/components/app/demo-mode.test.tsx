@@ -114,7 +114,7 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
     await waitFor(() => expect(current.status).toBe("signed_out"));
     expect(current.mode).toBe("cloud");
     expect(current.db).toBeNull();
-    expect(localStorage.getItem(DEMO_MODE_KEY)).toBeNull();
+    expect(localStorage.getItem(DEMO_MODE_KEY)).toBe("0");
     const preserved = new CamaraDB("camara-demo");
     expect((await preserved.meta.get("demo-sentinel"))?.value).toBe("păstrat");
     preserved.close();
