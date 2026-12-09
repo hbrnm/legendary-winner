@@ -3,12 +3,12 @@ import { expect, type Page } from "@playwright/test";
 /** Data fixă pentru teste (duminică), ca rezultatele să nu depindă de ziua rulării. */
 export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 
-/** Pornește aplicația în modul demonstrativ gol (fără gospodăria model), ca testele să plece de la zero. */
+/** Pornește aplicația în modul privat gol (fără gospodăria model), ca testele să plece de la zero. */
 export async function start(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript(() => window.localStorage.setItem("camara-demo-gol", "1"));
   await page.goto(path);
-  await expect(page.getByText("Mod demonstrativ")).toBeVisible();
+  await expect(page.getByText("Mod privat")).toBeVisible();
 }
 
 export async function quickAdd(page: Page, text: string, product?: string) {
@@ -24,7 +24,7 @@ export async function createList(page: Page, name: string) {
   await page.goto("/cumparaturi/?toate=1");
   await page.getByRole("button", { name: "Acțiuni cumpărături" }).click();
   await page.getByRole("dialog", { name: "Cumpărături" }).getByRole("button", { name: "Listă nouă" }).click();
-  await page.waitForURL(/\/cumparaturi\/lista\//);
+  await page.waitForURL(/\\/cumparaturi\\/lista\\//);
   await page.getByRole("button", { name: "Opțiunile listei" }).click();
   await page.getByRole("button", { name: "Schimbă numele", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Schimbă numele listei" });
@@ -35,6 +35,6 @@ export async function createList(page: Page, name: string) {
 
 /** Deschide „În coș”, unde coboară produsele bifate (strâns la început). */
 export async function openBasket(page: Page) {
-  const basket = page.getByRole("button", { name: /^În coș \(\d+\)$/ });
+  const basket = page.getByRole("button", { name: /^În coș \\(\\d+\\)$/ });
   if ((await basket.getAttribute("aria-expanded")) !== "true") await basket.click();
 }
