@@ -127,17 +127,17 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
 
   const navRef = useRef<HTMLDivElement>(null);
   const [navHidden, setNavHidden] = useState(false);
-  let lastScrollY = 0;
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     const onScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 80) {
+      if (currentScrollY > lastScrollY.current && currentScrollY > 80) {
         setNavHidden(true);
       } else {
         setNavHidden(false);
       }
-      lastScrollY = currentScrollY;
+      lastScrollY.current = currentScrollY;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
