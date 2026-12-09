@@ -75,6 +75,6 @@ test("o versiune nouă a aplicației: mesaj jos, „Mai târziu” îl închide,
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
   await expect(banner).toBeVisible();
   await Promise.all([page.waitForEvent("load"), banner.getByRole("button", { name: "Reîncarcă" }).click()]);
-  await expect(page.getByText("Mod demonstrativ")).toBeVisible();
+  await expect(page.getByText("Mod privat")).toBeVisible();
   await expect(banner).toHaveCount(0);
 });
