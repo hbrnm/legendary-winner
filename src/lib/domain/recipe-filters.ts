@@ -79,3 +79,9 @@ export function sortRecipes(recipes: Recipe[], sort: RecipeSort, pantryRatios?: 
     return (a.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) - (b.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "ro");
   });
 }
+
+
+/** Deserturile din colecție trebuie să aibă cel puțin 10 g proteine per porție. */
+export function proteinDesserts(recipes: Recipe[]): Recipe[] {
+  return recipes.filter((recipe) => recipe.categories.includes("deserturi") && (recipe.nutrition?.protein_g ?? 0) >= 10);
+}
