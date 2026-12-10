@@ -5,6 +5,7 @@ import {
   encryptPrivatePayload,
   unlockPrivateVaultWithRecovery,
   unlockPrivateVaultWithPrf,
+  verifyPrivateVaultPin,
 } from "./private-vault";
 
 describe("seiful privat", () => {
@@ -35,5 +36,12 @@ describe("seiful privat", () => {
     await expect(unlockPrivateVaultWithRecovery(created.record, "secret-gresit")).rejects.toThrow();
     const encrypted = await encryptPrivatePayload(created.dataKey, new TextEncoder().encode("secret"), "table:key");
     await expect(decryptPrivatePayload(created.dataKey, encrypted, "table:alt-key")).rejects.toThrow();
+  });
+  it("verifică PIN-ul separat de cheia de criptare", async () => {
+    const created = await createPrivateVault("4826");
+    await expect(verifyPrivateVaultPin(created.record, "4826")).resolves.toBe(true);
+    await expect(verifyPrivateVaultPin(created.record, "1111")).resolves.toBe(false);
+    await expect(verifyPrivateVaultPin(created.record, "482")).resolves.toBe(false);
+    await expect(createPrivateVault("12ab")).rejects.toThrow(/4 cifre/);
   });
 });
