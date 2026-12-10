@@ -21,6 +21,7 @@ export interface WrappedKey {
 }
 
 export interface PrivateVaultRecord {
+  prfCredential?: { credentialId: string; evalSalt: string };
   format: "camara-private-vault";
   version: 1;
   kdf: typeof KDF;
@@ -123,7 +124,7 @@ async function unwrapRawKey(wrapped: WrappedKey, wrappingKey: CryptoKey): Promis
 }
 
 /** Creează cheia de date și ambalajul protejat de secretul de recuperare. */
-export async function createPrivateVault(prfOutput?: Uint8Array): Promise<CreatedPrivateVault> {
+export async function createPrivateVault(prfOutput?: Uint8Array, prfCredential?: { credentialId: string; evalSalt: string }): Promise<CreatedPrivateVault> {
   const recoverySecret = encode(randomBytes(RECOVERY_BYTES));
   const rawDataKey = randomBytes(KEY_BYTES);
   const dataKey = await crypto.subtle.importKey("raw", toArrayBuffer(rawDataKey), { name: CIPHER, length: 256 }, false, ["encrypt", "decrypt"]);
@@ -145,7 +146,7 @@ export async function createPrivateVault(prfOutput?: Uint8Array): Promise<Create
         iterations: KDF_ITERATIONS,
         cipher: CIPHER,
         recovery,
-        ...(prf ? { prf } : {}),
+        ...(prf ? { prf, prfCredential } : {}),
         created_at: new Date().toISOString(),
       },
       recoverySecret,
