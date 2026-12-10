@@ -11,6 +11,10 @@ const ENCRYPTED_FIELD = "_encrypted_v1";
 const AAD_FIELD = "_enc_aad";
 const META_VAULT_KEY = "private-vault-v1";
 
+function keepTransactionAlive<T>(promise: Promise<T>): Promise<T> {
+  return Dexie.currentTransaction ? Dexie.waitFor(promise) : promise;
+}
+
 export interface PrivateEncryptionOptions {
   databaseName: string;
   getKey: () => CryptoKey | null;
@@ -163,35 +167,38 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
 
           const wrapped: DBCoreTable = {
             ...table,
-            async mutate(req: DBCoreMutateRequest) {
+            mutate(req: DBCoreMutateRequest) {
               if (req.type !== "add" && req.type !== "put") return table.mutate(req);
-              let values = [...req.values];
-              if (req.type === "put" && req.updates && req.updates.keys.length > 0) {
-                const existing = await table.getMany({ trans: req.trans, keys: req.updates.keys });
-                values = await Promise.all(existing.map(async (row, index) => {
-                  const current = await decryptRow(row);
-                  if (!isRecord(current)) return current;
-                  return { ...current, ...(req.updates?.changeSpecs[index] ?? {}) };
-                }));
-              }
-              const encryptedValues = await Promise.all(values.map(encryptRow));
-              const next = { ...req, values: encryptedValues } as DBCoreMutateRequest;
-              if (req.type === "put" && req.updates) {
-                (next as { updates?: unknown }).updates = undefined;
-                (next as { upsert?: boolean }).upsert = req.upsert ?? false;
-              }
-              return table.mutate(next);
+              return keepTransactionAlive((async () => {
+                let values = [...req.values];
+                if (req.type === "put" && req.updates && req.updates.keys.length > 0) {
+                  const existing = await table.getMany({ trans: req.trans, keys: req.updates.keys });
+                  values = await Promise.all(existing.map(async (row, index) => {
+                    const current = await decryptRow(row);
+                    if (!isRecord(current)) return current;
+                    return { ...current, ...(req.updates?.changeSpecs[index] ?? {}) };
+                  }));
+                }
+                const encryptedValues = await Promise.all(values.map(encryptRow));
+                const updated = { ...req, values: encryptedValues } as DBCoreMutateRequest;
+                if (req.type === "put" && req.updates) {
+                  (updated as { updates?: unknown }).updates = undefined;
+                  (updated as { upsert?: boolean }).upsert = req.upsert ?? false;
+                }
+                return table.mutate(updated);
+              })());
             },
-            async get(req) {
-              return decryptRow(await table.get(req));
+            get(req) {
+              return keepTransactionAlive(table.get(req).then(decryptRow));
             },
-            async getMany(req) {
-              return Promise.all((await table.getMany(req)).map(decryptRow));
+            getMany(req) {
+              return keepTransactionAlive(table.getMany(req).then((rows) => Promise.all(rows.map(decryptRow))));
             },
-            async query(req) {
-              const result = await table.query(req);
-              if (req.values === false) return result;
-              return { ...result, result: await Promise.all(result.result.map(decryptRow)) };
+            query(req) {
+              return keepTransactionAlive(table.query(req).then(async (result) => {
+                if (req.values === false) return result;
+                return { ...result, result: await Promise.all(result.result.map(decryptRow)) };
+              }));
             },
             async openCursor(req) {
               const cursor = await table.openCursor(req);
