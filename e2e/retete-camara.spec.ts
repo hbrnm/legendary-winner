@@ -115,7 +115,7 @@ test("prețuri de la piață și comparație", async ({ page }) => {
 
   // Lista comparată pe magazine, doar cu prețurile fiecăruia.
   await createList(page, "Comparație");
-  await quickAdd(page, "2 kg roșii", "Roșii");
+  await quickAdd(page, "2 kg roșii", "Roșii 2 kg");
   await page.getByRole("button", { name: "Opțiunile listei" }).click();
   await page.getByRole("button", { name: "Unde iese mai ieftin" }).click();
   await expect(page.getByRole("heading", { name: "Cât ar costa lista" })).toBeVisible();
