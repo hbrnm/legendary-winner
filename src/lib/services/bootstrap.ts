@@ -82,7 +82,7 @@ export async function migrateLegacyDemoDatabase(target: CamaraDB): Promise<boole
   const legacy = openDatabase(LEGACY_DEMO_DATABASE_NAME);
   try {
     await legacy.open();
-    await target.transaction("rw", ...target.tables, async () => {
+    await target.transaction("rw", target.tables, async () => {
       for (const table of target.tables) {
         const rows = await legacy.table(table.name).toArray();
         if (rows.length > 0) await target.table(table.name).bulkPut(rows);
