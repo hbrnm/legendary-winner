@@ -18,6 +18,7 @@ import { SavingsSection } from "@/components/budget/savings-section";
 import { projectTransactions } from "@/components/budget/transactions";
 import { dispatchCapture } from "@/components/capture/events";
 import { AppShell } from "@/components/app/shell";
+import { useApp } from "@/components/app/app-provider";
 import { useData } from "@/components/app/hooks";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
@@ -62,6 +63,7 @@ const EXPENSE_ICONS: Record<string, ReactNode> = {
 };
 
 function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivElement | null; captureRef: Ref<HTMLDivElement> }) {
+  const { mode } = useApp();
   const today = toISODate(now());
   const router = useRouter();
   const params = useSearchParams();
@@ -524,7 +526,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
 
       {/* Fără flex-1 în coloană: butoanele își păstrează înălțimea de 44 px. */}
       <div className="mt-6 grid grid-cols-2 gap-2">
-        {isCloudConfigured && view.total > 0 && (
+        {mode === "cloud" && isCloudConfigured && view.total > 0 && (
           <Button
             variant="secondary"
             block
