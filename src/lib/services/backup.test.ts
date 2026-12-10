@@ -8,12 +8,14 @@ import { addItem, createList, finalizeShopping, setActualPrice, setChecked, upda
 import { setPantryOnPurchase, toggleFavorite } from "./kitchen";
 import { stableId } from "@/lib/db/ids";
 import { SYNCED_TABLES } from "@/lib/db/database";
+import { calorieDatabase } from "@/lib/db/calorie-database";
+import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { listItems, owned } from "./queries";
 
-async function newCtx(householdId: string): Promise<AppCtx> {
+async function newCtx(householdId: string, userId = "u1"): Promise<AppCtx> {
   const db = new CamaraDB(`backup-${Math.random()}`);
   await seedCatalog(db);
-  return { db, householdId, userId: "u1", sync: true };
+  return { db, householdId, userId, sync: true };
 }
 
 let ctx: AppCtx;
@@ -174,5 +176,75 @@ describe("copii de siguranță criptate", () => {
     const { decryptHouseholdBackup } = await import("./backup");
     const legacy = await exportHouseholdData(ctx);
     expect(await decryptHouseholdBackup(legacy, "")).toBe(legacy);
+  });
+
+  it("include și restaurează toate jurnalele private, mapând datele pe utilizatorul dispozitivului nou", async () => {
+    const sourceUser = `backup-source-${Math.random()}`;
+    const targetUser = `backup-target-${Math.random()}`;
+    const source = await newCtx("h-source", sourceUser);
+    const target = await newCtx("h-target", targetUser);
+    const calorie = calorieDatabase();
+    const protocol = protocolZeroDatabase();
+    const suffix = sourceUser;
+
+    await calorie.entries.put({ id: `cal-${suffix}`, user_id: sourceUser, date: "2026-12-10", recipe: null, servings: 1, manual_kcal: 650 });
+    await calorie.preferences.put({ user_id: sourceUser, goal: { kcal: 2200 } });
+    await calorie.labels.put({ user_id: sourceUser, product_id: `prod-${suffix}`, basis: "g", preparation: "raw", values: { kcal: 100, protein_g: 10, carbs_g: 5, fat_g: 2 } });
+
+    await protocol.preferences.put({ user_id: sourceUser, enabled: true, updated_at: "2026-12-10T08:00:00.000Z" });
+    await protocol.dailyLogs.put({ id: `daily-${suffix}`, user_id: sourceUser, date: "2026-12-10", morningLight: true, screensOff: false, postMealWalk: true, nsdr: false, sleepHours: 7.5, updated_at: "2026-12-10T08:00:00.000Z" });
+    await protocol.weeklyPlants.put({ id: `plants-${suffix}`, user_id: sourceUser, iso_week: "2026-W50", plant_ids: ["broccoli", "walnuts"], updated_at: "2026-12-10T08:00:00.000Z" });
+    await protocol.fmdCycles.put({ user_id: sourceUser, started_on: "2026-12-01", completed_days: [1, 2], updated_at: "2026-12-10T08:00:00.000Z" });
+    await protocol.workoutSessions.put({ id: `workout-${suffix}`, user_id: sourceUser, date: "2026-12-10", iso_week: "2026-W50", type: "upper", durationMinutes: 45, zone2Minutes: 0, exercises: [], tonnageKg: 0, updated_at: "2026-12-10T08:00:00.000Z" });
+    await protocol.labPanels.put({ id: `labs-${suffix}`, user_id: sourceUser, date: "2026-12-10", values: { ferritin: 35 }, updated_at: "2026-12-10T08:00:00.000Z" });
+
+    const { exportEncryptedHouseholdBackup, decryptHouseholdBackup } = await import("./backup");
+    const encrypted = await exportEncryptedHouseholdBackup(source, "parola-lunga-de-test");
+    const plaintext = await decryptHouseholdBackup(encrypted, "parola-lunga-de-test");
+
+    // În teste, bazele IndexedDB private sunt singleton-uri partajate.
+    // Simulăm dispozitivul nou eliminând datele sursă după export și înainte de import.
+    await Promise.all([
+      calorie.entries.delete(`cal-${suffix}`),
+      calorie.preferences.delete(sourceUser),
+      calorie.labels.delete([sourceUser, `prod-${suffix}`]),
+      protocol.preferences.delete(sourceUser),
+      protocol.dailyLogs.delete(`daily-${suffix}`),
+      protocol.weeklyPlants.delete(`plants-${suffix}`),
+      protocol.fmdCycles.delete(sourceUser),
+      protocol.workoutSessions.delete(`workout-${suffix}`),
+      protocol.labPanels.delete(`labs-${suffix}`),
+    ]);
+
+    const imported = await importHouseholdData(target, plaintext);
+
+    expect(imported.added + imported.updated + imported.unchanged).toBeGreaterThanOrEqual(9);
+    expect(await calorie.entries.get(`cal-${suffix}`)).toMatchObject({ user_id: targetUser, manual_kcal: 650 });
+    expect(await calorie.preferences.get(targetUser)).toMatchObject({ goal: { kcal: 2200 } });
+    expect(await calorie.labels.get([targetUser, `prod-${suffix}`])).toMatchObject({ basis: "g" });
+    expect(await protocol.preferences.get(targetUser)).toMatchObject({ enabled: true });
+    expect(await protocol.dailyLogs.get(`daily-${suffix}`)).toMatchObject({ user_id: targetUser, sleepHours: 7.5 });
+    expect(await protocol.weeklyPlants.get(`plants-${suffix}`)).toMatchObject({ user_id: targetUser, plant_ids: ["broccoli", "walnuts"] });
+    expect(await protocol.fmdCycles.get(targetUser)).toMatchObject({ completed_days: [1, 2] });
+    expect(await protocol.workoutSessions.get(`workout-${suffix}`)).toMatchObject({ user_id: targetUser, durationMinutes: 45 });
+    expect(await protocol.labPanels.get(`labs-${suffix}`)).toMatchObject({ user_id: targetUser, values: { ferritin: 35 } });
+
+    await Promise.all([
+      calorie.entries.delete(`cal-${suffix}`),
+      calorie.preferences.delete(sourceUser),
+      calorie.preferences.delete(targetUser),
+      calorie.labels.delete([sourceUser, `prod-${suffix}`]),
+      calorie.labels.delete([targetUser, `prod-${suffix}`]),
+      protocol.preferences.delete(sourceUser),
+      protocol.preferences.delete(targetUser),
+      protocol.dailyLogs.delete(`daily-${suffix}`),
+      protocol.weeklyPlants.delete(`plants-${suffix}`),
+      protocol.fmdCycles.delete(sourceUser),
+      protocol.fmdCycles.delete(targetUser),
+      protocol.workoutSessions.delete(`workout-${suffix}`),
+      protocol.labPanels.delete(`labs-${suffix}`),
+      source.db.delete(),
+      target.db.delete(),
+    ]);
   });
 });

@@ -691,7 +691,7 @@ function HouseholdScreen() {
     try {
       const json = await decryptHouseholdBackup(await file.text(), password);
       const r = await importHouseholdData(app.ctx, json);
-      toast(r.added + r.updated === 0 ? "Copia nu are nimic nou. Datele tale erau deja la zi." : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări din copie.`);
+      toast(r.added + r.updated === 0 ? "Copia nu are nimic nou. Datele tale erau deja la zi." : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări locale.`);
     } catch (e) {
       toast(e instanceof UserError ? e.message : "Nu am putut citi copia. Încearcă din nou.", { tone: "error" });
     }
@@ -768,7 +768,7 @@ function HouseholdScreen() {
 
       <SectionTitle>Datele tale</SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">Descarcă o copie criptată a datelor gospodăriei. Fișierul este protejat cu o parolă aleasă de tine (AES-256-GCM).</p>
+        <p className="text-sm text-ink-2">Descarcă o copie criptată a datelor locale: gospodărie, jurnal de calorii și Protocol 0. Fișierul este protejat cu o parolă aleasă de tine (AES-256-GCM).</p>
         <Button variant="secondary" icon={<Download size={18} />} onClick={download}>
           Descarcă datele
         </Button>
@@ -784,7 +784,7 @@ function HouseholdScreen() {
             }}
           />
         </label>
-        <p className="text-xs text-ink-2">Copia este criptată. La restaurare, parola este necesară; importul nu șterge nimic și păstrează modificările locale mai noi.</p>
+        <p className="text-xs text-ink-2">Copia include datele gospodăriei și jurnalele private de pe acest utilizator. La restaurare, parola este necesară; importul nu șterge nimic și păstrează modificările locale mai noi.</p>
         {app.isAppAdmin && (
           <Link href="/admin/" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95">
             <Shield size={18} /> Administrarea catalogului
