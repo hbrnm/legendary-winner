@@ -46,7 +46,7 @@ describe("private vault lifecycle", () => {
       manual_kcal: 600,
     });
 
-    const setup = await preparePrivateVault(db);
+    const setup = await preparePrivateVault(db, "1234");
     expect(setup.recoverySecret).toHaveLength(43);
     expect(await db.meta.get("private-vault-v1")).toBeUndefined();
 
@@ -79,9 +79,9 @@ describe("private vault lifecycle", () => {
   it("refuză să suprascrie un seif existent la inițializare", async () => {
     const db = new CamaraDB("test-camara-private-vault-service", true);
     await db.open();
-    const setup = await preparePrivateVault(db);
+    const setup = await preparePrivateVault(db, "1234");
     await activatePrivateVault(db, setup.dataKey, setup.record);
-    await expect(preparePrivateVault(db)).rejects.toThrow(/există deja/);
+    await expect(preparePrivateVault(db, "1234")).rejects.toThrow(/există deja/);
     db.close();
   });
 });
