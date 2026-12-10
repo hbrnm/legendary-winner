@@ -146,7 +146,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg/95 px-4 py-8 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg/95 px-4 py-8">
       <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="my-auto w-full max-w-xl rounded-[28px] border border-line bg-surface p-5 shadow-elevated sm:p-7">
         <div className="mb-5 flex items-center gap-3">
           <BrandMark size={48} />
