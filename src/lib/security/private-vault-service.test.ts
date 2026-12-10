@@ -2,37 +2,45 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createCalorieDatabase } from "@/lib/db/calorie-database";
 import { CamaraDB } from "@/lib/db/database";
 import { createProtocolZeroDatabase } from "@/lib/db/protocol-zero-database";
-import {
-  activatePrivateVault,
-  lockPrivateVault,
-  preparePrivateVault,
-  unlockPrivateVaultWithRecoverySecret,
-} from "./private-vault-service";
+import { createPrivateVault } from "./private-vault";
+import { PRIVATE_VAULT_META_KEY, unlockPrivateVaultWithRecoverySecret } from "./private-vault-service";
 
+const DB_NAME = "test-camara-private-vault-service";
+const CALORIE_NAME = "test-private-calorie-service";
+const PROTOCOL_NAME = "test-private-protocol-service";
 const HOUSEHOLD_ID = "00000000-0000-4000-8000-0000000000d1";
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
-const calorie = createCalorieDatabase("test-private-calorie-service");
-const protocol = createProtocolZeroDatabase("test-private-protocol-service");
 
 afterEach(async () => {
-  const db = new CamaraDB("test-camara-private-vault-service", true);
+  const db = new CamaraDB(DB_NAME, true);
   db.close();
   await db.delete();
+  const calorie = createCalorieDatabase(CALORIE_NAME);
   calorie.close();
   await calorie.delete();
+  const protocol = createProtocolZeroDatabase(PROTOCOL_NAME);
   protocol.close();
   await protocol.delete();
 });
 
-describe("private vault lifecycle", () => {
-  it("afișează cheia de recuperare înainte să persiste seiful și migrează datele la confirmare", async () => {
-    const db = new CamaraDB("test-camara-private-vault-service", true);
+describe("legacy encrypted vault migration", () => {
+  it("decriptează o singură dată datele vechi și elimină seiful fără PIN", async () => {
+    const db = new CamaraDB(DB_NAME, true);
+    const calorie = createCalorieDatabase(CALORIE_NAME);
+    const protocol = createProtocolZeroDatabase(PROTOCOL_NAME);
     await db.open();
+
+    const legacyVault = await createPrivateVault("4826");
+    await db.meta.put({ key: PRIVATE_VAULT_META_KEY, value: legacyVault.record });
+    db.setPrivateEncryptionKey(legacyVault.dataKey);
+    calorie.setPrivateEncryptionKey(legacyVault.dataKey);
+    protocol.setPrivateEncryptionKey(legacyVault.dataKey);
+
     await db.household_settings.put({
       id: "legacy-settings",
       household_id: HOUSEHOLD_ID,
       pantry_on_purchase: "intreaba",
-      private_note: "rând vechi în clar",
+      private_note: "notă păstrată",
       created_at: "2026-12-10",
       updated_at: "2026-12-10",
       deleted_at: null,
@@ -45,17 +53,33 @@ describe("private vault lifecycle", () => {
       servings: 1,
       manual_kcal: 600,
     });
+    await protocol.preferences.put({ user_id: USER_ID, enabled: true, updated_at: "2026-12-10" });
 
-    const setup = await preparePrivateVault(db, "1234");
-    expect(setup.recoverySecret).toHaveLength(43);
-    expect(await db.meta.get("private-vault-v1")).toBeUndefined();
+    db.setPrivateEncryptionKey(null);
+    calorie.setPrivateEncryptionKey(null);
+    protocol.setPrivateEncryptionKey(null);
+    db.close();
+    calorie.close();
+    protocol.close();
 
-    await activatePrivateVault(db, setup.dataKey, setup.record, { calorie, protocol });
-    expect(await db.household_settings.get("legacy-settings")).toMatchObject({ private_note: "rând vechi în clar" });
-    expect(await calorie.entries.get("legacy-calorie")).toMatchObject({ manual_kcal: 600 });
+    // Simulăm o reîncărcare: cheia nu mai este în memorie, iar rândurile sunt criptate.
+    const reopened = new CamaraDB(DB_NAME, true);
+    const reopenedCalorie = createCalorieDatabase(CALORIE_NAME);
+    const reopenedProtocol = createProtocolZeroDatabase(PROTOCOL_NAME);
+    await reopened.open();
+
+    await unlockPrivateVaultWithRecoverySecret(reopened, legacyVault.recoverySecret, {
+      calorie: reopenedCalorie,
+      protocol: reopenedProtocol,
+    });
+
+    expect(await reopened.meta.get(PRIVATE_VAULT_META_KEY)).toBeUndefined();
+    expect(await reopened.household_settings.get("legacy-settings")).toMatchObject({ private_note: "notă păstrată" });
+    expect(await reopenedCalorie.entries.get("legacy-calorie")).toMatchObject({ manual_kcal: 600 });
+    expect(await reopenedProtocol.preferences.get(USER_ID)).toMatchObject({ enabled: true });
 
     const raw = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("test-camara-private-vault-service");
+      const request = indexedDB.open(DB_NAME);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const get = request.result.transaction("household_settings", "readonly").objectStore("household_settings").get("legacy-settings");
@@ -66,22 +90,11 @@ describe("private vault lifecycle", () => {
         get.onerror = () => reject(get.error);
       };
     });
-    expect(raw.private_note).toBeUndefined();
-    expect(raw._encrypted_v1).toBeDefined();
+    expect(raw.private_note).toBe("notă păstrată");
+    expect(raw._encrypted_v1).toBeUndefined();
 
-    lockPrivateVault(db, { calorie, protocol });
-    await expect(db.household_settings.get("legacy-settings")).rejects.toThrow(/blocată/);
-    await unlockPrivateVaultWithRecoverySecret(db, setup.recoverySecret, { calorie, protocol });
-    expect(await db.household_settings.get("legacy-settings")).toMatchObject({ private_note: "rând vechi în clar" });
-    db.close();
-  });
-
-  it("refuză să suprascrie un seif existent la inițializare", async () => {
-    const db = new CamaraDB("test-camara-private-vault-service", true);
-    await db.open();
-    const setup = await preparePrivateVault(db, "1234");
-    await activatePrivateVault(db, setup.dataKey, setup.record);
-    await expect(preparePrivateVault(db, "1234")).rejects.toThrow(/există deja/);
-    db.close();
+    reopened.close();
+    reopenedCalorie.close();
+    reopenedProtocol.close();
   });
 });
