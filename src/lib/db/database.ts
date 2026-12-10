@@ -1,4 +1,5 @@
 import Dexie, { type DBCore, type Middleware, type Table } from "dexie";
+import { createPrivateDataMiddleware, privateDataShouldEncrypt } from "@/lib/security/private-data-middleware";
 import type {
   Brand,
   Budget,
@@ -217,6 +218,11 @@ const writesOutsideLiveQuery: Middleware<DBCore> = {
 };
 
 export class CamaraDB extends Dexie {
+  privateEncryptionKey: CryptoKey | null = null;
+
+  setPrivateEncryptionKey(key: CryptoKey | null): void {
+    this.privateEncryptionKey = key;
+  }
   product_categories!: Table<ProductCategory, string>;
   brands!: Table<Brand, string>;
   products!: Table<Product, string>;
@@ -255,6 +261,9 @@ export class CamaraDB extends Dexie {
   constructor(name: string) {
     super(name);
     this.use(writesOutsideLiveQuery);
+    if (name === "camara-private") {
+      this.use(createPrivateDataMiddleware({ databaseName: name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
+    }
     this.version(1).stores({
       product_categories: "&id, household_id",
       brands: "&id, household_id",
