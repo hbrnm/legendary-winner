@@ -1,13 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { FIXED_NOW, quickAdd, start } from "./helpers";
+import { quickAdd, start, startExample } from "./helpers";
 
 test("bugetul evidențiază costurile cunoscute și păstrează graficele în luna selectată", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.clock.setFixedTime(FIXED_NOW);
-  // Acest scenariu verifică bugetul și tranzacțiile gospodăriei model.
-  // Modul privat pornește gol implicit, deci fixture-ul trebuie cerut explicit.
-  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
-  await page.goto("/buget/");
+  // Acest scenariu verifică explicit gospodăria model în seiful privat de test.
+  await startExample(page, "/buget/");
   await expect(page.getByRole("heading", { name: "Martie 2026" })).toBeVisible();
   await expect(page.getByText(/Sold după (costurile cunoscute|cumpărăturile planificate)/)).toBeVisible();
   await page.getByRole("link", { name: "Deschide cumpărăturile" }).click();
