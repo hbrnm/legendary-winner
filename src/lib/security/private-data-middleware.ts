@@ -27,11 +27,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function keyString(value: unknown): string {
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  return JSON.stringify(value);
-}
-
 function randomId(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -107,13 +102,6 @@ function indexedFields(table: DBCoreTable): Set<string> {
     else if (Array.isArray(index.keyPath)) for (const field of index.keyPath) fields.add(field);
   }
   return fields;
-}
-
-function extractPrimaryKey(table: DBCoreTable, row: Record<string, unknown>): unknown {
-  const keyPath = table.schema.primaryKey.keyPath;
-  if (typeof keyPath === "string") return row[keyPath];
-  if (Array.isArray(keyPath)) return keyPath.map((key) => row[key]);
-  return undefined;
 }
 
 function aadFor(databaseName: string, tableName: string, row: Record<string, unknown>): string {
