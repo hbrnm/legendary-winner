@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { calorieDatabase } from "@/lib/db/calorie-database";
+import { createCalorieDatabase } from "@/lib/db/calorie-database";
 import { CamaraDB } from "@/lib/db/database";
-import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
+import { createProtocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import {
   activatePrivateVault,
   lockPrivateVault,
@@ -11,15 +11,15 @@ import {
 
 const HOUSEHOLD_ID = "00000000-0000-4000-8000-0000000000d1";
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
+const calorie = createCalorieDatabase("test-private-calorie-service");
+const protocol = createProtocolZeroDatabase("test-private-protocol-service");
 
 afterEach(async () => {
   const db = new CamaraDB("camara-private");
   db.close();
   await db.delete();
-  const calorie = calorieDatabase();
   calorie.close();
   await calorie.delete();
-  const protocol = protocolZeroDatabase();
   protocol.close();
   await protocol.delete();
 });
@@ -37,7 +37,7 @@ describe("private vault lifecycle", () => {
       updated_at: "2026-12-10",
       deleted_at: null,
     } as never);
-    await calorieDatabase().entries.put({
+    await calorie.entries.put({
       id: "legacy-calorie",
       user_id: USER_ID,
       date: "2026-12-10",
@@ -50,9 +50,9 @@ describe("private vault lifecycle", () => {
     expect(setup.recoverySecret).toHaveLength(43);
     expect(await db.meta.get("private-vault-v1")).toBeUndefined();
 
-    await activatePrivateVault(db, setup.dataKey, setup.record);
+    await activatePrivateVault(db, setup.dataKey, setup.record, { calorie, protocol });
     expect(await db.household_settings.get("legacy-settings")).toMatchObject({ private_note: "rând vechi în clar" });
-    expect(await calorieDatabase().entries.get("legacy-calorie")).toMatchObject({ manual_kcal: 600 });
+    expect(await calorie.entries.get("legacy-calorie")).toMatchObject({ manual_kcal: 600 });
 
     const raw = await new Promise<Record<string, unknown>>((resolve, reject) => {
       const request = indexedDB.open("camara-private");
@@ -69,9 +69,9 @@ describe("private vault lifecycle", () => {
     expect(raw.private_note).toBeUndefined();
     expect(raw._encrypted_v1).toBeDefined();
 
-    lockPrivateVault(db);
+    lockPrivateVault(db, { calorie, protocol });
     await expect(db.household_settings.get("legacy-settings")).rejects.toThrow(/blocată/);
-    await unlockPrivateVaultWithRecoverySecret(db, setup.recoverySecret);
+    await unlockPrivateVaultWithRecoverySecret(db, setup.recoverySecret, { calorie, protocol });
     expect(await db.household_settings.get("legacy-settings")).toMatchObject({ private_note: "rând vechi în clar" });
     db.close();
   });
