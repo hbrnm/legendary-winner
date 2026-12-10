@@ -17,7 +17,7 @@ async function searchRecipe(page: Page, query: string, name: string) {
 async function startModel(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.goto(path);
-  await expect(page.getByText("Mod demonstrativ")).toBeVisible();
+  await expect(page.getByText("Mod privat")).toBeVisible();
 }
 
 /** Elementele vizibile care ies din ecran în dreapta (în afara rândurilor care se derulează singure). */

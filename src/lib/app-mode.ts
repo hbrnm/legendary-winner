@@ -3,15 +3,14 @@ export const DEMO_MODE_KEY = "camara-demo-activ";
 
 type ModeStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/** Preferința schimbă doar modul aplicației, fără a atinge datele sau sesiunea contului. */
+/** Modul privat/local este implicit; cloud se activează doar prin alegere explicită. */
 export function resolveAppMode(cloudConfigured: boolean, search: string, storage: ModeStorage | null, persistSelection = true): AppMode {
   if (!cloudConfigured) return "demo";
   const requested = new URLSearchParams(search).get("demo");
   if (requested === "1" || requested === "0") {
     try {
       if (persistSelection) {
-        if (requested === "1") storage?.setItem(DEMO_MODE_KEY, "1");
-        else storage?.removeItem(DEMO_MODE_KEY);
+        storage?.setItem(DEMO_MODE_KEY, requested);
       }
     } catch {
       // Alegerea explicită funcționează și când browserul nu poate păstra preferința.
@@ -19,8 +18,9 @@ export function resolveAppMode(cloudConfigured: boolean, search: string, storage
     return requested === "1" ? "demo" : "cloud";
   }
   try {
-    return storage?.getItem(DEMO_MODE_KEY) === "1" ? "demo" : "cloud";
+    // Cloud nu se activează implicit: lipsa preferinței înseamnă mod privat.
+    return storage?.getItem(DEMO_MODE_KEY) === "0" ? "cloud" : "demo";
   } catch {
-    return "cloud";
+    return "demo";
   }
 }

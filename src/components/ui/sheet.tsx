@@ -115,7 +115,14 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      onClose={(event) => { event.stopPropagation(); onClose(); }}
+      onClose={(event) => {
+        event.stopPropagation();
+        // HTMLDialogElement emite close asincron după close(). Dacă fereastra a
+        // fost redeschisă între timp, evenimentul vechi nu trebuie să închidă
+        // din nou starea React (și să lase formularul invizibil).
+        if (ref.current?.open) return;
+        onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}

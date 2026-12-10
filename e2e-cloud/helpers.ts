@@ -5,7 +5,10 @@ const run = Math.random().toString(36).slice(2, 8);
 export async function signUp(browser: Browser, name: string, path = "/"): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(path);
+  // Scenariile din e2e-cloud trebuie să activeze explicit Cloud; acesta nu mai este modul implicit.
+  const target = new URL(path, "http://localhost");
+  target.searchParams.set("demo", "0");
+  await page.goto(`${target.pathname}${target.search}`);
   // Pagina invitației explică întâi ce urmează, apoi duce la autentificare.
   if (path.startsWith("/invitatie")) await page.getByRole("link", { name: "Continuă" }).click();
   await page.waitForURL(/autentificare/);
