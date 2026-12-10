@@ -15,6 +15,8 @@ import { deleteAccount as deleteAccountService } from "@/lib/services/household"
 import { clearCalorieData } from "@/lib/db/calorie-database";
 import { reconcileHouseholds } from "@/lib/sync/membership";
 import { resolveAppMode, type AppMode } from "@/lib/app-mode";
+import { PrivateVaultGate } from "@/components/app/private-vault-gate";
+import { readPrivateVaultRecord } from "@/lib/security/private-vault-service";
 
 export interface HouseholdInfo {
   id: string;
@@ -22,7 +24,7 @@ export interface HouseholdInfo {
   role: Role;
 }
 
-export type AppStatus = "loading" | "signed_out" | "no_household" | "ready" | "error";
+export type AppStatus = "loading" | "signed_out" | "no_household" | "vault_setup" | "vault_locked" | "ready" | "error";
 
 export interface SignOutResult {
   success: boolean;
@@ -135,6 +137,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<{ id: string; email: string | null; name: string | null } | null>(null);
   const [db, setDb] = useState<CamaraDB | null>(null);
+  const [vaultGate, setVaultGate] = useState<{ db: CamaraDB; setupMode: boolean; onComplete: () => Promise<void> } | null>(null);
   const [households, setHouseholds] = useState<HouseholdInfo[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isAppAdmin, setIsAppAdmin] = useState(false);
@@ -155,17 +158,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     async function startDemo() {
       const d = openDatabase(PRIVATE_DATABASE_NAME);
-      await migrateLegacyDemoDatabase(d);
-      await seedCatalog(d);
-      await ensureDemoHousehold(d, { example: demoStartsWithExamples() });
-      const savedName = await getMeta<string>(d, "display_name");
+      const completeStartup = async () => {
+        await migrateLegacyDemoDatabase(d);
+        await seedCatalog(d);
+        await ensureDemoHousehold(d, { example: demoStartsWithExamples() });
+        const savedName = await getMeta<string>(d, "display_name");
+        if (cancelled) return;
+        setDb(d);
+        setUser({ id: DEMO_USER_ID, email: null, name: savedName ?? (demoStartsWithExamples() ? "Ana" : null) });
+        setHouseholds([{ id: DEMO_HOUSEHOLD_ID, name: "Gospodăria mea", role: "owner" }]);
+        setActiveId(DEMO_HOUSEHOLD_ID);
+        setIsAppAdmin(true);
+        setVaultGate(null);
+        setStatus("ready");
+      };
+      // Citim exclusiv metadatele publice ale seifului. Nicio migrare, seed sau
+      // interogare a datelor gospodăriei nu rulează înainte de deblocare.
+      const vault = await readPrivateVaultRecord(d);
       if (cancelled) return;
-      setDb(d);
-      setUser({ id: DEMO_USER_ID, email: null, name: savedName ?? (demoStartsWithExamples() ? "Ana" : null) });
-      setHouseholds([{ id: DEMO_HOUSEHOLD_ID, name: "Gospodăria mea", role: "owner" }]);
-      setActiveId(DEMO_HOUSEHOLD_ID);
-      setIsAppAdmin(true);
-      setStatus("ready");
+      setVaultGate({ db: d, setupMode: !vault, onComplete: completeStartup });
+      setStatus(vault ? "vault_locked" : "vault_setup");
     }
 
     async function startCloud(userId: string, email: string | null) {
@@ -410,5 +422,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
     deleteAccount,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={value}>{vaultGate ? <PrivateVaultGate db={vaultGate.db} setupMode={vaultGate.setupMode} onComplete={vaultGate.onComplete} /> : children}</AppContext.Provider>;
 }

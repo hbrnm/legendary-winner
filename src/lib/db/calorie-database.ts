@@ -1,13 +1,20 @@
 import Dexie, { type Table } from "dexie";
+import { createPrivateDataMiddleware, privateDataShouldEncrypt } from "@/lib/security/private-data-middleware";
 import type { CalorieEntry, CaloriePreferences, ProductNutritionLabel } from "../domain/calories";
 
 class CalorieDatabase extends Dexie {
+  privateEncryptionKey: CryptoKey | null = null;
+
+  setPrivateEncryptionKey(key: CryptoKey | null): void {
+    this.privateEncryptionKey = key;
+  }
   entries!: Table<CalorieEntry, string>;
   preferences!: Table<CaloriePreferences, string>;
   labels!: Table<ProductNutritionLabel, [string, string]>;
 
-  constructor() {
-    super("camara-calorie-journal");
+  constructor(name = "camara-calorie-journal") {
+    super(name);
+    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
     this.version(1).stores({
       entries: "&id, [user_id+date]",
       preferences: "&user_id",
@@ -17,6 +24,10 @@ class CalorieDatabase extends Dexie {
 }
 
 let local: CalorieDatabase | undefined;
+
+export function createCalorieDatabase(name: string): CalorieDatabase {
+  return new CalorieDatabase(name);
+}
 
 export function calorieDatabase(): CalorieDatabase {
   return local ??= new CalorieDatabase();
