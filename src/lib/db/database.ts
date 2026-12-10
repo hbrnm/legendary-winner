@@ -258,10 +258,10 @@ export class CamaraDB extends Dexie {
   photo_uploads!: Table<PhotoFile, string>;
   photo_removals!: Table<PhotoRemoval, string>;
 
-  constructor(name: string) {
+  constructor(name: string, enablePrivateEncryption = name === "camara-private") {
     super(name);
     this.use(writesOutsideLiveQuery);
-    if (name === "camara-private") {
+    if (enablePrivateEncryption) {
       this.use(createPrivateDataMiddleware({ databaseName: name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
     }
     this.version(1).stores({
