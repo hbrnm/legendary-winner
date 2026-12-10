@@ -26,7 +26,7 @@ afterEach(async () => {
 
 describe("Dexie private-data encryption middleware", () => {
   it("criptează câmpurile private, păstrează indexurile și le decriptează la citire", async () => {
-    const vault = await createPrivateVault();
+    const vault = await createPrivateVault("1234");
     const db = new CamaraDB("test-camara-private-middleware", true);
     db.setPrivateEncryptionKey(vault.dataKey);
     await db.open();
@@ -73,7 +73,7 @@ describe("Dexie private-data encryption middleware", () => {
   });
 
   it("criptează outbox-ul și păstrează datele publice necesare indexării", async () => {
-    const vault = await createPrivateVault();
+    const vault = await createPrivateVault("1234");
     const db = new CamaraDB("test-camara-private-middleware", true);
     db.setPrivateEncryptionKey(vault.dataKey);
     await db.open();
@@ -108,7 +108,7 @@ describe("Dexie private-data encryption middleware", () => {
   });
 
   it("protejează jurnalul caloric și Protocol Zero pentru utilizatorul local", async () => {
-    const vault = await createPrivateVault();
+    const vault = await createPrivateVault("1234");
     calorie.setPrivateEncryptionKey(vault.dataKey);
     protocol.setPrivateEncryptionKey(vault.dataKey);
 
