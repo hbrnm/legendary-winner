@@ -18,6 +18,9 @@ import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect, Segmented, Toggle } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
 import * as hh from "@/lib/services/household";
+import { createBudget } from "@/lib/services/money";
+import { createSavingsGoal } from "@/lib/services/savings";
+import { parseMoney } from "@/lib/domain/money";
 import { UserError } from "@/lib/services/context";
 import { createRetailer, deleteRetailer, updateRetailer } from "@/lib/services/catalog";
 import { setPantryOnPurchase } from "@/lib/services/kitchen";
@@ -33,7 +36,11 @@ const ROLE_LABELS = { owner: "Proprietar", admin: "Administrator", member: "Memb
 /** Prima gospodărie, după înregistrare. */
 function CreateHousehold({ first }: { first: boolean }) {
   const app = useApp();
-  const [name, setName] = useState(first ? "Familia mea" : "");
+  const [name, setName] = useState(first ? "Gospodăria mea" : "");
+  const [displayName, setDisplayName] = useState("");
+  const [monthlyBudget, setMonthlyBudget] = useState("");
+  const [savingsName, setSavingsName] = useState("");
+  const [savingsTarget, setSavingsTarget] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
@@ -44,7 +51,23 @@ function CreateHousehold({ first }: { first: boolean }) {
         setBusy(true);
         setError(null);
         try {
+          const budget = monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
+          const target = savingsTarget.trim() ? parseMoney(savingsTarget) : null;
+          if (first && monthlyBudget.trim() && (budget == null || budget <= 0)) throw new UserError("Introdu un buget lunar valid sau lasă câmpul gol.");
+          if (first && savingsTarget.trim() && (!savingsName.trim() || target == null || target <= 0)) throw new UserError("Pentru obiectivul de economisire, completează numele și o sumă validă.");
           const id = await hh.createHousehold(name);
+          if (first) {
+            const db = app.db;
+            const userId = app.userId;
+            if (!db || !userId) throw new UserError("Contul încă se pregătește. Încearcă din nou.");
+            if (displayName.trim()) {
+              await hh.updateDisplayName(userId, displayName);
+              await app.setLocalDisplayName(displayName);
+            }
+            const ctx = { db, householdId: id, userId, sync: true };
+            if (budget != null) await createBudget(ctx, { name: "Buget lunar pentru cumpărături", period: "lunar", scope: { kind: "total" }, amount: budget });
+            if (target != null) await createSavingsGoal(ctx, { name: savingsName.trim(), target_amount: target, deadline: null });
+          }
           await app.refreshHouseholds();
           await app.switchHousehold(id);
         } catch (err) {
@@ -55,6 +78,17 @@ function CreateHousehold({ first }: { first: boolean }) {
       }}
     >
       <LabeledInput label="Numele gospodăriei" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder="ex. Familia Popescu" />
+      {first && (
+        <>
+          <LabeledInput label="Numele tău (opțional)" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder="Cum să-ți spunem?" />
+          <LabeledInput label="Buget lunar pentru cumpărături (lei, opțional)" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <LabeledInput label="Obiectiv de economisire (opțional)" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder="ex. Vacanță" />
+            <LabeledInput label="Sumă țintă (lei)" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
+          </div>
+          <p className="text-xs text-ink-2">Poți lăsa câmpurile financiare goale și le poți configura mai târziu.</p>
+        </>
+      )}
       <Button type="submit" disabled={busy}>
         Creează gospodăria
       </Button>
