@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  const household = new CamaraDB("camara-private");
+  const household = new CamaraDB("test-camara-private-middleware", true);
   household.close();
   await household.delete();
   calorie.close();
@@ -27,7 +27,7 @@ afterEach(async () => {
 describe("Dexie private-data encryption middleware", () => {
   it("criptează câmpurile private, păstrează indexurile și le decriptează la citire", async () => {
     const vault = await createPrivateVault();
-    const db = new CamaraDB("camara-private");
+    const db = new CamaraDB("test-camara-private-middleware", true);
     db.setPrivateEncryptionKey(vault.dataKey);
     await db.open();
     await db.household_settings.put({
@@ -44,7 +44,7 @@ describe("Dexie private-data encryption middleware", () => {
     expect(row).toMatchObject({ private_note: "notă confidențială", household_id: HOUSEHOLD_ID });
 
     const raw = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("camara-private");
+      const request = indexedDB.open("test-camara-private-middleware");
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const transaction = request.result.transaction("household_settings", "readonly");
@@ -74,7 +74,7 @@ describe("Dexie private-data encryption middleware", () => {
 
   it("criptează outbox-ul și păstrează datele publice necesare indexării", async () => {
     const vault = await createPrivateVault();
-    const db = new CamaraDB("camara-private");
+    const db = new CamaraDB("test-camara-private-middleware", true);
     db.setPrivateEncryptionKey(vault.dataKey);
     await db.open();
     await db.outbox.add({
@@ -88,7 +88,7 @@ describe("Dexie private-data encryption middleware", () => {
     const row = await db.outbox.toCollection().first();
     expect(row?.payload).toMatchObject({ description: "cheltuială privată" });
     const raw = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("camara-private");
+      const request = indexedDB.open("test-camara-private-middleware");
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const transaction = request.result.transaction("outbox", "readonly");
