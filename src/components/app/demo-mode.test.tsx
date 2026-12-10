@@ -39,6 +39,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup();
   current?.db?.close();
+  await new CamaraDB("camara-private").delete();
   await new CamaraDB("camara-demo").delete();
 });
 
@@ -73,7 +74,7 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
     // O randare obișnuită nu trebuie să comute către cont peste datele demo.
     view.rerender(<AppProvider><Probe /></AppProvider>);
     expect(current.mode).toBe("demo");
-    expect(current.db?.name).toBe("camara-demo");
+    expect(current.db?.name).toBe("camara-private");
     expect(current.ctx?.sync).toBe(false);
   });
   it("nici pagina de autentificare nu inițializează Supabase când demo este ales", async () => {
@@ -83,12 +84,13 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
     expect(cloud.client).not.toHaveBeenCalled();
     expect(view.queryByLabelText("Email")).toBeNull();
   });
-  it("deschide gospodăria model fără client Supabase sau sincronizare", async () => {
+  it("deschide gospodăria model doar când este cerută explicit, fără client Supabase sau sincronizare", async () => {
+    localStorage.setItem("camara-demo-exemple", "1");
     history.replaceState({}, "", "/?demo=1");
     render(<AppProvider><Probe /></AppProvider>);
     await waitFor(() => expect(current.status).toBe("ready"), { timeout: 10_000 });
     expect(current.mode).toBe("demo");
-    expect(current.db?.name).toBe("camara-demo");
+    expect(current.db?.name).toBe("camara-private");
     expect(current.ctx?.sync).toBe(false);
     expect(current.photos.files).toBeNull();
     expect(current.sync).toBeNull();
