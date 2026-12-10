@@ -1,5 +1,5 @@
 import { expect,test } from '@playwright/test';
-import { start, createList } from './helpers';
+import { start, startExample, createList } from './helpers';
 
 test('recipe FAB owns creation/import and pantry FAB opens a single compact form',async({page})=>{
  await start(page,'/retete/');
@@ -51,7 +51,7 @@ for(const theme of ['luminos','intunecat'])test(`home prioritizes the meal card 
  await page.setViewportSize({width:390,height:844});
  await page.addInitScript(theme=>localStorage.setItem('camara-tema',theme),theme);
  // Seeded demo exercises the budget and recent transaction states as well.
- await page.clock.setFixedTime(new Date('2026-03-08T09:00:00+02:00'));await page.goto('/');
+ await startExample(page);
  const safeBottom=await page.locator('.app-mobile-nav').evaluate(el=>el.getBoundingClientRect().top);
  const fab=page.getByRole('button',{name:'Adaugă rapid',exact:true});
  await expect(fab).toHaveCSS('position','fixed');
