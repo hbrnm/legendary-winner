@@ -8,35 +8,49 @@ const E2E_RECOVERY_KEY = "camara-e2e-recovery-secret";
 /** Re-deblochează automat seiful de test după navigările complete folosite de scenariile E2E. */
 async function installPrivateVaultAutoUnlock(page: Page) {
   await page.addInitScript((storageKey) => {
+    let unlocking = false;
+    const setValue = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+      const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+      setter?.call(element, value);
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+      element.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
     const attemptUnlock = () => {
       const heading = Array.from(document.querySelectorAll("h1")).find((item) =>
         item.textContent?.includes("Deblochează seiful privat"),
       );
       const secret = window.sessionStorage.getItem(storageKey);
-      if (!heading || !secret) return;
+      if (!heading || !secret || unlocking) return;
 
       const pin = document.querySelector<HTMLInputElement>('input[autocomplete="current-password"]');
       const recovery = document.querySelector<HTMLTextAreaElement>('textarea[placeholder="Lipește cheia de recuperare"]');
       const button = Array.from(document.querySelectorAll("button")).find((item) =>
         item.textContent?.includes("Deblochează cu cheia de recuperare"),
       );
-      if (!pin || !recovery || !button || button.disabled) return;
+      if (!pin || !recovery || !button) return;
 
-      const setValue = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
-        const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
-        const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-        setter?.call(element, value);
-        element.dispatchEvent(new Event("input", { bubbles: true }));
-        element.dispatchEvent(new Event("change", { bubbles: true }));
-      };
-      setValue(pin, "4826");
-      setValue(recovery, secret);
-      if (!button.disabled) button.click();
+      // Butonul este dezactivat până când React procesează ambele inputuri.
+      // Setăm câmpurile chiar dacă butonul e disabled; apoi observăm schimbarea atributului.
+      if (pin.value !== "4826") setValue(pin, "4826");
+      if (recovery.value !== secret) setValue(recovery, secret);
+      if (!button.disabled) {
+        unlocking = true;
+        button.click();
+      }
     };
 
     const observer = new MutationObserver(attemptUnlock);
     const observe = () => {
-      if (document.documentElement) observer.observe(document.documentElement, { childList: true, subtree: true });
+      if (document.documentElement) {
+        observer.observe(document.documentElement, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["disabled"],
+        });
+      }
       attemptUnlock();
     };
     if (document.documentElement) observe();
