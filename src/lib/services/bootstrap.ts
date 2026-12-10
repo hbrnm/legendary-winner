@@ -82,10 +82,18 @@ export async function migrateLegacyDemoDatabase(target: CamaraDB): Promise<boole
   const legacy = openDatabase(LEGACY_DEMO_DATABASE_NAME);
   try {
     await legacy.open();
+    // Citim sursa înainte de tranzacția destinației. Accesarea unei a doua
+    // baze Dexie din interiorul tranzacției active poate bloca zona tranzacțională.
+    const snapshot = await Promise.all(
+      target.tables.map(async (table) => ({
+        name: table.name,
+        rows: await legacy.table(table.name).toArray(),
+      })),
+    );
+
     await target.transaction("rw", target.tables, async () => {
-      for (const table of target.tables) {
-        const rows = await legacy.table(table.name).toArray();
-        if (rows.length > 0) await target.table(table.name).bulkPut(rows);
+      for (const { name, rows } of snapshot) {
+        if (rows.length > 0) await target.table(name).bulkPut(rows);
       }
       await setMeta(target, "private_migration_v1", "done");
     });
