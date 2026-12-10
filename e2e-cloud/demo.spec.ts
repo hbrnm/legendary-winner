@@ -20,21 +20,21 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
   await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
 
-  await nav.getByRole("link", { name: "Acasă", exact: true }).click();
-  const count = page.getByRole("link", { name: /^Deschide lista/ });
-  await expect(count).toContainText(/7\s*de luat/);
-  await count.click();
+  // Gospodăria privată nouă este goală: creăm explicit prima listă, fără date demo preîncărcate.
+  await page.goto("/cumparaturi/?nou=1");
   const search = page.getByRole("combobox", { name: "Caută sau adaugă un produs" });
   await expect(page).toHaveURL(/\/cumparaturi\/lista\//);
+  await expect(search).toBeVisible();
   await search.click();
   await expect(search).toBeFocused();
   await search.pressSequentially("Produs pentru explorarea demo");
   await page.getByRole("option", { name: /Adaugă .*Produs pentru explorarea demo.* ca produs nou/ }).click();
   await expect(page.getByRole("checkbox", { name: "Bifează Produs pentru explorarea demo" })).toBeVisible();
   await page.goto("/");
-  await expect(count).toContainText(/8\s*de luat/);
+  const count = page.getByRole("link", { name: /^Deschide lista/ });
+  await expect(count).toContainText(/1\s*de luat/);
   await page.reload();
-  await expect(count).toContainText(/8\s*de luat/);
+  await expect(count).toContainText(/1\s*de luat/);
   expect(cloudRequests).toEqual([]);
 
   await page.getByRole("link", { name: "Activează modul Cloud", exact: true }).click();
@@ -42,7 +42,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   // Revenirea explicită în modul privat păstrează baza locală și datele adăugate.
   await page.goto("/?demo=1");
   await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
-  await expect(count).toContainText(/8\s*de luat/);
+  await expect(count).toContainText(/1\s*de luat/);
 });
 
 test("în demo, o invitație nu pornește operații pe server", async ({ page }) => {

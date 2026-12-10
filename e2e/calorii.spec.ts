@@ -141,6 +141,8 @@ test("eticheta produsului propriu se aplică ingredientului exact, la 100 ml", a
 test("jurnalul permite căutarea alimentelor, mesele, alimentele recente și obiectivul zilnic", async ({ page }) => {
   await start(page, "/gospodarie/");
   await page.getByRole("switch", { name: "Jurnal calorii (Privat)" }).click();
+  // Așteaptă confirmarea scrierii IndexedDB înainte de navigare; handlerul toggle-ului este async.
+  await expect(page.getByRole("status")).toContainText("Jurnalul de calorii a fost activat pe acest telefon.");
   await page.goto("/sanatate/");
   await page.getByRole("button", { name: /Calorii azi/ }).click();
 

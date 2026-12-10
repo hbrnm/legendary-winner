@@ -83,7 +83,10 @@ it("focalizează câmpul cerut după deschiderea dialogului, nu butonul de înch
 it("închiderea unui selector imbricat nu închide panoul de captură părinte", () => {
   const outerClose=vi.fn(); const innerClose=vi.fn();
   const view=render(<Sheet open onClose={outerClose} title="Captură bon"><Sheet open onClose={innerClose} title="Alege produsul"><input /></Sheet></Sheet>);
-  fireEvent(view.getByRole("dialog",{name:"Alege produsul",hidden:true}),new Event("close"));
+  const innerDialog = view.getByRole("dialog", { name: "Alege produsul", hidden: true }) as HTMLDialogElement;
+  // Un eveniment close real este emis după ce browserul a eliminat starea open.
+  innerDialog.open = false;
+  fireEvent(innerDialog, new Event("close"));
   expect(innerClose).toHaveBeenCalledOnce();
   expect(outerClose).not.toHaveBeenCalled();
 });

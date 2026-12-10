@@ -39,6 +39,7 @@ beforeEach(() => {
 afterEach(async () => {
   cleanup();
   current?.db?.close();
+  await new CamaraDB("camara-private").delete();
   await new CamaraDB("camara-demo").delete();
 });
 
@@ -73,7 +74,7 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
     // O randare obișnuită nu trebuie să comute către cont peste datele demo.
     view.rerender(<AppProvider><Probe /></AppProvider>);
     expect(current.mode).toBe("demo");
-    expect(current.db?.name).toBe("camara-demo");
+    expect(current.db?.name).toBe("camara-private");
     expect(current.ctx?.sync).toBe(false);
   });
   it("nici pagina de autentificare nu inițializează Supabase când demo este ales", async () => {
@@ -83,12 +84,51 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
     expect(cloud.client).not.toHaveBeenCalled();
     expect(view.queryByLabelText("Email")).toBeNull();
   });
-  it("deschide gospodăria model fără client Supabase sau sincronizare", async () => {
+  it("pornește o bază privată separată, fără date demonstrative", async () => {
+    history.replaceState({}, "", "/");
+    render(<AppProvider><Probe /></AppProvider>);
+    await waitFor(() => expect(current.status).toBe("ready"), { timeout: 10_000 });
+    expect(current.db?.name).toBe("camara-private");
+    expect(await current.db!.budgets.count()).toBe(0);
+    expect(await current.db!.pantry_items.count()).toBe(0);
+    expect(await current.db!.shopping_list_items.count()).toBe(0);
+    expect(await current.db!.shopping_lists.count()).toBe(1);
+    expect(cloud.client).not.toHaveBeenCalled();
+  });
+  it("migrează datele locale vechi și păstrează baza-sursă", async () => {
+    const legacy = new CamaraDB("camara-demo");
+    await legacy.meta.put({ key: "migration-sentinel", value: "păstrat" });
+    await legacy.shopping_lists.put({
+      id: "legacy-list",
+      household_id: "00000000-0000-4000-8000-0000000000d1",
+      name: "Lista păstrată",
+      is_recurring: false,
+      cycle: 1,
+      archived_at: null,
+      default_retailer_id: null,
+      sort_order: 0,
+    } as never);
+    legacy.close();
+
+    history.replaceState({}, "", "/");
+    render(<AppProvider><Probe /></AppProvider>);
+    await waitFor(() => expect(current.status).toBe("ready"), { timeout: 10_000 });
+    expect(current.db?.name).toBe("camara-private");
+    expect((await current.db!.meta.get("migration-sentinel"))?.value).toBe("păstrat");
+    expect(await current.db!.shopping_lists.get("legacy-list")).toMatchObject({ name: "Lista păstrată" });
+
+    const source = new CamaraDB("camara-demo");
+    expect((await source.meta.get("migration-sentinel"))?.value).toBe("păstrat");
+    expect(await source.shopping_lists.get("legacy-list")).toMatchObject({ name: "Lista păstrată" });
+    source.close();
+  });
+  it("deschide gospodăria model doar când este cerută explicit, fără client Supabase sau sincronizare", async () => {
+    localStorage.setItem("camara-demo-exemple", "1");
     history.replaceState({}, "", "/?demo=1");
     render(<AppProvider><Probe /></AppProvider>);
     await waitFor(() => expect(current.status).toBe("ready"), { timeout: 10_000 });
     expect(current.mode).toBe("demo");
-    expect(current.db?.name).toBe("camara-demo");
+    expect(current.db?.name).toBe("camara-private");
     expect(current.ctx?.sync).toBe(false);
     expect(current.photos.files).toBeNull();
     expect(current.sync).toBeNull();

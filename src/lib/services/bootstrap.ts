@@ -56,6 +56,53 @@ export async function ensureDemoHousehold(db: CamaraDB, opts: { example?: boolea
   await setMeta(db, "demo_ready", true);
 }
 
+export const PRIVATE_DATABASE_NAME = "camara-private";
+export const LEGACY_DEMO_DATABASE_NAME = "camara-demo";
+
+/**
+ * Mută o singură dată baza locală veche în baza privată. Sursa nu este ștearsă:
+ * rămâne copie de siguranță până când utilizatorul confirmă că totul este prezent.
+ */
+export async function migrateLegacyDemoDatabase(target: CamaraDB): Promise<boolean> {
+  const migration = await getMeta<string>(target, "private_migration_v1");
+  if (migration === "done" || migration === "skipped-existing-target") return false;
+
+  if (!(await CamaraDB.exists(LEGACY_DEMO_DATABASE_NAME))) {
+    await setMeta(target, "private_migration_v1", "done");
+    return false;
+  }
+
+  // Nu suprascriem niciodată date deja create în noua bază.
+  const targetHasData = (await Promise.all(target.tables.map((table) => table.count()))).some((count) => count > 0);
+  if (targetHasData) {
+    await setMeta(target, "private_migration_v1", "skipped-existing-target");
+    return false;
+  }
+
+  const legacy = openDatabase(LEGACY_DEMO_DATABASE_NAME);
+  try {
+    await legacy.open();
+    // Citim sursa înainte de tranzacția destinației. Accesarea unei a doua
+    // baze Dexie din interiorul tranzacției active poate bloca zona tranzacțională.
+    const snapshot = await Promise.all(
+      target.tables.map(async (table) => ({
+        name: table.name,
+        rows: await legacy.table(table.name).toArray(),
+      })),
+    );
+
+    await target.transaction("rw", target.tables, async () => {
+      for (const { name, rows } of snapshot) {
+        if (rows.length > 0) await target.table(name).bulkPut(rows);
+      }
+      await setMeta(target, "private_migration_v1", "done");
+    });
+    return true;
+  } finally {
+    legacy.close();
+  }
+}
+
 export function openDatabase(name: string): CamaraDB {
   return new CamaraDB(name);
 }
