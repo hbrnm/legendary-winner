@@ -64,7 +64,7 @@ export function PrivateVaultGate({ db, setupMode, onComplete }: {
 
   return (
     <main className="mx-auto flex min-h-[100svh] w-full max-w-lg items-center justify-center px-5 py-10">
-      <section className="w-full rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-card">
+      <section className="w-full rounded-3xl border border-line bg-[var(--surface)] p-6 shadow-card">
         <p className="text-sm font-semibold text-ink-2">CĂMARA · MOD PRIVAT</p>
         <h1 className="mt-2 text-2xl font-bold">{setupMode ? "Configurează seiful privat" : "Deblochează seiful privat"}</h1>
         <p className="mt-2 text-sm text-ink-2">Datele personale sunt criptate pe acest dispozitiv. Cheia de criptare rămâne doar în memoria aplicației.</p>
