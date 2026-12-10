@@ -6,7 +6,7 @@ export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 const E2E_RECOVERY_KEY = "camara-e2e-recovery-secret";
 
 /** Re-deblochează automat seiful de test după navigările complete folosite de scenariile E2E. */
-async function installPrivateVaultAutoUnlock(page: Page) {
+export async function installPrivateVaultAutoUnlock(page: Page) {
   await page.addInitScript((storageKey) => {
     let unlocking = false;
     let retryTimer: number | undefined;
@@ -79,6 +79,16 @@ export async function setupPrivateVault(page: Page) {
   });
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Am salvat-o — activează criptarea" }).click();
+  await expect(page.getByText("Mod privat")).toBeVisible();
+}
+
+/** Pornește aplicația cu gospodăria model explicită pentru testele care verifică datele demonstrative. */
+export async function startExample(page: Page, path = "/") {
+  await page.clock.setFixedTime(FIXED_NOW);
+  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
+  await installPrivateVaultAutoUnlock(page);
+  await page.goto(path);
+  await setupPrivateVault(page);
   await expect(page.getByText("Mod privat")).toBeVisible();
 }
 
