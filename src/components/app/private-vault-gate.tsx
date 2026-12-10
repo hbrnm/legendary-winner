@@ -102,7 +102,7 @@ export function PrivateVaultGate({ db, setupMode, onComplete }: {
             </label>
             <button disabled={busy || pin.length !== 4} onClick={() => void run(async () => unlockWithPin("biometric"))} className="w-full rounded-xl border px-4 py-3 font-semibold disabled:opacity-50">Deblochează cu Face ID / biometrie</button>
             <label className="block text-sm font-medium">Cheie de recuperare
-              <textarea value={recovery} onChange={(e) => setRecovery(e.target.value)} rows={2} autoCapitalize="none" autoCorrect="off" className="mt-1 w-full rounded-xl border bg-transparent px-4 py-3 font-sans text-sm" placeholder="Lipește cheia de recuperare" />
+              <textarea value={recovery} onChange={(e) => setRecovery(e.target.value)} rows={2} autoCapitalize="none" autoCorrect="off" className="mt-1 w-full rounded-xl border bg-transparent px-4 py-3 font-sans text-base" placeholder="Lipește cheia de recuperare" />
             </label>
             <button disabled={busy || pin.length !== 4 || !recovery.trim()} onClick={() => void run(async () => unlockWithPin("recovery"))} className="w-full rounded-xl bg-[var(--primary)] px-4 py-3 font-semibold text-brand-ink disabled:opacity-50">Deblochează cu cheia de recuperare</button>
             <p className="text-xs text-ink-2">PIN-ul este verificat înainte de deblocarea biometrică sau prin cheia de recuperare. Dacă biometria nu este disponibilă, cheia de recuperare este obligatorie.</p>
