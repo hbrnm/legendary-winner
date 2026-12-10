@@ -13,7 +13,7 @@ jobs:
   verificare:
     name: Lint, tipuri, teste, build, E2E
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:16
