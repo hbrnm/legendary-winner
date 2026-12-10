@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { CamaraDB } from "@/lib/db/database";
 import { getMeta, setMeta } from "@/lib/db/database";
 import type { AppCtx } from "@/lib/services/context";
-import { DEMO_HOUSEHOLD_ID, DEMO_USER_ID, ensureDemoHousehold, openDatabase, seedCatalog } from "@/lib/services/bootstrap";
+import { DEMO_HOUSEHOLD_ID, DEMO_USER_ID, PRIVATE_DATABASE_NAME, ensureDemoHousehold, migrateLegacyDemoDatabase, openDatabase, seedCatalog } from "@/lib/services/bootstrap";
 import { isCloudConfigured, supabase } from "@/lib/supabase/client";
 import { SyncEngine, serverMissingKey, type SyncStatus } from "@/lib/sync/engine";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -73,10 +73,10 @@ export interface AppState {
 
 const AppContext = createContext<AppState | null>(null);
 
-/** Cu `camara-demo-gol` în localStorage, modul demonstrativ pornește fără gospodăria model (testele end-to-end). */
-function demoStartsEmpty(): boolean {
+/** Datele demonstrative sunt disponibile doar când un test le cere explicit. */
+function demoStartsWithExamples(): boolean {
   try {
-    return window.localStorage.getItem("camara-demo-gol") === "1";
+    return window.localStorage.getItem("camara-demo-exemple") === "1" && window.localStorage.getItem("camara-demo-gol") !== "1";
   } catch {
     return false;
   }
@@ -154,13 +154,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!mode) return;
     let cancelled = false;
     async function startDemo() {
-      const d = openDatabase("camara-demo");
+      const d = openDatabase(PRIVATE_DATABASE_NAME);
+      await migrateLegacyDemoDatabase(d);
       await seedCatalog(d);
-      await ensureDemoHousehold(d, { example: !demoStartsEmpty() });
+      await ensureDemoHousehold(d, { example: demoStartsWithExamples() });
       const savedName = await getMeta<string>(d, "display_name");
       if (cancelled) return;
       setDb(d);
-      setUser({ id: DEMO_USER_ID, email: null, name: savedName ?? (demoStartsEmpty() ? null : "Ana") });
+      setUser({ id: DEMO_USER_ID, email: null, name: savedName ?? (demoStartsWithExamples() ? "Ana" : null) });
       setHouseholds([{ id: DEMO_HOUSEHOLD_ID, name: "Gospodăria mea", role: "owner" }]);
       setActiveId(DEMO_HOUSEHOLD_ID);
       setIsAppAdmin(true);
