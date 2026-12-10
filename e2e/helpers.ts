@@ -6,7 +6,7 @@ export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 /** Configurează seiful în contextul browserului izolat al fiecărui test E2E. */
 export async function setupPrivateVault(page: Page) {
   const setupHeading = page.getByRole("heading", { name: "Configurează seiful privat" });
-  if (!(await setupHeading.isVisible().catch(() => false))) return;
+  await expect(setupHeading).toBeVisible();
   await page.getByLabel("PIN de acces (4 cifre)").fill("4826");
   await page.getByLabel("Confirmă PIN-ul").fill("4826");
   await page.getByRole("button", { name: "Creează seiful" }).click();
