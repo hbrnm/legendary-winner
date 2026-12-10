@@ -9,7 +9,7 @@ import {
 
 describe("seiful privat", () => {
   it("creează și deblochează cheia de date cu secretul de recuperare", async () => {
-    const created = await createPrivateVault();
+    const created = await createPrivateVault("1234");
     expect(created.recoverySecret).toHaveLength(43);
     expect(created.record.prf).toBeUndefined();
 
@@ -22,7 +22,7 @@ describe("seiful privat", () => {
 
   it("permite deblocarea cu PRF și păstrează recuperarea ca fallback", async () => {
     const prf = crypto.getRandomValues(new Uint8Array(32));
-    const created = await createPrivateVault(prf);
+    const created = await createPrivateVault("1234", prf);
     const unlocked = await unlockPrivateVaultWithPrf(created.record, prf);
     const encrypted = await encryptPrivatePayload(created.dataKey, new TextEncoder().encode("biometric"), "test");
     expect(new TextDecoder().decode(await decryptPrivatePayload(unlocked, encrypted, "test"))).toBe("biometric");
@@ -31,7 +31,7 @@ describe("seiful privat", () => {
   });
 
   it("respinge un secret greșit și modificarea ciphertext-ului", async () => {
-    const created = await createPrivateVault();
+    const created = await createPrivateVault("1234");
     await expect(unlockPrivateVaultWithRecovery(created.record, "secret-gresit")).rejects.toThrow();
     const encrypted = await encryptPrivatePayload(created.dataKey, new TextEncoder().encode("secret"), "table:key");
     await expect(decryptPrivatePayload(created.dataKey, encrypted, "table:alt-key")).rejects.toThrow();
