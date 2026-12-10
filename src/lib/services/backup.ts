@@ -263,6 +263,9 @@ export async function decryptHouseholdBackup(file: string, password: string): Pr
   } catch {
     throw new UserError("Fișierul nu este o copie Cămara criptată.");
   }
+  // Compatibilitate: copiile JSON simple create de versiunile anterioare rămân importabile.
+  if (envelope?.format === "camara-export" && envelope.version === 1) return file;
+
   if (
     !envelope ||
     envelope.format !== "camara-encrypted-backup" ||
