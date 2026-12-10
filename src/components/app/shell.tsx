@@ -371,14 +371,6 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
             </div>
           </div>
         </header>
-        {app.mode === "demo" && (
-          <div className={`mx-auto w-full px-5 min-[600px]:px-6 min-[1200px]:px-8 ${wide ? "max-w-[1200px]" : "max-w-[960px]"}`}>
-            <div className="bento-card-tint flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-2.5 text-center text-xs text-ink-2">
-              <p><span className="font-semibold uppercase tracking-wider text-brand">Mod privat</span>: datele se salvează doar pe acest dispozitiv. Nu ai nevoie de cont și nu se trimit în cloud.</p>
-
-            </div>
-          </div>
-        )}
         <main id="continut-principal" tabIndex={-1} className={`app-main mx-auto focus:outline-none ${wide ? "app-main-wide" : ""} ${mainClassName}`}>
           <RejectedNotice />
           {ready ? children : <Spinner />}
