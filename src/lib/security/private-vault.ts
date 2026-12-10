@@ -94,7 +94,7 @@ async function derivePrfWrappingKey(prfOutput: Uint8Array, salt: Uint8Array): Pr
   );
 }
 
-async function wrapRawKey(rawKey: Uint8Array, wrappingKey: CryptoKey, salt: Uint8Array): Promise<WrappedKey> {
+async function wrapRawKey(rawKey: Uint8Array, wrappingKey: CryptoKey): Promise<WrappedKey> {
   const iv = randomBytes(IV_BYTES);
   const ciphertext = await crypto.subtle.encrypt(
     { name: CIPHER, iv: toArrayBuffer(iv), additionalData: toArrayBuffer(VAULT_AAD) },
@@ -130,12 +130,12 @@ export async function createPrivateVault(prfOutput?: Uint8Array): Promise<Create
   try {
     const recoverySalt = randomBytes(SALT_BYTES);
     const recoveryKey = await deriveRecoveryKey(recoverySecret, recoverySalt);
-    const recovery = await wrapRawKey(rawDataKey, recoveryKey, recoverySalt);
+    const recovery = await wrapRawKey(rawDataKey, recoveryKey);
     let prf: WrappedKey | undefined;
     if (prfOutput) {
       const prfSalt = randomBytes(SALT_BYTES);
       const prfKey = await derivePrfWrappingKey(prfOutput, prfSalt);
-      prf = await wrapRawKey(rawDataKey, prfKey, prfSalt);
+      prf = await wrapRawKey(rawDataKey, prfKey);
     }
     return {
       record: {
