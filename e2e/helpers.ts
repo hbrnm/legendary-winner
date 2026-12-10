@@ -9,11 +9,13 @@ const E2E_RECOVERY_KEY = "camara-e2e-recovery-secret";
 async function installPrivateVaultAutoUnlock(page: Page) {
   await page.addInitScript((storageKey) => {
     let unlocking = false;
+    let retryTimer: number | undefined;
+    let observer: MutationObserver;
     const setValue = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
       const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
       const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
       setter?.call(element, value);
-      element.dispatchEvent(new Event("input", { bubbles: true }));
+      element.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
       element.dispatchEvent(new Event("change", { bubbles: true }));
     };
 
@@ -31,17 +33,21 @@ async function installPrivateVaultAutoUnlock(page: Page) {
       );
       if (!pin || !recovery || !button) return;
 
-      // Butonul este dezactivat până când React procesează ambele inputuri.
-      // Setăm câmpurile chiar dacă butonul e disabled; apoi observăm schimbarea atributului.
-      if (pin.value !== "4826") setValue(pin, "4826");
-      if (recovery.value !== secret) setValue(recovery, secret);
-      if (!button.disabled) {
-        unlocking = true;
-        button.click();
+      if (button.disabled) {
+        // Repetăm inputurile până când React este hidratat și preia valorile controlate.
+        // Prima mutație poate apărea înainte ca handler-ele React să fie atașate.
+        setValue(pin, "4826");
+        setValue(recovery, secret);
+        return;
       }
+
+      unlocking = true;
+      if (retryTimer !== undefined) window.clearInterval(retryTimer);
+      observer.disconnect();
+      button.click();
     };
 
-    const observer = new MutationObserver(attemptUnlock);
+    observer = new MutationObserver(attemptUnlock);
     const observe = () => {
       if (document.documentElement) {
         observer.observe(document.documentElement, {
@@ -52,6 +58,7 @@ async function installPrivateVaultAutoUnlock(page: Page) {
         });
       }
       attemptUnlock();
+      if (!unlocking) retryTimer = window.setInterval(attemptUnlock, 100);
     };
     if (document.documentElement) observe();
     else document.addEventListener("DOMContentLoaded", observe, { once: true });
