@@ -11,6 +11,9 @@ import { CamaraMonogram } from "@/components/brand/camara-monogram";
 import { isCloudConfigured } from "@/lib/supabase/client";
 import { DEMO_MODE_KEY } from "@/lib/app-mode";
 import { useApp } from "./app-provider";
+import { createBudget } from "@/lib/services/money";
+import { createSavingsGoal } from "@/lib/services/savings";
+import { parseMoney } from "@/lib/domain/money";
 import { Spinner } from "@/components/ui/misc";
 import { useData } from "./hooks";
 import { owned } from "@/lib/services/queries";
@@ -131,16 +134,64 @@ function shouldShowOnboarding(): boolean {
 
 /** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
 function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
+  const app = useApp();
+  const [step, setStep] = useState<"mode" | "setup">("mode");
+  const [displayName, setDisplayName] = useState("");
+  const [householdName, setHouseholdName] = useState("Gospodăria mea");
+  const [monthlyBudget, setMonthlyBudget] = useState("");
+  const [savingsName, setSavingsName] = useState("");
+  const [savingsTarget, setSavingsTarget] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const visible = useSyncExternalStore(subscribeOnboarding, () => enabled && shouldShowOnboarding(), () => false);
 
   function choose(mode: "local" | "cloud") {
+    if (mode === "local") {
+      setStep("setup");
+      return;
+    }
     try {
       window.localStorage.setItem(ONBOARDING_KEY, "1");
-      window.localStorage.setItem(DEMO_MODE_KEY, mode === "local" ? "1" : "0");
+      window.localStorage.setItem(DEMO_MODE_KEY, "0");
     } catch {
       // Parametrul URL păstrează alegerea pentru această pornire.
     }
-    window.location.assign(mode === "local" ? "/?demo=1" : "/autentificare/?demo=0&inapoi=%2F");
+    window.location.assign("/autentificare/?demo=0&inapoi=%2F");
+  }
+
+  async function finishLocalSetup() {
+    const budget = monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
+    const target = savingsTarget.trim() ? parseMoney(savingsTarget) : null;
+    if (monthlyBudget.trim() && (budget == null || budget <= 0)) {
+      setError("Introdu un buget lunar valid sau lasă câmpul gol.");
+      return;
+    }
+    if (savingsTarget.trim() && (!savingsName.trim() || target == null || target <= 0)) {
+      setError("Pentru obiectivul de economisire, completează numele și o sumă validă.");
+      return;
+    }
+    if (!app.ctx) {
+      setError("Datele locale încă se pregătesc. Încearcă din nou.");
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      if (displayName.trim()) await app.setLocalDisplayName(displayName);
+      if (householdName.trim()) await app.setLocalHouseholdName(householdName);
+      if (budget != null) {
+        await createBudget(app.ctx, { name: "Buget lunar pentru cumpărături", period: "lunar", scope: { kind: "total" }, amount: budget });
+      }
+      if (target != null) {
+        await createSavingsGoal(app.ctx, { name: savingsName.trim(), target_amount: target, deadline: null });
+      }
+      window.localStorage.setItem(ONBOARDING_KEY, "1");
+      window.localStorage.setItem(DEMO_MODE_KEY, "1");
+      window.location.assign("/?demo=1");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nu am putut salva configurarea.");
+      setSaving(false);
+    }
   }
 
   if (!visible) return null;
@@ -155,6 +206,36 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
             <h1 id="onboarding-title" className="text-2xl font-semibold tracking-tight">Cum vrei să folosești aplicația?</h1>
           </div>
         </div>
+        {step === "setup" ? (
+          <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void finishLocalSetup(); }}>
+            <div>
+              <h2 className="text-xl font-semibold">Configurează gospodăria</h2>
+              <p className="mt-1 text-sm text-ink-2">Completează ce dorești. Poți sări peste câmpurile financiare și le poți seta mai târziu.</p>
+            </div>
+            <label className="flex flex-col gap-1.5 text-sm font-medium">Numele tău
+              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder="Cum să-ți spunem?" />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium">Numele gospodăriei
+              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium">Buget lunar pentru cumpărături (lei, opțional)
+              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-sm font-medium">Obiectiv de economisire (opțional)
+                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder="ex. Vacanță" />
+              </label>
+              <label className="flex flex-col gap-1.5 text-sm font-medium">Sumă țintă (lei)
+                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
+              </label>
+            </div>
+            {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <Button type="button" variant="ghost" disabled={saving} onClick={() => { setMonthlyBudget(""); setSavingsName(""); setSavingsTarget(""); void finishLocalSetup(); }}>Sari peste</Button>
+              <Button type="submit" block disabled={saving}>{saving ? "Se salvează…" : "Salvează și continuă"}</Button>
+            </div>
+          </form>
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           <article className="rounded-2xl border border-brand/40 bg-brand-soft/40 p-4">
             <h2 className="text-lg font-semibold">LOCAL – Privat</h2>
@@ -182,6 +263,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
             </Button>
           </article>
         </div>
+        )}
       </section>
     </div>
   );
@@ -293,9 +375,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
           <div className={`mx-auto w-full px-5 min-[600px]:px-6 min-[1200px]:px-8 ${wide ? "max-w-[1200px]" : "max-w-[960px]"}`}>
             <div className="bento-card-tint flex flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4 py-2.5 text-center text-xs text-ink-2">
               <p><span className="font-semibold uppercase tracking-wider text-brand">Mod privat</span>: datele se salvează doar pe acest dispozitiv. Nu ai nevoie de cont și nu se trimit în cloud.</p>
-              {isCloudConfigured && (
-                <a href="/autentificare/?demo=0" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-soft px-4 font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Activează modul Cloud</a>
-              )}
+
             </div>
           </div>
         )}
