@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import { createPrivateDataMiddleware, privateDataShouldEncrypt } from "@/lib/security/private-data-middleware";
 import type { DailyHabitLog } from "@/lib/protocol-zero/data";
 import type { LabValues, WorkoutSession } from "@/lib/protocol-zero/health";
 
@@ -33,6 +34,11 @@ export interface LabPanelEntry {
 }
 
 class ProtocolZeroDatabase extends Dexie {
+  privateEncryptionKey: CryptoKey | null = null;
+
+  setPrivateEncryptionKey(key: CryptoKey | null): void {
+    this.privateEncryptionKey = key;
+  }
   preferences!: Table<ProtocolZeroPreferences, string>;
   dailyLogs!: Table<DailyHabitLog, string>;
   weeklyPlants!: Table<WeeklyPlantsEntry, string>;
@@ -42,6 +48,7 @@ class ProtocolZeroDatabase extends Dexie {
 
   constructor() {
     super("camara-protocol-zero");
+    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
     this.version(1).stores({
       preferences: "&user_id",
       dailyLogs: "&id, [user_id+date]",
