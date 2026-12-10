@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { FIXED_NOW } from "./helpers";
+import { FIXED_NOW, setupPrivateVault } from "./helpers";
 
 const STUFFED_PEPPERS = "Ardei umpluți cu orez, ciuperci și legume (de post)";
 const OMELETTE = "Omletă cu spanac și brânză feta";
@@ -18,6 +18,7 @@ async function startModel(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
   await page.goto(path);
+  await setupPrivateVault(page);
   await expect(page.getByText("Mod privat")).toBeVisible();
 }
 
