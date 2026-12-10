@@ -21,7 +21,7 @@ export interface PrivateVaultSetup {
 }
 
 /** Pregătește seiful și îl persistă, dar NU activează încă criptarea. */
-export async function preparePrivateVault(db: CamaraDB): Promise<PrivateVaultSetup> {
+export async function preparePrivateVault(db: CamaraDB, pin: string): Promise<PrivateVaultSetup> {
   const existing = await getMeta<PrivateVaultRecord>(db, PRIVATE_VAULT_META_KEY);
   if (existing) throw new Error("Seiful privat există deja. Folosește procedura de deblocare.");
 
@@ -33,7 +33,7 @@ export async function preparePrivateVault(db: CamaraDB): Promise<PrivateVaultSet
     // Secretul de recuperare rămâne mecanismul universal de deblocare.
   }
 
-  const created = await createPrivateVault(biometric?.output, biometric?.credential);
+  const created = await createPrivateVault(pin, biometric?.output, biometric?.credential);
   biometric?.output.fill(0);
   return {
     record: created.record,
