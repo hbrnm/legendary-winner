@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CamaraDB } from "@/lib/db/database";
 import { createCalorieDatabase } from "@/lib/db/calorie-database";
 import { createProtocolZeroDatabase } from "@/lib/db/protocol-zero-database";
@@ -6,8 +6,13 @@ import { createPrivateVault } from "./private-vault";
 
 const HOUSEHOLD_ID = "00000000-0000-4000-8000-0000000000d1";
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
-const calorie = createCalorieDatabase("test-private-calorie-middleware");
-const protocol = createProtocolZeroDatabase("test-private-protocol-middleware");
+let calorie: ReturnType<typeof createCalorieDatabase>;
+let protocol: ReturnType<typeof createProtocolZeroDatabase>;
+
+beforeEach(() => {
+  calorie = createCalorieDatabase("test-private-calorie-middleware");
+  protocol = createProtocolZeroDatabase("test-private-protocol-middleware");
+});
 
 afterEach(async () => {
   const household = new CamaraDB("camara-private");
