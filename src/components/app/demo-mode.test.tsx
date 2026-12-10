@@ -22,6 +22,20 @@ vi.mock("@/lib/supabase/client", () => ({
   isCloudConfigured: true,
   supabase: cloud.client,
 }));
+/**
+ * Testele acestui fișier verifică selectarea modului demo și migrarea datelor.
+ * Configurarea criptografică și interacțiunea PIN/PRF sunt acoperite separat;
+ * aici trecem automat de poarta UI după ce AppProvider a decis setup/unlock.
+ */
+vi.mock("@/components/app/private-vault-gate", async () => {
+  const React = await import("react");
+  return {
+    PrivateVaultGate: ({ onComplete }: { onComplete: () => Promise<void> }) => {
+      React.useEffect(() => { void onComplete(); }, [onComplete]);
+      return null;
+    },
+  };
+});
 let current: AppState;
 function Probe() {
   const app = useApp();
