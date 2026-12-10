@@ -151,8 +151,9 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
             const bytes = await decryptPrivatePayload(key, encrypted, aadFor(options.databaseName, tableName, row));
             const privateFields = decodeValue(JSON.parse(new TextDecoder().decode(bytes)));
             if (!isRecord(privateFields)) throw new Error("Înregistrarea criptată este invalidă.");
-            const { [ENCRYPTED_FIELD]: _encrypted, ...publicFields } = row;
+            const { [ENCRYPTED_FIELD]: _encrypted, [AAD_FIELD]: _aad, ...publicFields } = row;
             void _encrypted;
+            void _aad;
             return { ...publicFields, ...privateFields };
           }
 
