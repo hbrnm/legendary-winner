@@ -136,7 +136,10 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
           async function encryptRow(row: unknown): Promise<unknown> {
             if (!isRecord(row) || !options.shouldEncrypt(tableName, row)) return row;
             const key = options.getKey();
-            if (!key) throw new Error("Baza privată este blocată. Deblochează aplicația înainte de accesarea datelor.");
+            // Middleware-ul poate fi prezent înainte de activarea seifului. În acea etapă
+            // păstrăm comportamentul legacy; aplicația trebuie să blocheze UI-ul înainte
+            // să atașeze cheia și să înceapă migrarea datelor.
+            if (!key) return row;
             if (isRecord(row[ENCRYPTED_FIELD])) return row;
             const aadId = typeof row[AAD_FIELD] === "string" ? row[AAD_FIELD] as string : randomId();
             const publicFields: Record<string, unknown> = { [AAD_FIELD]: aadId };
