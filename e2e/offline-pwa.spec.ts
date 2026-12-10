@@ -63,7 +63,15 @@ test("o versiune nouă a aplicației: mesaj jos, „Mai târziu” îl închide,
   // Serverul publică altă versiune: serverul de test schimbă VERSION din sw.js după cookie
   // (cererea browserului pentru sw.js nu trece prin page.route).
   await context.addCookies([{ name: "sw-versiune", value: "nou", url: page.url() }]);
-  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error("Service worker-ul nu este înregistrat.");
+    const changed = new Promise<void>((resolve) => {
+      navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), { once: true });
+    });
+    await registration.update();
+    await changed;
+  });
 
   const banner = page.getByRole("status").filter({ hasText: "Am adus o versiune nouă a Cămării." });
   await expect(banner).toBeVisible();
@@ -72,7 +80,15 @@ test("o versiune nouă a aplicației: mesaj jos, „Mai târziu” îl închide,
 
   // Încă o versiune: „Reîncarcă” pornește pagina din nou, fără mesaj.
   await context.addCookies([{ name: "sw-versiune", value: "nou2", url: page.url() }]);
-  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error("Service worker-ul nu este înregistrat.");
+    const changed = new Promise<void>((resolve) => {
+      navigator.serviceWorker.addEventListener("controllerchange", () => resolve(), { once: true });
+    });
+    await registration.update();
+    await changed;
+  });
   await expect(banner).toBeVisible();
   await Promise.all([page.waitForEvent("load"), banner.getByRole("button", { name: "Reîncarcă" }).click()]);
   await expect(page.getByText("Mod privat")).toBeVisible();
