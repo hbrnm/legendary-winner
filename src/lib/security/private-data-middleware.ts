@@ -196,7 +196,7 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
             async openCursor(req) {
               const cursor = await table.openCursor(req);
               if (!cursor || req.values === false) return cursor;
-              return await wrapCursor(cursor, decryptRow);
+              return wrapCursor(cursor, decryptRow);
             },
           };
           wrappedTables.set(tableName, wrapped);
@@ -207,47 +207,31 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
   };
 }
 
-async function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<unknown>): Promise<DBCoreCursor> {
-  let currentValue: unknown;
-  let ready = false;
-  const prepare = async (target: DBCoreCursor) => {
-    currentValue = await decrypt(target.value);
-    ready = true;
-  };
-  await prepare(cursor);
-  const wrapper: DBCoreCursor = {
-    get trans() { return cursor.trans; },
-    get key() { return cursor.key; },
-    get primaryKey() { return cursor.primaryKey; },
-    get value() { return ready ? currentValue : cursor.value; },
-    get done() { return cursor.done; },
-    continue(key?: unknown) { cursor.continue(key); },
-    continuePrimaryKey(key: unknown, primaryKey: unknown) { cursor.continuePrimaryKey(key, primaryKey); },
-    advance(count: number) { cursor.advance(count); },
-    async start(onNext: () => void) {
-      return cursor.start(async () => {
-        await prepare(cursor);
-        onNext();
-      });
+function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<unknown>): DBCoreCursor {
+  // Cursorul Dexie este lazy: valoarea curentă se materializează în start().
+  // Folosim un wrapper cu prototype pentru a păstra metodele native și
+  // înlocuim valoarea înainte ca Dexie să o livreze consumatorului.
+  const wrapped = Object.create(cursor, {
+    key: { get: () => cursor.key, configurable: true },
+    primaryKey: { get: () => cursor.primaryKey, configurable: true },
+    value: { value: undefined, writable: true, enumerable: true, configurable: true },
+    start: {
+      value(onNext: () => void) {
+        return cursor.start(() => {
+          const pending = decrypt(cursor.value).then(
+            (value) => {
+              wrapped.value = value;
+              onNext();
+            },
+            (error) => cursor.fail(error instanceof Error ? error : new Error(String(error))),
+          );
+          // WebCrypto este asincron; menținem tranzacția Dexie activă până la
+          // livrarea valorii decriptate către callback.
+          if (Dexie.currentTransaction) Dexie.waitFor(pending);
+        });
+      },
+      configurable: true,
     },
-    stop(value?: unknown) { cursor.stop(value as never); },
-    fail(error: Error) { cursor.fail(error); },
-    async next() {
-      const next = await cursor.next();
-      return await wrapCursor(next, decrypt);
-    },
-  };
-  return wrapper;
-}
-
-/** Câmpurile indexate rămân vizibile pentru ca Dexie să poată executa query-uri. */
-export function privateDataShouldEncrypt(table: string, row: Record<string, unknown>): boolean {
-  if (table === "meta") return row.key !== META_VAULT_KEY;
-  if (table === "outbox") return isRecord(row.payload) || isRecord(row.checkout);
-  if (table === "sync_errors") return true;
-  if (table === "photo_uploads" || table === "photo_removals") return true;
-  if (table === "entries" || table === "preferences" || table === "labels" || table === "dailyLogs" || table === "weeklyPlants" || table === "fmdCycles" || table === "workoutSessions" || table === "labPanels") {
-    return row.user_id === "00000000-0000-4000-8000-0000000000a1";
-  }
-  return row.household_id === "00000000-0000-4000-8000-0000000000d1";
+  });
+  return wrapped as DBCoreCursor;
 }
