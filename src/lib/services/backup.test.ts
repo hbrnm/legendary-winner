@@ -147,3 +147,32 @@ describe("importul copiei de siguranță", () => {
     expect(budgets).toHaveLength(0);
   });
 });
+
+
+describe("copii de siguranță criptate", () => {
+  it("criptează și decriptează backup-ul cu parola corectă", async () => {
+    const { exportEncryptedHouseholdBackup, decryptHouseholdBackup } = await import("./backup");
+    const encrypted = await exportEncryptedHouseholdBackup(ctx, "parola-lunga-de-test");
+    expect(encrypted).not.toContain("camara-export");
+    expect(encrypted).not.toContain("Săptămâna 10");
+    const decrypted = await decryptHouseholdBackup(encrypted, "parola-lunga-de-test");
+    expect(JSON.parse(decrypted)).toMatchObject({ format: "camara-export", version: 1, household_id: ctx.householdId });
+  });
+
+  it("refuză parola greșită fără a expune datele", async () => {
+    const { exportEncryptedHouseholdBackup, decryptHouseholdBackup } = await import("./backup");
+    const encrypted = await exportEncryptedHouseholdBackup(ctx, "parola-corecta-123");
+    await expect(decryptHouseholdBackup(encrypted, "parola-gresita-123")).rejects.toThrow(/Parola este greșită/);
+  });
+
+  it("refuză parolele prea scurte", async () => {
+    const { exportEncryptedHouseholdBackup } = await import("./backup");
+    await expect(exportEncryptedHouseholdBackup(ctx, "scurt")).rejects.toThrow(/cel puțin 10 caractere/);
+  });
+
+  it("păstrează compatibilitatea cu backup-urile JSON create anterior", async () => {
+    const { decryptHouseholdBackup } = await import("./backup");
+    const legacy = await exportHouseholdData(ctx);
+    expect(await decryptHouseholdBackup(legacy, "")).toBe(legacy);
+  });
+});

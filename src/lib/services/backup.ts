@@ -202,3 +202,104 @@ async function moveToHousehold(ctx: AppCtx, t: TableName, r: Row, ids: Map<strin
   ids.set(r.id, id);
   return { ...row, id };
 }
+
+
+const BACKUP_KDF_ITERATIONS = 310_000;
+const BACKUP_PASSWORD_MIN_LENGTH = 10;
+const BACKUP_CIPHER = "AES-GCM";
+const BACKUP_KDF = "PBKDF2-SHA-256";
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(value: string): Uint8Array {
+  const binary = atob(value);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
+async function deriveBackupKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
+  const material = await crypto.subtle.importKey("raw", asArrayBuffer(new TextEncoder().encode(password)), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", hash: "SHA-256", salt: asArrayBuffer(salt), iterations: BACKUP_KDF_ITERATIONS },
+    material,
+    { name: BACKUP_CIPHER, length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+/** Creează un fișier de backup criptat AES-256-GCM, protejat cu o parolă aleasă de utilizator. */
+export async function exportEncryptedHouseholdBackup(ctx: AppCtx, password: string): Promise<string> {
+  if (password.length < BACKUP_PASSWORD_MIN_LENGTH) {
+    throw new UserError("Parola copiei trebuie să aibă cel puțin 10 caractere.");
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveBackupKey(password, salt);
+  const plaintext = await exportHouseholdData(ctx);
+  const ciphertext = await crypto.subtle.encrypt({ name: BACKUP_CIPHER, iv: asArrayBuffer(iv) }, key, asArrayBuffer(new TextEncoder().encode(plaintext)));
+  return JSON.stringify({
+    format: "camara-encrypted-backup",
+    version: 1,
+    kdf: BACKUP_KDF,
+    iterations: BACKUP_KDF_ITERATIONS,
+    cipher: BACKUP_CIPHER,
+    salt: bytesToBase64(salt),
+    iv: bytesToBase64(iv),
+    ciphertext: bytesToBase64(new Uint8Array(ciphertext)),
+  }, null, 2);
+}
+
+/** Decriptează și validează formatul înainte de a permite importul datelor. */
+export async function decryptHouseholdBackup(file: string, password: string): Promise<string> {
+  let envelope: Record<string, unknown>;
+  try {
+    envelope = JSON.parse(file) as Record<string, unknown>;
+  } catch {
+    throw new UserError("Fișierul nu este o copie Cămara criptată.");
+  }
+  // Compatibilitate: copiile JSON simple create de versiunile anterioare rămân importabile.
+  if (envelope?.format === "camara-export" && envelope.version === 1) return file;
+
+  if (
+    !envelope ||
+    envelope.format !== "camara-encrypted-backup" ||
+    envelope.version !== 1 ||
+    envelope.kdf !== BACKUP_KDF ||
+    envelope.iterations !== BACKUP_KDF_ITERATIONS ||
+    envelope.cipher !== BACKUP_CIPHER ||
+    typeof envelope.salt !== "string" ||
+    typeof envelope.iv !== "string" ||
+    typeof envelope.ciphertext !== "string"
+  ) {
+    throw new UserError("Fișierul nu este o copie Cămara criptată sau are un format incompatibil.");
+  }
+  try {
+    const salt = base64ToBytes(envelope.salt);
+    const iv = base64ToBytes(envelope.iv);
+    const ciphertext = base64ToBytes(envelope.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error("invalid envelope");
+    const key = await deriveBackupKey(password, salt);
+    const plaintext = await crypto.subtle.decrypt({ name: BACKUP_CIPHER, iv: asArrayBuffer(iv) }, key, asArrayBuffer(ciphertext));
+    const json = new TextDecoder().decode(plaintext);
+    // Verificăm structura înainte ca apelantul să scrie în baza locală.
+    const parsed = JSON.parse(json) as { format?: unknown; version?: unknown; household_id?: unknown; tables?: unknown };
+    if (parsed?.format !== "camara-export" || parsed.version !== 1 || typeof parsed.household_id !== "string" || !parsed.tables || typeof parsed.tables !== "object") {
+      throw new Error("invalid plaintext");
+    }
+    return json;
+  } catch {
+    throw new UserError("Parola este greșită sau copia de siguranță este deteriorată. Datele nu au fost modificate.");
+  }
+}
