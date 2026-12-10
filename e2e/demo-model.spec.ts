@@ -13,7 +13,7 @@ async function searchRecipe(page: Page, query: string, name: string) {
   return recipe;
 }
 
-// Modul demonstrativ pornește cu gospodăria model (fără `camara-demo-gol`).
+// Testele de prezentare cer explicit gospodăria model; modul privat rămâne gol implicit.
 async function startModel(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
