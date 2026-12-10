@@ -222,10 +222,16 @@ function base64ToBytes(value: string): Uint8Array {
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 async function deriveBackupKey(password: string, salt: Uint8Array): Promise<CryptoKey> {
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const material = await crypto.subtle.importKey("raw", asArrayBuffer(new TextEncoder().encode(password)), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", hash: "SHA-256", salt, iterations: BACKUP_KDF_ITERATIONS },
+    { name: "PBKDF2", hash: "SHA-256", salt: asArrayBuffer(salt), iterations: BACKUP_KDF_ITERATIONS },
     material,
     { name: BACKUP_CIPHER, length: 256 },
     false,
@@ -242,7 +248,7 @@ export async function exportEncryptedHouseholdBackup(ctx: AppCtx, password: stri
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveBackupKey(password, salt);
   const plaintext = await exportHouseholdData(ctx);
-  const ciphertext = await crypto.subtle.encrypt({ name: BACKUP_CIPHER, iv }, key, new TextEncoder().encode(plaintext));
+  const ciphertext = await crypto.subtle.encrypt({ name: BACKUP_CIPHER, iv: asArrayBuffer(iv) }, key, asArrayBuffer(new TextEncoder().encode(plaintext)));
   return JSON.stringify({
     format: "camara-encrypted-backup",
     version: 1,
@@ -285,7 +291,7 @@ export async function decryptHouseholdBackup(file: string, password: string): Pr
     const ciphertext = base64ToBytes(envelope.ciphertext);
     if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 16) throw new Error("invalid envelope");
     const key = await deriveBackupKey(password, salt);
-    const plaintext = await crypto.subtle.decrypt({ name: BACKUP_CIPHER, iv }, key, ciphertext);
+    const plaintext = await crypto.subtle.decrypt({ name: BACKUP_CIPHER, iv: asArrayBuffer(iv) }, key, asArrayBuffer(ciphertext));
     const json = new TextDecoder().decode(plaintext);
     // Verificăm structura înainte ca apelantul să scrie în baza locală.
     const parsed = JSON.parse(json) as { format?: unknown; version?: unknown; household_id?: unknown; tables?: unknown };
