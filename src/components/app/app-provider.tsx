@@ -68,6 +68,7 @@ export interface AppState {
   switchHousehold: (id: string) => Promise<void>;
   refreshHouseholds: () => Promise<void>;
   setLocalDisplayName: (name: string) => Promise<void>;
+  setLocalHouseholdName: (name: string) => Promise<void>;
   syncNow: () => Promise<void>;
   signOut: (options?: { force?: boolean }) => Promise<SignOutResult>;
   deleteAccount: () => Promise<void>;
@@ -166,7 +167,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         setDb(d);
         setUser({ id: DEMO_USER_ID, email: null, name: savedName ?? (demoStartsWithExamples() ? "Ana" : null) });
-        setHouseholds([{ id: DEMO_HOUSEHOLD_ID, name: "Gospodăria mea", role: "owner" }]);
+        setHouseholds([{ id: DEMO_HOUSEHOLD_ID, name: (await getMeta<string>(d, "household_name")) ?? "Gospodăria mea", role: "owner" }]);
         setActiveId(DEMO_HOUSEHOLD_ID);
         setIsAppAdmin(true);
         setVaultGate(null);
@@ -400,6 +401,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [db],
   );
 
+  const setLocalHouseholdName = useCallback(
+    async (name: string) => {
+      const trimmed = name.trim();
+      if (!trimmed || !db) return;
+      await setMeta(db, "household_name", trimmed);
+      setHouseholds((current) => current.map((h) => h.id === DEMO_HOUSEHOLD_ID ? { ...h, name: trimmed } : h));
+    },
+    [db],
+  );
+
   const value: AppState = {
     status,
     mode: mode ?? "cloud",
@@ -420,6 +431,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     switchHousehold,
     refreshHouseholds,
     setLocalDisplayName,
+    setLocalHouseholdName,
     syncNow: async () => {
       await engineRef.current?.syncNow();
     },
