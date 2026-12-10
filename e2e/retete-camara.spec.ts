@@ -93,7 +93,9 @@ test("prețuri de la piață și comparație", async ({ page }) => {
   const box = page.getByRole("combobox", { name: "Caută sau adaugă un produs" });
   await box.fill("rosii");
   await expect(page.getByRole("listbox")).toBeVisible();
-  await box.press("Enter");
+  // Selectăm explicit produsul generic, nu primul rezultat fuzzy (ex. Roșii cherry).
+  await page.getByRole("option", { name: "Roșii", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Roșii", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Preț", exact: true }).click();
   await page.getByLabel("Prețul (lei)").fill("8");
   await expect(page.getByRole("radio", { name: "Piață" })).toBeChecked(); // roșiile se cumpără des la piață
