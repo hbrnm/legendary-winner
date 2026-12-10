@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -119,21 +119,19 @@ function RejectedNotice() {
 }
 
 const ONBOARDING_KEY = "camara-onboarding-complete-v1";
+const subscribeOnboarding = () => () => {};
+function shouldShowOnboarding(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(ONBOARDING_KEY) !== "1" && window.localStorage.getItem(DEMO_MODE_KEY) === null;
+  } catch {
+    return false;
+  }
+}
 
 /** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
 function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!enabled) return;
-    try {
-      const completed = window.localStorage.getItem(ONBOARDING_KEY) === "1";
-      const previousChoice = window.localStorage.getItem(DEMO_MODE_KEY);
-      if (!completed && previousChoice === null) setVisible(true);
-    } catch {
-      // Dacă stocarea nu este disponibilă, nu blocăm pornirea aplicației.
-    }
-  }, [enabled]);
+  const visible = useSyncExternalStore(subscribeOnboarding, () => enabled && shouldShowOnboarding(), () => false);
 
   function choose(mode: "local" | "cloud") {
     try {
