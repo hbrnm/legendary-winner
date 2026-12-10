@@ -31,6 +31,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await page.getByRole("option", { name: /Adaugă .*Produs pentru explorarea demo.* ca produs nou/ }).click();
   await expect(page.getByRole("checkbox", { name: "Bifează Produs pentru explorarea demo" })).toBeVisible();
   await page.goto("/");
+  const count = page.getByRole("link", { name: /^Deschide lista/ });
   await expect(count).toContainText(/1\s*de luat/);
   await page.reload();
   await expect(count).toContainText(/1\s*de luat/);
