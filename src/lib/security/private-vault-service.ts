@@ -9,6 +9,7 @@ export const PRIVATE_VAULT_META_KEY = "private-vault-v1";
 const MIGRATION_META_KEY = "private-encryption-migration-v1";
 
 export interface PrivateVaultSetup {
+  record: PrivateVaultRecord;
   recoverySecret: string;
   biometricAvailable: boolean;
   dataKey: CryptoKey;
@@ -28,9 +29,9 @@ export async function preparePrivateVault(db: CamaraDB): Promise<PrivateVaultSet
   }
 
   const created = await createPrivateVault(biometric?.output, biometric?.credential);
-  await setMeta(db, PRIVATE_VAULT_META_KEY, created.record);
   biometric?.output.fill(0);
   return {
+    record: created.record,
     recoverySecret: created.recoverySecret,
     biometricAvailable: Boolean(biometric),
     dataKey: created.dataKey,
@@ -42,7 +43,9 @@ export async function readPrivateVaultRecord(db: CamaraDB): Promise<PrivateVault
 }
 
 /** Atașează cheia doar în memorie și criptează idempotent rândurile vechi. */
-export async function activatePrivateVault(db: CamaraDB, dataKey: CryptoKey): Promise<void> {
+export async function activatePrivateVault(db: CamaraDB, dataKey: CryptoKey, newRecord?: PrivateVaultRecord): Promise<void> {
+  if (newRecord) await setMeta(db, PRIVATE_VAULT_META_KEY, newRecord);
+  else if (!(await readPrivateVaultRecord(db))) throw new Error("Seiful privat nu este configurat.");
   db.setPrivateEncryptionKey(dataKey);
   const calorie = calorieDatabase();
   const protocol = protocolZeroDatabase();
