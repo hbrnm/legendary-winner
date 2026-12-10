@@ -57,7 +57,7 @@ describe("Dexie private-data encryption middleware", () => {
 
     await expect(db.household_settings.where("household_id").equals(HOUSEHOLD_ID).toArray()).resolves.toHaveLength(1);
     const visited: unknown[] = [];
-    await db.household_settings.where("household_id").equals(HOUSEHOLD_ID).each((item) => visited.push(item.private_note));
+    await db.household_settings.where("household_id").equals(HOUSEHOLD_ID).each((item) => visited.push((item as unknown as { private_note?: string }).private_note));
     expect(visited).toEqual(["notă confidențială"]);
 
     db.setPrivateEncryptionKey(null);
