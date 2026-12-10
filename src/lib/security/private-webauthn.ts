@@ -77,7 +77,6 @@ export async function registerLocalPrfCredential(): Promise<{ credential: LocalP
   const challenge = randomBytes(32);
   const userId = randomBytes(32);
   const evalSalt = randomBytes(32);
-  const extensions: PrfClientInputs = { prf: { eval: { first: toArrayBuffer(evalSalt) } } };
   const created = await navigator.credentials.create({
     publicKey: {
       challenge: toArrayBuffer(challenge),
@@ -91,7 +90,6 @@ export async function registerLocalPrfCredential(): Promise<{ credential: LocalP
       },
       timeout: 60_000,
       attestation: "none",
-      extensions,
     } as PublicKeyCredentialCreationOptions,
   });
   if (!(created instanceof PublicKeyCredential)) throw new PrfUnavailableError();
