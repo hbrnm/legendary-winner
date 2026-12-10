@@ -1,9 +1,9 @@
 import Dexie, {
-  DBCore,
-  DBCoreCursor,
-  DBCoreMutateRequest,
-  DBCoreTable,
-  Middleware,
+  type DBCore,
+  type DBCoreCursor,
+  type DBCoreMutateRequest,
+  type DBCoreTable,
+  type Middleware,
 } from "dexie";
 import { decryptPrivatePayload, encryptPrivatePayload } from "./private-vault";
 
