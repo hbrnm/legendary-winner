@@ -90,6 +90,7 @@ export async function registerLocalPrfCredential(): Promise<{ credential: LocalP
       },
       timeout: 60_000,
       attestation: "none",
+      extensions: { prf: { eval: { first: toArrayBuffer(evalSalt) } } } as AuthenticationExtensionsClientInputs,
     } as PublicKeyCredentialCreationOptions,
   });
   if (!(created instanceof PublicKeyCredential)) throw new PrfUnavailableError();
