@@ -117,7 +117,7 @@ function PlanScreen() {
         meals: weekMeals,
         recipeMap,
         mealPantry,
-        recipes: recipes.filter(isAvailableRecipe).sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)) || a.name.localeCompare(b.name, "ro")),
+        recipes: recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync)).sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)) || a.name.localeCompare(b.name, "ro")),
         favs,
         weekCost: sumMoney(costs.map((c) => c?.total ?? 0)),
         weekPriced: costs.reduce((n, c) => n + (c?.priced_count ?? 0), 0),
