@@ -196,7 +196,7 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
             async openCursor(req) {
               const cursor = await table.openCursor(req);
               if (!cursor || req.values === false) return cursor;
-              return wrapCursor(cursor, decryptRow);
+              return await wrapCursor(cursor, decryptRow);
             },
           };
           wrappedTables.set(tableName, wrapped);
@@ -207,13 +207,14 @@ export function createPrivateDataMiddleware(options: PrivateEncryptionOptions): 
   };
 }
 
-function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<unknown>): DBCoreCursor {
+async function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<unknown>): Promise<DBCoreCursor> {
   let currentValue: unknown;
   let ready = false;
   const prepare = async (target: DBCoreCursor) => {
     currentValue = await decrypt(target.value);
     ready = true;
   };
+  await prepare(cursor);
   const wrapper: DBCoreCursor = {
     get trans() { return cursor.trans; },
     get key() { return cursor.key; },
@@ -233,7 +234,7 @@ function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<u
     fail(error: Error) { cursor.fail(error); },
     async next() {
       const next = await cursor.next();
-      return wrapCursor(next, decrypt);
+      return await wrapCursor(next, decrypt);
     },
   };
   return wrapper;
