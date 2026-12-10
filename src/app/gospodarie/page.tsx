@@ -21,7 +21,7 @@ import * as hh from "@/lib/services/household";
 import { UserError } from "@/lib/services/context";
 import { createRetailer, deleteRetailer, updateRetailer } from "@/lib/services/catalog";
 import { setPantryOnPurchase } from "@/lib/services/kitchen";
-import { exportHouseholdData, importHouseholdData } from "@/lib/services/backup";
+import { decryptHouseholdBackup, exportEncryptedHouseholdBackup, importHouseholdData } from "@/lib/services/backup";
 import { owned } from "@/lib/services/queries";
 import { getTheme, setTheme, type Theme } from "@/lib/theme";
 import { disableExpiryNotifications, enableExpiryNotifications, expiryNotificationsEnabled } from "@/lib/notifications";
@@ -663,18 +663,34 @@ function HouseholdScreen() {
 
   async function download() {
     if (!app.ctx) return;
-    const json = await exportHouseholdData(app.ctx);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    a.download = `camara-${household.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const password = window.prompt("Alege o parolă de minimum 10 caractere pentru copia criptată. Păstreaz-o separat: fără ea, copia nu poate fi restaurată.");
+    if (password === null) return;
+    const confirmation = window.prompt("Introdu din nou parola pentru confirmare.");
+    if (confirmation === null) return;
+    if (password !== confirmation) {
+      toast("Parolele nu coincid. Copia nu a fost creată.", { tone: "error" });
+      return;
+    }
+    try {
+      const encrypted = await exportEncryptedHouseholdBackup(app.ctx, password);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([encrypted], { type: "application/json" }));
+      a.download = `camara-${household.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.camara.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast("Copia criptată a fost creată. Păstrează parola separat.");
+    } catch (e) {
+      toast(e instanceof UserError ? e.message : "Nu am putut crea copia criptată.", { tone: "error" });
+    }
   }
 
   async function restore(file: File | undefined) {
     if (!app.ctx || !file) return;
+    const password = window.prompt("Introdu parola folosită la crearea copiei criptate.");
+    if (password === null) return;
     try {
-      const r = await importHouseholdData(app.ctx, await file.text());
+      const json = await decryptHouseholdBackup(await file.text(), password);
+      const r = await importHouseholdData(app.ctx, json);
       toast(r.added + r.updated === 0 ? "Copia nu are nimic nou. Datele tale erau deja la zi." : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări din copie.`);
     } catch (e) {
       toast(e instanceof UserError ? e.message : "Nu am putut citi copia. Încearcă din nou.", { tone: "error" });
@@ -752,7 +768,7 @@ function HouseholdScreen() {
 
       <SectionTitle>Datele tale</SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">Descarcă o copie a datelor gospodăriei (liste, cumpărături, prețuri, plan, cămară, bugete), ca fișier JSON.</p>
+        <p className="text-sm text-ink-2">Descarcă o copie criptată a datelor gospodăriei. Fișierul este protejat cu o parolă aleasă de tine (AES-256-GCM).</p>
         <Button variant="secondary" icon={<Download size={18} />} onClick={download}>
           Descarcă datele
         </Button>
@@ -768,7 +784,7 @@ function HouseholdScreen() {
             }}
           />
         </label>
-        <p className="text-xs text-ink-2">Încărcarea nu șterge nimic: adaugă ce lipsește și păstrează modificările tale mai noi.</p>
+        <p className="text-xs text-ink-2">Copia este criptată. La restaurare, parola este necesară; importul nu șterge nimic și păstrează modificările locale mai noi.</p>
         {app.isAppAdmin && (
           <Link href="/admin/" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95">
             <Shield size={18} /> Administrarea catalogului
