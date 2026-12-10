@@ -4,6 +4,9 @@ import { FIXED_NOW, quickAdd, start } from "./helpers";
 test("bugetul evidențiază costurile cunoscute și păstrează graficele în luna selectată", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.clock.setFixedTime(FIXED_NOW);
+  // Acest scenariu verifică bugetul și tranzacțiile gospodăriei model.
+  // Modul privat pornește gol implicit, deci fixture-ul trebuie cerut explicit.
+  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
   await page.goto("/buget/");
   await expect(page.getByRole("heading", { name: "Martie 2026" })).toBeVisible();
   await expect(page.getByText(/Sold după (costurile cunoscute|cumpărăturile planificate)/)).toBeVisible();
@@ -53,8 +56,8 @@ test("sumele din cardul de buget încap pe telefon și pe desktop", async ({ pag
 
   const balance = page.getByText("Rămas", { exact: true }).locator("+ dd");
   const spent = page.getByText("Cheltuit în lună", { exact: true }).locator("+ dd");
-  await expect(balance).toContainText(/2\.856,76\s+RON/);
-  await expect(spent).toContainText(/5\.443,24\s+RON/);
+  await expect(balance).toContainText(/2\\.856,76\\s+RON/);
+  await expect(spent).toContainText(/5\\.443,24\\s+RON/);
 
   for (const width of [360, 390, 960]) {
     await page.setViewportSize({ width, height: 844 });
