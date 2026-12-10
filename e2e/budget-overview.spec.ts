@@ -56,8 +56,8 @@ test("sumele din cardul de buget încap pe telefon și pe desktop", async ({ pag
 
   const balance = page.getByText("Rămas", { exact: true }).locator("+ dd");
   const spent = page.getByText("Cheltuit în lună", { exact: true }).locator("+ dd");
-  await expect(balance).toContainText(/2\\.856,76\\s+RON/);
-  await expect(spent).toContainText(/5\\.443,24\\s+RON/);
+  await expect(balance).toContainText(/2\.856,76\s+RON/);
+  await expect(spent).toContainText(/5\.443,24\s+RON/);
 
   for (const width of [360, 390, 960]) {
     await page.setViewportSize({ width, height: 844 });
