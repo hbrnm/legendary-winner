@@ -12,6 +12,7 @@ const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const SALT_BYTES = 16;
 const RECOVERY_BYTES = 32;
+const PIN_ITERATIONS = 310_000;
 const VAULT_AAD = new TextEncoder().encode("camara-private-vault:v1");
 
 export interface WrappedKey {
@@ -21,6 +22,7 @@ export interface WrappedKey {
 }
 
 export interface PrivateVaultRecord {
+  pinVerifier: { salt: string; hash: string; iterations: number };
   prfCredential?: { credentialId: string; evalSalt: string };
   format: "camara-private-vault";
   version: 1;
@@ -123,8 +125,35 @@ async function unwrapRawKey(wrapped: WrappedKey, wrappingKey: CryptoKey): Promis
   }
 }
 
+async function derivePinVerifier(pin: string, salt: Uint8Array): Promise<Uint8Array> {
+  if (!/^\d{4}$/.test(pin)) throw new Error("PIN-ul trebuie să conțină exact 4 cifre.");
+  const material = await crypto.subtle.importKey("raw", toArrayBuffer(new TextEncoder().encode(pin)), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: toArrayBuffer(salt), iterations: PIN_ITERATIONS },
+    material,
+    256,
+  );
+  return new Uint8Array(bits);
+}
+
+/** PIN-ul este doar verificare de acces, nu cheie de criptare. */
+export async function verifyPrivateVaultPin(record: PrivateVaultRecord, pin: string): Promise<boolean> {
+  if (!/^\d{4}$/.test(pin) || !record?.pinVerifier || record.pinVerifier.iterations !== PIN_ITERATIONS) return false;
+  const salt = decode(record.pinVerifier.salt);
+  const expected = decode(record.pinVerifier.hash);
+  if (salt.byteLength !== SALT_BYTES || expected.byteLength !== 32) return false;
+  const actual = await derivePinVerifier(pin, salt);
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected[i] ^ actual[i];
+  actual.fill(0);
+  return diff === 0;
+}
+
 /** Creează cheia de date și ambalajul protejat de secretul de recuperare. */
-export async function createPrivateVault(prfOutput?: Uint8Array, prfCredential?: { credentialId: string; evalSalt: string }): Promise<CreatedPrivateVault> {
+export async function createPrivateVault(pin: string, prfOutput?: Uint8Array, prfCredential?: { credentialId: string; evalSalt: string }): Promise<CreatedPrivateVault> {
+  if (!/^\d{4}$/.test(pin)) throw new Error("PIN-ul trebuie să conțină exact 4 cifre.");
+  const pinSalt = randomBytes(SALT_BYTES);
+  const pinHash = await derivePinVerifier(pin, pinSalt);
   const recoverySecret = encode(randomBytes(RECOVERY_BYTES));
   const rawDataKey = randomBytes(KEY_BYTES);
   const dataKey = await crypto.subtle.importKey("raw", toArrayBuffer(rawDataKey), { name: CIPHER, length: 256 }, false, ["encrypt", "decrypt"]);
@@ -145,6 +174,7 @@ export async function createPrivateVault(prfOutput?: Uint8Array, prfCredential?:
         kdf: KDF,
         iterations: KDF_ITERATIONS,
         cipher: CIPHER,
+        pinVerifier: { salt: encode(pinSalt), hash: encode(pinHash), iterations: PIN_ITERATIONS },
         recovery,
         ...(prf ? { prf, prfCredential } : {}),
         created_at: new Date().toISOString(),
@@ -154,6 +184,7 @@ export async function createPrivateVault(prfOutput?: Uint8Array, prfCredential?:
     };
   } finally {
     rawDataKey.fill(0);
+    pinHash.fill(0);
   }
 }
 
