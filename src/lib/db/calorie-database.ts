@@ -12,8 +12,8 @@ class CalorieDatabase extends Dexie {
   preferences!: Table<CaloriePreferences, string>;
   labels!: Table<ProductNutritionLabel, [string, string]>;
 
-  constructor() {
-    super("camara-calorie-journal");
+  constructor(name = "camara-calorie-journal") {
+    super(name);
     this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
     this.version(1).stores({
       entries: "&id, [user_id+date]",
@@ -24,6 +24,10 @@ class CalorieDatabase extends Dexie {
 }
 
 let local: CalorieDatabase | undefined;
+
+export function createCalorieDatabase(name: string): CalorieDatabase {
+  return new CalorieDatabase(name);
+}
 
 export function calorieDatabase(): CalorieDatabase {
   return local ??= new CalorieDatabase();
