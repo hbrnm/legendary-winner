@@ -69,7 +69,7 @@ function validateRow(table: TableName, row: Row): void {
 }
 
 /**
- * Copie de siguranță a datelor gospodăriei (fără catalogul comun), ca fișier
+ * Copie de siguranță a datelor locale (gospodărie și jurnale private), fără catalogul comun, ca fișier
  * JSON pe care utilizatorul îl păstrează. Include și rândurile șterse logic,
  * ca istoricul să fie complet. Fotografiile gospodăriei intră doar ca rânduri
  * (calea din Storage), fără fișiere, și nu se readuc la import.
@@ -194,10 +194,6 @@ export async function importHouseholdData(ctx: AppCtx, json: string): Promise<Im
 
   const result: ImportResult = { added: 0, updated: 0, unchanged: 0 };
   const touchedTables = SYNCED_TABLES.filter((t) => t !== "recipe_photos" && (backup.tables[t]?.length ?? 0) > 0);
-  if (touchedTables.length === 0) {
-    // O copie poate conține doar jurnale private, fără înregistrări de gospodărie.
-  }
-
   type PreparedOp =
     | { kind: "insert"; table: TableName; row: Row }
     | { kind: "update"; table: TableName; id: string; patch: Record<string, unknown> }
