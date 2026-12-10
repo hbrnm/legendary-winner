@@ -10,7 +10,6 @@ async function installPrivateVaultAutoUnlock(page: Page) {
   await page.addInitScript((storageKey) => {
     let unlocking = false;
     let retryTimer: number | undefined;
-    let observer: MutationObserver;
     const setValue = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => {
       const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
       const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
@@ -47,7 +46,7 @@ async function installPrivateVaultAutoUnlock(page: Page) {
       button.click();
     };
 
-    observer = new MutationObserver(attemptUnlock);
+    const observer = new MutationObserver(attemptUnlock);
     const observe = () => {
       if (document.documentElement) {
         observer.observe(document.documentElement, {
