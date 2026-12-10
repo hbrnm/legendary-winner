@@ -1,4 +1,4 @@
-import type {
+import Dexie, {
   DBCore,
   DBCoreCursor,
   DBCoreMutateRequest,
