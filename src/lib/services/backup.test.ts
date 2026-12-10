@@ -201,6 +201,21 @@ describe("copii de siguranță criptate", () => {
     const { exportEncryptedHouseholdBackup, decryptHouseholdBackup } = await import("./backup");
     const encrypted = await exportEncryptedHouseholdBackup(source, "parola-lunga-de-test");
     const plaintext = await decryptHouseholdBackup(encrypted, "parola-lunga-de-test");
+
+    // În teste, bazele IndexedDB private sunt singleton-uri partajate.
+    // Simulăm dispozitivul nou eliminând datele sursă după export și înainte de import.
+    await Promise.all([
+      calorie.entries.delete(`cal-${suffix}`),
+      calorie.preferences.delete(sourceUser),
+      calorie.labels.delete([sourceUser, `prod-${suffix}`]),
+      protocol.preferences.delete(sourceUser),
+      protocol.dailyLogs.delete(`daily-${suffix}`),
+      protocol.weeklyPlants.delete(`plants-${suffix}`),
+      protocol.fmdCycles.delete(sourceUser),
+      protocol.workoutSessions.delete(`workout-${suffix}`),
+      protocol.labPanels.delete(`labs-${suffix}`),
+    ]);
+
     const imported = await importHouseholdData(target, plaintext);
 
     expect(imported.added + imported.updated + imported.unchanged).toBeGreaterThanOrEqual(9);
