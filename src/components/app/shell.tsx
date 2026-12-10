@@ -159,9 +159,9 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
     window.location.assign("/autentificare/?demo=0&inapoi=%2F");
   }
 
-  async function finishLocalSetup() {
-    const budget = monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
-    const target = savingsTarget.trim() ? parseMoney(savingsTarget) : null;
+  async function finishLocalSetup(skipFinancial = false) {
+    const budget = !skipFinancial && monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
+    const target = !skipFinancial && savingsTarget.trim() ? parseMoney(savingsTarget) : null;
     if (monthlyBudget.trim() && (budget == null || budget <= 0)) {
       setError("Introdu un buget lunar valid sau lasă câmpul gol.");
       return;
@@ -231,7 +231,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
             </div>
             {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button type="button" variant="ghost" disabled={saving} onClick={() => { setMonthlyBudget(""); setSavingsName(""); setSavingsTarget(""); void finishLocalSetup(); }}>Sari peste</Button>
+              <Button type="button" variant="ghost" disabled={saving} onClick={() => void finishLocalSetup(true)}>Sari peste</Button>
               <Button type="submit" block disabled={saving}>{saving ? "Se salvează…" : "Salvează și continuă"}</Button>
             </div>
           </form>
