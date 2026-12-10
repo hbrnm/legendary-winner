@@ -20,12 +20,11 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
   await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
 
-  await nav.getByRole("link", { name: "Acasă", exact: true }).click();
-  const count = page.getByRole("link", { name: /^Deschide lista/ });
-  await expect(count).toContainText(/0\s*de luat/);
-  await count.click();
+  // Gospodăria privată nouă este goală: creăm explicit prima listă, fără date demo preîncărcate.
+  await page.goto("/cumparaturi/?nou=1");
   const search = page.getByRole("combobox", { name: "Caută sau adaugă un produs" });
   await expect(page).toHaveURL(/\/cumparaturi\/lista\//);
+  await expect(search).toBeVisible();
   await search.click();
   await expect(search).toBeFocused();
   await search.pressSequentially("Produs pentru explorarea demo");
