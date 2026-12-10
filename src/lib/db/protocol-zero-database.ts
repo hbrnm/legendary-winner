@@ -35,9 +35,14 @@ export interface LabPanelEntry {
 
 class ProtocolZeroDatabase extends Dexie {
   privateEncryptionKey: CryptoKey | null = null;
+  privateEncryptionEnabled = true;
 
   setPrivateEncryptionKey(key: CryptoKey | null): void {
     this.privateEncryptionKey = key;
+  }
+
+  setPrivateEncryptionEnabled(enabled: boolean): void {
+    this.privateEncryptionEnabled = enabled;
   }
   preferences!: Table<ProtocolZeroPreferences, string>;
   dailyLogs!: Table<DailyHabitLog, string>;
@@ -48,7 +53,7 @@ class ProtocolZeroDatabase extends Dexie {
 
   constructor(name = "camara-protocol-zero") {
     super(name);
-    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
+    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: (table, row) => this.privateEncryptionEnabled && privateDataShouldEncrypt(table, row) }));
     this.version(1).stores({
       preferences: "&user_id",
       dailyLogs: "&id, [user_id+date]",

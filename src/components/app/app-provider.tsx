@@ -24,7 +24,7 @@ export interface HouseholdInfo {
   role: Role;
 }
 
-export type AppStatus = "loading" | "signed_out" | "no_household" | "vault_setup" | "vault_locked" | "ready" | "error";
+export type AppStatus = "loading" | "signed_out" | "no_household" | "vault_locked" | "ready" | "error";
 
 export interface SignOutResult {
   success: boolean;
@@ -137,7 +137,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<{ id: string; email: string | null; name: string | null } | null>(null);
   const [db, setDb] = useState<CamaraDB | null>(null);
-  const [vaultGate, setVaultGate] = useState<{ db: CamaraDB; setupMode: boolean; onComplete: () => Promise<void> } | null>(null);
+  const [vaultGate, setVaultGate] = useState<{ db: CamaraDB; onComplete: () => Promise<void> } | null>(null);
   const [households, setHouseholds] = useState<HouseholdInfo[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isAppAdmin, setIsAppAdmin] = useState(false);
@@ -172,12 +172,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setVaultGate(null);
         setStatus("ready");
       };
-      // Citim exclusiv metadatele publice ale seifului. Nicio migrare, seed sau
-      // interogare a datelor gospodăriei nu rulează înainte de deblocare.
+      // Instalările noi pornesc direct: datele locale sunt păstrate în IndexedDB
+      // fără PIN și fără criptare. Doar instalările vechi cu un seif activ au nevoie
+      // de o migrare unică pentru a recupera înregistrările deja criptate.
       const vault = await readPrivateVaultRecord(d);
       if (cancelled) return;
-      setVaultGate({ db: d, setupMode: !vault, onComplete: completeStartup });
-      setStatus(vault ? "vault_locked" : "vault_setup");
+      if (vault) {
+        setVaultGate({ db: d, onComplete: completeStartup });
+        setStatus("vault_locked");
+      } else {
+        await completeStartup();
+      }
     }
 
     async function startCloud(userId: string, email: string | null) {
@@ -422,5 +427,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
     deleteAccount,
   };
 
-  return <AppContext.Provider value={value}>{vaultGate ? <PrivateVaultGate db={vaultGate.db} setupMode={vaultGate.setupMode} onComplete={vaultGate.onComplete} /> : children}</AppContext.Provider>;
+  return <AppContext.Provider value={value}>{vaultGate ? <PrivateVaultGate db={vaultGate.db} onComplete={vaultGate.onComplete} /> : children}</AppContext.Provider>;
 }

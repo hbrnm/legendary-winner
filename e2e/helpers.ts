@@ -3,17 +3,17 @@ import { expect, type Page } from "@playwright/test";
 /** Data fixă pentru teste (duminică), ca rezultatele să nu depindă de ziua rulării. */
 export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 
-/** Configurează seiful în contextul browserului izolat al fiecărui test E2E. */
+/** Aplicația nu mai cere PIN sau configurarea unui seif. */
 export async function setupPrivateVault(page: Page) {
-  const setupHeading = page.getByRole("heading", { name: "Configurează seiful privat" });
-  await expect(setupHeading).toBeVisible();
-  await page.getByLabel("PIN de acces (4 cifre)").fill("4826");
-  await page.getByLabel("Confirmă PIN-ul").fill("4826");
-  await page.getByRole("button", { name: "Creează seiful" }).click();
-  await expect(page.getByText("Cheia de recuperare — salveaz-o acum")).toBeVisible();
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Am salvat-o — activează criptarea" }).click();
   await expect(page.getByText("Mod privat")).toBeVisible();
+}
+
+/** Pornește aplicația cu gospodăria model explicită pentru testele care verifică datele demonstrative. */
+export async function startExample(page: Page, path = "/") {
+  await page.clock.setFixedTime(FIXED_NOW);
+  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
+  await page.goto(path);
+  await setupPrivateVault(page);
 }
 
 /** Pornește aplicația în modul privat gol (fără gospodăria model), ca testele să plece de la zero. */
@@ -22,7 +22,6 @@ export async function start(page: Page, path = "/") {
   await page.addInitScript(() => window.localStorage.setItem("camara-demo-gol", "1"));
   await page.goto(path);
   await setupPrivateVault(page);
-  await expect(page.getByText("Mod privat")).toBeVisible();
 }
 
 export async function quickAdd(page: Page, text: string, product?: string) {

@@ -4,9 +4,14 @@ import type { CalorieEntry, CaloriePreferences, ProductNutritionLabel } from "..
 
 class CalorieDatabase extends Dexie {
   privateEncryptionKey: CryptoKey | null = null;
+  privateEncryptionEnabled = true;
 
   setPrivateEncryptionKey(key: CryptoKey | null): void {
     this.privateEncryptionKey = key;
+  }
+
+  setPrivateEncryptionEnabled(enabled: boolean): void {
+    this.privateEncryptionEnabled = enabled;
   }
   entries!: Table<CalorieEntry, string>;
   preferences!: Table<CaloriePreferences, string>;
@@ -14,7 +19,7 @@ class CalorieDatabase extends Dexie {
 
   constructor(name = "camara-calorie-journal") {
     super(name);
-    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
+    this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: (table, row) => this.privateEncryptionEnabled && privateDataShouldEncrypt(table, row) }));
     this.version(1).stores({
       entries: "&id, [user_id+date]",
       preferences: "&user_id",

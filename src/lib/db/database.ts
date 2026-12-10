@@ -219,9 +219,14 @@ const writesOutsideLiveQuery: Middleware<DBCore> = {
 
 export class CamaraDB extends Dexie {
   privateEncryptionKey: CryptoKey | null = null;
+  privateEncryptionEnabled = true;
 
   setPrivateEncryptionKey(key: CryptoKey | null): void {
     this.privateEncryptionKey = key;
+  }
+
+  setPrivateEncryptionEnabled(enabled: boolean): void {
+    this.privateEncryptionEnabled = enabled;
   }
   product_categories!: Table<ProductCategory, string>;
   brands!: Table<Brand, string>;
@@ -262,7 +267,7 @@ export class CamaraDB extends Dexie {
     super(name);
     this.use(writesOutsideLiveQuery);
     if (enablePrivateEncryption) {
-      this.use(createPrivateDataMiddleware({ databaseName: name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
+      this.use(createPrivateDataMiddleware({ databaseName: name, getKey: () => this.privateEncryptionKey, shouldEncrypt: (table, row) => this.privateEncryptionEnabled && privateDataShouldEncrypt(table, row) }));
     }
     this.version(1).stores({
       product_categories: "&id, household_id",
