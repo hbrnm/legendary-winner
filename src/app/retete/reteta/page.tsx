@@ -72,7 +72,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
   const data = useData(
     async (ctx) => {
       const recipe = await ctx.db.recipes.get(id);
-      if (!recipe || recipe.deleted_at || (recipe.household_id && recipe.household_id !== ctx.householdId)) return { recipe: null } as const;
+      if (!recipe || recipe.deleted_at || (recipe.household_id && recipe.household_id !== ctx.householdId) || (!ctx.sync && recipe.household_id === null)) return { recipe: null } as const;
       const [ingredients, steps, products, prices, pantry, lists, fav, nutritionLabels, familyProfiles] = await Promise.all([
         ctx.db.recipe_ingredients.where("recipe_id").equals(id).toArray(),
         ctx.db.recipe_steps.where("recipe_id").equals(id).toArray(),
