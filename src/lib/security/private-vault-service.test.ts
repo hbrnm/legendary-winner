@@ -15,7 +15,7 @@ const calorie = createCalorieDatabase("test-private-calorie-service");
 const protocol = createProtocolZeroDatabase("test-private-protocol-service");
 
 afterEach(async () => {
-  const db = new CamaraDB("camara-private");
+  const db = new CamaraDB("test-camara-private-vault-service", true);
   db.close();
   await db.delete();
   calorie.close();
@@ -26,7 +26,7 @@ afterEach(async () => {
 
 describe("private vault lifecycle", () => {
   it("afișează cheia de recuperare înainte să persiste seiful și migrează datele la confirmare", async () => {
-    const db = new CamaraDB("camara-private");
+    const db = new CamaraDB("test-camara-private-vault-service", true);
     await db.open();
     await db.household_settings.put({
       id: "legacy-settings",
@@ -55,7 +55,7 @@ describe("private vault lifecycle", () => {
     expect(await calorie.entries.get("legacy-calorie")).toMatchObject({ manual_kcal: 600 });
 
     const raw = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("camara-private");
+      const request = indexedDB.open("test-camara-private-vault-service");
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const get = request.result.transaction("household_settings", "readonly").objectStore("household_settings").get("legacy-settings");
@@ -77,7 +77,7 @@ describe("private vault lifecycle", () => {
   });
 
   it("refuză să suprascrie un seif existent la inițializare", async () => {
-    const db = new CamaraDB("camara-private");
+    const db = new CamaraDB("test-camara-private-vault-service", true);
     await db.open();
     const setup = await preparePrivateVault(db);
     await activatePrivateVault(db, setup.dataKey, setup.record);
