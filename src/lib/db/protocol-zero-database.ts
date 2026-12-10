@@ -46,8 +46,8 @@ class ProtocolZeroDatabase extends Dexie {
   workoutSessions!: Table<WorkoutSession, string>;
   labPanels!: Table<LabPanelEntry, string>;
 
-  constructor() {
-    super("camara-protocol-zero");
+  constructor(name = "camara-protocol-zero") {
+    super(name);
     this.use(createPrivateDataMiddleware({ databaseName: this.name, getKey: () => this.privateEncryptionKey, shouldEncrypt: privateDataShouldEncrypt }));
     this.version(1).stores({
       preferences: "&user_id",
@@ -67,6 +67,10 @@ class ProtocolZeroDatabase extends Dexie {
 }
 
 let instance: ProtocolZeroDatabase | null = null;
+
+export function createProtocolZeroDatabase(name: string): ProtocolZeroDatabase {
+  return new ProtocolZeroDatabase(name);
+}
 
 export function protocolZeroDatabase(): ProtocolZeroDatabase {
   if (!instance) instance = new ProtocolZeroDatabase();
