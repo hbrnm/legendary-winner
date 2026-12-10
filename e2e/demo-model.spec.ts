@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { FIXED_NOW, setupPrivateVault } from "./helpers";
+import { startExample } from "./helpers";
 
 const STUFFED_PEPPERS = "Ardei umpluți cu orez, ciuperci și legume (de post)";
 const OMELETTE = "Omletă cu spanac și brânză feta";
@@ -14,13 +14,7 @@ async function searchRecipe(page: Page, query: string, name: string) {
 }
 
 // Testele de prezentare cer explicit gospodăria model; modul privat rămâne gol implicit.
-async function startModel(page: Page, path = "/") {
-  await page.clock.setFixedTime(FIXED_NOW);
-  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
-  await page.goto(path);
-  await setupPrivateVault(page);
-  await expect(page.getByText("Mod privat")).toBeVisible();
-}
+const startModel = startExample;
 
 /** Elementele vizibile care ies din ecran în dreapta (în afara rândurilor care se derulează singure). */
 async function offscreen(page: Page) {
