@@ -1,20 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { CamaraDB } from "@/lib/db/database";
-import { calorieDatabase } from "@/lib/db/calorie-database";
-import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
+import { createCalorieDatabase } from "@/lib/db/calorie-database";
+import { createProtocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { createPrivateVault } from "./private-vault";
 
 const HOUSEHOLD_ID = "00000000-0000-4000-8000-0000000000d1";
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
+const calorie = createCalorieDatabase("test-private-calorie-middleware");
+const protocol = createProtocolZeroDatabase("test-private-protocol-middleware");
 
 afterEach(async () => {
   const household = new CamaraDB("camara-private");
   household.close();
   await household.delete();
-  const calorie = calorieDatabase();
   calorie.close();
   await calorie.delete();
-  const protocol = protocolZeroDatabase();
   protocol.close();
   await protocol.delete();
 });
@@ -104,8 +104,6 @@ describe("Dexie private-data encryption middleware", () => {
 
   it("protejează jurnalul caloric și Protocol Zero pentru utilizatorul local", async () => {
     const vault = await createPrivateVault();
-    const calorie = calorieDatabase();
-    const protocol = protocolZeroDatabase();
     calorie.setPrivateEncryptionKey(vault.dataKey);
     protocol.setPrivateEncryptionKey(vault.dataKey);
 
@@ -116,7 +114,7 @@ describe("Dexie private-data encryption middleware", () => {
     expect(await protocol.preferences.get(USER_ID)).toMatchObject({ enabled: true });
 
     const rawCalorie = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("camara-calorie-journal");
+      const request = indexedDB.open("test-private-calorie-middleware");
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const get = request.result.transaction("entries", "readonly").objectStore("entries").get("cal-1");
