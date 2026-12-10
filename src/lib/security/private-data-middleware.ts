@@ -63,7 +63,12 @@ function decodeValue(value: unknown): unknown {
   if (value.__camara_type === "bigint") return BigInt(String(value.value));
   if (value.__camara_type === "date") return new Date(String(value.value));
   if (value.__camara_type === "arraybuffer") return base64ToBytes(String(value.value)).buffer;
-  if (value.__camara_type === "blob") return new Blob([base64ToBytes(String(value.value))], { type: String(value.type ?? "") });
+  if (value.__camara_type === "blob") {
+    const bytes = base64ToBytes(String(value.value));
+    const copy = new Uint8Array(bytes.byteLength);
+    copy.set(bytes);
+    return new Blob([copy.buffer], { type: String(value.type ?? "") });
+  }
   if (value.__camara_type === "typedarray") {
     const bytes = base64ToBytes(String(value.value));
     switch (value.name) {
@@ -233,4 +238,15 @@ function wrapCursor(cursor: DBCoreCursor, decrypt: (value: unknown) => Promise<u
     },
   });
   return wrapped as DBCoreCursor;
+}
+
+/** Păstrează în clar numai câmpurile indexate și identificatorii de sincronizare. */
+export function privateDataShouldEncrypt(table: string, row: Record<string, unknown>): boolean {
+  if (table === "meta") return row.key !== META_VAULT_KEY;
+  if (table === "outbox") return isRecord(row.payload) || isRecord(row.checkout);
+  if (table === "sync_errors" || table === "photo_uploads" || table === "photo_removals") return true;
+  if (["entries", "preferences", "labels", "dailyLogs", "weeklyPlants", "fmdCycles", "workoutSessions", "labPanels"].includes(table)) {
+    return row.user_id === "00000000-0000-4000-8000-0000000000a1";
+  }
+  return row.household_id === "00000000-0000-4000-8000-0000000000d1";
 }
