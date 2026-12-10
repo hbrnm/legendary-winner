@@ -63,8 +63,12 @@ async function migrateEncryptedDataToPlaintext(
   ];
 
   // Cheia este necesară doar temporar pentru a citi rândurile criptate.
-  for (const target of targets) target.setPrivateEncryptionKey(key);
+  for (const target of targets) {
+    target.setPrivateEncryptionEnabled(true);
+    target.setPrivateEncryptionKey(key);
+  }
 
+  let migrated = false;
   try {
     for (const target of targets) {
       for (const table of target.tables) {
@@ -83,13 +87,14 @@ async function migrateEncryptedDataToPlaintext(
 
     await db.meta.delete(PRIVATE_VAULT_META_KEY);
     await db.meta.delete(MIGRATION_META_KEY);
+    migrated = true;
   } catch (error) {
     // Dacă migrarea este întreruptă, păstrăm cheia și metadatele vault-ului.
     // La următoarea pornire utilizatorul poate relua migrarea fără pierdere.
     throw error;
   } finally {
     for (const target of targets) {
-      target.setPrivateEncryptionEnabled(false);
+      if (migrated) target.setPrivateEncryptionEnabled(false);
       target.setPrivateEncryptionKey(null);
     }
   }
