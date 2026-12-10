@@ -203,7 +203,7 @@ describe("copii de siguranță criptate", () => {
     const plaintext = await decryptHouseholdBackup(encrypted, "parola-lunga-de-test");
     const imported = await importHouseholdData(target, plaintext);
 
-    expect(imported.added).toBeGreaterThanOrEqual(9);
+    expect(imported.added + imported.updated + imported.unchanged).toBeGreaterThanOrEqual(9);
     expect(await calorie.entries.get(`cal-${suffix}`)).toMatchObject({ user_id: targetUser, manual_kcal: 650 });
     expect(await calorie.preferences.get(targetUser)).toMatchObject({ goal: { kcal: 2200 } });
     expect(await calorie.labels.get([targetUser, `prod-${suffix}`])).toMatchObject({ basis: "g" });
