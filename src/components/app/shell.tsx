@@ -8,6 +8,7 @@ import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { CamaraMonogram } from "@/components/brand/camara-monogram";
 import { isCloudConfigured } from "@/lib/supabase/client";
+import { DEMO_MODE_KEY } from "@/lib/app-mode";
 import { useApp } from "./app-provider";
 import { Spinner } from "@/components/ui/misc";
 import { useData } from "./hooks";
@@ -113,9 +114,80 @@ function RejectedNotice() {
         </p>
       )}
     </div>
+    </>
   );
 }
 
+const ONBOARDING_KEY = "camara-onboarding-complete-v1";
+
+/** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
+function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    try {
+      const completed = window.localStorage.getItem(ONBOARDING_KEY) === "1";
+      const previousChoice = window.localStorage.getItem(DEMO_MODE_KEY);
+      if (!completed && previousChoice === null) setVisible(true);
+    } catch {
+      // Dacă stocarea nu este disponibilă, nu blocăm pornirea aplicației.
+    }
+  }, [enabled]);
+
+  function choose(mode: "local" | "cloud") {
+    try {
+      window.localStorage.setItem(ONBOARDING_KEY, "1");
+      window.localStorage.setItem(DEMO_MODE_KEY, mode === "local" ? "1" : "0");
+    } catch {
+      // Parametrul URL păstrează alegerea pentru această pornire.
+    }
+    window.location.assign(mode === "local" ? "/?demo=1" : "/autentificare/?demo=0&inapoi=%2F");
+  }
+
+  if (!visible) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg/95 px-4 py-8 backdrop-blur-sm">
+      <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="my-auto w-full max-w-xl rounded-[28px] border border-line bg-surface p-5 shadow-elevated sm:p-7">
+        <div className="mb-5 flex items-center gap-3">
+          <BrandMark size={48} />
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
+            <h1 id="onboarding-title" className="text-2xl font-semibold tracking-tight">Cum vrei să folosești aplicația?</h1>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <article className="rounded-2xl border border-brand/40 bg-brand-soft/40 p-4">
+            <h2 className="text-lg font-semibold">LOCAL – Privat</h2>
+            <ul className="mt-3 space-y-2 text-sm text-ink-2">
+              <li>Rețete salvate</li>
+              <li>Liste de cumpărături</li>
+              <li>Planificare mese</li>
+              <li>Buget</li>
+            </ul>
+            <p className="mt-4 text-xs leading-relaxed text-ink-2">Fără cont. Datele rămân pe acest dispozitiv.</p>
+            <Button block className="mt-4" onClick={() => choose("local")}>Continuă în Local</Button>
+          </article>
+          <article className="rounded-2xl border border-line bg-surface-2/50 p-4">
+            <h2 className="text-lg font-semibold">CLOUD – Conectat</h2>
+            <ul className="mt-3 space-y-2 text-sm text-ink-2">
+              <li>Toate funcțiile Local</li>
+              <li>Rețete online</li>
+              <li>Sincronizare între dispozitive</li>
+              <li>Gospodărie partajată</li>
+              <li>Funcții AI</li>
+            </ul>
+            <p className="mt-4 text-xs leading-relaxed text-ink-2">Necesită cont și internet pentru sincronizare și funcțiile AI.</p>
+            <Button block variant="secondary" className="mt-4" disabled={!isCloudConfigured} onClick={() => choose("cloud")}>
+              {isCloudConfigured ? "Alege Cloud" : "Cloud indisponibil momentan"}
+            </Button>
+          </article>
+        </div>
+      </section>
+    </div>
+  );
+}
 /**
  * Cadrul paginilor aplicației: verifică autentificarea și gospodăria, apoi
  * afișează navigația (jos pe telefon, lateral pe ecrane mari).
@@ -160,6 +232,8 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
   const ready = app.status === "ready" || (app.status === "no_household" && pathname.startsWith("/gospodarie"));
 
   return (
+    <>
+    <FirstRunOnboarding enabled={ready && app.mode === "demo" && pathname === "/"} />
     <div className="app-layout">
       <a
         href="#continut-principal"
