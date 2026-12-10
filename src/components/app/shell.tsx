@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { Button } from "@/components/ui/button";
 import { CamaraMonogram } from "@/components/brand/camara-monogram";
 import { isCloudConfigured } from "@/lib/supabase/client";
 import { DEMO_MODE_KEY } from "@/lib/app-mode";
@@ -114,7 +115,6 @@ function RejectedNotice() {
         </p>
       )}
     </div>
-    </>
   );
 }
 
@@ -337,5 +337,6 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
         </nav>
       )}
     </div>
+    </>
   );
 }
