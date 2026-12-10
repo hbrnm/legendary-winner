@@ -16,6 +16,7 @@ async function searchRecipe(page: Page, query: string, name: string) {
 // Modul demonstrativ pornește cu gospodăria model (fără `camara-demo-gol`).
 async function startModel(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
+  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
   await page.goto(path);
   await expect(page.getByText("Mod privat")).toBeVisible();
 }
