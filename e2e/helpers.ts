@@ -19,6 +19,7 @@ export async function startExample(page: Page, path = "/") {
   });
   await page.goto(path);
   await setupPrivateVault(page);
+  await prepareLocalRecipeFixtures(page);
 }
 
 /** Pornește aplicația în modul privat gol, deja înrolată, ca testele să plece de la zero. */
@@ -31,6 +32,48 @@ export async function start(page: Page, path = "/") {
   });
   await page.goto(path);
   await setupPrivateVault(page);
+}
+
+
+/**
+ * Rețetele din fixture-ul E2E sunt rețete salvate în gospodăria locală.
+ * Catalogul global rămâne ascuns în Local; testele nu trebuie să-l folosească
+ * drept substitut pentru colecția personală.
+ */
+async function prepareLocalRecipeFixtures(page: Page) {
+  const count = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("camara-private");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<number>((resolve, reject) => {
+        const tx = db.transaction("recipes", "readwrite");
+        const store = tx.objectStore("recipes");
+        const request = store.getAll();
+        let updated = 0;
+        request.onsuccess = () => {
+          for (const recipe of request.result as Array<Record<string, unknown>>) {
+            if (recipe.household_id === null || recipe.household_id === undefined) {
+              store.put({ ...recipe, household_id: "00000000-0000-4000-8000-0000000000d1" });
+              updated++;
+            }
+          }
+        };
+        request.onerror = () => reject(request.error);
+        tx.oncomplete = () => resolve(updated);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+  if (count > 0) {
+    await page.reload();
+    await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
+  }
 }
 
 export async function quickAdd(page: Page, text: string, product?: string) {
