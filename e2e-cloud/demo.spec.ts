@@ -42,7 +42,9 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(count).toContainText(/1\s*de luat/);
   expect(cloudRequests).toEqual([]);
 
-  await page.getByRole("link", { name: "Activează modul Cloud", exact: true }).click();
+  // Interfața Local nu afișează un CTA Cloud în bara de navigare; trecerea se face numai prin alegere explicită.
+  await expect(page.getByRole("link", { name: "Activează modul Cloud", exact: true })).toHaveCount(0);
+  await page.goto("/?demo=0");
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   // Revenirea explicită în modul privat păstrează baza locală și datele adăugate.
   await page.goto("/?demo=1");
