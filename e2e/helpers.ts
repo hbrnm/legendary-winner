@@ -32,6 +32,7 @@ export async function start(page: Page, path = "/") {
   });
   await page.goto(path);
   await setupPrivateVault(page);
+  await prepareLocalRecipeFixtures(page);
 }
 
 
