@@ -30,9 +30,15 @@ export async function start(page: Page, path = "/") {
     window.localStorage.setItem("camara-demo-activ", "1");
     window.localStorage.setItem("camara-onboarding-complete-v1", "1");
   });
-  await page.goto(path);
+  // Inițializăm baza locală și pregătim rețetele înainte de a deschide ruta
+  // cerută: unele pagini (ex. importul prin Share) consumă imediat query-ul.
+  await page.goto("/");
   await setupPrivateVault(page);
   await prepareLocalRecipeFixtures(page);
+  if (path !== "/") {
+    await page.goto(path);
+    await setupPrivateVault(page);
+  }
 }
 
 
