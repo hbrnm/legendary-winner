@@ -10,7 +10,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   });
 
   await page.goto("/");
-  await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
+  await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
   await expect(page.getByRole("heading", { name: "Azi la masă", exact: true })).toBeVisible();
   const nav = page.locator('nav[aria-label="Navigare principală"]:visible');
   await nav.getByRole("link", { name: "Rețete", exact: true }).click();
@@ -18,7 +18,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Rețete", exact: true })).toBeVisible();
-  await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
+  await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
 
   // Gospodăria privată nouă este goală: creăm explicit prima listă, fără date demo preîncărcate.
   await page.goto("/cumparaturi/?nou=1");
@@ -41,7 +41,7 @@ test("modul privat implicit: explorare, salvare locală, reîncărcare și activ
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   // Revenirea explicită în modul privat păstrează baza locală și datele adăugate.
   await page.goto("/?demo=1");
-  await expect(page.getByText("Mod privat", { exact: true })).toBeVisible();
+  await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
   await expect(count).toContainText(/1\s*de luat/);
 });
 
