@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AppShell } from "@/components/app/shell";
+import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import { formatShortDate } from "@/lib/domain/dates";
 
 function DiverseScreen() {
   const toast = useToast();
+  const { mode } = useApp();
   const { run, busy } = useAction();
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -43,12 +45,13 @@ function DiverseScreen() {
       ) : (
         <>
           <p className="mb-3 text-sm text-ink-2">Alege categoria potrivită. Se mută și cumpărăturile de până acum, ca bugetul să arate unde s-au dus banii.</p>
-          {isCloudConfigured && !aiProposal && (
+          {mode === "cloud" && isCloudConfigured && !aiProposal && (
             <div className="mb-3 flex flex-col gap-2">
               <Button
                 variant="secondary"
                 disabled={aiBusy || busy}
                 onClick={async () => {
+                  if (mode !== "cloud" || !isCloudConfigured) return;
                   setAiBusy(true);
                   setAiError(null);
                   try {
