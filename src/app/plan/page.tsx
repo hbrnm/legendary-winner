@@ -88,8 +88,11 @@ function PlanScreen() {
         visible(ctx.db, "products", ctx.householdId),
         owned(ctx.db, "family_profiles", ctx.householdId),
       ]);
-      const weekMeals = meals.filter((m) => m.date >= week && m.date <= addDays(week, 6));
-      const recipeMap = new Map(recipes.map((r) => [r.id, r]));
+      const availableRecipes = recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync));
+      const recipeMap = new Map(availableRecipes.map((r) => [r.id, r]));
+      // În Local, mesele vechi care indică rețete din catalogul online rămân în DB,
+      // dar nu sunt afișate și nu intră în calculele planului.
+      const weekMeals = meals.filter((m) => m.date >= week && m.date <= addDays(week, 6) && recipeMap.has(m.recipe_id));
       const stock = pantryStock(pantry);
       const unitsMap = productUnitsOf(products);
       const ingByRecipe = new Map<string, typeof ingredients>();
@@ -117,7 +120,7 @@ function PlanScreen() {
         meals: weekMeals,
         recipeMap,
         mealPantry,
-        recipes: recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync)).sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)) || a.name.localeCompare(b.name, "ro")),
+        recipes: availableRecipes.sort((a, b) => Number(favs.has(b.id)) - Number(favs.has(a.id)) || a.name.localeCompare(b.name, "ro")),
         favs,
         weekCost: sumMoney(costs.map((c) => c?.total ?? 0)),
         weekPriced: costs.reduce((n, c) => n + (c?.priced_count ?? 0), 0),
