@@ -4,6 +4,11 @@ import { FIXED_NOW } from "../e2e/helpers";
 // Build-ul are Supabase configurat, dar modul privat trebuie să rămână implicit și fără trafic Cloud.
 test("modul privat implicit: explorare, salvare locală, reîncărcare și activare Cloud doar la cerere", async ({ page }) => {
   await page.clock.setFixedTime(FIXED_NOW);
+  // Acest scenariu verifică modul privat după înrolare, nu interfața primei porniri.
+  await page.addInitScript(() => {
+    window.localStorage.setItem("camara-onboarding-complete-v1", "1");
+    window.localStorage.setItem("camara-demo-activ", "1");
+  });
   const cloudRequests: string[] = [];
   page.on("request", request => {
     if (/\/auth\/v1\/|\/rest\/v1\/|\/storage\/v1\/|\/functions\/v1\//.test(request.url())) cloudRequests.push(request.url());
