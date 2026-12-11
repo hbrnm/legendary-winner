@@ -46,7 +46,7 @@ export async function createList(page: Page, name: string) {
   await page.goto("/cumparaturi/?toate=1");
   await page.getByRole("button", { name: "Acțiuni cumpărături" }).click();
   await page.getByRole("dialog", { name: "Cumpărături" }).getByRole("button", { name: "Listă nouă" }).click();
-  await page.waitForURL(/\\/cumparaturi\\/lista\\//);
+  await page.waitForURL(/\/cumparaturi\/lista\//);
   await page.getByRole("button", { name: "Opțiunile listei" }).click();
   await page.getByRole("button", { name: "Schimbă numele", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Schimbă numele listei" });
@@ -57,6 +57,6 @@ export async function createList(page: Page, name: string) {
 
 /** Deschide „În coș”, unde coboară produsele bifate (strâns la început). */
 export async function openBasket(page: Page) {
-  const basket = page.getByRole("button", { name: /^În coș \\(\\d+\\)$/ });
+  const basket = page.getByRole("button", { name: /^În coș \(\d+\)$/ });
   if ((await basket.getAttribute("aria-expanded")) !== "true") await basket.click();
 }
