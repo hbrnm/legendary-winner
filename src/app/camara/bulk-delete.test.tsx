@@ -10,6 +10,7 @@ const actions = vi.hoisted(() => ({
 }));
 const toast = vi.hoisted(() => vi.fn());
 
+vi.mock("@/components/app/app-provider", () => ({ useApp: () => ({ mode: "demo" }) }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/app/hooks", () => ({
   useData: () => ({
