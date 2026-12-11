@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BasketIcon, ChevronDown, Clock, JarIcon, Minus, MoreHorizontal, Search, Trash2 } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
+import { useApp } from "@/components/app/app-provider";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
@@ -67,6 +68,7 @@ interface Draft {
 }
 
 function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
+  const { mode } = useApp();
   const toast = useToast();
   const { run, busy } = useAction();
   const today = toISODate(now());
@@ -108,7 +110,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       items: items.sort((a, b) => (a.expires_on ?? "9999").localeCompare(b.expires_on ?? "9999") || a.name.localeCompare(b.name, "ro")),
       locations: locations.sort((a, b) => a.sort_order - b.sort_order),
       soon,
-      useSoon: recipesUsingProducts(recipes.filter(isAvailableRecipe), ingredients, soonProducts).slice(0, 4),
+      useSoon: recipesUsingProducts(recipes.filter((recipe) => isAvailableRecipe(recipe, mode === "demo")), ingredients, soonProducts).slice(0, 4),
       lists: lists.filter((l) => !l.archived_at),
       products: new Map(products.map((p) => [p.id, p])),
       familyProfiles,
