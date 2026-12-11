@@ -5,7 +5,7 @@ export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 
 /** Aplicația nu mai cere PIN sau configurarea unui seif. */
 export async function setupPrivateVault(page: Page) {
-  await expect(page.getByText("Mod privat")).toBeVisible();
+  await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
 }
 
 /** Pornește aplicația cu gospodăria model explicită pentru testele care verifică datele demonstrative. */
