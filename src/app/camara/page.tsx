@@ -116,7 +116,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       familyProfiles,
       movements: [...movements].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at)).slice(0, 30),
     };
-  }, [today]);
+  }, [today, mode]);
 
   const filtered = useMemo(() => {
     if (!data) return [];
