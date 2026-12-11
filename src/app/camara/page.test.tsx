@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import Page from "./page";
 const actions = vi.hoisted(() => ({ finish: vi.fn(), add: vi.fn(), remove: vi.fn((_ctx: object, _id: string) => Promise.resolve()) }));
 const toast = vi.hoisted(() => vi.fn());
+vi.mock("@/components/app/app-provider", () => ({ useApp: () => ({ mode: "demo" }) }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/app/hooks", () => ({ useData: () => ({ items: [{ id: "stock", name: "Mere", quantity: 2, unit: "buc", location_id: "camara", product_id: null }], locations: [{ id: "camara", name: "Cămară", sort_order: 1 }], soon: [], useSoon: [], lists: [{ id: "list", name: "Săptămână" }] }), useAction: () => ({ run: async (fn: (ctx: object) => unknown) => fn({}), busy: false }) }));
 vi.mock("@/components/ui/toast", () => ({ useToast: () => toast }));
