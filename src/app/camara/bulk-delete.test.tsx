@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import Page from "./page";
+let Page: typeof import("./page").default;
+
+beforeAll(async () => {
+  Page = (await import("./page")).default;
+});
 
 const actions = vi.hoisted(() => ({
   removeMany: vi.fn((_ctx: object, _ids: string[]) => Promise.resolve()),
