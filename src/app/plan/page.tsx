@@ -455,7 +455,7 @@ function PlanScreen() {
           const proposal = aiMenu ?? localProposal;
 
           async function refineWithAi() {
-            if (!data) return;
+            if (mode !== "cloud" || !data) return;
             setAiBusy(true);
             setAiError(null);
             try {
