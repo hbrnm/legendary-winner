@@ -94,7 +94,8 @@ export function HomeScreen() {
     const main =
       budgets.find((b) => b.active && b.period === "lunar" && b.scope.kind === "familie") ??
       budgets.find((b) => b.active && b.period === "lunar" && (b.scope.kind === "total" || b.scope.kind === "alimente"));
-    const recipesById = new Map(recipes.map((r) => [r.id, r]));
+    const availableRecipes = recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync));
+    const recipesById = new Map(availableRecipes.map((r) => [r.id, r]));
     let cooking = null;
     for (const { recipeId, progress } of listCookingProgress(ctx.householdId, ctx.userId)) {
       const recipe = recipesById.get(recipeId);
@@ -105,7 +106,6 @@ export function HomeScreen() {
       cooking = { recipe, step: steps.findIndex(step => step.id === progress.stepId) + 1, total: steps.length };
       break;
     }
-    const availableRecipes = recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync));
     const stock = pantryStock(pantry.filter(item => expiryState(item, today) !== "expirat"));
     const urgentAll = expiringSoon(pantry.filter((p) => p.quantity > 0), today, 3);
     let urgentRecipes: { id: string; name: string; count: number }[] = [];
@@ -155,8 +155,8 @@ export function HomeScreen() {
       readyReason,
       budget: main ? budgetStatus(main, spend, new Map(categories.map((c) => [c.id, c])), today) : null,
       meals: meals
-        .filter((m) => m.date === today)
-        .map((meal) => ({ meal, recipe: recipesById.get(meal.recipe_id) })),
+        .filter((m) => m.date === today && recipesById.has(m.recipe_id))
+        .map((meal) => ({ meal, recipe: recipesById.get(meal.recipe_id)! })),
       suggestions: quickMealSuggestions(availableRecipes, today, currentMeal),
       stockCount: pantry.filter((p) => p.quantity > 0).length,
       expiringCount: urgentAll.length,
