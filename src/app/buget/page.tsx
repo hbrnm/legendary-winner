@@ -532,6 +532,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
             block
             className="col-span-2"
             onClick={async () => {
+              if (mode !== "cloud" || !isCloudConfigured) return;
               setAiBudgetOpen(true);
               if (aiBudgetBusy) return;
               setAiBudgetBusy(true);
