@@ -3,23 +3,32 @@ import { expect, type Page } from "@playwright/test";
 /** Data fixă pentru teste (duminică), ca rezultatele să nu depindă de ziua rulării. */
 export const FIXED_NOW = new Date("2026-03-08T09:00:00+02:00");
 
-/** Aplicația nu mai cere PIN sau configurarea unui seif. */
+/** Așteaptă pornirea aplicației; testele marchează explicit onboarding-ul ca încheiat. */
 export async function setupPrivateVault(page: Page) {
   await expect(page.locator('main[data-app-ready="true"]')).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Cum vrei să folosești aplicația?" })).toHaveCount(0);
 }
 
-/** Pornește aplicația cu gospodăria model explicită pentru testele care verifică datele demonstrative. */
+/** Configurează un profil local deja înrolat și pornește gospodăria model pentru testele demonstrative. */
 export async function startExample(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
-  await page.addInitScript(() => window.localStorage.setItem("camara-demo-exemple", "1"));
+  await page.addInitScript(() => {
+    window.localStorage.setItem("camara-demo-exemple", "1");
+    window.localStorage.setItem("camara-demo-activ", "1");
+    window.localStorage.setItem("camara-onboarding-complete-v1", "1");
+  });
   await page.goto(path);
   await setupPrivateVault(page);
 }
 
-/** Pornește aplicația în modul privat gol (fără gospodăria model), ca testele să plece de la zero. */
+/** Pornește aplicația în modul privat gol, deja înrolată, ca testele să plece de la zero. */
 export async function start(page: Page, path = "/") {
   await page.clock.setFixedTime(FIXED_NOW);
-  await page.addInitScript(() => window.localStorage.setItem("camara-demo-gol", "1"));
+  await page.addInitScript(() => {
+    window.localStorage.setItem("camara-demo-gol", "1");
+    window.localStorage.setItem("camara-demo-activ", "1");
+    window.localStorage.setItem("camara-onboarding-complete-v1", "1");
+  });
   await page.goto(path);
   await setupPrivateVault(page);
 }
@@ -37,7 +46,7 @@ export async function createList(page: Page, name: string) {
   await page.goto("/cumparaturi/?toate=1");
   await page.getByRole("button", { name: "Acțiuni cumpărături" }).click();
   await page.getByRole("dialog", { name: "Cumpărături" }).getByRole("button", { name: "Listă nouă" }).click();
-  await page.waitForURL(/\/cumparaturi\/lista\//);
+  await page.waitForURL(/\\/cumparaturi\\/lista\\//);
   await page.getByRole("button", { name: "Opțiunile listei" }).click();
   await page.getByRole("button", { name: "Schimbă numele", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Schimbă numele listei" });
@@ -48,6 +57,6 @@ export async function createList(page: Page, name: string) {
 
 /** Deschide „În coș”, unde coboară produsele bifate (strâns la început). */
 export async function openBasket(page: Page) {
-  const basket = page.getByRole("button", { name: /^În coș \(\d+\)$/ });
+  const basket = page.getByRole("button", { name: /^În coș \\(\\d+\\)$/ });
   if ((await basket.getAttribute("aria-expanded")) !== "true") await basket.click();
 }
