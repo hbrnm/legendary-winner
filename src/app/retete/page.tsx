@@ -88,7 +88,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       owned(ctx.db, "shopping_lists", ctx.householdId),
       owned(ctx.db, "family_profiles", ctx.householdId),
     ]);
-    const recipes = allRecipes.filter(isAvailableRecipe);
+    const recipes = allRecipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync));
     const productName = new Map(products.map((p) => [p.id, normalize(p.name)]));
     const productById = new Map(products.map((p) => [p.id, p]));
     const byRecipe = new Map<string, string[]>();

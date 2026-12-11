@@ -105,7 +105,7 @@ export function HomeScreen() {
       cooking = { recipe, step: steps.findIndex(step => step.id === progress.stepId) + 1, total: steps.length };
       break;
     }
-    const availableRecipes = recipes.filter(isAvailableRecipe);
+    const availableRecipes = recipes.filter((recipe) => isAvailableRecipe(recipe, !ctx.sync));
     const stock = pantryStock(pantry.filter(item => expiryState(item, today) !== "expirat"));
     const urgentAll = expiringSoon(pantry.filter((p) => p.quantity > 0), today, 3);
     let urgentRecipes: { id: string; name: string; count: number }[] = [];

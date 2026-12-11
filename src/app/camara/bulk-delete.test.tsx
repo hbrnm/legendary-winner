@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import Page from "./page";
+let Page: typeof import("./page").default;
+
+beforeAll(async () => {
+  Page = (await import("./page")).default;
+});
 
 const actions = vi.hoisted(() => ({
   removeMany: vi.fn((_ctx: object, _ids: string[]) => Promise.resolve()),
@@ -10,6 +14,7 @@ const actions = vi.hoisted(() => ({
 }));
 const toast = vi.hoisted(() => vi.fn());
 
+vi.mock("@/components/app/app-provider", () => ({ useApp: () => ({ mode: "demo" }) }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/components/app/hooks", () => ({
   useData: () => ({

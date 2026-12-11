@@ -371,7 +371,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
             </div>
           </div>
         </header>
-        <main id="continut-principal" tabIndex={-1} className={`app-main mx-auto focus:outline-none ${wide ? "app-main-wide" : ""} ${mainClassName}`}>
+        <main id="continut-principal" data-app-ready={ready ? "true" : "false"} tabIndex={-1} className={`app-main mx-auto focus:outline-none ${wide ? "app-main-wide" : ""} ${mainClassName}`}>
           <RejectedNotice />
           {ready ? children : <Spinner />}
           {app.status === "ready" && <ExpiryNotifier />}

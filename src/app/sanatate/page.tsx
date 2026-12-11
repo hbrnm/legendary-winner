@@ -244,7 +244,7 @@ export default function SanatatePage() {
                       const val = e.target.value === "" ? null : Number(e.target.value);
                       void patchToday({ sleepHours: val != null && Number.isFinite(val) ? val : null });
                     }}
-                    className="h-11 w-24 rounded-xl border border-outline-variant bg-surface-container-high px-3 text-right text-sm text-ink tabular-nums"
+                    className="h-11 w-24 rounded-xl border border-outline-variant bg-surface-container-high px-3 text-right text-base text-ink tabular-nums"
                   />
                 </div>
               </Card>
