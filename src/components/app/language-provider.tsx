@@ -22,6 +22,10 @@ function readLocale(): Locale {
   }
 }
 
+function readServerLocale(): Locale {
+  return "ro";
+}
+
 function subscribeToLocaleChanges(onChange: () => void): () => void {
   window.addEventListener("storage", onChange);
   window.addEventListener(LANGUAGE_CHANGE_EVENT, onChange);
@@ -32,7 +36,7 @@ function subscribeToLocaleChanges(onChange: () => void): () => void {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const locale = useSyncExternalStore(subscribeToLocaleChanges, readLocale, () => "ro");
+  const locale = useSyncExternalStore(subscribeToLocaleChanges, readLocale, readServerLocale);
 
   useEffect(() => {
     document.documentElement.lang = locale;
