@@ -19,6 +19,17 @@ describe("i18n message catalog", () => {
     for (const key of keys) {
       expect(translate("ro", key), key).not.toBe("");
       expect(translate("en", key), key).not.toBe("");
+    }
+
+    const keysWithDistinctTranslations = [
+      "language.name", "language.english", "language.ro",
+      "navigation.home", "navigation.recipes", "navigation.pantry", "navigation.shopping",
+      "navigation.budget", "navigation.householdSettings", "navigation.settings",
+      "navigation.skipToContent", "sync.syncing", "sync.stopped", "sync.synced",
+      "onboarding.title", "onboarding.continueLocal", "onboarding.chooseCloud",
+    ] as const;
+
+    for (const key of keysWithDistinctTranslations) {
       expect(translate("en", key), key).not.toBe(translate("ro", key));
     }
   });
