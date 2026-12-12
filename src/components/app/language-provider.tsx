@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { translate, type Locale, type MessageKey } from "@/lib/i18n/messages";
 
 const STORAGE_KEY = "camara-language-v1";
+const LANGUAGE_CHANGE_EVENT = "camara-language-change";
 
 interface LanguageContextValue {
   locale: Locale;
@@ -21,12 +22,17 @@ function readLocale(): Locale {
   }
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("ro");
+function subscribeToLocaleChanges(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(LANGUAGE_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(LANGUAGE_CHANGE_EVENT, onChange);
+  };
+}
 
-  useEffect(() => {
-    setLocaleState(readLocale());
-  }, []);
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const locale = useSyncExternalStore(subscribeToLocaleChanges, readLocale, () => "ro");
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -36,9 +42,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Preferința rămâne în memorie dacă stocarea locală nu este disponibilă.
+      // Preferința rămâne neschimbată dacă stocarea locală nu este disponibilă.
     }
-    setLocaleState(next);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   }, []);
 
   const t = useCallback((key: MessageKey) => translate(locale, key), [locale]);
