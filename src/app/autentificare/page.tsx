@@ -61,8 +61,8 @@ function AuthScreen() {
     return (
       <StandalonePage centered>
         <Card className="p-6 text-center">
-          <PageTitle>Aplicația rulează în mod demonstrativ</PageTitle>
-          <p className="mt-2 text-ink-2">Conturile și sincronizarea cer configurarea Supabase (vezi ENVIRONMENT_VARIABLES.md). Până atunci, datele rămân pe acest dispozitiv.</p>
+          <PageTitle>{t("auth.demoTitle")}</PageTitle>
+          <p className="mt-2 text-ink-2">{t("auth.demoDescription")}</p>
           <Link href="/" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             {t("auth.openApp")}
           </Link>
@@ -124,7 +124,7 @@ function AuthScreen() {
             <a href="/?demo=1" className="flex min-h-14 items-center justify-center rounded-full bg-brand px-6 font-semibold text-brand-ink transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
               {t("auth.tryWithoutAccount")}
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-ink-2">Explorează cu date de exemplu. Modificările rămân doar pe acest dispozitiv.</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink-2">{t("auth.demoDescriptionShort")}</p>
           </section>
         )}
         {(mode === "intrare" || mode === "cont") && (
@@ -179,7 +179,7 @@ function AuthScreen() {
               <Link href="/termeni" className="underline underline-offset-2 hover:text-ink">
                 {t("auth.terms")}
               </Link>{" "}
-              și{" "}
+              {t("auth.and")}{" "}
               <Link href="/confidentialitate" className="underline underline-offset-2 hover:text-ink">
                 {t("auth.privacyPolicy")}
               </Link>
