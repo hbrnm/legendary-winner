@@ -6,6 +6,7 @@ import "./navigation.css";
 import { fontVariables } from "./fonts";
 import { ActiveShoppingListProvider } from "@/components/shopping/active-list-provider";
 import { AppProvider } from "@/components/app/app-provider";
+import { LanguageProvider } from "@/components/app/language-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { InstallAppProvider } from "@/components/app/install-app";
 import { ServiceWorker } from "@/components/app/service-worker";
@@ -47,11 +48,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body className="antialiased">
+        <LanguageProvider>
         <ToastProvider>
           <InstallAppProvider>
             <AppProvider><ActiveShoppingListProvider>{children}</ActiveShoppingListProvider></AppProvider>
           </InstallAppProvider>
         </ToastProvider>
+        </LanguageProvider>
         <ServiceWorker />
       </body>
     </html>
