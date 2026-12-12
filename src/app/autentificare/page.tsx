@@ -115,7 +115,7 @@ function AuthScreen() {
         <div className="mb-8 flex flex-col items-center text-center">
           <BrandMark size={72} />
           <PageTitle className="mt-3">Cămara</PageTitle>
-          <p className="mt-1 text-sm text-ink-2">Cumpărături, rețete și bugetul casei, împreună.</p>
+          <p className="mt-1 text-sm text-ink-2">{t("auth.tagline")}</p>
         </div>
 
         {(mode === "intrare" || mode === "cont") && (
