@@ -175,7 +175,7 @@ function AuthScreen() {
           )}
           {mode === "cont" && (
             <p className="text-center text-xs text-ink-2">
-              Prin crearea contului, confirmi că ești de acord cu{" "}
+              {t("auth.termsIntro")}{" "}
               <Link href="/termeni" className="underline underline-offset-2 hover:text-ink">
                 {t("auth.terms")}
               </Link>{" "}
