@@ -13,7 +13,16 @@ describe("i18n message catalog", () => {
       "navigation.budget", "navigation.householdSettings", "navigation.settings",
       "navigation.skipToContent", "sync.syncing", "sync.offline", "sync.stopped",
       "sync.synced", "onboarding.title", "onboarding.local", "onboarding.cloud",
-      "onboarding.continueLocal", "onboarding.chooseCloud",\n      "auth.demoTitle", "auth.demoDescription", "auth.openApp", "auth.tagline", "auth.tryWithoutAccount",\n      "auth.demoDescriptionShort", "auth.modeLabel", "auth.signInTab", "auth.signUpTab", "auth.forgotTitle",\n      "auth.newPasswordTitle", "auth.name", "auth.namePlaceholder", "auth.email", "auth.password", "auth.newPassword",\n      "auth.passwordHint", "auth.termsIntro", "auth.terms", "auth.and", "auth.privacyPolicy",\n      "auth.submitSignIn", "auth.submitSignUp", "auth.sendLink", "auth.savePassword", "auth.forgotPassword",\n      "auth.backToSignIn", "auth.privacy", "auth.termsShort", "auth.invalidEmail", "auth.passwordTooShort",\n      "auth.nameRequired", "auth.confirmEmail", "auth.resetSent", "auth.passwordChanged", "auth.errorCredentials",\n      "auth.errorExists", "auth.errorWeakPassword", "auth.errorUnconfirmed", "auth.errorRateLimit",\n      "auth.errorNetwork", "auth.errorGeneric",
+      "onboarding.continueLocal", "onboarding.chooseCloud",
+      "auth.demoTitle", "auth.demoDescription", "auth.openApp", "auth.tagline", "auth.tryWithoutAccount",
+      "auth.demoDescriptionShort", "auth.modeLabel", "auth.signInTab", "auth.signUpTab", "auth.forgotTitle",
+      "auth.newPasswordTitle", "auth.name", "auth.namePlaceholder", "auth.email", "auth.password", "auth.newPassword",
+      "auth.passwordHint", "auth.termsIntro", "auth.terms", "auth.and", "auth.privacyPolicy",
+      "auth.submitSignIn", "auth.submitSignUp", "auth.sendLink", "auth.savePassword", "auth.forgotPassword",
+      "auth.backToSignIn", "auth.privacy", "auth.termsShort", "auth.invalidEmail", "auth.passwordTooShort",
+      "auth.nameRequired", "auth.confirmEmail", "auth.resetSent", "auth.passwordChanged", "auth.errorCredentials",
+      "auth.errorExists", "auth.errorWeakPassword", "auth.errorUnconfirmed", "auth.errorRateLimit",
+      "auth.errorNetwork", "auth.errorGeneric",
     ] as const;
 
     for (const key of keys) {
@@ -26,7 +35,16 @@ describe("i18n message catalog", () => {
       "navigation.home", "navigation.recipes", "navigation.pantry", "navigation.shopping",
       "navigation.budget", "navigation.householdSettings", "navigation.settings",
       "navigation.skipToContent", "sync.syncing", "sync.stopped", "sync.synced",
-      "onboarding.title", "onboarding.continueLocal", "onboarding.chooseCloud",\n      "auth.demoTitle", "auth.demoDescription", "auth.openApp", "auth.tagline", "auth.tryWithoutAccount",\n      "auth.demoDescriptionShort", "auth.modeLabel", "auth.signInTab", "auth.signUpTab", "auth.forgotTitle",\n      "auth.newPasswordTitle", "auth.name", "auth.namePlaceholder", "auth.email", "auth.password", "auth.newPassword",\n      "auth.passwordHint", "auth.termsIntro", "auth.terms", "auth.and", "auth.privacyPolicy",\n      "auth.submitSignIn", "auth.submitSignUp", "auth.sendLink", "auth.savePassword", "auth.forgotPassword",\n      "auth.backToSignIn", "auth.privacy", "auth.termsShort", "auth.invalidEmail", "auth.passwordTooShort",\n      "auth.nameRequired", "auth.confirmEmail", "auth.resetSent", "auth.passwordChanged", "auth.errorCredentials",\n      "auth.errorExists", "auth.errorWeakPassword", "auth.errorUnconfirmed", "auth.errorRateLimit",\n      "auth.errorNetwork", "auth.errorGeneric",
+      "onboarding.title", "onboarding.continueLocal", "onboarding.chooseCloud",
+      "auth.demoTitle", "auth.demoDescription", "auth.openApp", "auth.tagline", "auth.tryWithoutAccount",
+      "auth.demoDescriptionShort", "auth.modeLabel", "auth.signInTab", "auth.signUpTab", "auth.forgotTitle",
+      "auth.newPasswordTitle", "auth.name", "auth.namePlaceholder", "auth.email", "auth.password", "auth.newPassword",
+      "auth.passwordHint", "auth.termsIntro", "auth.terms", "auth.and", "auth.privacyPolicy",
+      "auth.submitSignIn", "auth.submitSignUp", "auth.sendLink", "auth.savePassword", "auth.forgotPassword",
+      "auth.backToSignIn", "auth.privacy", "auth.termsShort", "auth.invalidEmail", "auth.passwordTooShort",
+      "auth.nameRequired", "auth.confirmEmail", "auth.resetSent", "auth.passwordChanged", "auth.errorCredentials",
+      "auth.errorExists", "auth.errorWeakPassword", "auth.errorUnconfirmed", "auth.errorRateLimit",
+      "auth.errorNetwork", "auth.errorGeneric",
     ] as const;
 
     for (const key of keysWithDistinctTranslations) {
