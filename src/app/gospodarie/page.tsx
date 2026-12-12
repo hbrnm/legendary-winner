@@ -79,7 +79,7 @@ function CreateHousehold({ first }: { first: boolean }) {
         }
       }}
     >
-      <LabeledInput label={t("settings.householdName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder="ex. Familia Popescu" />
+      <LabeledInput label={t("settings.householdName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder=t("settings.familyNameExample") />
       {first && (
         <>
           <LabeledInput label={t("settings.yourNameOptional")} value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("settings.yourNamePrompt")} />
@@ -180,7 +180,7 @@ function Members() {
                         try {
                           if (!navigator.clipboard) throw new Error("no clipboard");
                           await navigator.clipboard.writeText(hh.invitationLink(i.token));
-                          toast("Am copiat linkul.");
+                          toast(t("settings.copied"));
                         } catch {
                           toast(t("settings.copyFailed"), { tone: "error" });
                         }
@@ -217,7 +217,7 @@ function Members() {
                   try {
                     if (!navigator.clipboard) throw new Error("no clipboard");
                     await navigator.clipboard.writeText(hh.invitationLink(created.token));
-                    toast("Am copiat linkul.");
+                    toast(t("settings.copied"));
                   } catch {
                     toast(t("settings.copyFailed"), { tone: "error" });
                   }
@@ -252,8 +252,8 @@ function Members() {
                 value={inviteRole}
                 onChange={setInviteRole}
                 options={[
-                  { value: "member", label: "Membru" },
-                  { value: "admin", label: "Administrator" },
+                  { value: "member", label: t("settings.memberRole") },
+                  { value: "admin", label: t("settings.adminRole") },
                 ]}
               />
             )}
@@ -291,7 +291,7 @@ function MemberSheet({ member, onClose, onAct }: { member: hh.Member | null; onC
         <div className="flex flex-col gap-2">
           <p className="mb-2 text-sm text-ink-2">{t(ROLE_LABELS[member.role])}</p>
           {iAmOwner && !self && member.role !== "owner" && (
-            <Button variant="secondary" onClick={() => onAct(() => hh.setMemberRole(household.id, member.user_id, member.role === "admin" ? "member" : "admin"), "Am schimbat rolul.").then(onClose)}>
+            <Button variant="secondary" onClick={() => onAct(() => hh.setMemberRole(household.id, member.user_id, member.role === "admin" ? "member" : "admin"), t("settings.roleChanged")).then(onClose)}>
               {member.role === "admin" ? t("settings.makeMember") : t("settings.makeAdmin")}
             </Button>
           )}
@@ -471,7 +471,7 @@ function Settings() {
       <div>
         <p className="mb-2 text-sm text-ink-2">{t("settings.pantryAfterShopping")}</p>
         <Segmented<PantryOnPurchase>
-          label="Cămara după cumpărături"
+          label=t("settings.pantryAfterShoppingLabel")
           value={settings?.pantry_on_purchase ?? "intreaba"}
           onChange={(v) => void run((ctx) => setPantryOnPurchase(ctx, v))}
           options={[
@@ -700,7 +700,7 @@ function HouseholdScreen() {
     try {
       const json = await decryptHouseholdBackup(await file.text(), password);
       const r = await importHouseholdData(app.ctx, json);
-      toast(r.added + r.updated === 0 ? "Copia nu are nimic nou. Datele tale erau deja la zi." : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări locale.`);
+      toast(r.added + r.updated === 0 ? t("settings.backupUpToDate") : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări locale.`);
     } catch (e) {
       toast(e instanceof UserError ? e.message : t("settings.restoreFailed"), { tone: "error" });
     }
@@ -805,7 +805,7 @@ function HouseholdScreen() {
                   await app.setLocalDisplayName(profileName);
                   toast(t("settings.savedName"));
                 } catch (e) {
-                  toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
+                  toast(e instanceof UserError ? e.message : t("settings.genericFailure"), { tone: "error" });
                 }
               }}
             >{t("settings.saveName")}</Button>
@@ -827,7 +827,7 @@ function HouseholdScreen() {
               await app.refreshHouseholds();
               setRenaming(false);
             } catch (e) {
-              toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
+              toast(e instanceof UserError ? e.message : t("settings.genericFailure"), { tone: "error" });
             }
           }}
         >{
@@ -857,7 +857,7 @@ function HouseholdScreen() {
                 await app.refreshHouseholds();
                 router.push("/");
               } catch (e) {
-                toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
+                toast(e instanceof UserError ? e.message : t("settings.genericFailure"), { tone: "error" });
               }
             }}
           >{t("settings.permanentlyDelete")}</Button>
