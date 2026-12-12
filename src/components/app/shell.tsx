@@ -206,7 +206,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
           <BrandMark size={48} />
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
-            <h1 id="onboarding-title" className="text-2xl font-semibold tracking-tight">Cum vrei să folosești aplicația?</h1>
+            <h1 id="onboarding-title" className="text-2xl font-semibold tracking-tight">{t("onboarding.title")}</h1>
           </div>
         </div>
         {step === "setup" ? (
@@ -241,7 +241,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
         ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           <article className="rounded-2xl border border-brand/40 bg-brand-soft/40 p-4">
-            <h2 className="text-lg font-semibold">LOCAL – Privat</h2>
+            <h2 className="text-lg font-semibold">{t("onboarding.local")}</h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-2">
               <li>{t("onboarding.localRecipes")}</li>
               <li>{t("onboarding.shoppingLists")}</li>
@@ -249,12 +249,12 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
               <li>{t("onboarding.budgetFeature")}</li>
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-ink-2">{t("onboarding.localPrivacy")}</p>
-            <Button block className="mt-4" onClick={() => choose("local")}>Continuă în Local</Button>
+            <Button block className="mt-4" onClick={() => choose("local")}>{t("onboarding.continueLocal")}</Button>
           </article>
           <article className="rounded-2xl border border-line bg-surface-2/50 p-4">
-            <h2 className="text-lg font-semibold">CLOUD – Conectat</h2>
+            <h2 className="text-lg font-semibold">{t("onboarding.cloud")}</h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-2">
-              <li>Toate funcțiile Local</li>
+              <li>{t("onboarding.allLocalFeatures")}</li>
               <li>{t("onboarding.cloudRecipes")}</li>
               <li>{t("onboarding.deviceSync")}</li>
               <li>{t("onboarding.sharedHousehold")}</li>
@@ -277,7 +277,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
  */
 export function AppShell({ children, wide = false, hideMobileNav = false, captureTarget, mainClassName = "" }: { children: ReactNode; wide?: boolean; hideMobileNav?: boolean; captureTarget?: HTMLElement | null; mainClassName?: string }) {
   const app = useApp();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -341,8 +341,8 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
           <Link href="/gospodarie/" aria-current={pathname.startsWith("/gospodarie") ? "page" : undefined}
             className="app-sidebar-link focus-visible:outline-2 focus-visible:outline-brand">
             <Settings size={24} strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden min-[1200px]:inline">Gospodărie și setări</span>
-            <span className="min-[1200px]:hidden">Setări</span>
+            <span className="hidden min-[1200px]:inline">{t("shell.householdSettings")}</span>
+            <span className="min-[1200px]:hidden">{t("navigation.settings")}</span>
           </Link>
         </div>
       </nav>
@@ -359,7 +359,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                 <CamaraMonogram size={42} />
               </span>
               <span className="truncate text-xs font-medium capitalize text-ink-2">
-                {app.status === "ready" ? new Intl.DateTimeFormat("ro-RO", {weekday:"long", day:"numeric", month:"short"}).format(now()) : "\u00a0"}
+                {app.status === "ready" ? new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ro-RO", {weekday:"long", day:"numeric", month:"short"}).format(now()) : "\u00a0"}
               </span>
             </Link>
             <div className="flex items-center gap-2">
@@ -388,7 +388,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
       {!hideMobileNav && (
         <nav
           ref={navRef}
-          aria-label="Navigare principală"
+          aria-label={t("shell.primaryNavigation")}
           className={`app-mobile-nav fixed z-40 ${navHidden ? "nav-hidden" : ""}`}
         >
           <div className="flex w-full items-center">
@@ -399,8 +399,8 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                   key={n.href}
                   href={n.href}
                   aria-current={active ? "page" : undefined}
-                  aria-label={n.label}
-                  title={n.label}
+                  aria-label={t(n.label)}
+                  title={t(n.label)}
                   className={`app-mobile-item relative flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "font-semibold" : ""}`}
                 >
                   <span className="app-mobile-indicator" aria-hidden="true"><n.icon size={24} strokeWidth={active ? 2.2 : 1.75} /></span>
