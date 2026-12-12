@@ -174,25 +174,25 @@ export function FamilyProfilesSection() {
               ]}
             />
             <LabeledInput
-              label=t("householdProfiles.name")
+              label={t("householdProfiles.name")}
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               maxLength={60}
-              placeholder=t("householdProfiles.nameExample")
+              placeholder={t("householdProfiles.nameExample")}
               autoFocus
             />
             {draft.kind === "copil" && (
               <LabeledInput
-                label=t("householdProfiles.age")
+                label={t("householdProfiles.age")}
                 inputMode="numeric"
                 value={draft.ageYears}
                 onChange={(e) => setDraft({ ...draft, ageYears: e.target.value.replace(/[^\d]/g, "") })}
                 maxLength={3}
-                placeholder=t("householdProfiles.ageExample")
+                placeholder={t("householdProfiles.ageExample")}
               />
             )}
             <div>
-              <p className="mb-2 text-sm font-medium text-ink">Alergeni (UE)</p>
+              <p className="mb-2 text-sm font-medium text-ink">{t("householdProfiles.allergens")}</p>
               <div className="grid grid-cols-2 gap-2">
                 {ALLERGEN_IDS.map((a) => {
                   const active = draft.allergens.includes(a);
@@ -213,17 +213,17 @@ export function FamilyProfilesSection() {
               </div>
             </div>
             <LabeledInput
-              label=t("householdProfiles.restrictionsInput")
+              label={t("householdProfiles.restrictionsInput")}
               value={draft.restrictions}
               onChange={(e) => setDraft({ ...draft, restrictions: e.target.value })}
-              placeholder=t("householdProfiles.restrictionsExample")
+              placeholder={t("householdProfiles.restrictionsExample")}
             />
             <LabeledInput
-              label=t("householdProfiles.preferencesInput")
+              label={t("householdProfiles.preferencesInput")}
               value={draft.preferences}
               onChange={(e) => setDraft({ ...draft, preferences: e.target.value })}
-              placeholder=t("householdProfiles.preferencesExample")
-              hint=t("householdProfiles.preferencesHint")
+              placeholder={t("householdProfiles.preferencesExample")}
+              hint={t("householdProfiles.preferencesHint")}
             />
           </div>
         )}
@@ -232,7 +232,7 @@ export function FamilyProfilesSection() {
       <ConfirmSheet
         open={confirmDelete !== null}
         title={confirmDelete ? t("householdProfiles.deleteTitle").replace("{name}", confirmDelete.name) : t("householdProfiles.deleteTitleFallback")}
-        message=t("householdProfiles.deleteMessage")
+        message={t("householdProfiles.deleteMessage")}
         confirmLabel=t("householdProfiles.deleteConfirm")
         onClose={() => setConfirmDelete(null)}
         onConfirm={async () => {
