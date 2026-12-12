@@ -35,8 +35,8 @@ import { useLanguage } from "@/components/app/language-provider";
 const ROLE_LABELS = { owner: "settings.roleOwner", admin: "settings.roleAdmin", member: "settings.roleMember" } as const;
 
 /** Prima gospodărie, după înregistrare. */
-function CreateHousehold({
-  const { t } = useLanguage(); first }: { first: boolean }) {
+function CreateHousehold({ first }: { first: boolean }) {
+  const { t } = useLanguage();
   const app = useApp();
   const [name, setName] = useState(first ? t("settings.myHousehold") : "");
   const [displayName, setDisplayName] = useState("");
@@ -79,14 +79,14 @@ function CreateHousehold({
         }
       }}
     >
-      <LabeledInput label=t("settings.householdName") value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder="ex. Familia Popescu" />
+      <LabeledInput label={t("settings.householdName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder="ex. Familia Popescu" />
       {first && (
         <>
-          <LabeledInput label=t("settings.yourNameOptional") value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder=t("settings.yourNamePrompt") />
-          <LabeledInput label=t("settings.budgetOptional") inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
+          <LabeledInput label={t("settings.yourNameOptional")} value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("settings.yourNamePrompt")} />
+          <LabeledInput label={t("settings.budgetOptional")} inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
           <div className="grid gap-3 sm:grid-cols-2">
-            <LabeledInput label=t("settings.savingsOptional") value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder=t("settings.exampleHoliday") />
-            <LabeledInput label=t("settings.targetRON") inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
+            <LabeledInput label={t("settings.savingsOptional")} value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("settings.exampleHoliday")} />
+            <LabeledInput label={t("settings.targetRON")} inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
           </div>
           <p className="text-xs text-ink-2">Poți lăsa câmpurile financiare goale și le poți configura mai târziu.</p>
         </>
@@ -179,7 +179,7 @@ function Members() {
                       {i.email ?? t("settings.inviteLink")} · {t(ROLE_LABELS[i.role])} · până pe {formatShortDate(i.expires_at.slice(0, 10))}
                     </span>
                     <IconButton
-                      label=t("settings.copyLink")
+                      label={t("settings.copyLink")}
                       onClick={async () => {
                         try {
                           if (!navigator.clipboard) throw new Error("no clipboard");
@@ -192,7 +192,7 @@ function Members() {
                     >
                       <Copy size={16} />
                     </IconButton>
-                    <IconButton label=t("settings.revokeInvite") onClick={() => act(() => hh.revokeInvitation(i.id), t("settings.inviteCancelled"))}>
+                    <IconButton label={t("settings.revokeInvite")} onClick={() => act(() => hh.revokeInvitation(i.id), t("settings.inviteCancelled"))}>
                       <Trash2 size={16} />
                     </IconButton>
                   </li>
@@ -209,7 +209,7 @@ function Members() {
           setInviting(false);
           setCreated(null);
         }}
-        title=t("settings.inviteHousehold")
+        title={t("settings.inviteHousehold")}
         footer={
           created ? (
             <div className="flex gap-2">
@@ -268,11 +268,11 @@ function Members() {
               />
             )}
             <LabeledInput
-              label=t("settings.emailOptional")
+              label={t("settings.emailOptional")}
               type="email"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
-              hint=t("settings.emailRestriction")
+              hint={t("settings.emailRestriction")}
             />
             <p className="text-xs text-ink-2">Membrii văd și modifică listele, planul, cămara și bugetul. Administratorii pot și invita sau scoate membri.</p>
           </div>
@@ -284,8 +284,8 @@ function Members() {
   );
 }
 
-function MemberSheet({
-  const { t } = useLanguage(); member, onClose, onAct }: { member: hh.Member | null; onClose: () => void; onAct: (fn: () => Promise<unknown>, ok?: string) => Promise<void> }) {
+function MemberSheet({ member, onClose, onAct }: { member: hh.Member | null; onClose: () => void; onAct: (fn: () => Promise<unknown>, ok?: string) => Promise<void> }) {
+  const { t } = useLanguage();
   const app = useApp();
   const router = useRouter();
   const household = app.household!;
@@ -412,7 +412,7 @@ function Places() {
               <Button
                 variant="danger"
                 icon={<Trash2 size={18} />}
-                aria-label=t("settings.delete")
+                aria-label={t("settings.delete")}
                 onClick={async () => {
                   await run((ctx) => deleteRetailer(ctx, (editing as Retailer).id));
                   setEditing(null);
@@ -436,14 +436,14 @@ function Places() {
         }
       >
         <div className="flex flex-col gap-4">
-          <LabeledInput label=t("settings.name") value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder=t("settings.marketExample") autoFocus />
-          <LabeledSelect label=t("settings.type") value={kind} onChange={(e) => setKind(e.target.value as RetailerKind)}>
+          <LabeledInput label={t("settings.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("settings.marketExample")} autoFocus />
+          <LabeledSelect label={t("settings.type")} value={kind} onChange={(e) => setKind(e.target.value as RetailerKind)}>
             <option value="piata">Piață</option>
             <option value="producator">Producător local</option>
             <option value="supermarket">Magazin</option>
             <option value="alta">Alt loc</option>
           </LabeledSelect>
-          <LabeledInput label=t("settings.detailsOptional") value={details} onChange={(e) => setDetails(e.target.value)} maxLength={300} placeholder=t("settings.stallExample") />
+          <LabeledInput label={t("settings.detailsOptional")} value={details} onChange={(e) => setDetails(e.target.value)} maxLength={300} placeholder={t("settings.stallExample")} />
         </div>
       </Sheet>
     </>
@@ -473,7 +473,7 @@ function Settings() {
       <div>
         <p className="mb-2 text-sm text-ink-2">Aspect</p>
         <Segmented<Theme>
-          label=t("settings.theme")
+          label={t("settings.theme")}
           value={theme}
           onChange={(t) => {
             setTheme(t);
@@ -511,8 +511,8 @@ function Settings() {
             setNotify(false);
           }
         }}
-        label=t("settings.expiryNotice")
-        description=t("settings.expiryDescription")
+        label={t("settings.expiryNotice")}
+        description={t("settings.expiryDescription")}
       />
       {app.ctx && (
         <div className="space-y-4 border-t border-line/70 pt-3">
@@ -529,8 +529,8 @@ function Settings() {
                 toast(t("settings.calorieHidden"));
               }
             }}
-            label=t("settings.calorieLabel")
-            description=t("settings.calorieDescription")
+            label={t("settings.calorieLabel")}
+            description={t("settings.calorieDescription")}
           />
           <div>
             <Toggle
@@ -544,8 +544,8 @@ function Settings() {
                 });
                 toast(enabled ? t("settings.protocolEnabled") : t("settings.protocolDisabled"));
               }}
-              label=t("settings.protocolLabel")
-              description=t("settings.protocolDescription")
+              label={t("settings.protocolLabel")}
+              description={t("settings.protocolDescription")}
             />
             {p0Pref?.enabled && (
               <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
@@ -590,8 +590,8 @@ function HouseholdScreen() {
         setUnsyncedCount(null);
         void handleSignOut(true);
       }}
-      title=t("settings.unsyncedTitle")
-      confirmLabel=t("settings.signOutAnyway")
+      title={t("settings.unsyncedTitle")}
+      confirmLabel={t("settings.signOutAnyway")}
       message={
         <div className="flex flex-col gap-2">
           <p>
@@ -612,7 +612,7 @@ function HouseholdScreen() {
         setDeletingAccount(false);
         setConfirmDeleteText("");
       }}
-      title=t("settings.deleteAccountTitle")
+      title={t("settings.deleteAccountTitle")}
       footer={
         <Button
           block
@@ -654,7 +654,7 @@ function HouseholdScreen() {
           Dacă ești unicul proprietar al unei gospodării fără alți membri, aceasta va fi ștearsă complet. Dacă gospodăria are și alți membri, transferă mai întâi rolul de proprietar către alt membru.
         </p>
         <LabeledInput
-          label=t("settings.confirmDelete")
+          label={t("settings.confirmDelete")}
           value={confirmDeleteText}
           onChange={(e) => setConfirmDeleteText(e.target.value)}
           placeholder="STERGE"
@@ -679,7 +679,7 @@ function HouseholdScreen() {
   if (app.status === "no_household") {
     return (
       <>
-        <PageHeader title=t("settings.welcome") subtitle=t("settings.createHouseholdIntro") />
+        <PageHeader title={t("settings.welcome")} subtitle={t("settings.createHouseholdIntro")} />
         <Card className="p-4">
           <CreateHousehold first />
         </Card>
@@ -704,12 +704,12 @@ function HouseholdScreen() {
 
   async function download() {
     if (!app.ctx) return;
-    const password = window.prompt("Alege o parolă de minimum 10 caractere pentru copia criptată. Păstreaz-o separat: fără ea, copia nu poate fi restaurată.");
+    const password = window.prompt(t("settings.backupPassword"));
     if (password === null) return;
-    const confirmation = window.prompt("Introdu din nou parola pentru confirmare.");
+    const confirmation = window.prompt(t("settings.confirmBackupPassword"));
     if (confirmation === null) return;
     if (password !== confirmation) {
-      toast("Parolele nu coincid. Copia nu a fost creată.", { tone: "error" });
+      toast(t("settings.backupPasswordMismatch"), { tone: "error" });
       return;
     }
     try {
@@ -719,28 +719,28 @@ function HouseholdScreen() {
       a.download = `camara-${household.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.camara.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      toast("Copia criptată a fost creată. Păstrează parola separat.");
+      toast(t("settings.backupCreated"));
     } catch (e) {
-      toast(e instanceof UserError ? e.message : "Nu am putut crea copia criptată.", { tone: "error" });
+      toast(e instanceof UserError ? e.message : t("settings.backupCreateFailed"), { tone: "error" });
     }
   }
 
   async function restore(file: File | undefined) {
     if (!app.ctx || !file) return;
-    const password = window.prompt("Introdu parola folosită la crearea copiei criptate.");
+    const password = window.prompt(t("settings.restorePassword"));
     if (password === null) return;
     try {
       const json = await decryptHouseholdBackup(await file.text(), password);
       const r = await importHouseholdData(app.ctx, json);
       toast(r.added + r.updated === 0 ? "Copia nu are nimic nou. Datele tale erau deja la zi." : `Gata. Am adăugat ${r.added} și am actualizat ${r.updated} înregistrări locale.`);
     } catch (e) {
-      toast(e instanceof UserError ? e.message : "Nu am putut citi copia. Încearcă din nou.", { tone: "error" });
+      toast(e instanceof UserError ? e.message : t("settings.restoreFailed"), { tone: "error" });
     }
   }
 
   return (
     <>
-      <PageHeader title=t("settings.householdAndSettings") subtitle={app.email ?? undefined} />
+      <PageHeader title={t("settings.householdAndSettings")} subtitle={app.email ?? undefined} />
 
       <SectionTitle>Gospodăria</SectionTitle>
       <Card className="p-4">
@@ -764,7 +764,7 @@ function HouseholdScreen() {
         </div>
         {app.households.length > 1 && (
           <div className="mt-4">
-            <LabeledSelect label=t("settings.activeHousehold") value={household.id} onChange={(e) => app.switchHousehold(e.target.value)}>
+            <LabeledSelect label={t("settings.activeHousehold")} value={household.id} onChange={(e) => app.switchHousehold(e.target.value)}>
               {app.households.map((h) => (
                 <option key={h.id} value={h.id}>
                   {h.name}
@@ -837,7 +837,7 @@ function HouseholdScreen() {
         <>
           <SectionTitle>Contul tău</SectionTitle>
           <Card className="flex flex-col gap-3 p-4">
-            <LabeledInput label=t("settings.displayName") value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={60} />
+            <LabeledInput label={t("settings.displayName")} value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={60} />
             <Button
               variant="secondary"
               icon={<Check size={18} />}
@@ -868,7 +868,7 @@ function HouseholdScreen() {
         </>
       )}
 
-      <Sheet open={renaming} onClose={() => setRenaming(false)} title=t("settings.renameHousehold") footer={
+      <Sheet open={renaming} onClose={() => setRenaming(false)} title={t("settings.renameHousehold")} footer={
         <Button
           block
           onClick={async () => {
@@ -884,17 +884,17 @@ function HouseholdScreen() {
           Salvează
         </Button>
       }>
-        <LabeledInput label=t("settings.name") value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
+        <LabeledInput label={t("settings.name")} value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
       </Sheet>
 
-      <Sheet open={creatingAnother} onClose={() => setCreatingAnother(false)} title=t("settings.newHousehold")>
+      <Sheet open={creatingAnother} onClose={() => setCreatingAnother(false)} title={t("settings.newHousehold")}>
         <CreateHousehold first={false} />
       </Sheet>
 
       <Sheet
         open={deleting}
         onClose={() => setDeleting(false)}
-        title=t("settings.deleteHouseholdTitle")
+        title={t("settings.deleteHouseholdTitle")}
         footer={
           <Button
             block
