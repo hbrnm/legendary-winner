@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { Pencil, Trash2 } from "@/components/ui/icons";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
@@ -47,6 +48,7 @@ function toDraft(p?: FamilyProfile): ProfileDraft {
 
 export function FamilyProfilesSection() {
   const { run, busy } = useAction();
+  const { t } = useLanguage();
   const profiles = useData(async (ctx) => {
     const rows = await owned(ctx.db, "family_profiles", ctx.householdId);
     return [...rows].sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name, "ro") : a.kind === "adult" ? -1 : 1));
@@ -81,7 +83,7 @@ export function FamilyProfilesSection() {
         if (draft.id) await updateFamilyProfile(ctx, draft.id, payload);
         else await createFamilyProfile(ctx, payload);
       },
-      draft.id ? "Am salvat profilul." : "Am adăugat profilul.",
+      draft.id ? t("householdProfiles.saved") : t("householdProfiles.created"),
     );
     if (ok) setDraft(null);
   }
@@ -91,14 +93,14 @@ export function FamilyProfilesSection() {
       <SectionTitle
         action={
           <Button variant="secondary" size="sm" icon={<AddMark size={16} />} onClick={() => setDraft(toDraft())}>
-            Adaugă profil
+            {t("householdProfiles.add")}
           </Button>
         }
       >
-        Profiluri familie și alergii
+        {t("householdProfiles.title")}
       </SectionTitle>
       <p className="mb-2 text-sm text-ink-2">
-        Adaugă adulții și copiii pentru avertizări de alergeni în rețete, listă și cămară. Copiii nu au cont și nu au jurnal caloric.
+        {t("householdProfiles.description")}
       </p>
 
       {profiles && profiles.length > 0 ? (
@@ -109,7 +111,7 @@ export function FamilyProfilesSection() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-ink">{p.name}</span>
                   <Badge tone="neutral">
-                    {p.kind === "copil" ? (p.age_years != null ? `Copil · ${p.age_years} ani` : "Copil") : "Adult"}
+                    {p.kind === "copil" ? (p.age_years != null ? t("householdProfiles.childAge").replace("{age}", String(p.age_years)) : t("householdProfiles.child")) : t("householdProfiles.adult")}
                   </Badge>
                 </div>
                 {p.allergens.length > 0 && (
@@ -122,17 +124,17 @@ export function FamilyProfilesSection() {
                   </div>
                 )}
                 {p.restrictions.length > 0 && (
-                  <p className="text-xs text-ink-2">Restricții: {p.restrictions.join(", ")}</p>
+                  <p className="text-xs text-ink-2">{t("householdProfiles.restrictions").replace("{items}", p.restrictions.join(", "))}</p>
                 )}
                 {p.preferences.length > 0 && (
-                  <p className="text-xs text-ink-3">Preferințe: {p.preferences.join(", ")}</p>
+                  <p className="text-xs text-ink-3">{t("householdProfiles.preferences").replace("{items}", p.preferences.join(", "))}</p>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <IconButton label={`Modifică profilul ${p.name}`} onClick={() => setDraft(toDraft(p))}>
+                <IconButton label={t("householdProfiles.edit").replace("{name}", p.name)} onClick={() => setDraft(toDraft(p))}>
                   <Pencil size={17} />
                 </IconButton>
-                <IconButton label={`Șterge profilul ${p.name}`} onClick={() => setConfirmDelete(p)}>
+                <IconButton label={t("householdProfiles.delete").replace("{name}", p.name)} onClick={() => setConfirmDelete(p)}>
                   <Trash2 size={17} />
                 </IconButton>
               </div>
@@ -141,21 +143,21 @@ export function FamilyProfilesSection() {
         </ul>
       ) : (
         <Card className="p-4 text-sm text-ink-2">
-          Niciun profil configurat încă. Dacă cineva din familie are alergii sau restricții alimentare, adaugă un profil aici.
+          {t("householdProfiles.empty")}
         </Card>
       )}
 
       <Sheet
         open={draft !== null}
         onClose={() => setDraft(null)}
-        title={draft?.id ? `Modifică: ${draft.name}` : "Profil nou în familie"}
+        title={draft?.id ? t("householdProfiles.editTitle").replace("{name}", draft.name) : t("householdProfiles.newTitle")}
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" className="flex-1" onClick={() => setDraft(null)}>
-              Renunță
+              {t("householdProfiles.cancel")}
             </Button>
             <Button className="flex-1" disabled={busy || !draft?.name.trim()} onClick={() => void save()}>
-              Salvează
+              {t("householdProfiles.save")}
             </Button>
           </div>
         }
@@ -163,30 +165,30 @@ export function FamilyProfilesSection() {
         {draft && (
           <div className="flex flex-col gap-4">
             <Segmented<FamilyProfileKind>
-              label="Tip profil"
+              label={t("householdProfiles.type")}
               value={draft.kind}
               onChange={(kind) => setDraft({ ...draft, kind })}
               options={[
-                { value: "copil", label: "Copil" },
-                { value: "adult", label: "Adult" },
+                { value: "copil", label: t("householdProfiles.child") },
+                { value: "adult", label: t("householdProfiles.adult") },
               ]}
             />
             <LabeledInput
-              label="Nume"
+              label=t("householdProfiles.name")
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               maxLength={60}
-              placeholder="ex. Sofia"
+              placeholder=t("householdProfiles.nameExample")
               autoFocus
             />
             {draft.kind === "copil" && (
               <LabeledInput
-                label="Vârstă (ani, opțional)"
+                label=t("householdProfiles.age")
                 inputMode="numeric"
                 value={draft.ageYears}
                 onChange={(e) => setDraft({ ...draft, ageYears: e.target.value.replace(/[^\d]/g, "") })}
                 maxLength={3}
-                placeholder="ex. 5"
+                placeholder=t("householdProfiles.ageExample")
               />
             )}
             <div>
@@ -211,17 +213,17 @@ export function FamilyProfilesSection() {
               </div>
             </div>
             <LabeledInput
-              label="Restricții alimentare (opțional, separate prin virgulă)"
+              label=t("householdProfiles.restrictionsInput")
               value={draft.restrictions}
               onChange={(e) => setDraft({ ...draft, restrictions: e.target.value })}
-              placeholder="ex. fără porc, fără lactoză"
+              placeholder=t("householdProfiles.restrictionsExample")
             />
             <LabeledInput
-              label="Preferințe (opțional, separate prin virgulă)"
+              label=t("householdProfiles.preferencesInput")
               value={draft.preferences}
               onChange={(e) => setDraft({ ...draft, preferences: e.target.value })}
-              placeholder="ex. fără ciuperci, fără măsline"
-              hint="Alergiile generează avertizări de siguranță; preferințele sunt orientative."
+              placeholder=t("householdProfiles.preferencesExample")
+              hint=t("householdProfiles.preferencesHint")
             />
           </div>
         )}
@@ -229,13 +231,13 @@ export function FamilyProfilesSection() {
 
       <ConfirmSheet
         open={confirmDelete !== null}
-        title={confirmDelete ? `Ștergi profilul ${confirmDelete.name}?` : "Ștergi profilul?"}
-        message="Avertizările de alergeni pentru acest profil nu vor mai apărea în rețete, listă și cămară."
-        confirmLabel="Șterge"
+        title={confirmDelete ? t("householdProfiles.deleteTitle").replace("{name}", confirmDelete.name) : t("householdProfiles.deleteTitleFallback")}
+        message=t("householdProfiles.deleteMessage")
+        confirmLabel=t("householdProfiles.deleteConfirm")
         onClose={() => setConfirmDelete(null)}
         onConfirm={async () => {
           if (!confirmDelete) return;
-          const ok = await run((ctx) => deleteFamilyProfile(ctx, confirmDelete.id), "Am șters profilul.");
+          const ok = await run((ctx) => deleteFamilyProfile(ctx, confirmDelete.id), t("householdProfiles.deleted"));
           if (ok) setConfirmDelete(null);
         }}
       />
