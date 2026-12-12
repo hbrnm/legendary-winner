@@ -79,7 +79,7 @@ function CreateHousehold({ first }: { first: boolean }) {
         }
       }}
     >
-      <LabeledInput label={t("settings.householdName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder=t("settings.familyNameExample") />
+      <LabeledInput label={t("settings.householdName")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} error={error} placeholder={t("settings.familyNameExample")} />
       {first && (
         <>
           <LabeledInput label={t("settings.yourNameOptional")} value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("settings.yourNamePrompt")} />
@@ -411,9 +411,7 @@ function Places() {
                 });
                 if (ok) setEditing(null);
               }}
-            >{
-              {t("householdProfiles.save")}
-            }</Button>
+            >{t("householdProfiles.save")}</Button>
           </div>
         }
       >
@@ -471,7 +469,7 @@ function Settings() {
       <div>
         <p className="mb-2 text-sm text-ink-2">{t("settings.pantryAfterShopping")}</p>
         <Segmented<PantryOnPurchase>
-          label=t("settings.pantryAfterShoppingLabel")
+          label={t("settings.pantryAfterShoppingLabel")}
           value={settings?.pantry_on_purchase ?? "intreaba"}
           onChange={(v) => void run((ctx) => setPantryOnPurchase(ctx, v))}
           options={[
@@ -640,9 +638,7 @@ function HouseholdScreen() {
 
   const legalFooter = (
     <footer className="mt-8 mb-4 flex justify-center items-center gap-4 text-xs text-ink-2">
-      <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{
-        {t("auth.privacyPolicy")}
-      }</Link>
+      <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("auth.privacyPolicy")}</Link>
       <span aria-hidden>·</span>
       <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("settings.terms")}</Link>
     </footer>
@@ -756,7 +752,7 @@ function HouseholdScreen() {
       <p className="mb-2 text-sm text-ink-2">{t("settings.placesDescription")}</p>
       <Places />
 
-      <SectionTitle>{{t("navigation.settings")}}</SectionTitle>
+      <SectionTitle>{t("navigation.settings")}</SectionTitle>
       <Settings />
 
       <SectionTitle>{t("settings.guide")}</SectionTitle>
@@ -830,9 +826,7 @@ function HouseholdScreen() {
               toast(e instanceof UserError ? e.message : t("settings.genericFailure"), { tone: "error" });
             }
           }}
-        >{
-          {t("householdProfiles.save")}
-        }</Button>
+        >{t("householdProfiles.save")}</Button>
       }>
         <LabeledInput label={t("settings.name")} value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
       </Sheet>
