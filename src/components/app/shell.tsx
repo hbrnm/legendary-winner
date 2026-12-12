@@ -48,6 +48,7 @@ let sweptFor: string | null = null;
 function ConsumedSweeper() {
   const { ctx, mode, sync } = useApp();
   const toast = useToast();
+  const { t } = useLanguage();
   const synced = mode === "demo" || (sync?.last_synced_at != null && sync.last_synced_at >= OPENED_AT);
   useEffect(() => {
     if (!ctx || !synced) return;
@@ -56,7 +57,7 @@ function ConsumedSweeper() {
     if (sweptFor === key) return;
     sweptFor = key;
     sweepConsumed(ctx, today)
-      .then((n) => n > 0 && toast(`Am scos din cămară ${n === 1 ? "un produs" : `${n} produse`}, probabil ${n === 1 ? "consumat" : "consumate"}.`))
+      .then((n) => n > 0 && toast(n === 1 ? t("shell.expiredProductToastOne") : t("shell.expiredProductToastMany").replace("{count}", String(n))))
       .catch((e) => {
         sweptFor = null;
         console.error(e);
@@ -108,15 +109,15 @@ function SyncIndicator() {
 
 function RejectedNotice() {
   const { sync } = useApp();
+  const { t } = useLanguage();
   if (!sync?.rejected) return null;
   const others = sync.rejected - sync.rejected_photos;
   return (
     <div className="mb-4 space-y-1 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent" role="alert">
-      {sync.rejected_photos > 0 && <p>Fotografia nu a putut fi salvată. Pune-o din nou.</p>}
+      {sync.rejected_photos > 0 && <p>{t("shell.photoRejected")}</p>}
       {others > 0 && (
         <p>
-          {others === 1 ? "O modificare nu a putut fi salvată" : `${others} modificări nu au putut fi salvate`} pe server și au fost anulate pe acest telefon. Verifică datele și
-          refă modificarea, dacă e nevoie.
+          {others === 1 ? t("shell.changeRejectedOne") : t("shell.changeRejectedMany").replace("{count}", String(others))}
         </p>
       )}
     </div>
@@ -140,7 +141,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   const { t } = useLanguage();
   const [step, setStep] = useState<"mode" | "setup">("mode");
   const [displayName, setDisplayName] = useState("");
-  const [householdName, setHouseholdName] = useState("Gospodăria mea");
+  const [householdName, setHouseholdName] = useState(() => t("onboarding.defaultHouseholdName"));
   const [monthlyBudget, setMonthlyBudget] = useState("");
   const [savingsName, setSavingsName] = useState("");
   const [savingsTarget, setSavingsTarget] = useState("");
@@ -212,8 +213,8 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
         {step === "setup" ? (
           <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void finishLocalSetup(); }}>
             <div>
-              <h2 className="text-xl font-semibold">Configurează gospodăria</h2>
-              <p className="mt-1 text-sm text-ink-2">Completează ce dorești. Poți sări peste câmpurile financiare și le poți seta mai târziu.</p>
+              <h2 className="text-xl font-semibold">{t("onboarding.setupTitle")}</h2>
+              <p className="mt-1 text-sm text-ink-2">{t("onboarding.setupDescription")}</p>
             </div>
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.yourName")}
               <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("onboarding.yourNamePlaceholder")} />
@@ -222,14 +223,14 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
               <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.monthlyBudget")}
-              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
+              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder={t("onboarding.exampleBudget")} />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.savingsGoal")}
-                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder="ex. Vacanță" />
+                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("onboarding.exampleSavingsGoal")} />
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.targetAmount")}
-                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
+                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder={t("onboarding.exampleTarget")} />
               </label>
             </div>
             {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
