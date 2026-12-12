@@ -88,12 +88,12 @@ function CreateHousehold({ first }: { first: boolean }) {
             <LabeledInput label={t("settings.savingsOptional")} value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("settings.exampleHoliday")} />
             <LabeledInput label={t("settings.targetRON")} inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
           </div>
-          <p className="text-xs text-ink-2">Poți lăsa câmpurile financiare goale și le poți configura mai târziu.</p>
+          <p className="text-xs text-ink-2">{{t("settings.financialFieldsHint")}}</p>
         </>
       )}
-      <Button type="submit" disabled={busy}>
-        Creează gospodăria
-      </Button>
+      <Button type="submit" disabled={busy}>{
+        {t("settings.createHousehold")}
+      }</Button>
     </form>
   );
 }
@@ -141,8 +141,8 @@ function Members() {
     }
   }
 
-  if (offline) return <p className="text-sm text-ink-2">Membrii și invitațiile se văd doar cu internet.</p>;
-  if (!members) return <p className="text-sm text-ink-2">Se încarcă membrii…</p>;
+  if (offline) return <p className="text-sm text-ink-2">{{t("settings.membersOnlyOnline")}}</p>;
+  if (!members) return <p className="text-sm text-ink-2">{{t("settings.loadingMembers")}}</p>;
 
   return (
     <>
@@ -166,12 +166,12 @@ function Members() {
 
       {isAdmin && (
         <>
-          <Button className="mt-3" variant="secondary" icon={<AddMark size={18} />} onClick={() => setInviting(true)}>
-            Invită pe cineva
-          </Button>
+          <Button className="mt-3" variant="secondary" icon={<AddMark size={18} />} onClick={() => setInviting(true)}>{
+            {t("settings.inviteSomeone")}
+          }</Button>
           {invites.length > 0 && (
             <div className="mt-3">
-              <p className="mb-1 text-sm text-ink-2">Invitații în așteptare</p>
+              <p className="mb-1 text-sm text-ink-2">{{t("settings.pendingInvites")}}</p>
               <ul className="app-card divide-y divide-line overflow-hidden">
                 {invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-2 px-4 py-2 text-sm">
@@ -226,13 +226,13 @@ function Members() {
                     toast(t("settings.copyFailed"), { tone: "error" });
                   }
                 }}
-              >
-                Copiază
-              </Button>
+              >{
+                {t("settings.copy")}
+              }</Button>
               {typeof navigator !== "undefined" && "share" in navigator && (
-                <Button className="flex-1" icon={<Share2 size={18} />} onClick={() => navigator.share({ title: t("settings.appName"), text: `Te invit în gospodăria „${household.name}” din Cămara`, url: hh.invitationLink(created.token) }).catch(() => {})}>
-                  Trimite
-                </Button>
+                <Button className="flex-1" icon={<Share2 size={18} />} onClick={() => navigator.share({ title: t("settings.appName"), text: `Te invit în gospodăria „${household.name}” din Cămara`, url: hh.invitationLink(created.token) }).catch(() => {})}>{
+                  {t("settings.send")}
+                }</Button>
               )}
             </div>
           ) : (
@@ -243,15 +243,15 @@ function Members() {
                   setCreated(await hh.createInvitation(household.id, inviteRole, inviteEmail || null));
                 })
               }
-            >
-              Creează linkul de invitație
-            </Button>
+            >{
+              {t("settings.createInviteLink")}
+            }</Button>
           )
         }
       >
         {created ? (
           <div className="flex flex-col gap-2">
-            <p className="text-[15px]">Trimite acest link persoanei invitate. E valabil 7 zile și poate fi folosit o singură dată.</p>
+            <p className="text-[15px]">{{t("settings.inviteInstructions")}}</p>
             <p className="break-all rounded-xl bg-surface-2 p-3 text-xs">{hh.invitationLink(created.token)}</p>
           </div>
         ) : (
@@ -274,7 +274,7 @@ function Members() {
               onChange={(e) => setInviteEmail(e.target.value)}
               hint={t("settings.emailRestriction")}
             />
-            <p className="text-xs text-ink-2">Membrii văd și modifică listele, planul, cămara și bugetul. Administratorii pot și invita sau scoate membri.</p>
+            <p className="text-xs text-ink-2">{{t("settings.memberPermissions")}}</p>
           </div>
         )}
       </Sheet>
@@ -306,21 +306,21 @@ function MemberSheet({ member, onClose, onAct }: { member: hh.Member | null; onC
             </Button>
           )}
           {iAmOwner && !self && (
-            <Button variant="secondary" icon={<Crown size={18} />} onClick={() => setConfirm("transfer")}>
-              Predă gospodăria (devine proprietar)
-            </Button>
+            <Button variant="secondary" icon={<Crown size={18} />} onClick={() => setConfirm("transfer")}>{
+              {t("settings.transferOwnership")}
+            }</Button>
           )}
           {canRemove && (
-            <Button variant="danger" icon={<UserMinus size={18} />} onClick={() => setConfirm("remove")}>
-              Scoate din gospodărie
-            </Button>
+            <Button variant="danger" icon={<UserMinus size={18} />} onClick={() => setConfirm("remove")}>{
+              {t("settings.removeFromHousehold")}
+            }</Button>
           )}
           {self && member.role !== "owner" && (
-            <Button variant="danger" icon={<LogOut size={18} />} onClick={() => setConfirm("leave")}>
-              Părăsește gospodăria
-            </Button>
+            <Button variant="danger" icon={<LogOut size={18} />} onClick={() => setConfirm("leave")}>{
+              {t("settings.leaveHousehold")}
+            }</Button>
           )}
-          {self && member.role === "owner" && <p className="text-sm text-ink-2">Ca proprietar, nu poți părăsi gospodăria. Predă-o întâi altui membru sau șterge-o.</p>}
+          {self && member.role === "owner" && <p className="text-sm text-ink-2">{{t("settings.ownerCannotLeave")}}</p>}
         </div>
       </Sheet>
       <ConfirmSheet
@@ -399,9 +399,9 @@ function Places() {
           setKind("piata");
           setDetails("");
         }}
-      >
-        Adaugă o piață sau un producător
-      </Button>
+      >{
+        {t("settings.addMarket")}
+      }</Button>
       <Sheet
         open={editing !== null}
         onClose={() => setEditing(null)}
@@ -429,19 +429,19 @@ function Places() {
                 });
                 if (ok) setEditing(null);
               }}
-            >
-              Salvează
-            </Button>
+            >{
+              {t("householdProfiles.save")}
+            }</Button>
           </div>
         }
       >
         <div className="flex flex-col gap-4">
           <LabeledInput label={t("settings.name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("settings.marketExample")} autoFocus />
           <LabeledSelect label={t("settings.type")} value={kind} onChange={(e) => setKind(e.target.value as RetailerKind)}>
-            <option value="piata">Piață</option>
-            <option value="producator">Producător local</option>
-            <option value="supermarket">Magazin</option>
-            <option value="alta">Alt loc</option>
+            <option value="piata">{{t("settings.market")}}</option>
+            <option value="producator">{{t("settings.localProducer")}}</option>
+            <option value="supermarket">{{t("settings.store")}}</option>
+            <option value="alta">{{t("settings.otherPlace")}}</option>
           </LabeledSelect>
           <LabeledInput label={t("settings.detailsOptional")} value={details} onChange={(e) => setDetails(e.target.value)} maxLength={300} placeholder={t("settings.stallExample")} />
         </div>
@@ -471,7 +471,7 @@ function Settings() {
     <Card className="flex flex-col gap-4 p-4">
       <InstallApp />
       <div>
-        <p className="mb-2 text-sm text-ink-2">Aspect</p>
+        <p className="mb-2 text-sm text-ink-2">{{t("settings.appearance")}}</p>
         <Segmented<Theme>
           label={t("settings.theme")}
           value={theme}
@@ -487,7 +487,7 @@ function Settings() {
         />
       </div>
       <div>
-        <p className="mb-2 text-sm text-ink-2">După cumpărături, alimentele intră în cămară</p>
+        <p className="mb-2 text-sm text-ink-2">{{t("settings.pantryAfterShopping")}}</p>
         <Segmented<PantryOnPurchase>
           label="Cămara după cumpărături"
           value={settings?.pantry_on_purchase ?? "intreaba"}
@@ -548,9 +548,9 @@ function Settings() {
               description={t("settings.protocolDescription")}
             />
             {p0Pref?.enabled && (
-              <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">
-                Deschide Protocol 0 →
-              </Link>
+              <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">{
+                {t("settings.openProtocol")}
+              }</Link>
             )}
           </div>
         </div>
@@ -597,9 +597,9 @@ function HouseholdScreen() {
           <p>
             {unsyncedCount === 1 ? t("settings.unsyncedOne") : t("settings.unsyncedMany").replace("{count}", String(unsyncedCount ?? 0))}
           </p>
-          <p>
-            Dacă te deconectezi acum, aceste date vor fi șterse definitiv de pe acest dispozitiv.
-          </p>
+          <p>{
+            {t("settings.unsyncedWarning")}
+          }</p>
         </div>
       }
     />
@@ -647,12 +647,12 @@ function HouseholdScreen() {
       }
     >
       <div className="flex flex-col gap-3 text-[15px]">
-        <p>
-          Această acțiune este ireversibilă. Se șterg definitiv contul tău de utilizator, profilul și preferințele.
-        </p>
-        <p className="text-ink-2">
-          Dacă ești unicul proprietar al unei gospodării fără alți membri, aceasta va fi ștearsă complet. Dacă gospodăria are și alți membri, transferă mai întâi rolul de proprietar către alt membru.
-        </p>
+        <p>{
+          {t("settings.accountIrreversible")}
+        }</p>
+        <p className="text-ink-2">{
+          {t("settings.accountDeleteHouseholdWarning")}
+        }</p>
         <LabeledInput
           label={t("settings.confirmDelete")}
           value={confirmDeleteText}
@@ -666,13 +666,13 @@ function HouseholdScreen() {
 
   const legalFooter = (
     <footer className="mt-8 mb-4 flex justify-center items-center gap-4 text-xs text-ink-2">
-      <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
-        Politica de confidențialitate
-      </Link>
+      <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{
+        {t("auth.privacyPolicy")}
+      }</Link>
       <span aria-hidden>·</span>
-      <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
-        Termeni și condiții
-      </Link>
+      <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{
+        {t("settings.terms")}
+      }</Link>
     </footer>
   );
 
@@ -683,14 +683,14 @@ function HouseholdScreen() {
         <Card className="p-4">
           <CreateHousehold first />
         </Card>
-        <p className="mt-4 text-sm text-ink-2">Ai primit o invitație? Deschide linkul primit și vei intra direct în gospodăria respectivă.</p>
+        <p className="mt-4 text-sm text-ink-2">{{t("settings.invitationPrompt")}}</p>
         <div className="mt-6 flex flex-col gap-2">
-          <Button variant="ghost" icon={<LogOut size={18} />} onClick={() => void handleSignOut()}>
-            Ieși din cont
-          </Button>
-          <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeletingAccount(true)}>
-            Șterge contul
-          </Button>
+          <Button variant="ghost" icon={<LogOut size={18} />} onClick={() => void handleSignOut()}>{
+            {t("settings.signOut")}
+          }</Button>
+          <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeletingAccount(true)}>{
+            {t("settings.deleteAccountShort")}
+          }</Button>
         </div>
         {legalFooter}
         {accountDeleteSheet}
@@ -742,7 +742,7 @@ function HouseholdScreen() {
     <>
       <PageHeader title={t("settings.householdAndSettings")} subtitle={app.email ?? undefined} />
 
-      <SectionTitle>Gospodăria</SectionTitle>
+      <SectionTitle>{{t("settings.household")}}</SectionTitle>
       <Card className="p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -757,9 +757,9 @@ function HouseholdScreen() {
                 setNewName(household.name);
                 setRenaming(true);
               }}
-            >
-              Redenumește
-            </Button>
+            >{
+              {t("settings.rename")}
+            }</Button>
           )}
         </div>
         {app.households.length > 1 && (
@@ -774,48 +774,48 @@ function HouseholdScreen() {
           </div>
         )}
         {cloud && (
-          <Button variant="ghost" size="sm" className="mt-3" icon={<AddMark size={16} />} onClick={() => setCreatingAnother(true)}>
-            Altă gospodărie
-          </Button>
+          <Button variant="ghost" size="sm" className="mt-3" icon={<AddMark size={16} />} onClick={() => setCreatingAnother(true)}>{
+            {t("settings.anotherHousehold")}
+          }</Button>
         )}
       </Card>
 
       <SectionTitle>
         <span className="inline-flex items-center gap-1.5">
-          <Users size={14} /> Membri
-        </span>
+          <Users size={14} />{ {t("settings.members")}
+        }</span>
       </SectionTitle>
-      {cloud ? <Members /> : <p className="text-sm text-ink-2">În modul demonstrativ nu există conturi. Membrii și invitațiile funcționează după configurarea Supabase.</p>}
+      {cloud ? <Members /> : <p className="text-sm text-ink-2">{{t("settings.demoMembers")}}</p>}
 
       <FamilyProfilesSection />
 
-      <SectionTitle>Piețe și producători</SectionTitle>
-      <p className="mb-2 text-sm text-ink-2">Locurile tale de cumpărături, pe lângă lanțurile de magazine. Le alegi la produse și la prețuri.</p>
+      <SectionTitle>{{t("settings.marketsAndProducers")}}</SectionTitle>
+      <p className="mb-2 text-sm text-ink-2">{{t("settings.placesDescription")}}</p>
       <Places />
 
-      <SectionTitle>Setări</SectionTitle>
+      <SectionTitle>{{t("navigation.settings")}}</SectionTitle>
       <Settings />
 
-      <SectionTitle>Ghid de folosire</SectionTitle>
+      <SectionTitle>{{t("settings.guide")}}</SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">Pași scurți pentru liste, bonuri, rețete, cămară și buget. Funcționează și fără internet.</p>
+        <p className="text-sm text-ink-2">{{t("settings.guideDescription")}}</p>
         <Link
           href="/ghid"
           className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <FileText size={18} /> Cum folosești Cămara
-        </Link>
+          <FileText size={18} />{ {t("settings.usePantry")}
+        }</Link>
       </Card>
 
-      <SectionTitle>Datele tale</SectionTitle>
+      <SectionTitle>{{t("settings.yourData")}}</SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">Descarcă o copie criptată a datelor locale: gospodărie, jurnal de calorii și Protocol 0. Fișierul este protejat cu o parolă aleasă de tine (AES-256-GCM).</p>
-        <Button variant="secondary" icon={<Download size={18} />} onClick={download}>
-          Descarcă datele
-        </Button>
+        <p className="text-sm text-ink-2">{{t("settings.backupDescription")}}</p>
+        <Button variant="secondary" icon={<Download size={18} />} onClick={download}>{
+          {t("settings.downloadData")}
+        }</Button>
         <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
-          <Upload size={18} /> Încarcă o copie
-          <input
+          <Upload size={18} />{ {t("settings.uploadBackup")}
+          }<input
             type="file"
             accept="application/json,.json"
             className="sr-only"
@@ -825,17 +825,17 @@ function HouseholdScreen() {
             }}
           />
         </label>
-        <p className="text-xs text-ink-2">Copia include datele gospodăriei și jurnalele private de pe acest utilizator. La restaurare, parola este necesară; importul nu șterge nimic și păstrează modificările locale mai noi.</p>
+        <p className="text-xs text-ink-2">{{t("settings.backupContents")}}</p>
         {app.isAppAdmin && (
           <Link href="/admin/" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95">
-            <Shield size={18} /> Administrarea catalogului
-          </Link>
+            <Shield size={18} />{ {t("settings.adminCatalog")}
+          }</Link>
         )}
       </Card>
 
       {cloud && (
         <>
-          <SectionTitle>Contul tău</SectionTitle>
+          <SectionTitle>{{t("settings.yourAccount")}}</SectionTitle>
           <Card className="flex flex-col gap-3 p-4">
             <LabeledInput label={t("settings.displayName")} value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={60} />
             <Button
@@ -850,19 +850,19 @@ function HouseholdScreen() {
                   toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
                 }
               }}
-            >
-              Salvează numele
-            </Button>
-            <Button variant="ghost" icon={<LogOut size={18} />} onClick={() => void handleSignOut()}>
-              Ieși din cont
-            </Button>
-            <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeletingAccount(true)}>
-              Șterge contul
-            </Button>
+            >{
+              {t("settings.saveName")}
+            }</Button>
+            <Button variant="ghost" icon={<LogOut size={18} />} onClick={() => void handleSignOut()}>{
+              {t("settings.signOut")}
+            }</Button>
+            <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeletingAccount(true)}>{
+              {t("settings.deleteAccountShort")}
+            }</Button>
             {household.role === "owner" && (
-              <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeleting(true)}>
-                Șterge gospodăria
-              </Button>
+              <Button variant="danger" icon={<Trash2 size={18} />} onClick={() => setDeleting(true)}>{
+                {t("settings.deleteHousehold")}
+              }</Button>
             )}
           </Card>
         </>
@@ -880,9 +880,9 @@ function HouseholdScreen() {
               toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
             }
           }}
-        >
-          Salvează
-        </Button>
+        >{
+          {t("householdProfiles.save")}
+        }</Button>
       }>
         <LabeledInput label={t("settings.name")} value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
       </Sheet>
@@ -910,15 +910,15 @@ function HouseholdScreen() {
                 toast(e instanceof UserError ? e.message : "Nu a mers.", { tone: "error" });
               }
             }}
-          >
-            Șterge definitiv
-          </Button>
+          >{
+            {t("settings.permanentlyDelete")}
+          }</Button>
         }
       >
         <div className="flex flex-col gap-3 text-[15px]">
-          <p>
-            Se șterg pentru toți membrii, fără posibilitate de recuperare: listele, istoricul cumpărăturilor, prețurile, planul, cămara și bugetele. Descarcă întâi o copie a datelor, dacă vrei să le păstrezi.
-          </p>
+          <p>{
+            {t("settings.householdDeleteWarning")}
+          }</p>
           <LabeledInput label={`Scrie „${household.name}” ca să confirmi`} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} />
         </div>
       </Sheet>
