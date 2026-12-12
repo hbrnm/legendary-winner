@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
 import { AppProvider, useApp, type AppState } from "./app-provider";
+import { LanguageProvider } from "./language-provider";
 import { DEMO_MODE_KEY } from "@/lib/app-mode";
 import { CamaraDB } from "@/lib/db/database";
 import AuthPage from "@/app/autentificare/page";
@@ -60,7 +61,7 @@ afterEach(async () => {
 describe("demo disponibil și când aplicația are Supabase configurat", () => {
   it("linkurile de confirmare și resetare cer explicit revenirea la cont", async () => {
     history.replaceState({}, "", "/autentificare/?demo=0&inapoi=%2Fplan%2F");
-    const view = render(<AppProvider><Probe /><AuthPage /></AppProvider>);
+    const view = render(<LanguageProvider><AppProvider><Probe /><AuthPage /></AppProvider></LanguageProvider>);
     await waitFor(() => expect(current.status).toBe("signed_out"));
     fireEvent.click(view.getByRole("radio", { name: "Cont nou" }));
     fireEvent.change(view.getByLabelText("Numele tău"), { target: { value: "Ana" } });
@@ -93,7 +94,7 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
   });
   it("nici pagina de autentificare nu inițializează Supabase când demo este ales", async () => {
     history.replaceState({}, "", "/autentificare/?demo=1");
-    const view = render(<AppProvider><Probe /><AuthPage /></AppProvider>);
+    const view = render(<LanguageProvider><AppProvider><Probe /><AuthPage /></AppProvider></LanguageProvider>);
     await waitFor(() => expect(current.status).toBe("ready"), { timeout: 4_000 });
     expect(cloud.client).not.toHaveBeenCalled();
     expect(view.queryByLabelText("Email")).toBeNull();

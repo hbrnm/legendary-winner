@@ -10,22 +10,24 @@ import { Button } from "@/components/ui/button";
 import { LabeledInput, Segmented } from "@/components/ui/fields";
 import { Card, Spinner, PageTitle } from "@/components/ui/misc";
 import { isCloudConfigured, supabase } from "@/lib/supabase/client";
+import { useLanguage } from "@/components/app/language-provider";
 
 type Mode = "intrare" | "cont" | "resetare" | "parola-noua";
 
-/** Mesaje Supabase Auth traduse; restul primesc un mesaj general. */
-function authMessage(message: string): string {
-  if (/invalid login credentials/i.test(message)) return "Emailul sau parola nu sunt corecte.";
-  if (/already registered|already exists/i.test(message)) return "Există deja un cont cu acest email. Intră în cont sau resetează parola.";
-  if (/password should be at least|weak password/i.test(message)) return "Parola trebuie să aibă cel puțin 8 caractere.";
-  if (/email not confirmed/i.test(message)) return "Confirmă întâi adresa de email, din mesajul primit.";
-  if (/rate limit|too many/i.test(message)) return "Prea multe încercări. Așteaptă câteva minute și încearcă din nou.";
-  if (/fetch|network/i.test(message)) return "Nu ai conexiune la internet.";
-  return "Nu a mers. Verifică datele și încearcă din nou.";
+/** Convert Supabase Auth errors into locale-aware, user-safe messages. */
+function authMessage(message: string, t: (key: import("@/lib/i18n/messages").MessageKey) => string): string {
+  if (/invalid login credentials/i.test(message)) return t("auth.errorCredentials");
+  if (/already registered|already exists/i.test(message)) return t("auth.errorExists");
+  if (/password should be at least|weak password/i.test(message)) return t("auth.errorWeakPassword");
+  if (/email not confirmed/i.test(message)) return t("auth.errorUnconfirmed");
+  if (/rate limit|too many/i.test(message)) return t("auth.errorRateLimit");
+  if (/fetch|network/i.test(message)) return t("auth.errorNetwork");
+  return t("auth.errorGeneric");
 }
 
 function AuthScreen() {
   const app = useApp();
+  const { t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   // Doar o pagină a aplicației: nu „//alt-site.ro” sau „/\alt-site.ro”, pe care browserul le-ar deschide ca alt site.
@@ -59,10 +61,10 @@ function AuthScreen() {
     return (
       <StandalonePage centered>
         <Card className="p-6 text-center">
-          <PageTitle>Aplicația rulează în mod demonstrativ</PageTitle>
-          <p className="mt-2 text-ink-2">Conturile și sincronizarea cer configurarea Supabase (vezi ENVIRONMENT_VARIABLES.md). Până atunci, datele rămân pe acest dispozitiv.</p>
+          <PageTitle>{t("auth.demoTitle")}</PageTitle>
+          <p className="mt-2 text-ink-2">{t("auth.demoDescription")}</p>
           <Link href="/" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            Deschide aplicația
+            {t("auth.openApp")}
           </Link>
         </Card>
       </StandalonePage>
@@ -72,9 +74,9 @@ function AuthScreen() {
   async function submit() {
     setError(null);
     setInfo(null);
-    if (mode !== "parola-noua" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError("Scrie o adresă de email validă.");
-    if ((mode === "cont" || mode === "parola-noua") && password.length < 8) return setError("Parola trebuie să aibă cel puțin 8 caractere.");
-    if (mode === "cont" && !name.trim()) return setError("Scrie cum vrei să te vadă ceilalți membri.");
+    if (mode !== "parola-noua" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) return setError(t("auth.invalidEmail"));
+    if ((mode === "cont" || mode === "parola-noua") && password.length < 8) return setError(t("auth.passwordTooShort"));
+    if (mode === "cont" && !name.trim()) return setError(t("auth.nameRequired"));
     setBusy(true);
     try {
       const auth = supabase().auth;
@@ -88,20 +90,20 @@ function AuthScreen() {
           options: { data: { display_name: name.trim() }, emailRedirectTo: `${window.location.origin}/autentificare/?demo=0&inapoi=${encodeURIComponent(back)}` },
         });
         if (e) throw e;
-        if (!data.session) setInfo("Ți-am trimis un email de confirmare. Deschide linkul din el, apoi intră în cont.");
+        if (!data.session) setInfo(t("auth.confirmEmail"));
       } else if (mode === "resetare") {
         const { error: e } = await auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/autentificare/?demo=0` });
         if (e) throw e;
-        setInfo("Dacă există un cont cu acest email, ai primit un link pentru o parolă nouă.");
+        setInfo(t("auth.resetSent"));
       } else {
         const { error: e } = await auth.updateUser({ password });
         if (e) throw e;
-        setInfo("Parola a fost schimbată.");
+        setInfo(t("auth.passwordChanged"));
         setMode("intrare");
         router.replace("/");
       }
     } catch (e) {
-      setError(authMessage(e instanceof Error ? e.message : String(e)));
+      setError(authMessage(e instanceof Error ? e.message : String(e), t));
     } finally {
       setBusy(false);
     }
@@ -113,34 +115,34 @@ function AuthScreen() {
         <div className="mb-8 flex flex-col items-center text-center">
           <BrandMark size={72} />
           <PageTitle className="mt-3">Cămara</PageTitle>
-          <p className="mt-1 text-sm text-ink-2">Cumpărături, rețete și bugetul casei, împreună.</p>
+          <p className="mt-1 text-sm text-ink-2">{t("auth.tagline")}</p>
         </div>
 
         {(mode === "intrare" || mode === "cont") && (
-          <section aria-label="Încearcă fără cont" className="mb-6 border-b border-line pb-6 text-center">
+          <section aria-label={t("auth.tryWithoutAccount")} className="mb-6 border-b border-line pb-6 text-center">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- alegerea modului repornește providerul */}
             <a href="/?demo=1" className="flex min-h-14 items-center justify-center rounded-full bg-brand px-6 font-semibold text-brand-ink transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-              Încearcă fără cont
+              {t("auth.tryWithoutAccount")}
             </a>
-            <p className="mt-3 text-xs leading-relaxed text-ink-2">Explorează cu date de exemplu. Modificările rămân doar pe acest dispozitiv.</p>
+            <p className="mt-3 text-xs leading-relaxed text-ink-2">{t("auth.demoDescriptionShort")}</p>
           </section>
         )}
         {(mode === "intrare" || mode === "cont") && (
           <Segmented<Mode>
-            label="Intrare sau cont nou"
+            label={t("auth.modeLabel")}
             value={mode}
             onChange={(m) => {
               setMode(m);
               setError(null);
             }}
             options={[
-              { value: "intrare", label: "Intră în cont" },
-              { value: "cont", label: "Cont nou" },
+              { value: "intrare", label: t("auth.signInTab") },
+              { value: "cont", label: t("auth.signUpTab") },
             ]}
           />
         )}
-        {mode === "resetare" && <h2 className="text-section-title font-semibold tracking-tight text-on-surface">Ai uitat parola?</h2>}
-        {mode === "parola-noua" && <h2 className="text-section-title font-semibold tracking-tight text-on-surface">Alege o parolă nouă</h2>}
+        {mode === "resetare" && <h2 className="text-section-title font-semibold tracking-tight text-on-surface">{t("auth.forgotTitle")}</h2>}
+        {mode === "parola-noua" && <h2 className="text-section-title font-semibold tracking-tight text-on-surface">{t("auth.newPasswordTitle")}</h2>}
 
         <form
           className="mt-5 flex flex-col gap-4"
@@ -149,16 +151,16 @@ function AuthScreen() {
             void submit();
           }}
         >
-          {mode === "cont" && <LabeledInput label="Numele tău" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} placeholder="ex. Ana" />}
-          {mode !== "parola-noua" && <LabeledInput label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />}
+          {mode === "cont" && <LabeledInput label={t("auth.name")} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={60} placeholder={t("auth.namePlaceholder")} />}
+          {mode !== "parola-noua" && <LabeledInput label={t("auth.email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" />}
           {mode !== "resetare" && (
             <LabeledInput
-              label={mode === "parola-noua" ? "Parola nouă" : "Parola"}
+              label={mode === "parola-noua" ? t("auth.newPassword") : t("auth.password")}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete={mode === "intrare" ? "current-password" : "new-password"}
-              hint={mode !== "intrare" ? "Cel puțin 8 caractere." : undefined}
+              hint={mode !== "intrare" ? t("auth.passwordHint") : undefined}
             />
           )}
           {error && (
@@ -173,40 +175,40 @@ function AuthScreen() {
           )}
           {mode === "cont" && (
             <p className="text-center text-xs text-ink-2">
-              Prin crearea contului, confirmi că ești de acord cu{" "}
+              {t("auth.termsIntro")}{" "}
               <Link href="/termeni" className="underline underline-offset-2 hover:text-ink">
-                Termenii de utilizare
+                {t("auth.terms")}
               </Link>{" "}
-              și{" "}
+              {t("auth.and")}{" "}
               <Link href="/confidentialitate" className="underline underline-offset-2 hover:text-ink">
-                Politica de confidențialitate
+                {t("auth.privacyPolicy")}
               </Link>
               .
             </p>
           )}
           <Button type="submit" block size="lg" disabled={busy}>
-            {mode === "intrare" ? "Intră" : mode === "cont" ? "Creează contul" : mode === "resetare" ? "Trimite linkul" : "Salvează parola"}
+            {mode === "intrare" ? t("auth.submitSignIn") : mode === "cont" ? t("auth.submitSignUp") : mode === "resetare" ? t("auth.sendLink") : t("auth.savePassword")}
           </Button>
         </form>
 
         {mode === "intrare" && (
           <button type="button" onClick={() => setMode("resetare")} className="mt-4 inline-flex min-h-12 items-center px-2 text-sm text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand rounded">
-            Am uitat parola
+            {t("auth.forgotPassword")}
           </button>
         )}
         {mode === "resetare" && (
           <button type="button" onClick={() => setMode("intrare")} className="mt-4 inline-flex min-h-12 items-center px-2 text-sm text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand rounded">
-            Înapoi la intrare
+            {t("auth.backToSignIn")}
           </button>
         )}
 
         <footer className="mt-8 flex justify-center items-center gap-4 text-xs text-ink-2">
           <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
-            Confidențialitate
+            {t("auth.privacy")}
           </Link>
           <span aria-hidden>·</span>
           <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
-            Termeni
+            {t("auth.termsShort")}
           </Link>
         </footer>
       </Card>
