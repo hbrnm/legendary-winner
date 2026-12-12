@@ -323,7 +323,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
         href="#continut-principal"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-brand-ink focus:shadow-card focus:outline-none"
       >
-        Sari la conținutul principal
+        {t("shell.skipToMain")}
       </a>
       <nav aria-label={t("shell.primaryNavigation")} className="app-sidebar">
         <Link href="/" aria-label="Cămara" className="app-sidebar-brand flex items-center gap-3 text-xl font-semibold tracking-tight rounded-full focus-visible:outline-2 focus-visible:outline-brand">
