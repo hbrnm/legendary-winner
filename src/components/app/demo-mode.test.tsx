@@ -94,7 +94,7 @@ describe("demo disponibil și când aplicația are Supabase configurat", () => {
   });
   it("nici pagina de autentificare nu inițializează Supabase când demo este ales", async () => {
     history.replaceState({}, "", "/autentificare/?demo=1");
-    const view = render(<AppProvider><Probe /><AuthPage /></AppProvider>);
+    const view = render(<LanguageProvider><AppProvider><Probe /><AuthPage /></AppProvider></LanguageProvider>);
     await waitFor(() => expect(current.status).toBe("ready"), { timeout: 4_000 });
     expect(cloud.client).not.toHaveBeenCalled();
     expect(view.queryByLabelText("Email")).toBeNull();
