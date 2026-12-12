@@ -23,6 +23,7 @@ import { now, nowIso } from "@/lib/clock";
 import { notifyExpiring } from "@/lib/notifications";
 import { sweepConsumed } from "@/lib/services/kitchen";
 import { useToast } from "@/components/ui/toast";
+import { useLanguage } from "./language-provider";
 
 /** O notificare pe zi (dacă utilizatorul a activat-o) pentru produsele care expiră. */
 function ExpiryNotifier() {
@@ -65,37 +66,38 @@ function ConsumedSweeper() {
 }
 
 const NAV = [
-  { href: "/", label: "Acasă", icon: HouseIcon, match: (p: string) => p === "/" },
-  { href: "/retete/", label: "Rețete", icon: RecipeBookIcon, match: (p: string) => p.startsWith("/retete") || p.startsWith("/plan") },
-  { href: "/camara/", label: "Cămară", icon: JarIcon, match: (p: string) => p.startsWith("/camara") },
-  { href: "/cumparaturi/", label: "Listă", icon: BasketIcon, match: (p: string) => p.startsWith("/cumparaturi") },
-  { href: "/buget/", label: "Buget", icon: PurseIcon, match: (p: string) => p.startsWith("/buget") },
-];
+  { href: "/", label: "navigation.home", icon: HouseIcon, match: (p: string) => p === "/" },
+  { href: "/retete/", label: "navigation.recipes", icon: RecipeBookIcon, match: (p: string) => p.startsWith("/retete") || p.startsWith("/plan") },
+  { href: "/camara/", label: "navigation.pantry", icon: JarIcon, match: (p: string) => p.startsWith("/camara") },
+  { href: "/cumparaturi/", label: "navigation.shopping", icon: BasketIcon, match: (p: string) => p.startsWith("/cumparaturi") },
+  { href: "/buget/", label: "navigation.budget", icon: PurseIcon, match: (p: string) => p.startsWith("/buget") },
+] as const;
 
 function SyncIndicator() {
   const { mode, sync, syncNow } = useApp();
+  const { t } = useLanguage();
   if (mode === "demo") return null;
   const state = sync?.state ?? "inactiv";
   const pending = sync?.pending ?? 0;
   const label =
     state === "sincronizare"
-      ? "Se sincronizează"
+      ? t("sync.syncing")
       : state === "offline"
         ? pending > 0
-          ? `Offline · ${pending} ${pending === 1 ? "modificare" : "modificări"} în așteptare`
-          : "Offline"
+          ? `Offline · ${pending} ${t(pending === 1 ? "sync.pendingOne" : "sync.pendingMany")}`
+          : t("sync.offline")
         : state === "eroare"
-          ? "Sincronizare oprită"
+          ? t("sync.stopped")
           : pending > 0
-            ? `${pending} în așteptare`
-            : "Sincronizat";
+            ? `${pending} ${t("sync.pending")}`
+            : t("sync.synced");
   const Icon = state === "sincronizare" ? Loader2 : state === "offline" ? CloudOff : state === "eroare" ? AlertTriangle : pending > 0 ? RefreshCw : Cloud;
   return (
     <button
       type="button"
       onClick={() => void syncNow()}
-      title={`${label}. Apasă pentru a sincroniza acum.`}
-      aria-label={`${label}. Sincronizează acum`}
+      title={`${label}. ${t("sync.syncNowTitle")}`}
+      aria-label={`${label}. ${t("sync.syncNowAria")}`}
       className={`inline-flex h-12 items-center gap-1.5 rounded-full px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${state === "offline" ? "bg-warn-soft text-warn" : state === "eroare" ? "bg-accent-soft text-accent" : "bg-surface-2 text-ink-2"}`}
     >
       <span className="relative" aria-hidden="true"><Icon size={20} className={state === "sincronizare" ? "animate-spin" : ""} />{pending === 0 && sync?.last_synced_at && state === "sincronizat" && <Check size={11} className="absolute -bottom-0.5 -right-1 rounded-full bg-surface text-info" strokeWidth={3} />}</span>
@@ -135,6 +137,7 @@ function shouldShowOnboarding(): boolean {
 /** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
 function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   const app = useApp();
+  const { t } = useLanguage();
   const [step, setStep] = useState<"mode" | "setup">("mode");
   const [displayName, setDisplayName] = useState("");
   const [householdName, setHouseholdName] = useState("Gospodăria mea");
@@ -163,15 +166,15 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
     const budget = !skipFinancial && monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
     const target = !skipFinancial && savingsTarget.trim() ? parseMoney(savingsTarget) : null;
     if (monthlyBudget.trim() && (budget == null || budget <= 0)) {
-      setError("Introdu un buget lunar valid sau lasă câmpul gol.");
+      setError(t("onboarding.invalidBudget"));
       return;
     }
     if (savingsTarget.trim() && (!savingsName.trim() || target == null || target <= 0)) {
-      setError("Pentru obiectivul de economisire, completează numele și o sumă validă.");
+      setError(t("onboarding.invalidSavings"));
       return;
     }
     if (!app.ctx) {
-      setError("Datele locale încă se pregătesc. Încearcă din nou.");
+      setError(t("onboarding.localPreparing"));
       return;
     }
     setSaving(true);
@@ -189,7 +192,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
       window.localStorage.setItem(DEMO_MODE_KEY, "1");
       window.location.assign("/?demo=1");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Nu am putut salva configurarea.");
+      setError(e instanceof Error ? e.message : t("onboarding.saveError"));
       setSaving(false);
     }
   }
@@ -212,27 +215,27 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
               <h2 className="text-xl font-semibold">Configurează gospodăria</h2>
               <p className="mt-1 text-sm text-ink-2">Completează ce dorești. Poți sări peste câmpurile financiare și le poți seta mai târziu.</p>
             </div>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">Numele tău
-              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder="Cum să-ți spunem?" />
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.yourName")}
+              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("onboarding.yourNamePlaceholder")} />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">Numele gospodăriei
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.householdName")}
               <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">Buget lunar pentru cumpărături (lei, opțional)
+            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.monthlyBudget")}
               <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder="ex. 2500" />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-medium">Obiectiv de economisire (opțional)
+              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.savingsGoal")}
                 <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder="ex. Vacanță" />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium">Sumă țintă (lei)
+              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.targetAmount")}
                 <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder="ex. 5000" />
               </label>
             </div>
             {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button type="button" variant="ghost" disabled={saving} onClick={() => void finishLocalSetup(true)}>Sari peste</Button>
-              <Button type="submit" block disabled={saving}>{saving ? "Se salvează…" : "Salvează și continuă"}</Button>
+              <Button type="button" variant="ghost" disabled={saving} onClick={() => void finishLocalSetup(true)}>{t("onboarding.skip")}</Button>
+              <Button type="submit" block disabled={saving}>{saving ? t("onboarding.saving") : t("onboarding.saveContinue")}</Button>
             </div>
           </form>
         ) : (
@@ -240,26 +243,26 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
           <article className="rounded-2xl border border-brand/40 bg-brand-soft/40 p-4">
             <h2 className="text-lg font-semibold">LOCAL – Privat</h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-2">
-              <li>Rețete salvate</li>
-              <li>Liste de cumpărături</li>
-              <li>Planificare mese</li>
-              <li>Buget</li>
+              <li>{t("onboarding.localRecipes")}</li>
+              <li>{t("onboarding.shoppingLists")}</li>
+              <li>{t("onboarding.mealPlanning")}</li>
+              <li>{t("onboarding.budgetFeature")}</li>
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-2">Fără cont. Datele rămân pe acest dispozitiv.</p>
+            <p className="mt-4 text-xs leading-relaxed text-ink-2">{t("onboarding.localPrivacy")}</p>
             <Button block className="mt-4" onClick={() => choose("local")}>Continuă în Local</Button>
           </article>
           <article className="rounded-2xl border border-line bg-surface-2/50 p-4">
             <h2 className="text-lg font-semibold">CLOUD – Conectat</h2>
             <ul className="mt-3 space-y-2 text-sm text-ink-2">
               <li>Toate funcțiile Local</li>
-              <li>Rețete online</li>
-              <li>Sincronizare între dispozitive</li>
-              <li>Gospodărie partajată</li>
-              <li>Funcții AI</li>
+              <li>{t("onboarding.cloudRecipes")}</li>
+              <li>{t("onboarding.deviceSync")}</li>
+              <li>{t("onboarding.sharedHousehold")}</li>
+              <li>{t("onboarding.aiFeatures")}</li>
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-2">Necesită cont și internet pentru sincronizare și funcțiile AI.</p>
+            <p className="mt-4 text-xs leading-relaxed text-ink-2">{t("onboarding.cloudRequirement")}</p>
             <Button block variant="secondary" className="mt-4" disabled={!isCloudConfigured} onClick={() => choose("cloud")}>
-              {isCloudConfigured ? "Alege Cloud" : "Cloud indisponibil momentan"}
+              {isCloudConfigured ? t("onboarding.chooseCloud") : t("onboarding.cloudUnavailable")}
             </Button>
           </article>
         </div>
@@ -274,6 +277,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
  */
 export function AppShell({ children, wide = false, hideMobileNav = false, captureTarget, mainClassName = "" }: { children: ReactNode; wide?: boolean; hideMobileNav?: boolean; captureTarget?: HTMLElement | null; mainClassName?: string }) {
   const app = useApp();
+  const { t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -304,8 +308,8 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
   if (app.status === "error") {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
-        <p className="font-medium">Aplicația nu a putut porni.</p>
-        <p className="mt-2 text-sm text-ink-2">Reîncarcă pagina. Dacă problema continuă, verifică dacă browserul permite stocarea datelor pentru acest site.</p>
+        <p className="font-medium">{t("shell.startError")}</p>
+        <p className="mt-2 text-sm text-ink-2">{t("shell.reloadHelp")}</p>
       </div>
     );
   }
@@ -321,7 +325,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
       >
         Sari la conținutul principal
       </a>
-      <nav aria-label="Navigare principală" className="app-sidebar">
+      <nav aria-label={t("shell.primaryNavigation")} className="app-sidebar">
         <Link href="/" aria-label="Cămara" className="app-sidebar-brand flex items-center gap-3 text-xl font-semibold tracking-tight rounded-full focus-visible:outline-2 focus-visible:outline-brand">
           <BrandMark />
           <span className="app-sidebar-brand-name">Cămara</span>
@@ -330,7 +334,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
           <Link key={n.href} href={n.href} aria-current={n.match(pathname) ? "page" : undefined}
             className="app-sidebar-link transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             <n.icon size={24} strokeWidth={n.match(pathname) ? 2 : 1.75} aria-hidden="true" />
-            <span>{n.label}</span>
+            <span>{t(n.label)}</span>
           </Link>
         ))}
         <div className="mt-auto pt-6">
@@ -362,7 +366,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
               <SyncIndicator />
               <Link
                 href="/gospodarie/"
-                aria-label="Gospodărie și setări"
+                aria-label={t("shell.householdSettings")}
                 aria-current={pathname.startsWith("/gospodarie") ? "page" : undefined}
                 className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${pathname.startsWith("/gospodarie") ? "bg-brand-soft text-brand ring-1 ring-brand/40" : "bg-surface-2 text-ink-2 hover:bg-surface-container-high"}`}
               >
