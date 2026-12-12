@@ -233,7 +233,7 @@ export function FamilyProfilesSection() {
         open={confirmDelete !== null}
         title={confirmDelete ? t("householdProfiles.deleteTitle").replace("{name}", confirmDelete.name) : t("householdProfiles.deleteTitleFallback")}
         message={t("householdProfiles.deleteMessage")}
-        confirmLabel=t("householdProfiles.deleteConfirm")
+        confirmLabel={t("householdProfiles.deleteConfirm")}
         onClose={() => setConfirmDelete(null)}
         onConfirm={async () => {
           if (!confirmDelete) return;
