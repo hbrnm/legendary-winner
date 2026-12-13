@@ -170,7 +170,7 @@ function ListScreen() {
     return (
       <AppShell wide>
         <EmptyState title={tr("Lista nu mai există", "This list no longer exists")} action={<Button onClick={() => router.push("/cumparaturi/?toate=1")}>{tr("Înapoi la liste", "Back to lists")}</Button>}>
-          Poate a fost ștearsă de alt membru al gospodăriei.
+          {tr("Poate a fost ștearsă de alt membru al gospodăriei.", "It may have been deleted by another household member.")}
         </EmptyState>
       </AppShell>
     );
@@ -266,7 +266,7 @@ function ListScreen() {
             {item.name}
             {item.priority === "ridicata" && !item.checked && (
               <Badge tone="accent" className="ml-2 align-middle">
-                neapărat
+                {tr("neapărat", "Essential")}
               </Badge>
             )}
           </span>
@@ -291,7 +291,7 @@ function ListScreen() {
         <button
           type="button"
           onClick={() => setEditing({ id: item.id, focusPrice: true })}
-          aria-label={`Prețul pentru ${item.name}`}
+          aria-label={`${tr("Prețul pentru", "Price for")} ${item.name}`}
           className="flex w-[5.5rem] shrink-0 flex-col items-end justify-center pr-2 text-right transition-colors duration-150 ease-out hover:bg-surface-2/60 active:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
         >
           {item.actual_price != null ? (
@@ -369,15 +369,15 @@ function ListScreen() {
         <section aria-label={tr("Sumarul listei", "List summary")} className="mb-3 rounded-[20px] bg-meal-hero px-4 py-3 text-ink shadow-card">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold tabular-nums">
-              {totals.checked_count} din {totals.item_count} în coș
+              {totals.checked_count} {tr("din", "of")} {totals.item_count} {tr("în coș", "in basket")}
               {list.is_recurring && <span className="font-normal text-ink-2"> · se reia</span>}
-              {list.archived_at && <span className="font-normal text-ink-2"> · pusă deoparte</span>}
+              {list.archived_at && <span className="font-normal text-ink-2"> · {tr("pusă deoparte", "archived")}</span>}
             </p>
             <p className="shrink-0 text-xs font-medium text-ink-2 tabular-nums">
               {totals.projected_total > 0 ? (
                 <>Estimare <strong className="text-sm font-bold text-ink">~{formatRon(totals.projected_total)}</strong></>
               ) : totals.unknown_price_count > 0 ? (
-                `${totals.unknown_price_count} fără preț`
+                `${totals.unknown_price_count} ${tr("fără preț", "without a price")}`
               ) : null}
             </p>
           </div>
@@ -386,7 +386,7 @@ function ListScreen() {
           </div>
           {estimatedPromoSavings > 0 && (
             <p className="mt-2 text-xs font-medium text-on-primary-container tabular-nums">
-              Economii estimate din promoții: ~{formatRon(estimatedPromoSavings)}
+              {tr("Economii estimate din promoții:", "Estimated savings from promotions:")} ~{formatRon(estimatedPromoSavings)}
             </p>
           )}
         </section>
@@ -394,7 +394,7 @@ function ListScreen() {
 
       {paymentConflict && (
         <p role="status" className="mb-4 app-card p-4 text-sm">
-          Tura a fost deja confirmată pe alt dispozitiv. <Link href="/cumparaturi/istoric/" className="font-semibold text-brand underline">Vezi cumpărăturile confirmate</Link>.
+          {tr("Tura a fost deja confirmată pe alt dispozitiv.", "This shopping trip was already confirmed on another device.")} <Link href="/cumparaturi/istoric/" className="font-semibold text-brand underline">{tr("Vezi cumpărăturile confirmate", "View confirmed purchases")}</Link>.
         </p>
       )}
       {payment && !paymentConflict && (
@@ -424,7 +424,7 @@ function ListScreen() {
             {payment.without_price > 0 && <p className="mt-1 text-sm text-ink-2">{count(payment.without_price, tr("produs", "item"), tr("produse", "items"))} fără preț individual.</p>}
           </div>
           <Link href={paymentSummaryLink} className="inline-flex min-h-12 items-center text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand">
-            {list.archived_at ? tr(tr("Înapoi la liste", "Back to lists"), "Back to lists") : tr("Istoricul cumpărăturilor", "Shopping history")}
+            {list.archived_at ? tr("Înapoi la liste", "Back to lists") : tr("Istoricul cumpărăturilor", "Shopping history")}
           </Link>
         </section>
       )}
@@ -478,14 +478,14 @@ function ListScreen() {
 
       {data.items.length === 0 ? (
         <EmptyState icon={<NotebookIcon size={32} />} title={tr("Foaia e albă", "Your list is empty")}>
-          Scrie sus ce-ți trebuie („2 kg cartofi”, „lapte”) sau ia direct dintr-o rețetă ori din planul meselor.
+          {tr("Scrie sus ce-ți trebuie („2 kg cartofi”, „lapte”) sau ia direct dintr-o rețetă ori din planul meselor.", "Add what you need above (e.g. “2 kg potatoes”, “milk”), or add items directly from a recipe or meal plan.")}
         </EmptyState>
       ) : (
         <div className="flex flex-col gap-3.5">
           {groups.length > 0 && (
             <section aria-labelledby="shopping-to-buy" className="space-y-3">
               <h2 id="shopping-to-buy" className="flex items-baseline justify-between gap-2 px-1 text-sm font-semibold text-ink">
-                De luat <span className="text-xs font-medium tabular text-ink-2">{count(groups.reduce((sum, group) => sum + group.items.length, 0), tr("produs", "item"), tr("produse", "items"))}</span>
+                {tr("De luat", "To buy")} <span className="text-xs font-medium tabular text-ink-2">{count(groups.reduce((sum, group) => sum + group.items.length, 0), tr("produs", "item"), tr("produse", "items"))}</span>
               </h2>
               {groups.map((group) => (
                 <details key={`${id}:${groupBy}:${group.key}`} open className="group/aisle">
@@ -510,7 +510,7 @@ function ListScreen() {
                 onClick={() => setBasketOpen((v) => !v)}
                 className="flex min-h-12 w-full items-center gap-2 rounded-[20px] px-3.5 text-left text-sm font-semibold text-info focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
               >
-                <span className="flex-1">În coș ({basket.length})</span>
+                <span className="flex-1">{tr("În coș", "In basket")} ({basket.length})</span>
                 <ChevronDown size={18} className={`transition-transform duration-200 ${basketOpen ? "rotate-180" : ""}`} />
               </button>
               {basketOpen && <ul className="border-t border-line">{basket.map(itemRow)}</ul>}
@@ -528,12 +528,12 @@ function ListScreen() {
               <ChevronDown size={16} className="shrink-0 text-ink-2 group-open/suggestions:rotate-180" />
             </summary>
             <div className="space-y-3 border-t border-line p-3">
-              {QUICK_GROUPS.map(([reason, title]) => {
+              {QUICK_GROUPS.map(([reason, titleRo, titleEn]) => {
                 const items = data.suggestions.filter((s) => s.reason === reason);
                 if (items.length === 0) return null;
                 return (
                   <div key={reason}>
-                    <h3 className={`mb-1.5 px-1 text-xs ${reason === "terminat" ? "text-warn" : "text-ink-2"}`}>{title}</h3>
+                    <h3 className={`mb-1.5 px-1 text-xs ${reason === "terminat" ? "text-warn" : "text-ink-2"}`}>{tr(titleRo, titleEn)}</h3>
                     <ul className="flex flex-wrap gap-2">
                       {items.map((s) => (
                         <li key={s.product_id}>
@@ -568,12 +568,12 @@ function ListScreen() {
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
                 {totals.unknown_price_count > 0 && (
                   <span className="inline-flex items-center rounded-full bg-surface-container-high px-2 py-0.5 text-ink-2">
-                    {totals.unknown_price_count} fără preț
+                    {totals.unknown_price_count} {tr("fără preț", "without a price")}
                   </span>
                 )}
                 {remainingBudget != null ? (
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-medium ${remainingBudget < 0 ? "bg-accent-soft font-semibold text-accent" : "bg-info-soft text-info"}`}>
-                    {remainingBudget < 0 ? `Ai trecut de buget cu ${formatRon(-remainingBudget)}` : `Mai ai ${formatRon(remainingBudget)} ${data.budget?.budget.period === "saptamanal" ? tr("săptămâna asta", "this week") : tr("luna asta", "this month")}`}
+                    {remainingBudget < 0 ? `${tr("Ai trecut de buget cu", "You are over budget by")} ${formatRon(-remainingBudget)}` : `${tr("Mai ai", "You have")} ${formatRon(remainingBudget)} ${data.budget?.budget.period === "saptamanal" ? tr("săptămâna asta", "this week") : tr("luna asta", "this month")}`}
                   </span>
                 ) : null}
               </div>
@@ -597,7 +597,7 @@ function ListScreen() {
                   }}
                   disabled={totals.checked_count === 0}
                 >
-                  Am plătit
+                  {tr("Am plătit", "I’ve paid")}
                 </Button>
               </div>
             )}
@@ -689,7 +689,7 @@ function ListScreen() {
             </button>
           ))}
           <div className="mt-3 flex items-center gap-2 border-t border-line pt-3 text-sm text-ink-2">
-            <Store size={16} /> Poți alege magazinul fiecărui produs din fereastra lui; apoi grupează „Pe magazine”.
+            <Store size={16} /> {tr("Poți alege magazinul fiecărui produs din fereastra lui; apoi grupează „Pe magazine”.", "You can choose a store for each item in its details, then group the list by store.")}
           </div>
         </div>
       </Sheet>
@@ -718,7 +718,7 @@ function ListScreen() {
               setRenaming(false);
             }}
           >
-            Salvează
+            {tr("Salvează", "Save")}
           </Button>
         }
       >
@@ -731,7 +731,7 @@ function ListScreen() {
         title={tr("Ștergi lista?", "Delete this list?")}
         message={
           <>
-            Lista „{list.name}” va dispărea pentru toți membrii gospodăriei. Cumpărăturile deja finalizate rămân în istoric și în buget.
+            {tr(`Lista „${list.name}” va dispărea pentru toți membrii gospodăriei. Cumpărăturile deja finalizate rămân în istoric și în buget.`, `The list “${list.name}” will disappear for everyone in the household. Completed purchases will remain in history and the budget.`)}
           </>
         }
         confirmLabel={tr("Șterge", "Delete")}
@@ -792,16 +792,16 @@ function ListScreen() {
               } finally { submitting.current = false; }
             }}
           >
-            Finalizează cumpărăturile
+            {tr("Finalizează cumpărăturile", "Complete shopping")}
           </Button>
         }
       >
         {totals && (
           <div className="flex flex-col gap-4 text-[15px]">
-            <p>Înregistrezi {count(totals.checked_count, tr("produs", "item"), tr("produse", "items"))} {totals.checked_count === 1 ? tr("bifat", "checked") : tr("bifate", "checked")}.</p>
+            <p>{tr("Înregistrezi", "Recording")} {count(totals.checked_count, tr("produs", "item"), tr("produse", "items"))} {tr("bifat", "checked")}.</p>
             <LabeledInput label={tr("Total plătit (lei)", "Total paid (RON)")} inputMode="decimal" value={totalPaid} onChange={(e) => setTotalPaid(e.target.value)} placeholder={tr("Opțional, ex. 125,50", "Optional, e.g. 125.50")} autoFocus hint={tr("Prețurile individuale se păstrează.", "Individual prices are kept.")} />
             {Boolean(totalPaid.trim()) && parseMoney(totalPaid) == null && <p role="alert" className="text-sm text-warn">{tr("Scrie un total valid, de exemplu 25,50.", "Enter a valid total, for example 25.50.")}</p>}
-            <Button variant="secondary" icon={<ReceiptIcon size={18} />} onClick={() => { setFinishing(false); dispatchCapture({ mode: "scan", listId: id }); }}>Scanează bonul</Button>
+            <Button variant="secondary" icon={<ReceiptIcon size={18} />} onClick={() => { setFinishing(false); dispatchCapture({ mode: "scan", listId: id }); }}>{tr("Scanează bonul", "Scan receipt")}</Button>
             <div role="group" aria-label={tr("Locuri salvate", "Saved locations")} className="flex gap-2 overflow-x-auto pb-1">
               {checkoutPlaces.map((r) => <Chip key={r.id} active={(paymentRetailer ?? list.default_retailer_id) === r.id} onClick={() => setPaymentRetailer(r.id)}>{r.name}</Chip>)}
             </div>
@@ -809,7 +809,7 @@ function ListScreen() {
               <option value="">{tr("De oriunde", "Anywhere")}</option>
               {data.retailers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </LabeledSelect>
-            {totals.checked_without_price_count > 0 && <p className="text-sm text-ink-2">{count(totals.checked_without_price_count, tr("produs", "item"), tr("produse", "items"))} fără preț individual. Poți completa doar totalul acum.</p>}
+            {totals.checked_without_price_count > 0 && <p className="text-sm text-ink-2">{count(totals.checked_without_price_count, tr("produs", "item"), tr("produse", "items"))} {tr("fără preț individual. Poți completa doar totalul acum.", "without an individual price. You can enter only the total now.")}</p>}
             {totals.item_count > totals.checked_count && <p className="text-sm text-ink-2">{tr("Produsele nebifate rămân pe listă.", "Unchecked items will remain on the list.")}</p>}
             {list.is_recurring && <p className="text-sm text-ink-2">{tr("Produsele cumpărate se debifează pentru data viitoare.", "Purchased items will be unchecked for next time.")}</p>}
           </div>
@@ -862,9 +862,9 @@ function CompareStores({ items, prices, retailers, today }: { items: ShoppingLis
             </div>
             <span className="text-xs text-ink-2">
               {[
-                `${r.priced_count} din ${r.item_count} produse ${r.priced_count === 1 ? "are" : "au"} preț aici`,
-                r.promo_count > 0 && `${r.promo_count} la promoție`,
-                r.stale_count > 0 && `${r.stale_count} ${r.stale_count === 1 ? "preț vechi" : "prețuri vechi"}`,
+                `${r.priced_count} ${tr("din", "of")} ${r.item_count} ${tr("produse", "items")} ${r.priced_count === 1 ? tr("are", "has") : tr("au", "have")} ${tr("preț aici", "a price here")}`,
+                r.promo_count > 0 && `${r.promo_count} ${tr("la promoție", "on promotion")}`,
+                r.stale_count > 0 && `${r.stale_count} ${r.stale_count === 1 ? tr("preț vechi", "stale price") : tr("prețuri vechi", "stale prices")}`,
               ]
                 .filter(Boolean)
                 .join(" · ")}
