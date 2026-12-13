@@ -16,8 +16,11 @@ import { listTotals } from "@/lib/domain/shopping";
 import { formatRon } from "@/lib/domain/money";
 import { formatShortDate, toISODate } from "@/lib/domain/dates";
 import { now } from "@/lib/clock";
+import { useLanguage } from "@/components/app/language-provider";
 
 function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const router = useRouter();
   const searchParams = useSearchParams();
   const showAll = searchParams.get("toate") === "1";
@@ -30,11 +33,11 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
   async function handleCreateList() {
     await run(async (ctx) => {
-      const datedName = `Cumpărături ${formatShortDate(toISODate(now()))}`;
+      const datedName = `${tr("Cumpărături", "Shopping")} ${formatShortDate(toISODate(now()))}`;
       const id = await createList(ctx, { name: datedName });
       selectList(id);
       router.push(`/cumparaturi/lista/?id=${id}`);
-    }, "Am creat lista de cumpărături.");
+    }, tr("Am creat lista de cumpărături.", "Shopping list created."));
   }
 
   const data = useData(async (ctx) => {
@@ -88,22 +91,22 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   return (
     <>
       <PageHeader
-        title="Cumpărături"
+        title={tr("Cumpărături", "Shopping")}
         captureRef={captureRef}
-        subtitle={active.length === 1 ? "1 listă activă" : `${active.length} liste active`}
+        subtitle={active.length === 1 ? tr("1 listă activă", "1 active list") : `${active.length} ${tr("liste active", "active lists")}`}
       />
       <ShoppingNavigation active="liste" />
 
       {active.length === 0 ? (
         <EmptyState
           icon={<BasketIcon size={32} />}
-          title="Încă n-ai nicio listă"
-          action={<Button onClick={handleCreateList}>Creează o listă</Button>}
+          title={tr("Încă n-ai nicio listă", "You don’t have any lists yet")}
+          action={<Button onClick={handleCreateList}>{tr("Creează o listă", "Create a list")}</Button>}
         >
-          Apasă pe butonul de mai sus pentru a crea o listă nouă sau folosește butonul (+) pentru a copia o listă mai veche.
+          {tr("Apasă pe butonul de mai sus pentru a crea o listă nouă sau folosește butonul (+) pentru a copia o listă mai veche.", "Tap the button above to create a new list, or use (+) to copy an earlier list.")}
         </EmptyState>
       ) : (
-        <ul aria-label="Liste active" className="app-card divide-y divide-line overflow-hidden">
+        <ul aria-label={tr("Liste active", "Active lists")} className="app-card divide-y divide-line overflow-hidden">
           {active.map(({ list, totals }) => (
             <li key={list.id}>
               <Link href={`/cumparaturi/lista/?id=${list.id}`} className="group flex min-h-16 items-center gap-3 px-3 py-2.5 hover:bg-surface-2/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand" onClick={() => selectList(list.id)}>
@@ -117,12 +120,12 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                     </span>
                     {list.is_recurring && (
                       <Badge tone="brand">
-                        <AgainIcon size={12} strokeWidth={2} /> se reia
+                        <AgainIcon size={12} strokeWidth={2} /> {tr("se reia", "recurring")}
                       </Badge>
                     )}
                   </div>
                   <p className="mt-0.5 text-xs text-ink-2 tabular">
-                    {totals.item_count === 0 ? "Încă goală" : `${totals.checked_count} din ${totals.item_count} în coș${totals.projected_total > 0 ? ` · ~${formatRon(totals.projected_total)}` : ""}`}
+                    {totals.item_count === 0 ? tr("Încă goală", "Still empty") : `${totals.checked_count} ${tr("din", "of")} ${totals.item_count} ${tr("în coș", "in basket")}${totals.projected_total > 0 ? ` · ~${formatRon(totals.projected_total)}` : ""}`}
                     {list.default_retailer_id && ` · ${retailerName.get(list.default_retailer_id) ?? ""}`}
                   </p>
                 </div>
@@ -134,11 +137,11 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       )}
 
       {archived.length > 0 && (
-        <section aria-label="Puse deoparte" className="mt-3 app-card">
+        <section aria-label={tr("Puse deoparte", "Archived")} className="mt-3 app-card">
           <button type="button" aria-expanded={showArchived} onClick={() => setShowArchived((v) => !v)}
             className="flex min-h-12 w-full items-center gap-2 rounded-[20px] px-4 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
           >
-            <span className="flex-1">Puse deoparte</span>
+            <span className="flex-1">{tr("Puse deoparte", "Archived")}</span>
             <span className="text-xs font-medium tabular text-ink-2">{archived.length}</span>
             <ChevronDown size={16} className={showArchived ? "rotate-180 text-ink-2" : "text-ink-2"} />
           </button>
@@ -148,9 +151,9 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 <li key={list.id} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface-2/40">
                   <Link href={`/cumparaturi/lista/?id=${list.id}`} className="min-w-0 flex-1 py-0.5">
                     <span className="line-clamp-2 text-[15px] font-medium leading-snug text-ink">{list.name}</span>
-                    <span className="text-xs text-ink-2 tabular">{formatRon(totals.spent)} cheltuit</span>
+                    <span className="text-xs text-ink-2 tabular">{formatRon(totals.spent)} {tr("cheltuit", "spent")}</span>
                   </Link>
-                  <Button variant="secondary" size="sm" onClick={() => run((ctx) => restoreList(ctx, list.id), "Lista e din nou activă.")}>
+                  <Button variant="secondary" size="sm" onClick={() => run((ctx) => restoreList(ctx, list.id), tr("Lista e din nou activă.", "The list is active again."))}>
                     Pune la loc
                   </Button>
                 </li>
@@ -161,7 +164,7 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       )}
       <Link href="/cumparaturi/istoric/" className="mt-3 flex min-h-12 items-center gap-2 app-card px-4 text-sm font-medium text-brand hover:bg-surface-2/40">
         <NotebookIcon size={18} />
-        <span className="flex-1">Istoricul cumpărăturilor</span>
+        <span className="flex-1">{tr("Istoricul cumpărăturilor", "Shopping history")}</span>
         <ChevronRight size={16} />
       </Link>
     </>
