@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import Page from "./page";
 import ListsPage from "../page";
+import { LanguageProvider } from "@/components/app/language-provider";
 const state = vi.hoisted(() => ({ data: {} as Record<string, unknown>, finalize: vi.fn(), push: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(typeof window !== "undefined" && window.location.search ? window.location.search : "id=list"),
@@ -60,7 +61,7 @@ it("opens shared receipt capture with the current list context", () => {
 });
 
 it("has no duplicate create buttons in the empty shopping landing page and no finance shortcuts", () => {
-  state.data = { lists: [], retailers: [] }; render(<ListsPage />);
+  state.data = { lists: [], retailers: [] }; render(<LanguageProvider><ListsPage /></LanguageProvider>);
   expect(screen.queryByRole("button", { name: "Listă nouă" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Începe o listă" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Pune un bon" })).toBeNull();
@@ -69,7 +70,7 @@ it("has no duplicate create buttons in the empty shopping landing page and no fi
 it("creates a dated list and navigates to it when visiting with ?nou=1", async () => {
   window.history.replaceState({}, "", "/cumparaturi/?nou=1");
   state.data = { lists: [], retailers: [] };
-  render(<ListsPage />);
+  render(<LanguageProvider><ListsPage /></LanguageProvider>);
   await waitFor(() => {
     expect(state.push).toHaveBeenCalledWith("/cumparaturi/lista/?id=new-list-id");
   });
