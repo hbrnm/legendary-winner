@@ -302,6 +302,7 @@ const ro = {
   "settings.remove": "Scoate",
   "settings.removeMemberTitle": "Îl scoți pe {name}?",
   "settings.transferMessage": "{name} devine proprietar, iar tu rămâi administrator.",
+  "settings.yourRole": "Rolul tău",
   "settings.roleLabel": "Rolul",
 } as const;
 
@@ -604,6 +605,7 @@ const en: Record<keyof typeof ro, string> = {
   "settings.remove": "Remove",
   "settings.removeMemberTitle": "Remove {name} from the household?",
   "settings.transferMessage": "{name} becomes the owner, and you remain an administrator.",
+  "settings.yourRole": "Your role",
   "settings.roleLabel": "Role",
 };
 
