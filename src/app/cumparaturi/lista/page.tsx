@@ -19,6 +19,7 @@ import { evaluateProductAllergens } from "@/lib/domain/allergens";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
 import { LabeledInput, LabeledSelect, Segmented } from "@/components/ui/fields";
 import { useToast } from "@/components/ui/toast";
+import { useLanguage } from "@/components/app/language-provider";
 import { listItems, owned, priceIndex, householdSpendRecords, visible } from "@/lib/services/queries";
 import * as shop from "@/lib/services/shopping";
 import { createVariant } from "@/lib/services/catalog";
@@ -36,6 +37,8 @@ import type { Retailer, ShoppingListItem } from "@/lib/domain/types";
 import type { PriceIndex } from "@/lib/domain/pricing";
 
 function ListScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const {activeListId,selectList,ready}=useActiveShoppingList();
   const id = useSearchParams().get("id") ?? "";
   const router = useRouter();
@@ -146,7 +149,7 @@ function ListScreen() {
   const groups = useMemo(() => {
     if (!data?.list) return [];
     const visibleItems = data.items.filter((i) => (!i.checked || lingering.has(i.id)) && (!placeFilter || (placeFilter.startsWith("source:") ? (i.source ?? "supermarket") === placeFilter.slice(7) : (i.retailer_id ?? data.list.default_retailer_id) === placeFilter)));
-    if (groupBy === "raioane") return groupByCategory(visibleItems, data.categories).map((g) => ({ key: g.category?.id ?? "_", title: g.category?.name ?? "Altele", items: g.items }));
+    if (groupBy === "raioane") return groupByCategory(visibleItems, data.categories).map((g) => ({ key: g.category?.id ?? "_", title: g.category?.name ?? tr("Altele", "Other"), items: g.items }));
     const retailers = new Map(data.retailers.map((r) => [r.id, r]));
     const map = new Map<string, ShoppingListItem[]>();
     for (const i of visibleItems) {
@@ -156,7 +159,7 @@ function ListScreen() {
     return [...map.entries()]
       .map(([k, items]) => ({
         key: k,
-        title: retailers.get(k)?.name ?? (k.startsWith("sursa:") ? (k === "sursa:supermarket" ? "Oriunde" : SOURCE_LABELS[k.slice(6) as keyof typeof SOURCE_LABELS]) : "Altele"),
+        title: retailers.get(k)?.name ?? (k.startsWith("sursa:") ? (k === "sursa:supermarket" ? tr("Oriunde", "Anywhere") : SOURCE_LABELS[k.slice(6) as keyof typeof SOURCE_LABELS]) : tr("Altele", "Other")),
         items: groupByCategory(items, data.categories).flatMap((g) => g.items),
       }))
       .sort((a, b) => a.title.localeCompare(b.title, "ro"));
@@ -166,7 +169,7 @@ function ListScreen() {
   if (!data.list) {
     return (
       <AppShell wide>
-        <EmptyState title="Lista nu mai există" action={<Button onClick={() => router.push("/cumparaturi/?toate=1")}>Înapoi la liste</Button>}>
+        <EmptyState title=tr("Lista nu mai există", "This list no longer exists") action={<Button onClick={() => router.push("/cumparaturi/?toate=1")}>{tr(tr("Înapoi la liste", "Back to lists"), "Back to lists")}</Button>}>
           Poate a fost ștearsă de alt membru al gospodăriei.
         </EmptyState>
       </AppShell>
@@ -195,7 +198,7 @@ function ListScreen() {
     if (data?.list && trimmed !== data.list.name) {
       savingTitle.current = true;
       try {
-        await run((ctx) => shop.updateList(ctx, id, { name: trimmed }), "Am actualizat numele listei.");
+        await run((ctx) => shop.updateList(ctx, id, { name: trimmed }), tr("Am actualizat numele listei.", "List name updated."));
       } finally {
         savingTitle.current = false;
       }
@@ -232,7 +235,7 @@ function ListScreen() {
 
   async function archive() {
     if (await run(async (ctx) => (await shop.archiveList(ctx, id), true)))
-      toast("Am pus-o deoparte.", { action: { label: "Anulează", run: () => void run((ctx) => shop.restoreList(ctx, id)) } });
+      toast(tr("Am pus-o deoparte.", "List archived."), { action: { label: tr("Anulează", "Undo"), run: () => void run((ctx) => shop.restoreList(ctx, id)) } });
   }
 
   const basket = data.items.filter((i) => i.checked && !lingering.has(i.id) && (!placeFilter || (placeFilter.startsWith("source:") ? (i.source ?? "supermarket") === placeFilter.slice(7) : (i.retailer_id ?? list.default_retailer_id) === placeFilter)));
@@ -248,7 +251,7 @@ function ListScreen() {
           type="button"
           role="checkbox"
           aria-checked={item.checked}
-          aria-label={`${item.checked ? "Debifează" : "Bifează"} ${item.name}`}
+          aria-label={`${item.checked ? tr("Debifează", "Uncheck") : tr("Bifează", "Check")} ${item.name}`}
           onClick={() => toggle(item)}
           className={`flex shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${inStore ? "w-14 min-h-14" : "w-12 min-h-12"}`}
         >
@@ -299,7 +302,7 @@ function ListScreen() {
               {flag && <span className="font-sans text-xs leading-tight text-ink-2">{flag}</span>}
             </>
           ) : (
-            <span className="font-sans text-xs text-ink-2">{item.checked ? "cât a costat?" : "preț?"}</span>
+            <span className="font-sans text-xs text-ink-2">{item.checked ? tr("cât a costat?", "How much did it cost?") : tr("preț?", "Price?")}</span>
           )}
         </button>
       </li>
@@ -323,7 +326,7 @@ function ListScreen() {
   return (
     <AppShell captureTarget={captureTarget} mainClassName={`shopping-list ${showCheckout ? "shopping-list-with-checkout" : ""}`}>
       <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <Link href="/cumparaturi/?toate=1" aria-label="Toate listele" className="order-1 -ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2">
+        <Link href="/cumparaturi/?toate=1" aria-label=tr("Toate listele", "All lists") className="order-1 -ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-surface-2">
           <ArrowLeft size={20} />
         </Link>
         <div className="order-2 flex-1 min-[520px]:hidden" />
@@ -344,7 +347,7 @@ function ListScreen() {
                 maxLength={80}
                 autoFocus
                 className="w-full border-b border-brand bg-transparent text-[clamp(1.75rem,1.45rem+1.25vw,2.25rem)] font-bold leading-[1.15] tracking-[-0.025em] text-ink outline-none"
-                aria-label="Numele listei"
+                aria-label=tr("Numele listei", "List name")
               />
             </form>
           ) : (
@@ -356,14 +359,14 @@ function ListScreen() {
             </div>
           )}
         </div>
-        <IconButton label="Opțiunile listei" onClick={() => setMenu(true)} className="order-3">
+        <IconButton label=tr("Opțiunile listei", "List options") onClick={() => setMenu(true)} className="order-3">
           <MoreHorizontal size={20} />
         </IconButton>
         <div ref={setCaptureTarget} className="order-4 shrink-0" />
       </div>
 
       {!!totals?.item_count && (
-        <section aria-label="Sumarul listei" className="mb-3 rounded-[20px] bg-meal-hero px-4 py-3 text-ink shadow-card">
+        <section aria-label=tr("Sumarul listei", "List summary") className="mb-3 rounded-[20px] bg-meal-hero px-4 py-3 text-ink shadow-card">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold tabular-nums">
               {totals.checked_count} din {totals.item_count} în coș
@@ -397,31 +400,31 @@ function ListScreen() {
       {payment && !paymentConflict && (
         <section ref={summaryRef} tabIndex={-1} aria-labelledby="shopping-payment-title" className="mb-4 app-card p-4 focus-visible:outline-2 focus-visible:outline-brand">
           <div role="status">
-            <h2 id="shopping-payment-title" className="text-section-title font-semibold text-on-surface">{paymentPending ? "Cumpărături salvate pe dispozitiv" : "Cumpărături înregistrate"}</h2>
-            {paymentPending && <p className="mt-1 text-sm text-ink-2">Confirmarea în gospodărie așteaptă sincronizarea.</p>}
+            <h2 id="shopping-payment-title" className="text-section-title font-semibold text-on-surface">{paymentPending ? tr("Cumpărături salvate pe dispozitiv", "Shopping saved on this device") : tr("Cumpărături înregistrate", "Shopping recorded")}</h2>
+            {paymentPending && <p className="mt-1 text-sm text-ink-2">{tr("Confirmarea în gospodărie așteaptă sincronizarea.", "Household confirmation is waiting to sync.")}</p>}
             <dl className="mt-3 grid gap-y-2 tabular">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <dt className="text-sm text-ink-2">Total înregistrat</dt>
+                <dt className="text-sm text-ink-2">{tr("Total înregistrat", "Recorded total")}</dt>
                 <dd className="text-2xl font-bold tracking-tight">{formatRon(payment.total)}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-x-3 border-t border-line pt-2 text-sm">
-                <dt className="text-ink-2">Adăugate în cămară</dt>
-                <dd className="font-semibold">{count(payment.added_to_pantry, "produs", "produse")}</dd>
+                <dt className="text-ink-2">{tr("Adăugate în cămară", "Added to pantry")}</dt>
+                <dd className="font-semibold">{count(payment.added_to_pantry, tr("produs", "item"), tr("produse", "items"))}</dd>
               </div>
               {paymentBudget && (
                 <div className="flex flex-wrap justify-between gap-x-3 border-t border-line pt-2 text-sm">
                   <dt className="text-ink-2">{paymentBudget.budget.name}</dt>
                   <dd className={paymentBudget.over ? "font-semibold text-accent" : "font-semibold"}>
-                    {formatRon(Math.abs(paymentBudget.remaining))} {paymentBudget.over ? "peste buget" : "rămași"}
+                    {formatRon(Math.abs(paymentBudget.remaining))} {paymentBudget.over ? tr("peste buget", "over budget") : tr("rămași", "remaining")}
                   </dd>
                 </div>
               )}
             </dl>
-            {payment.pending_pantry > 0 && <p className="mt-2 text-sm text-warn">Produsele fără cantitate pot fi adăugate în cămară după completarea cantității.</p>}
-            {payment.without_price > 0 && <p className="mt-1 text-sm text-ink-2">{count(payment.without_price, "produs", "produse")} fără preț individual.</p>}
+            {payment.pending_pantry > 0 && <p className="mt-2 text-sm text-warn">{tr("Produsele fără cantitate pot fi adăugate în cămară după completarea cantității.", "Items without a quantity can be added to the pantry after you enter one.")}</p>}
+            {payment.without_price > 0 && <p className="mt-1 text-sm text-ink-2">{count(payment.without_price, tr("produs", "item"), tr("produse", "items"))} fără preț individual.</p>}
           </div>
           <Link href={paymentSummaryLink} className="inline-flex min-h-12 items-center text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand">
-            {list.archived_at ? "Înapoi la liste" : "Istoricul cumpărăturilor"}
+            {list.archived_at ? tr(tr("Înapoi la liste", "Back to lists"), "Back to lists") : tr("Istoricul cumpărăturilor", "Shopping history")}
           </Link>
         </section>
       )}
@@ -431,10 +434,10 @@ function ListScreen() {
           <Segmented
             value={shopMode}
             onChange={(v) => setShopMode(v as "planificare" | "magazin")}
-            label="Mod afișare listă"
+            label=tr("Mod afișare listă", "List display mode")
             options={[
-              { value: "planificare", label: "Planificare" },
-              { value: "magazin", label: "În magazin" },
+              { value: "planificare", label: tr("Planificare", "Planning") },
+              { value: "magazin", label: tr("În magazin", "In store") },
             ]}
           />
         </div>
@@ -442,26 +445,26 @@ function ListScreen() {
 
       {!list.archived_at && shopMode === "planificare" && (
         <div className="relative z-20 mb-2.5">
-          <ProductSearch placeholder="Ce-ți trebuie? ex. 2 kg roșii" onPick={onPick} />
+          <ProductSearch placeholder=tr("Ce-ți trebuie? ex. 2 kg roșii", "What do you need? e.g. 2 kg tomatoes") onPick={onPick} />
         </div>
       )}
 
       {data.items.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div role="group" aria-label="Locul cumpărăturilor — filtre" className="flex flex-wrap items-center gap-1.5">
-            <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>Toate</Chip>
-            <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>Supermarket</Chip>
+          <div role="group" aria-label=tr("Locul cumpărăturilor — filtre", "Shopping location filters") className="flex flex-wrap items-center gap-1.5">
+            <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>{tr("Toate", "All")}</Chip>
+            <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>{tr("Supermarket", "Supermarket")}</Chip>
             {selectedPlace && <Chip active onClick={() => setPlaceFilter(null)}>{selectedPlace.name}</Chip>}
           </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setGroupBy(groupBy === "raioane" ? "magazine" : "raioane")}
-              aria-label={groupBy === "raioane" ? "Grupează pe magazine" : "Grupează pe raioane"}
+              aria-label={groupBy === "raioane" ? tr("Grupează pe magazine", "Group by stores") : tr("Grupează pe raioane", "Group by aisles")}
               className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
             >
               <Store size={14} aria-hidden />
-              <span>{groupBy === "raioane" ? "Raioane" : "Magazine"}</span>
+              <span>{groupBy === "raioane" ? tr("Raioane", "Aisles") : tr("Magazine", "Stores")}</span>
             </button>
             <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setCardsOpen(true)}>
               Carduri
@@ -474,7 +477,7 @@ function ListScreen() {
       )}
 
       {data.items.length === 0 ? (
-        <EmptyState icon={<NotebookIcon size={32} />} title="Foaia e albă">
+        <EmptyState icon={<NotebookIcon size={32} />} title=tr("Foaia e albă", "Your list is empty")>
           Scrie sus ce-ți trebuie („2 kg cartofi”, „lapte”) sau ia direct dintr-o rețetă ori din planul meselor.
         </EmptyState>
       ) : (
@@ -482,7 +485,7 @@ function ListScreen() {
           {groups.length > 0 && (
             <section aria-labelledby="shopping-to-buy" className="space-y-3">
               <h2 id="shopping-to-buy" className="flex items-baseline justify-between gap-2 px-1 text-sm font-semibold text-ink">
-                De luat <span className="text-xs font-medium tabular text-ink-2">{count(groups.reduce((sum, group) => sum + group.items.length, 0), "produs", "produse")}</span>
+                De luat <span className="text-xs font-medium tabular text-ink-2">{count(groups.reduce((sum, group) => sum + group.items.length, 0), tr("produs", "item"), tr("produse", "items"))}</span>
               </h2>
               {groups.map((group) => (
                 <details key={`${id}:${groupBy}:${group.key}`} open className="group/aisle">
@@ -497,10 +500,10 @@ function ListScreen() {
             </section>
           )}
           {groups.length === 0 && basket.length === 0 && placeFilter && (
-            <EmptyState title="Niciun produs pentru acest filtru" action={<Button variant="secondary" onClick={() => setPlaceFilter(null)}>Arată toate produsele</Button>} />
+            <EmptyState title=tr("Niciun produs pentru acest filtru", "No items match this filter") action={<Button variant="secondary" onClick={() => setPlaceFilter(null)}>{tr("Arată toate produsele", "Show all items")}</Button>} />
           )}
           {basket.length > 0 && (
-            <section aria-label="În coș" className="app-card">
+            <section aria-label=tr("În coș", "In basket") className="app-card">
               <button
                 type="button"
                 aria-expanded={basketOpen}
@@ -517,10 +520,10 @@ function ListScreen() {
       )}
 
       {!list.archived_at && shopMode === "planificare" && data.suggestions.length > 0 && (
-        <section aria-label="Poate-ți mai trebuie" className="mt-3">
+        <section aria-label=tr("Poate-ți mai trebuie", "You may also need") className="mt-3">
           <details key={id} className="group/suggestions app-card">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[20px] px-3 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
-              <span className="flex-1">Poate-ți mai trebuie</span>
+              <span className="flex-1">{tr("Poate-ți mai trebuie", "You may also need")}</span>
               <span className="text-xs font-medium tabular text-ink-2">{data.suggestions.length}</span>
               <ChevronDown size={16} className="shrink-0 text-ink-2 group-open/suggestions:rotate-180" />
             </summary>
@@ -560,7 +563,7 @@ function ListScreen() {
             <div className="min-w-0 flex-1 tabular">
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-xl font-bold tracking-tight text-ink">{formatRon(totals.spent)}</span>
-                <span className="text-xs text-ink-2">plătiți până acum</span>
+                <span className="text-xs text-ink-2">{tr("plătiți până acum", "paid so far")}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
                 {totals.unknown_price_count > 0 && (
@@ -570,16 +573,16 @@ function ListScreen() {
                 )}
                 {remainingBudget != null ? (
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-medium ${remainingBudget < 0 ? "bg-accent-soft font-semibold text-accent" : "bg-info-soft text-info"}`}>
-                    {remainingBudget < 0 ? `Ai trecut de buget cu ${formatRon(-remainingBudget)}` : `Mai ai ${formatRon(remainingBudget)} ${data.budget?.budget.period === "saptamanal" ? "săptămâna asta" : "luna asta"}`}
+                    {remainingBudget < 0 ? `Ai trecut de buget cu ${formatRon(-remainingBudget)}` : `Mai ai ${formatRon(remainingBudget)} ${data.budget?.budget.period === "saptamanal" ? tr("săptămâna asta", "this week") : tr("luna asta", "this month")}`}
                   </span>
                 ) : null}
               </div>
-              {allIn && <p className="mt-1 font-sans text-sm font-semibold text-sprout">Ai tot! Poți înregistra plata.</p>}
+              {allIn && <p className="mt-1 font-sans text-sm font-semibold text-sprout">{tr("Ai tot! Poți înregistra plata.", "All items are checked! You can record the payment.")}</p>}
             </div>
             {showCheckout && (
               <div className="flex shrink-0 items-center gap-2">
                 <IconButton
-                  label="Scanează bon"
+                  label=tr("Scanează bon", "Scan receipt")
                   onClick={() => dispatchCapture({ mode: "scan", listId: id })}
                   className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2"
                 >
@@ -613,7 +616,7 @@ function ListScreen() {
             ? {
                 list: variantsOf(data.variants, editingItem.product_id),
                 brands: data.brands,
-                onCreate: async (input) => (await run((ctx) => createVariant(ctx, { ...input, product_id: editingItem.product_id! }), "Am adăugat varianta.")) ?? null,
+                onCreate: async (input) => (await run((ctx) => createVariant(ctx, { ...input, product_id: editingItem.product_id! }), tr("Am adăugat varianta.", "Variant added."))) ?? null,
               }
             : undefined
         }
@@ -628,7 +631,7 @@ function ListScreen() {
           setEditing(null);
         }}
         onMove={async (to) => {
-          await run((ctx) => shop.moveItem(ctx, editingItem!.id, to), "Am mutat produsul.");
+          await run((ctx) => shop.moveItem(ctx, editingItem!.id, to), tr("Am mutat produsul.", "Item moved."));
           setEditing(null);
         }}
         onDelete={async () => {
@@ -637,40 +640,40 @@ function ListScreen() {
           await run((ctx) => shop.deleteItem(ctx, item.id));
           toast(`Am scos „${item.name}” din listă.`, {
             action: {
-              label: "Anulează",
+              label: tr("Anulează", "Undo"),
               run: () => void run((ctx) => shop.restoreItem(ctx, item.id)),
             },
           });
         }}
       />
 
-      <Sheet open={menu} onClose={() => setMenu(false)} title="Opțiunile listei">
+      <Sheet open={menu} onClose={() => setMenu(false)} title=tr("Opțiunile listei", "List options")>
         <div className="flex flex-col">
           {[
             {
               icon: Pencil,
-              label: "Schimbă numele",
+              label: tr("Schimbă numele", "Rename"),
               run: () => {
                 setNewName(list.name);
                 setRenaming(true);
               },
             },
-            { icon: Scale, label: "Unde iese mai ieftin", run: () => setComparing(true) },
-            { icon: Store, label: "Carduri de fidelitate", run: () => setCardsOpen(true) },
-            { icon: AgainIcon, label: list.is_recurring ? "Nu o mai relua" : "Păstreaz-o pentru data viitoare", run: () => run((ctx) => shop.updateList(ctx, id, { is_recurring: !list.is_recurring })) },
-            ...(list.archived_at ? [] : [{ icon: ReceiptIcon, label: "Adaugă bon", run: () => dispatchCapture({ mode: "scan", listId: id }) }]),
+            { icon: Scale, label: tr("Unde iese mai ieftin", "Where is it cheaper"), run: () => setComparing(true) },
+            { icon: Store, label: tr("Carduri de fidelitate", "Loyalty cards"), run: () => setCardsOpen(true) },
+            { icon: AgainIcon, label: list.is_recurring ? tr("Nu o mai relua", "Stop repeating") : tr("Păstreaz-o pentru data viitoare", "Keep for next time"), run: () => run((ctx) => shop.updateList(ctx, id, { is_recurring: !list.is_recurring })) },
+            ...(list.archived_at ? [] : [{ icon: ReceiptIcon, label: tr("Adaugă bon", "Add receipt"), run: () => dispatchCapture({ mode: "scan", listId: id }) }]),
             {
               icon: Copy,
-              label: "Fă o copie",
+              label: tr("Fă o copie", "Duplicate"),
               run: async () => {
-                const copy = await run((ctx) => shop.duplicateList(ctx, id), "Gata copia.");
+                const copy = await run((ctx) => shop.duplicateList(ctx, id), tr("Gata copia.", "Copy created."));
                 if (copy) router.push(`/cumparaturi/lista/?id=${copy}`);
               },
             },
             list.archived_at
-              ? { icon: Archive, label: "Pune la loc", run: () => run((ctx) => shop.restoreList(ctx, id), "Lista e din nou activă.") }
-              : { icon: Archive, label: "Pune deoparte", run: archive },
-            { icon: Trash2, label: "Șterge lista", run: () => setConfirmDelete(true), danger: true },
+              ? { icon: Archive, label: tr("Pune la loc", "Restore"), run: () => run((ctx) => shop.restoreList(ctx, id), tr("Lista e din nou activă.", "The list is active again.")) }
+              : { icon: Archive, label: tr("Pune deoparte", "Archive"), run: archive },
+            { icon: Trash2, label: tr("Șterge lista", "Delete list"), run: () => setConfirmDelete(true), danger: true },
           ].map((o) => (
             <button
               key={o.label}
@@ -691,7 +694,7 @@ function ListScreen() {
         </div>
       </Sheet>
 
-      <Sheet open={comparing} onClose={() => setComparing(false)} title="Cât ar costa lista">
+      <Sheet open={comparing} onClose={() => setComparing(false)} title=tr("Cât ar costa lista", "How much would this list cost")>
         <CompareStores items={data.items} prices={data.prices} retailers={data.retailers} today={today} />
       </Sheet>
 
@@ -706,7 +709,7 @@ function ListScreen() {
       <Sheet
         open={renaming}
         onClose={() => setRenaming(false)}
-        title="Schimbă numele listei"
+        title=tr("Schimbă numele listei", "Rename list")
         footer={
           <Button
             block
@@ -719,55 +722,55 @@ function ListScreen() {
           </Button>
         }
       >
-        <LabeledInput label="Numele listei" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
+        <LabeledInput label=tr("Numele listei", "List name") value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={80} autoFocus />
       </Sheet>
 
       <ConfirmSheet
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title="Ștergi lista?"
+        title=tr("Ștergi lista?", "Delete this list?")
         message={
           <>
             Lista „{list.name}” va dispărea pentru toți membrii gospodăriei. Cumpărăturile deja finalizate rămân în istoric și în buget.
           </>
         }
-        confirmLabel="Șterge"
+        confirmLabel=tr("Șterge", "Delete")
         onConfirm={async () => {
           if (!(await run(async (ctx) => (await shop.deleteList(ctx, id), true)))) return;
-          toast("Am șters lista.", { action: { label: "Anulează", run: () => void run((ctx) => shop.restoreDeletedList(ctx, id)) } });
+          toast(tr("Am șters lista.", "List deleted."), { action: { label: tr("Anulează", "Undo"), run: () => void run((ctx) => shop.restoreDeletedList(ctx, id)) } });
           router.push("/cumparaturi/?toate=1");
         }}
       />
 
-      <Sheet open={details} onClose={() => setDetails(false)} title="Detaliile listei">
+      <Sheet open={details} onClose={() => setDetails(false)} title=tr("Detaliile listei", "List details")>
         <div className="mb-4 space-y-3">
           <Segmented
-            label="Grupare"
+            label=tr("Grupare", "Grouping")
             value={groupBy}
             onChange={setGroupBy}
             options={[
-              { value: "raioane", label: "Pe raioane" },
-              { value: "magazine", label: "Pe magazine" },
+              { value: "raioane", label: tr("Pe raioane", "By aisle") },
+              { value: "magazine", label: tr("Pe magazine", "By store") },
             ]}
           />
           {secondaryPlaces.length > 0 && (
-            <div role="group" aria-label="Magazine și alte locuri" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label=tr("Magazine și alte locuri", "Stores and other places") className="flex flex-wrap gap-1.5">
               {secondaryPlaces.map(({ id, name }) => (
                 <Chip key={id} active={placeFilter === id} onClick={() => setPlaceFilter(placeFilter === id ? null : id)}>{name}</Chip>
               ))}
             </div>
           )}
         </div>
-        <LabeledSelect label="Locul obișnuit" value={list.default_retailer_id ?? ""} onChange={(e) => void run((ctx) => shop.updateList(ctx, id, { default_retailer_id: e.target.value || null }))}>
-          <option value="">De oriunde</option>
+        <LabeledSelect label=tr("Locul obișnuit", "Default shopping location") value={list.default_retailer_id ?? ""} onChange={(e) => void run((ctx) => shop.updateList(ctx, id, { default_retailer_id: e.target.value || null }))}>
+          <option value="">{tr("De oriunde", "Anywhere")}</option>
           {data.retailers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </LabeledSelect>
-        <p className="mt-3 text-sm text-ink-2">Alege alt loc pentru un produs apăsând pe numele lui.</p>
+        <p className="mt-3 text-sm text-ink-2">{tr("Alege alt loc pentru un produs apăsând pe numele lui.", "Choose another location for an item by tapping its name.")}</p>
       </Sheet>
       <Sheet
         open={finishing}
         onClose={() => setFinishing(false)}
-        title="Am plătit"
+        title=tr("Am plătit", "I’ve paid")
         footer={
           <Button
             block
@@ -795,20 +798,20 @@ function ListScreen() {
       >
         {totals && (
           <div className="flex flex-col gap-4 text-[15px]">
-            <p>Înregistrezi {count(totals.checked_count, "produs", "produse")} {totals.checked_count === 1 ? "bifat" : "bifate"}.</p>
-            <LabeledInput label="Total plătit (lei)" inputMode="decimal" value={totalPaid} onChange={(e) => setTotalPaid(e.target.value)} placeholder="Opțional, ex. 125,50" autoFocus hint="Prețurile individuale se păstrează." />
-            {Boolean(totalPaid.trim()) && parseMoney(totalPaid) == null && <p role="alert" className="text-sm text-warn">Scrie un total valid, de exemplu 25,50.</p>}
+            <p>Înregistrezi {count(totals.checked_count, tr("produs", "item"), tr("produse", "items"))} {totals.checked_count === 1 ? tr("bifat", "checked") : tr("bifate", "checked")}.</p>
+            <LabeledInput label=tr("Total plătit (lei)", "Total paid (RON)") inputMode="decimal" value={totalPaid} onChange={(e) => setTotalPaid(e.target.value)} placeholder=tr("Opțional, ex. 125,50", "Optional, e.g. 125.50") autoFocus hint=tr("Prețurile individuale se păstrează.", "Individual prices are kept.") />
+            {Boolean(totalPaid.trim()) && parseMoney(totalPaid) == null && <p role="alert" className="text-sm text-warn">{tr("Scrie un total valid, de exemplu 25,50.", "Enter a valid total, for example 25.50.")}</p>}
             <Button variant="secondary" icon={<ReceiptIcon size={18} />} onClick={() => { setFinishing(false); dispatchCapture({ mode: "scan", listId: id }); }}>Scanează bonul</Button>
-            <div role="group" aria-label="Locuri salvate" className="flex gap-2 overflow-x-auto pb-1">
+            <div role="group" aria-label=tr("Locuri salvate", "Saved locations") className="flex gap-2 overflow-x-auto pb-1">
               {checkoutPlaces.map((r) => <Chip key={r.id} active={(paymentRetailer ?? list.default_retailer_id) === r.id} onClick={() => setPaymentRetailer(r.id)}>{r.name}</Chip>)}
             </div>
-            <LabeledSelect label="Locul cumpărăturilor" value={paymentRetailer ?? list.default_retailer_id ?? ""} onChange={(e) => setPaymentRetailer(e.target.value)}>
-              <option value="">De oriunde</option>
+            <LabeledSelect label=tr("Locul cumpărăturilor", "Shopping location") value={paymentRetailer ?? list.default_retailer_id ?? ""} onChange={(e) => setPaymentRetailer(e.target.value)}>
+              <option value="">{tr("De oriunde", "Anywhere")}</option>
               {data.retailers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
             </LabeledSelect>
-            {totals.checked_without_price_count > 0 && <p className="text-sm text-ink-2">{count(totals.checked_without_price_count, "produs", "produse")} fără preț individual. Poți completa doar totalul acum.</p>}
-            {totals.item_count > totals.checked_count && <p className="text-sm text-ink-2">Produsele nebifate rămân pe listă.</p>}
-            {list.is_recurring && <p className="text-sm text-ink-2">Produsele cumpărate se debifează pentru data viitoare.</p>}
+            {totals.checked_without_price_count > 0 && <p className="text-sm text-ink-2">{count(totals.checked_without_price_count, tr("produs", "item"), tr("produse", "items"))} fără preț individual. Poți completa doar totalul acum.</p>}
+            {totals.item_count > totals.checked_count && <p className="text-sm text-ink-2">{tr("Produsele nebifate rămân pe listă.", "Unchecked items will remain on the list.")}</p>}
+            {list.is_recurring && <p className="text-sm text-ink-2">{tr("Produsele cumpărate se debifează pentru data viitoare.", "Purchased items will be unchecked for next time.")}</p>}
           </div>
         )}
       </Sheet>
@@ -818,8 +821,8 @@ function ListScreen() {
 
 /** Grupurile din „Poate-ți mai trebuie”, în ordinea în care apar. */
 const QUICK_GROUPS = [
-  ["terminat", "S-a terminat în cămară"],
-  ["des", "Cumperi des"],
+  ["terminat", tr("S-a terminat în cămară", "Ran out in pantry")],
+  ["des", tr("Cumperi des", "Frequently purchased")],
 ] as const;
 
 export default function Page() {
@@ -833,7 +836,7 @@ export default function Page() {
 function CompareStores({ items, prices, retailers, today }: { items: ShoppingListItem[]; prices: PriceIndex; retailers: Retailer[]; today: string }) {
   const rows = compareRetailers(items, prices, today);
   if (rows.length === 0) {
-    return <p className="text-[15px] text-ink-2">Nu ai încă prețuri pe magazine pentru produsele din listă. Ele apar după cumpărături sau din Buget → Prețuri.</p>;
+    return <p className="text-[15px] text-ink-2">{tr("Nu ai încă prețuri pe magazine pentru produsele din listă. Ele apar după cumpărături sau din Buget → Prețuri.", "There are no store prices for these items yet. They appear after shopping or under Budget → Prices.")}</p>;
   }
   const names = new Map(retailers.map((r) => [r.id, r.name]));
   const rec = recommendRetailer(items, prices, { today });
