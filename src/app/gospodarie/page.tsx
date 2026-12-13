@@ -711,7 +711,7 @@ function HouseholdScreen() {
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-lg font-semibold">{household.name}</p>
-            <p className="text-sm text-ink-2">Rolul tău: {ROLE_LABELS[household.role]}</p>
+            <p className="text-sm text-ink-2">{t("settings.yourRole")}: {t(ROLE_LABELS[household.role])}</p>
           </div>
           {cloud && household.role !== "member" && (
             <Button
