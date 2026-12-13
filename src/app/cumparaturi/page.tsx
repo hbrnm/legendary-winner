@@ -154,7 +154,7 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                     <span className="text-xs text-ink-2 tabular">{formatRon(totals.spent)} {tr("cheltuit", "spent")}</span>
                   </Link>
                   <Button variant="secondary" size="sm" onClick={() => run((ctx) => restoreList(ctx, list.id), tr("Lista e din nou activă.", "The list is active again."))}>
-                    Pune la loc
+                    {tr("Pune la loc", "Restore")}
                   </Button>
                 </li>
               ))}
