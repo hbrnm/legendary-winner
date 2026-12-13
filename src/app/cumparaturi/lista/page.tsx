@@ -834,6 +834,8 @@ export default function Page() {
 }
 
 function CompareStores({ items, prices, retailers, today }: { items: ShoppingListItem[]; prices: PriceIndex; retailers: Retailer[]; today: string }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const rows = compareRetailers(items, prices, today);
   if (rows.length === 0) {
     return <p className="text-[15px] text-ink-2">{tr("Nu ai încă prețuri pe magazine pentru produsele din listă. Ele apar după cumpărături sau din Buget → Prețuri.", "There are no store prices for these items yet. They appear after shopping or under Budget → Prices.")}</p>;
