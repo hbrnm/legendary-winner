@@ -821,8 +821,8 @@ function ListScreen() {
 
 /** Grupurile din „Poate-ți mai trebuie”, în ordinea în care apar. */
 const QUICK_GROUPS = [
-  ["terminat", tr("S-a terminat în cămară", "Ran out in pantry")],
-  ["des", tr("Cumperi des", "Frequently purchased")],
+  ["terminat", "S-a terminat în cămară", "Ran out in pantry"],
+  ["des", "Cumperi des", "Frequently purchased"],
 ] as const;
 
 export default function Page() {
