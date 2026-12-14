@@ -101,12 +101,12 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
 type NutritionAmount = { quantity: number; unit: "g" | "ml" };
 
 function NutritionAmountForm({ name, initial, onApply }: {
-  const { locale } = useLanguage();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   name: string;
   initial?: NutritionAmount;
   onApply: (amount: NutritionAmount) => void;
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [error, setError] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {
