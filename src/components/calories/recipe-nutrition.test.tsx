@@ -2,7 +2,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { buildCatalog } from "@/data/catalog";
+import { LanguageProvider } from "@/components/app/language-provider";
 import { RecipeNutritionCard } from "./recipe-nutrition";
+
+function renderWithLanguage(ui: Parameters<typeof render>[0]) {
+  return render(ui, { wrapper: LanguageProvider });
+}
 
 const { lookup, put, journal } = vi.hoisted(() => ({ lookup: vi.fn(), put: vi.fn(), journal: vi.fn() }));
 vi.mock("@/components/app/app-provider", () => ({ useApp: () => ({ mode: "cloud", ctx: { userId: "personal" } }) }));
@@ -25,7 +30,7 @@ it("arată sugestia, preia valorile numai după confirmare și salvează corecț
   lookup.mockResolvedValue(Response.json({
     product: { code, name: "Fulgi de ovăz", brand: "Auchan", quantity: "500 g", nutrition: { basis: "g", values: { kcal: 324, protein_g: 10, carbs_g: 65.2, fat_g: 1.3 } } },
   }));
-  render(<RecipeNutritionCard
+  renderWithLanguage(<RecipeNutritionCard
     recipe={catalog.recipes[0]}
     servings={1}
     labels={[]}
@@ -56,7 +61,7 @@ it("acceptă zecimale cu virgulă pentru produse din catalog și curăță sursa
   HTMLDialogElement.prototype.close ??= function () { this.open = false; };
   const catalog = buildCatalog();
   const product = { ...catalog.products[0], household_id: null };
-  render(<RecipeNutritionCard
+  renderWithLanguage(<RecipeNutritionCard
     recipe={catalog.recipes[0]}
     servings={1}
     labels={[{
@@ -85,7 +90,7 @@ it("recalculează cantitatea temporară pentru porțiile afișate și actualizea
   const catalog = buildCatalog();
   const product = catalog.products[0];
   const ingredient = { ...catalog.recipe_ingredients[0], product_id: product.id, quantity: null, unit: null, optional: false, note: null };
-  render(<RecipeNutritionCard
+  renderWithLanguage(<RecipeNutritionCard
     recipe={{ ...catalog.recipes[0], nutrition: null, servings: 1 }}
     servings={2}
     products={new Map([[product.id, product]])}
