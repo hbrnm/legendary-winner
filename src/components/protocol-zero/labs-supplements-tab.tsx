@@ -28,6 +28,16 @@ const ZONE_TONE = {
 export function LabsAndSupplementsTab({ userId, today }: { userId: string; today: string }) {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const biomarkerLabels: Record<string, string> = { fastingGlucose: "Fasting glucose", fastingInsulin: "Fasting insulin", homaIr: "HOMA-IR (calculated)", hba1c: "HbA1c", triglycerides: "Triglycerides", hdl: "HDL cholesterol", tgHdlRatio: "TG / HDL ratio (calculated)", apoB: "ApoB", lpA: "Lipoprotein(a)", hsCrp: "hs-CRP (inflammation)", neutrophils: "Neutrophils", lymphocytes: "Lymphocytes", nlr: "NLR (calculated)", homocysteine: "Homocysteine", ferritin: "Ferritin", ggt: "GGT", alt: "ALT", uricAcid: "Uric acid", vitaminD: "25-OH Vitamin D" };
+  const supplementCopy: Record<string, { name: string; dosage: string; verdict: string; avoid: string }> = {
+    omega3: { name: "Omega-3 (EPA + DHA)", dosage: "2–3 g/day (combined EPA + DHA)", verdict: "May lower triglycerides and systemic inflammation (hs-CRP).", avoid: "Low-concentration EE forms (<50% EPA+DHA) or oxidized oil." },
+    creatine: { name: "Creatine monohydrate", dosage: "3–5 g daily", verdict: "Supports muscle mass, strength and cognitive function.", avoid: "Expensive forms without evidence of superiority (HCL, liquid)." },
+    vitd: { name: "Vitamin D3 (+ K2 MK-7)", dosage: "2,000–4,000 IU/day (guided by 25-OH-D testing)", verdict: "Supports immune function and bone density.", avoid: "Vitamin D2 or dry tablets taken on an empty stomach." },
+    magnesium: { name: "Magnesium (bisglycinate / malate)", dosage: "200–400 mg/day elemental", verdict: "Supports sleep, insulin sensitivity and recovery.", avoid: "Oxide or hydroxide (~4% absorption)." },
+    psyllium: { name: "Soluble fibre (psyllium)", dosage: "5–10 g/day with plenty of water", verdict: "May lower ApoB / LDL and flatten the glucose curve.", avoid: "Taking it without enough water." },
+    glynac: { name: "GlyNAC (glycine + NAC)", dosage: "Targeted use only, after evaluation", verdict: "Glutathione precursor (emerging evidence in adults over 45).", avoid: "Long-term use without a clear objective." },
+    hype: { name: "Expensive NAD+ boosters / ‘detox’ products", dosage: "Not recommended", verdict: "High cost relative to demonstrated effects on human clinical markers.", avoid: "Replacing sleep, fibre and exercise with expensive pills." },
+  };
   const toast = useToast();
   const db = protocolZeroDatabase();
   const panels = useLiveQuery(
@@ -137,7 +147,7 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
               return (
               <div key={def.key} className="space-y-1.5 px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-ink">{def.label}</span>
+                  <span className="text-sm font-semibold text-ink">{locale === "en" ? biomarkerLabels[def.key] ?? def.label : def.label}</span>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-ink tabular-nums">{value} {def.unit}</span>
                     {delta != null && delta !== 0 && (
@@ -175,12 +185,12 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
           {filteredSupplements.map((s) => (
             <Card key={s.id} className="p-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-ink">{s.name}</p>
+                <p className="text-sm font-semibold text-ink">{locale === "en" ? supplementCopy[s.id]?.name ?? s.name : s.name}</p>
                 <Badge tone={s.tier === 1 ? "info" : s.tier === 2 ? "warn" : "accent"}>{tr("Nivel", "Tier")} {s.tier}</Badge>
               </div>
-              <p className="mt-1 text-xs font-medium text-brand">{s.dosage}</p>
-              <p className="mt-1 text-xs text-ink-2">{s.verdict}</p>
-              <p className="mt-1 text-xs text-ink-3">{tr("Evită", "Avoid")}: {s.avoid}</p>
+              <p className="mt-1 text-xs font-medium text-brand">{locale === "en" ? supplementCopy[s.id]?.dosage ?? s.dosage : s.dosage}</p>
+              <p className="mt-1 text-xs text-ink-2">{locale === "en" ? supplementCopy[s.id]?.verdict ?? s.verdict : s.verdict}</p>
+              <p className="mt-1 text-xs text-ink-3">{tr("Evită", "Avoid")}: {locale === "en" ? supplementCopy[s.id]?.avoid ?? s.avoid : s.avoid}</p>
             </Card>
           ))}
         </div>
@@ -202,7 +212,7 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
           </div>
           {omegaResult && (
             <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink">
-              {tr("Concentrație:", "Concentration:")} <strong>{omegaResult.concentrationPct}% ({omegaResult.rating})</strong> · {tr("Necesar:", "Required:")} <strong>{omegaResult.capsulesFor2000mg} {tr("caps./zi", "capsules/day")}</strong>
+              {tr("Concentrație:", "Concentration:")} <strong>{omegaResult.concentrationPct}% ({locale === "en" ? ({ Puternic: "Strong", Acceptabil: "Acceptable", Slab: "Weak" } as Record<string, string>)[omegaResult.rating] ?? omegaResult.rating : omegaResult.rating})</strong> · {tr("Necesar:", "Required:")} <strong>{omegaResult.capsulesFor2000mg} {tr("caps./zi", "capsules/day")}</strong>
               {omegaResult.monthlyCost != null && <> · {tr("Cost lunar:", "Monthly cost:")} <strong>{omegaResult.monthlyCost} RON</strong></>}
               {omegaResult.isEthylEsterWarning && <span className="mt-1 block text-warn">{tr("Atenție: forma EE se absoarbe mai slab fără o masă bogată în grăsimi.", "Note: the EE form is absorbed less effectively without a high-fat meal.")}</span>}
             </p>
@@ -221,7 +231,7 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
           </div>
           {magResult && (
             <p className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink">
-              {tr("Absorbție:", "Absorption:")} <strong>{magResult.absorption}</strong> · {tr("Necesar:", "Required:")} <strong>{magResult.capsulesFor300mg} {tr("caps./zi", "capsules/day")}</strong>
+              {tr("Absorbție:", "Absorption:")} <strong>{locale === "en" ? ({ Ridicată: "High", Moderată: "Moderate", "Foarte scăzută (~4%)": "Very low (~4%)" } as Record<string, string>)[magResult.absorption] ?? magResult.absorption : magResult.absorption}</strong> · {tr("Necesar:", "Required:")} <strong>{magResult.capsulesFor300mg} {tr("caps./zi", "capsules/day")}</strong>
               {magResult.isOxideWarning && <span className="mt-1 block text-accent">{tr("Evită oxidul de magneziu (~4% absorbție).", "Avoid magnesium oxide (~4% absorption).") }</span>}
             </p>
           )}
