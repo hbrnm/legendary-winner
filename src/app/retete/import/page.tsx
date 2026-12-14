@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { useAction } from "@/components/app/hooks";
 import { RecipeEditor } from "@/components/recipes/recipe-editor";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,8 @@ function Importer() {
   const router = useRouter();
   const params = useSearchParams();
   const { mode: appMode, ctx } = useApp();
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { run, busy } = useAction();
   const [shared] = useState(() => sharedImport(params));
   const [mode, setMode] = useState<Mode>(shared?.mode ?? "link");
@@ -71,33 +74,33 @@ function Importer() {
         void read();
       }}
     >
-      <PageHeader variant="compact" back={{ onClick: () => router.back(), label: "Înapoi" }} title="Importă rețetă" />
+      <PageHeader variant="compact" back={{ onClick: () => router.back(), label: tr("Înapoi", "Back") }} title={tr("Importă rețetă", "Import a recipe")} />
 
       <Segmented<Mode>
-        label="De unde iei rețeta"
+        label={tr("De unde iei rețeta", "Recipe source")}
         value={mode}
         onChange={setMode}
         options={[
           { value: "link", label: "Link" },
-          { value: "text", label: "Text" },
+          { value: "text", label: tr("Text", "Text") },
         ]}
       />
 
       <div className="mt-4 flex flex-col gap-4">
         {mode === "link" ? (
           <>
-            <Field label="Linkul rețetei" htmlFor="import-link" hint="Merge cu site-urile de rețete. Pentru Instagram, TikTok sau Facebook, copiază descrierea și lipește-o la „Text”.">
+            <Field label={tr("Linkul rețetei", "Recipe link")} htmlFor="import-link" hint={tr("Merge cu site-urile de rețete. Pentru Instagram, TikTok sau Facebook, copiază descrierea și lipește-o la „Text”.", "Works with recipe websites. For Instagram, TikTok, or Facebook, copy the description and paste it under “Text”.")}>
               <Input id="import-link" type="url" inputMode="url" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} disabled={!linkWorks} />
             </Field>
-            {!linkWorks && <p className="rounded-2xl bg-info-soft px-3 py-2 text-sm text-info">Importul din link merge când ești conectat cu cont. Până atunci, lipește textul rețetei la „Text”.</p>}
+            {!linkWorks && <p className="rounded-2xl bg-info-soft px-3 py-2 text-sm text-info">{tr("Importul din link merge când ești conectat cu cont. Până atunci, lipește textul rețetei la „Text”.", "Importing from a link requires a signed-in account. Until then, paste the recipe text under “Text”.")}</p>}
           </>
         ) : (
-          <Field label="Textul rețetei" htmlFor="import-text" hint="Pune numele pe primul rând, apoi ingredientele și pașii. Merge și fără internet.">
+          <Field label={tr("Textul rețetei", "Recipe text")} htmlFor="import-text" hint={tr("Pune numele pe primul rând, apoi ingredientele și pașii. Merge și fără internet.", "Put the name on the first line, followed by the ingredients and steps. Works offline too.")}>
             <TextArea id="import-text" value={text} onChange={(e) => setText(e.target.value)} className="min-h-64" maxLength={20000} />
           </Field>
         )}
         <Button type="submit" block size="lg" disabled={busy || (mode === "link" ? !linkWorks || !link.trim() : !text.trim())}>
-          {busy ? (translating ? "Traduc rețeta…" : "Citesc rețeta…") : "Citește rețeta"}
+          {busy ? (translating ? tr("Traduc rețeta…", "Translating recipe…") : tr("Citesc rețeta…", "Reading recipe…"))  : tr("Citește rețeta", "Read recipe")}
         </Button>
       </div>
     </form>
