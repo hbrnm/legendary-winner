@@ -433,7 +433,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               r: recipe,
               extra: (
                 <p className="mt-2 text-sm text-on-surface-variant">
-                  Lipsesc: {missing.map(ingredient => data.products.get(ingredient.product_id)?.name ?? ingredient.product_id).join(", ")}
+                  {tr("Lipsesc:", "Missing:")} {missing.map(ingredient => data.products.get(ingredient.product_id)?.name ?? ingredient.product_id).join(", ")}
                 </p>
               ), action: (
                 <Button variant="outlined" size="sm" className="max-w-full whitespace-normal" onClick={() => {
@@ -518,7 +518,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                             setListId("");
                           }}
                         >
-                          Adaugă ce lipsește
+                          {tr("Adaugă ce lipsește", "Add missing items")}
                         </Button>
                       )}
                     </div>
