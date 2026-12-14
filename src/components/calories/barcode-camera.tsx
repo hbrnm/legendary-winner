@@ -58,7 +58,7 @@ export function BarcodeCamera({ onRead, onClose, closeLabel }: { onRead: (code: 
       document.removeEventListener("visibilitychange", stopWhenHidden);
       stop();
     };
-  }, [onRead, onClose]);
+  }, [onRead, onClose, locale]);
 
   return (
     <div className="space-y-2">
