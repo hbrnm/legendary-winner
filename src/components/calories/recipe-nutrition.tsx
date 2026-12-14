@@ -51,7 +51,7 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
       );
       const open_food_facts_code = applied?.code ?? (unchangedLabel ? label?.open_food_facts_code : undefined);
       await calorieDatabase().labels.put({ user_id: ctx.userId, product_id: product.id, basis, preparation, values, open_food_facts_code });
-      toast("Valorile nutriționale au fost salvate.");
+      toast(tr("Valorile nutriționale au fost salvate.", "Nutrition values saved."));
       onClose();
     } catch {
       setError(tr("Valorile nu au putut fi salvate pe dispozitiv.", "Could not save values on this device."));
@@ -166,24 +166,24 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
     <Card as="section" className="space-y-4 p-4 sm:p-5" aria-label={tr("Valori nutriționale", "Nutrition facts")}>
       <h2 className="font-semibold">{tr("Valori nutriționale", "Nutrition facts")}</h2>
       <div role="status" className="empty:hidden">
-        {excluded > 0 && <p className="text-sm text-ink">{partial ? "Calcul parțial" : "Calcul pe ingrediente"} · {excludedText}</p>}
+        {excluded > 0 && <p className="text-sm text-ink">{partial ? tr("Calcul parțial", "Partial calculation") : tr("Calcul pe ingrediente", "Ingredient-based calculation")} · {excludedText}</p>}
       </div>
       {perServing && total ? (
         <>
-          <p className="text-sm text-ink-2">{declared ? "Valori declarate de sursă pentru rețeta originală" : "Estimare din ingrediente"}</p>
+          <p className="text-sm text-ink-2">{declared ? tr("Valori declarate de sursă pentru rețeta originală", "Source-declared values for the original recipe") : tr("Estimare din ingrediente", "Estimated from ingredients")}</p>
           <div className="grid gap-3 min-[390px]:grid-cols-2">
             <div className="rounded-2xl bg-surface-container-low p-3">
               <h3 className="mb-2 font-semibold">{tr("Per porție", "Per serving")}</h3>
               <NutritionNumbers values={perServing} fiber={declared?.fiber_g} />
             </div>
             <div className="rounded-2xl bg-surface-container-low p-3">
-              <h3 className="mb-2 font-semibold">Toată rețeta · {servings} porții</h3>
+              <h3 className="mb-2 font-semibold">{tr("Toată rețeta", "Whole recipe")} · {servings} {tr("porții", "servings")}</h3>
               <NutritionNumbers values={total} fiber={declared?.fiber_g == null ? undefined : declared.fiber_g * servings} />
             </div>
           </div>
         </>
       ) : <p className="text-sm text-ink-2">{tr("Calorii necunoscute. Lipsesc date pentru calcul.", "Calories unknown. Data is missing for the calculation.")}</p>}
-      {original && !declared && <p className="text-sm text-ink-2">Sursa declară {kcalFormat.format(original.kcal)} kcal pentru o porție din rețeta originală.</p>}
+      {original && !declared && <p className="text-sm text-ink-2">{tr("Sursa declară", "Source declares")} {kcalFormat.format(original.kcal)} kcal {tr("pentru o porție din rețeta originală.", "per serving of the original recipe.")}</p>}
       <details className="border-y border-line py-2">
         <summary className="min-h-11 cursor-pointer py-2 font-medium focus-visible:outline-2 focus-visible:outline-brand">{tr("Contribuția estimată pe ingredient", "Estimated contribution per ingredient")}</summary>
         <ul className="divide-y divide-line">
@@ -207,7 +207,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
                 ) : <p className="text-sm text-ink">{row.reason}</p>}
                 {(needsAmount || amount) && (
                   <Button variant="ghost" size="auto" onClick={() => setEditingAmount({ id: row.ingredient_id, name })}>
-                    {amount ? "Modifică gramajul sau volumul" : row.reason === "După gust" ? "Introdu cantitatea" : "Introdu gramajul sau volumul"}
+                    {amount ? tr("Modifică gramajul sau volumul", "Edit weight or volume") : row.reason === "După gust" ? tr("Introdu cantitatea", "Enter amount") : tr("Introdu gramajul sau volumul", "Enter weight or volume")}
                   </Button>
                 )}
                 {amount && <Button variant="ghost" size="auto" onClick={() => setAmounts((previous) => {
@@ -216,7 +216,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
                   return next;
                 })}>{tr("Revino la cantitatea din rețetă", "Restore recipe amount")}</Button>}
                 {product && !needsAmount && row.reason !== "Opțional" && row.reason !== "Absorbție necunoscută la prăjire" && (
-                  <Button variant="ghost" onClick={() => setEditing(product)}>{sourceCode ? "Editează valorile" : label ? "Editează eticheta" : "Valori de pe etichetă"}</Button>
+                  <Button variant="ghost" onClick={() => setEditing(product)}>{sourceCode ? tr("Editează valorile", "Edit values") : label ? tr("Editează eticheta", "Edit label") : tr("Valori de pe etichetă", "Label values")}</Button>
                 )}
               </li>
             );
@@ -225,11 +225,11 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
       </details>
       <div className="space-y-3">
         <p className="text-sm text-ink">
-          {perServing ? `În jurnal · ${kcalFormat.format(perServing.kcal)} kcal per porție` : "În jurnal · energia se poate introduce manual"}
-          {partial && perServing && ` · Total parțial · ${excludedText}`}
+          {perServing ? `${tr("În jurnal", "In journal")} · ${kcalFormat.format(perServing.kcal)} kcal ${tr("per porție", "per serving")}` : tr("În jurnal · energia se poate introduce manual", "In journal · energy can be entered manually")}
+          {partial && perServing && ` · ${tr("Total parțial", "Partial total")} · ${excludedText}`}
         </p>
         {perServing && <p className="text-sm text-ink-2">
-          Proteine {kcalFormat.format(perServing.protein_g)} g · Carbohidrați {kcalFormat.format(perServing.carbs_g)} g · Grăsimi {kcalFormat.format(perServing.fat_g)} g
+          {tr("Proteine", "Protein")} {kcalFormat.format(perServing.protein_g)} g · {tr("Carbohidrați", "Carbohydrates")} {kcalFormat.format(perServing.carbs_g)} g · {tr("Grăsimi", "Fat")} {kcalFormat.format(perServing.fat_g)} g
         </p>}
         <AddRecipeCalories recipe={{ name: recipe.name, per_serving: perServing, source: declared ? "declared" : "estimated", incomplete: partial }} />
       </div>
