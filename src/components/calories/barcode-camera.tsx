@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { Button } from "@/components/ui/button";
 import { isGtin } from "@/lib/domain/barcode";
 
-export function BarcodeCamera({ onRead, onClose, closeLabel = "Închide camera" }: { onRead: (code: string) => void; onClose: () => void; closeLabel?: string }) {
+export function BarcodeCamera({ onRead, onClose, closeLabel }: { onRead: (code: string) => void; onClose: () => void; closeLabel?: string }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState("");
 
@@ -41,7 +44,7 @@ export function BarcodeCamera({ onRead, onClose, closeLabel = "Închide camera" 
       } catch {
         if (!stopped) {
           stop();
-          setError("Camera nu poate porni. Verifică permisiunea sau introdu codul manual.");
+          setError(tr("Camera nu poate porni. Verifică permisiunea sau introdu codul manual.", "The camera could not start. Check permissions or enter the barcode manually."));
         }
       }
     }
@@ -59,9 +62,9 @@ export function BarcodeCamera({ onRead, onClose, closeLabel = "Închide camera" 
 
   return (
     <div className="space-y-2">
-      {!error && <video ref={video} muted playsInline className="aspect-video w-full rounded-xl bg-ink object-contain" aria-label="Imaginea camerei pentru codul de bare" />}
-      {error ? <p role="alert" className="text-sm">{error}</p> : <p className="text-sm text-ink-2">Ține codul orizontal în imagine.</p>}
-      <Button variant="ghost" onClick={onClose}>{closeLabel}</Button>
+      {!error && <video ref={video} muted playsInline className="aspect-video w-full rounded-xl bg-ink object-contain" aria-label={tr("Imaginea camerei pentru codul de bare", "Barcode camera preview")} />}
+      {error ? <p role="alert" className="text-sm">{error}</p> : <p className="text-sm text-ink-2">{tr("Ține codul orizontal în imagine.", "Hold the barcode horizontally in the frame.")}</p>}
+      <Button variant="ghost" onClick={onClose}>{closeLabel ?? tr("Închide camera", "Close camera")}</Button>
     </div>
   );
 }
