@@ -2,6 +2,7 @@
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { LanguageProvider } from "@/components/app/language-provider";
 let Page: typeof import("./page").default;
 
 beforeAll(async () => {
@@ -60,7 +61,7 @@ afterEach(() => {
 });
 
 it("enables selection mode, selects items and executes bulk deletion with undo toast", async () => {
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
 
   // Enter selection mode
   fireEvent.click(screen.getByRole("button", { name: "Selectează" }));
@@ -87,7 +88,7 @@ it("enables selection mode, selects items and executes bulk deletion with undo t
 });
 
 it("cleans up all empty products in bulk via dedicated button", async () => {
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
 
   // Click quick cleanup of 0-quantity items
   fireEvent.click(screen.getByRole("button", { name: "Arată produsele terminate (2)" }));
