@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { BarcodeCamera } from "./barcode-camera";
+import { LanguageProvider } from "@/components/app/language-provider";
 
 function renderWithLanguage(ui: Parameters<typeof render>[0]) {
   return render(ui, { wrapper: LanguageProvider });
