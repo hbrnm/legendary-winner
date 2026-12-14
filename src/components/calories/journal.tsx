@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect, Segmented } from "@/components/ui/fields";
@@ -55,6 +56,11 @@ const UNIT_LABELS: Record<FoodUnit, string> = {
   buc: "bucăți (buc)",
 };
 
+function useTr() {
+  const { locale } = useLanguage();
+  return (ro: string, en: string) => locale === "en" ? en : ro;
+}
+
 function todayDate() {
   return toISODate(now());
 }
@@ -75,8 +81,9 @@ function ProgressBar({ pct, over, value, max, label }: { pct: number; over: bool
 }
 
 function MealSelect({ value, onChange }: { value: MealSlot; onChange: (meal: MealSlot) => void }) {
+  const tr = useTr();
   return (
-    <LabeledSelect label="Masă" value={value} onChange={(e) => onChange(e.target.value as MealSlot)}>
+    <LabeledSelect label={tr("Masă", "Meal")} value={value} onChange={(e) => onChange(e.target.value as MealSlot)}>
       {MEAL_SLOTS.map((m) => (
         <option key={m.slot} value={m.slot}>{m.label}</option>
       ))}
@@ -103,6 +110,7 @@ function GoalCalculatorForm({
   onSubmit: (goal: CalorieGoal, profile: CalorieProfile) => Promise<void>;
   onCancel: () => void;
 }) {
+  const tr = useTr();
   const [goalType, setGoalType] = useState<CalorieGoalType>(initialProfile?.goal_type ?? "slabit");
   const [sex, setSex] = useState<CalorieSex>(initialProfile?.sex ?? "f");
   const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "30");
@@ -143,7 +151,7 @@ function GoalCalculatorForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <Segmented
-        label="Scop"
+        label={tr("Scop", "Goal")}
         value={goalType}
         onChange={setGoalType}
         options={GOAL_TYPE_OPTIONS.map((g) => ({
@@ -152,7 +160,7 @@ function GoalCalculatorForm({
         }))}
       />
       <Segmented
-        label="Sex biologic"
+        label={tr("Sex biologic", "Sex")}
         value={sex}
         onChange={setSex}
         options={[
@@ -161,11 +169,11 @@ function GoalCalculatorForm({
         ]}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <LabeledInput label="Vârstă (ani)" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} />
-        <LabeledInput label="Greutate (kg)" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-        <LabeledInput label="Înălțime (cm)" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
+        <LabeledInput label={tr("Vârstă (ani)", "Age (years)")} inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} />
+        <LabeledInput label={tr("Greutate (kg)", "Weight (kg)")} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+        <LabeledInput label={tr("Înălțime (cm)", "Height (cm)")} inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
       </div>
-      <LabeledSelect label="Nivel de activitate" value={activity} onChange={(e) => setActivity(e.target.value as CalorieActivityLevel)}>
+      <LabeledSelect label={tr("Nivel de activitate", "Activity level")} value={activity} onChange={(e) => setActivity(e.target.value as CalorieActivityLevel)}>
         {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
           <option key={opt.value} value={opt.value}>{opt.label}</option>
         ))}
@@ -201,6 +209,7 @@ function Activation({
 }: {
   onActivate: (pref?: { goal?: CalorieGoal | null; profile?: CalorieProfile | null }) => Promise<void>;
 }) {
+  const tr = useTr();
   const [onboarding, setOnboarding] = useState(false);
 
   if (onboarding) {
@@ -239,6 +248,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
   onSave: (goal: CalorieGoal | null, profile?: CalorieProfile | null) => Promise<void>;
   onCancel: () => void;
 }) {
+  const tr = useTr();
   const [calculating, setCalculating] = useState(false);
   const [kcal, setKcal] = useState(goal?.kcal == null ? "" : String(goal.kcal));
   const [protein, setProtein] = useState(goal?.protein_g == null ? "" : String(goal.protein_g));
@@ -289,14 +299,14 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
       <Button type="button" variant="tonal" block onClick={() => setCalculating(true)}>
         Calculează după scop
       </Button>
-      <LabeledInput label="Calorii (kcal / zi)" inputMode="decimal" placeholder="ex. 2000" value={kcal} onChange={(e) => setKcal(e.target.value)} />
-      <LabeledInput label="Proteine (g / zi, opțional)" inputMode="decimal" placeholder="ex. 120" value={protein} onChange={(e) => setProtein(e.target.value)} />
-      <LabeledInput label="Carbohidrați (g / zi, opțional)" inputMode="decimal" placeholder="ex. 220" value={carbs} onChange={(e) => setCarbs(e.target.value)} />
-      <LabeledInput label="Grăsimi (g / zi, opțional)" inputMode="decimal" placeholder="ex. 70" value={fat} onChange={(e) => setFat(e.target.value)} />
+      <LabeledInput label={tr("Calorii (kcal / zi)", "Calories (kcal / day)")} inputMode="decimal" placeholder={tr("ex. 2000", "e.g. 2000")} value={kcal} onChange={(e) => setKcal(e.target.value)} />
+      <LabeledInput label={tr("Proteine (g / zi, opțional)", "Protein (g / day, optional)")} inputMode="decimal" placeholder={tr("ex. 120", "e.g. 120")} value={protein} onChange={(e) => setProtein(e.target.value)} />
+      <LabeledInput label={tr("Carbohidrați (g / zi, opțional)", "Carbohydrates (g / day, optional)")} inputMode="decimal" placeholder={tr("ex. 220", "e.g. 220")} value={carbs} onChange={(e) => setCarbs(e.target.value)} />
+      <LabeledInput label={tr("Grăsimi (g / zi, opțional)", "Fat (g / day, optional)")} inputMode="decimal" placeholder={tr("ex. 70", "e.g. 70")} value={fat} onChange={(e) => setFat(e.target.value)} />
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-      <Button block type="submit" disabled={busy}>Salvează obiectivul</Button>
+      <Button block type="submit" disabled={busy}>{tr("Salvează obiectivul", "Save goal")}</Button>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel}>Renunță</Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>{tr("Renunță", "Cancel")}</Button>
         {goal && (
           <Button
             type="button"
@@ -323,6 +333,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
 }
 
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
+  const tr = useTr();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [label, setLabel] = useState(entry.label ?? "");
@@ -368,11 +379,11 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
     <form onSubmit={save} className="space-y-4">
       {entry.recipe && <p className="font-semibold">{entry.recipe.name}</p>}
       <div className="grid grid-cols-2 gap-3">
-        <LabeledInput label="Data" type="date" max={todayDate()} required value={date} onChange={(e) => setDate(e.target.value)} />
+        <LabeledInput label={tr("Data", "Date")} type="date" max={todayDate()} required value={date} onChange={(e) => setDate(e.target.value)} />
         <MealSelect value={meal} onChange={setMeal} />
       </div>
       {!entry.recipe && (
-        <LabeledInput label="Denumire (opțional)" placeholder="ex. Cafea cu lapte" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />
+        <LabeledInput label={tr("Denumire (opțional)", "Name (optional)")} placeholder={tr("ex. Cafea cu lapte", "e.g. Coffee with milk")} maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} />
       )}
       {entry.recipe && (
         <>
@@ -381,7 +392,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
               <Button key={value} type="button" variant={portions === value ? "tonal" : "outlined"} aria-pressed={portions === value} onClick={() => setServings(String(value))}>{text}</Button>
             ))}
           </div>
-          <LabeledInput label="Număr de porții" inputMode="decimal" required value={servings} onChange={(e) => setServings(e.target.value)} />
+          <LabeledInput label={tr("Număr de porții", "Number of servings")} inputMode="decimal" required value={servings} onChange={(e) => setServings(e.target.value)} />
         </>
       )}
       {(!entry.recipe?.per_serving || entry.manual_kcal != null) && (
@@ -394,12 +405,13 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
         </div>
       )}
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-      <Button block type="submit" disabled={busy}>Salvează intrarea</Button>
+      <Button block type="submit" disabled={busy}>{tr("Salvează intrarea", "Save entry")}</Button>
     </form>
   );
 }
 
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
+  const tr = useTr();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [quantity, setQuantity] = useState(String(food.quantity));
@@ -459,7 +471,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         )}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <LabeledInput label="Data" type="date" max={todayDate()} required value={date} onChange={(e) => setDate(e.target.value)} />
+        <LabeledInput label={tr("Data", "Date")} type="date" max={todayDate()} required value={date} onChange={(e) => setDate(e.target.value)} />
         <MealSelect value={meal} onChange={setMeal} />
       </div>
       <div className="grid grid-cols-4 gap-1" aria-label="Cantități rapide" role="group">
@@ -468,8 +480,8 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <LabeledInput label="Cantitate" inputMode="decimal" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-        <LabeledSelect label="Unitate" value={unit} onChange={(e) => setUnit(e.target.value as FoodUnit)}>
+        <LabeledInput label={tr("Cantitate", "Quantity")} inputMode="decimal" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+        <LabeledSelect label={tr("Unitate", "Unit")} value={unit} onChange={(e) => setUnit(e.target.value as FoodUnit)}>
           {unitOptions.map((u) => (
             <option key={u} value={u}>{UNIT_LABELS[u]}</option>
           ))}
@@ -488,7 +500,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         {manual == null && previewMacros && <p className="tabular">{formatMacros(previewMacros)}</p>}
       </div>
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-      <Button block type="submit" disabled={busy}>Salvează intrarea</Button>
+      <Button block type="submit" disabled={busy}>{tr("Salvează intrarea", "Save entry")}</Button>
     </form>
   );
 }
@@ -501,6 +513,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   onSave: (entry: CalorieEntry, options?: { keepOpen?: boolean }) => Promise<void>;
   onDone: () => void;
 }) {
+  const tr = useTr();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
   const [addedCount, setAddedCount] = useState(0);
@@ -538,8 +551,8 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <Button type="button" variant="ghost" onClick={() => setPicked(null)}>Alege alt aliment</Button>
-          <Button type="button" variant="tonal" size="auto" onClick={onDone}>Gata</Button>
+          <Button type="button" variant="ghost" onClick={() => setPicked(null)}>{tr("Alege alt aliment", "Choose another food")}</Button>
+          <Button type="button" variant="tonal" size="auto" onClick={onDone}>{tr("Gata", "Done")}</Button>
         </div>
         {picked.food ? (
           <FoodEntryForm key={picked.id} entry={picked} food={picked.food} onSave={handlePickerSave} />
@@ -561,18 +574,18 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             ? `${addedCount} ${addedCount === 1 ? "intrare adăugată" : "intrări adăugate"}`
             : "Alege alimente pentru masă"}
         </p>
-        <Button type="button" variant="tonal" size="auto" onClick={onDone}>Gata</Button>
+        <Button type="button" variant="tonal" size="auto" onClick={onDone}>{tr("Gata", "Done")}</Button>
       </div>
       {!scanOpen && (
         <>
           <Segmented
-            label="Masă țintă"
+            label={tr("Masă țintă", "Target meal")}
             value={meal}
             onChange={(nextMeal) => setMeal(nextMeal)}
             options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: m.label }))}
           />
           <Segmented
-            label="Mod de adăugare"
+            label={tr("Mod de adăugare", "Add method")}
             value={addMode}
             onChange={(nextMode) => setAddMode(nextMode)}
             options={[
@@ -642,22 +655,22 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
           ) : <>
             <div className="sticky top-0 z-10 bg-surface-container-low pb-2 pt-1">
               <LabeledInput
-                label="Caută un aliment sau o rețetă"
+                label={tr("Caută un aliment sau o rețetă", "Search for a food or recipe")}
                 type="search"
-                placeholder="ex. lapte, ouă, omletă"
+                placeholder={tr("ex. lapte, ouă, omletă", "e.g. milk, eggs, omelette")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className="h-11!"
               />
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="auto" variant="outlined" onClick={() => setScanOpen(true)}>Scanează codul de bare</Button>
-              <Button type="button" size="auto" variant="outlined" onClick={() => setPhotoOpen(true)}>Foto masă (AI)</Button>
+              <Button type="button" size="auto" variant="outlined" onClick={() => setScanOpen(true)}>{tr("Scanează codul de bare", "Scan barcode")}</Button>
+              <Button type="button" size="auto" variant="outlined" onClick={() => setPhotoOpen(true)}>{tr("Foto masă (AI)", "Meal photo (AI)")}</Button>
             </div>
             {query.trim() === "" ? (
             recents.length > 0 ? (
               <div className="space-y-1.5">
-                <p className="text-sm font-medium text-ink-2">Adăugate recent</p>
+                <p className="text-sm font-medium text-ink-2">{tr("Adăugate recent", "Recently added")}</p>
                 <ul aria-label="Adăugate recent" className="divide-y divide-line">
                   {recents.map((item) => {
                     const name = item.recipe?.name ?? item.food?.name ?? item.label ?? "";
@@ -703,10 +716,10 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                 </ul>
               </div>
             ) : (
-              <p className="text-sm text-ink-2">Scrie numele unui aliment din catalog sau al unei rețete, ori scanează codul de bare.</p>
+              <p className="text-sm text-ink-2">{tr("Scrie numele unui aliment din catalog sau al unei rețete, ori scanează codul de bare.", "Search for a catalog food or recipe, or scan a barcode.")}</p>
             )
           ) : hits.length === 0 ? (
-            <p className="text-sm text-ink-2">Niciun rezultat în catalog. Poți căuta după codul de bare sau alege «Scrie manual».</p>
+            <p className="text-sm text-ink-2">{tr("Niciun rezultat în catalog. Poți căuta după codul de bare sau alege «Scrie manual».", "No catalog results. You can search by barcode or choose “Enter manually”.")}</p>
           ) : (
             <ul aria-label="Rezultate alimente și rețete" className="divide-y divide-line">
               {hits.map((item) => {
@@ -757,6 +770,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
 }
 
 function EntryRow({ entry, onEdit, onDelete }: { entry: CalorieEntry; onEdit: () => void; onDelete: () => void }) {
+  const tr = useTr();
   const itemMacros = entryNutrition(entry);
   const offCode = entry.food?.open_food_facts_code;
   return (
@@ -779,8 +793,8 @@ function EntryRow({ entry, onEdit, onDelete }: { entry: CalorieEntry; onEdit: ()
         </p>
       )}
       <div className="flex gap-2">
-        <Button variant="ghost" onClick={onEdit}>Editează</Button>
-        <Button variant="ghost" onClick={onDelete}>Șterge</Button>
+        <Button variant="ghost" onClick={onEdit}>{tr("Editează", "Edit")}</Button>
+        <Button variant="ghost" onClick={onDelete}>{tr("Șterge", "Delete")}</Button>
       </div>
     </li>
   );
@@ -804,6 +818,7 @@ async function activateJournalPreferences(
 }
 
 export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
+  const tr = useTr();
   const { ctx } = useApp();
   const toast = useToast();
   const [entry, setEntry] = useState<CalorieEntry | null>(null);
@@ -813,7 +828,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
   const db = calorieDatabase();
   return (
     <>
-      <Button variant="outlined" onClick={() => setEntry({ id: crypto.randomUUID(), user_id: userId, date: todayDate(), meal: defaultMealForDate(now()), recipe, servings: 1, manual_kcal: null })}>Adaugă în jurnal</Button>
+      <Button variant="outlined" onClick={() => setEntry({ id: crypto.randomUUID(), user_id: userId, date: todayDate(), meal: defaultMealForDate(now()), recipe, servings: 1, manual_kcal: null })}>{tr("Adaugă în jurnal", "Add to journal")}</Button>
       <Sheet open={entry != null} title="Adaugă în jurnal" onClose={() => setEntry(null)}>
         {entry && (active ? (
           <EntryForm key={entry.id} entry={entry} onSave={async (value) => {
@@ -828,6 +843,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
 }
 
 export function HomeCalories({ today }: { today: string }) {
+  const tr = useTr();
   const { ctx } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -911,7 +927,7 @@ export function HomeCalories({ today }: { today: string }) {
         {active ? (
           <span className="w-full space-y-2 text-left">
             <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span className="font-semibold text-ink">Calorii azi</span>
+              <span className="font-semibold text-ink">{tr("Calorii azi", "Calories today")}</span>
               <span className="text-right font-semibold text-ink tabular">
                 {todayRows && (goal?.kcal ? `${energySummary(todayRows)} / ${kcalFormat.format(goal.kcal)} kcal` : energySummary(todayRows))}
               </span>
@@ -922,17 +938,17 @@ export function HomeCalories({ today }: { today: string }) {
               </span>
             )}
             <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-ink-2">
-              {todayRows?.length === 0 && <span>Nicio intrare azi</span>}
-              <span className="ml-auto font-medium text-brand">Deschide jurnalul <span aria-hidden>→</span></span>
+              {todayRows?.length === 0 && <span>{tr("Nicio intrare azi", "No entries today")}</span>}
+              <span className="ml-auto font-medium text-brand">{tr("Deschide jurnalul", "Open journal")} <span aria-hidden>→</span></span>
             </span>
           </span>
         ) : (
           <span className="flex w-full items-center justify-between gap-3 text-left">
             <span>
-              <span className="block font-semibold text-ink">Jurnal calorii</span>
-              <span className="block text-xs text-ink-2">Mesele și obiectivele tale zilnice</span>
+              <span className="block font-semibold text-ink">{tr("Jurnal calorii", "Calorie journal")}</span>
+              <span className="block text-xs text-ink-2">{tr("Mesele și obiectivele tale zilnice", "Your meals and daily goals")}</span>
             </span>
-            <span className="shrink-0 text-xs font-medium text-brand">Deschide <span aria-hidden>→</span></span>
+            <span className="shrink-0 text-xs font-medium text-brand">{tr("Deschide", "Open")} <span aria-hidden>→</span></span>
           </span>
         )}
       </Button>
@@ -944,9 +960,9 @@ export function HomeCalories({ today }: { today: string }) {
       >
         {open && (deleting ? (
           <div className="space-y-4">
-            <p>Intrarea va fi eliminată din totalul zilei.</p>
+            <p>{tr("Intrarea va fi eliminată din totalul zilei.", "This entry will be removed from the daily total.")}</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setDeleting(null)}>Renunță</Button>
+              <Button variant="secondary" onClick={() => setDeleting(null)}>{tr("Renunță", "Cancel")}</Button>
               <Button variant="danger" onClick={async () => {
                 try {
                   await db.entries.delete(deleting.id);
@@ -954,7 +970,7 @@ export function HomeCalories({ today }: { today: string }) {
                 } catch {
                   toast("Intrarea nu a putut fi ștearsă.");
                 }
-              }}>Șterge</Button>
+              }}>{tr("Șterge", "Delete")}</Button>
             </div>
           </div>
         ) : goalOpen ? (
@@ -993,7 +1009,7 @@ export function HomeCalories({ today }: { today: string }) {
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div className="w-full min-w-0 flex-1">
-                <LabeledInput label="Ziua jurnalului" type="date" max={today} value={date} onChange={(e) => { if (e.target.value) setSelectedDate(e.target.value); }} className="w-full min-w-0" />
+                <LabeledInput label={tr("Ziua jurnalului", "Journal date")} type="date" max={today} value={date} onChange={(e) => { if (e.target.value) setSelectedDate(e.target.value); }} className="w-full min-w-0" />
               </div>
               <Button type="button" variant="secondary" size="auto" className="shrink-0 self-start sm:self-auto" onClick={() => setGoalOpen(true)}>
                 {goal?.kcal ? "Obiectiv zilnic" : "Setează obiectiv"}
@@ -1040,7 +1056,7 @@ export function HomeCalories({ today }: { today: string }) {
                 <WalkTimerCard compact />
               </div>
             )}
-            {rows?.length === 0 && <p className="text-sm text-ink-2">Nu ai intrări pentru ziua aleasă.</p>}
+            {rows?.length === 0 && <p className="text-sm text-ink-2">{tr("Nu ai intrări pentru ziua aleasă.", "No entries for the selected day.")}</p>}
             {mealGroups.map((group) => (
               <section key={group.slot} aria-label={group.label} className="space-y-1">
                 <div className="flex items-center justify-between gap-2 border-b border-line pb-1 pt-2">
