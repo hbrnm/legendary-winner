@@ -485,7 +485,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
       <p role="status" className="sr-only">{filtered.length} produse afișate</p>
       {data.items.length === 0 ? (
-        <EmptyState icon={<JarIcon size={32} />} title=tr("Cămara e goală", "Your pantry is empty")>
+        <EmptyState icon={<JarIcon size={32} />} title={tr("Cămara e goală", "Your pantry is empty")}>
           Folosește butonul + pentru a adăuga ce ai acasă.
         </EmptyState>
       ) : filtered.length === 0 ? (
