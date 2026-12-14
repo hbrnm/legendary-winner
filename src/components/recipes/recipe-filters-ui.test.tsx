@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { recipe } from "@/test/factories";
 import RecipesPage from "@/app/retete/page";
+import { LanguageProvider } from "@/components/app/language-provider";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
@@ -19,9 +20,13 @@ vi.mock("@/components/app/hooks", () => ({ useAction: () => ({ run: vi.fn(), bus
 
 afterEach(cleanup);
 
+function renderRecipesPage() {
+  return render(<LanguageProvider><RecipesPage /></LanguageProvider>);
+}
+
 describe("recipe collection controls", () => {
   it("starts with collapsed categories and offers the full collection", () => {
-    render(<RecipesPage />);
+    renderRecipesPage();
     expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(/^\/retete\/?$/);
     expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(/^\/plan\/?$/);
     const mainCategory = screen.getByText("Prânz").closest("details");
