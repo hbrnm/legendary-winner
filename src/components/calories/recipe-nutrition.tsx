@@ -204,7 +204,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
                       : row.source}</p>}
                     <NutritionNumbers values={scaleNutrition(row.values, factor)} />
                   </>
-                ) : <p className="text-sm text-ink">{tr(row.reason, ({ "După gust": "To taste", "Lipsește conversia cantității": "Amount conversion missing", "Opțional": "Optional", "Absorbție necunoscută la prăjire": "Unknown absorption during frying" } as Record<string, string>)[row.reason] ?? row.reason)}</p>}
+                ) : <p className="text-sm text-ink">{tr(row.reason ?? "", ({ "După gust": "To taste", "Lipsește conversia cantității": "Amount conversion missing", "Opțional": "Optional", "Absorbție necunoscută la prăjire": "Unknown absorption during frying" } as Record<string, string>)[row.reason ?? ""] ?? row.reason ?? "")}</p>}
                 {(needsAmount || amount) && (
                   <Button variant="ghost" size="auto" onClick={() => setEditingAmount({ id: row.ingredient_id, name })}>
                     {amount ? tr("Modifică gramajul sau volumul", "Edit weight or volume") : row.reason === "După gust" ? tr("Introdu cantitatea", "Enter amount") : tr("Introdu gramajul sau volumul", "Enter weight or volume")}
