@@ -48,6 +48,29 @@ export default function SanatatePage() {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const toast = useToast();
+  const habitCopy: Record<string, { label: string; hint: string }> = {
+    morningLight: { label: tr("Lumină naturală dimineața (10–15 min)", "Morning natural light (10–15 min)"), hint: tr("Afară, nu prin geam, pentru ritmul circadian.", "Get outdoors rather than sitting behind a window to support your circadian rhythm.") },
+    postMealWalk: { label: tr("Mișcare 10 min după masă", "10-minute post-meal movement"), hint: tr("Mers lejer sau genuflexiuni în primele 30 min.", "Easy walking or gentle squats within the first 30 minutes.") },
+    nsdr: { label: tr("NSDR / Respirație lentă 4–6", "NSDR / Slow 4–6 breathing"), hint: tr("10–15 min relaxare profundă pentru tonusul vagal.", "10–15 minutes of deep relaxation to support vagal tone.") },
+    screensOff: { label: tr("Fără ecrane cu 2h înainte de somn", "No screens 2 hours before bed"), hint: tr("Lumină caldă pentru secreția naturală de melatonină.", "Use warm lighting to support natural melatonin secretion.") },
+  };
+  const plantCategoryEn: Record<string, string> = { vegetables: "Vegetables", fruits: "Fruit & olives", greens_herbs: "Greens & herbs", nuts_seeds: "Nuts & seeds", legumes_grains: "Legumes & whole grains", spices_aromatics: "Spices & aromatics" };
+  const plantNameEn: Record<string, string> = { broccoli: "Broccoli", cauliflower: "Cauliflower", zucchini: "Zucchini", carrot: "Carrot", bell_pepper: "Bell pepper", tomato: "Tomatoes", cucumber: "Cucumber", mushrooms: "Mushrooms", sweet_potato: "Sweet potato", cabbage: "Cabbage", avocado: "Avocado", blueberries: "Blueberries", apple: "Apple", banana: "Banana", lemon: "Lemon", olives: "Olives / EVOO", berries_mix: "Raspberries / strawberries", kiwi: "Kiwi / orange", spinach: "Spinach", arugula: "Arugula", parsley: "Parsley", dill: "Dill", basil: "Basil", lettuce: "Lettuce", leek: "Leek / spring onion", walnuts: "Walnuts", almonds: "Almonds", flaxseeds: "Flaxseeds", chia: "Chia seeds", pumpkin_seeds: "Pumpkin seeds", sunflower_seeds: "Sunflower seeds", sesame_tahini: "Sesame / tahini", hazelnuts: "Hazelnuts / cashews", oats: "Whole oats", rye: "Rye (sourdough bread)", lentils: "Lentils", chickpeas: "Chickpeas / hummus", beans: "Beans", peas: "Peas", quinoa_buckwheat: "Buckwheat / quinoa", psyllium_husk: "Psyllium husk", garlic: "Garlic", onion: "Onion", turmeric: "Turmeric", ginger: "Ginger", oregano_thyme: "Oregano / thyme", cinnamon: "Cinnamon", cocoa_coffee: "Raw cocoa / coffee" };
+  const leverCopy: Record<string, { title: string; detail: string; caution?: string }> = {
+    food_order: { title: "Food order: Fibre → Protein & fats → Carbohydrates", detail: "Start with salad or vegetables, continue with protein and healthy fats, and eat carbohydrates (rice, potatoes, sourdough bread) last." },
+    post_meal_walk: { title: "10-minute walk after meals", detail: "10 minutes of easy walking (or 20–30 gentle squats) within 30 minutes after a meal helps muscles take up glucose without overloading the pancreas." },
+    savory_breakfast: { title: "A savoury, protein-rich breakfast", detail: "Avoiding sugary foods and pastries at your first meal may reduce glucose swings and sweet cravings throughout the day." },
+    carb_pairing: { title: "Avoid eating carbohydrates on their own", detail: "Pair fruit, oats or wholegrain bread with Greek yogurt, nuts, chia/flax seeds or eggs to slow absorption." },
+    apple_cider_vinegar: { title: "Diluted apple cider vinegar before starch (optional)", detail: "One tablespoon diluted in a large glass of water 10–15 minutes before a meal may moderate the glycemic response.", caution: "Always dilute well; avoid completely if you have gastritis, an ulcer or gastroesophageal reflux." },
+  };
+  const fmdDayCopy: Record<number, { title: string; detail: string }> = {
+    1: { title: "Day 1 — Metabolic transition", detail: "~22 g protein · vegetables, avocado, nuts and cream soup" },
+    2: { title: "Day 2 — Lipid switch", detail: "Vegetable soup, olives, 25 g nuts and roasted vegetables" },
+    3: { title: "Day 3 — Mild ketosis", detail: "Cream soup, leafy greens and measured plant fats" },
+    4: { title: "Day 4 — Peak autophagy", detail: "Avoid intense exercise; hydrate and choose teas and light soups" },
+    5: { title: "Day 5 — End of cycle", detail: "Keep activity gentle and prepare for a gradual return to normal eating" },
+    6: { title: "Day 6 — Gentle refeed", detail: "Soups, cooked vegetables and light fruit; avoid fried foods and sugar" },
+  };
   const today = toISODate(now());
   const week = isoWeekKey(today);
   const [tab, setTab] = useState<Tab>("azi");
@@ -105,7 +128,7 @@ export default function SanatatePage() {
 
   async function setEnabled(enabled: boolean) {
     await db.preferences.put({ user_id: userId, enabled, updated_at: now().toISOString() });
-    toast(enabled ? "Protocol 0 activat pe acest dispozitiv." : "Protocol 0 dezactivat.");
+    toast(enabled ? tr("Protocol 0 activat pe acest dispozitiv.", "Protocol 0 enabled on this device.") : tr("Protocol 0 dezactivat.", "Protocol 0 disabled."));
   }
 
   async function patchToday(patch: Partial<DailyHabitLog>) {
@@ -160,7 +183,7 @@ export default function SanatatePage() {
     link.download = "protocol-0-alarme.ics";
     link.click();
     URL.revokeObjectURL(url);
-    toast("Am descărcat alarmele pentru calendar (.ics).");
+    toast(tr("Am descărcat alarmele pentru calendar (.ics).", "Calendar reminders downloaded (.ics)."));
   }
 
   const todayLog = logs.find((l) => l.date === today);
@@ -227,8 +250,8 @@ export default function SanatatePage() {
                         className="mt-0.5 h-5 w-5 shrink-0"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-ink">{h.label}</span>
-                        <span className="block text-xs text-ink-2">{h.hint}</span>
+                        <span className="block text-sm font-semibold text-ink">{habitCopy[h.key].label}</span>
+                        <span className="block text-xs text-ink-2">{habitCopy[h.key].hint}</span>
                       </span>
                     </label>
                   );
@@ -276,11 +299,11 @@ export default function SanatatePage() {
 
               {CATEGORIES.map((cat) => (
                 <Card key={cat} className="p-4">
-                  <h3 className="mb-2.5 text-sm font-semibold text-ink">{PLANT_CATEGORY_LABELS[cat]}</h3>
+                  <h3 className="mb-2.5 text-sm font-semibold text-ink">{locale === "en" ? plantCategoryEn[cat] : PLANT_CATEGORY_LABELS[cat]}</h3>
                   <div className="flex flex-wrap gap-2">
                     {PLANT_FOODS.filter((p) => p.category === cat).map((plant) => (
                       <Chip key={plant.id} active={selectedPlants.has(plant.id)} onClick={() => void togglePlant(plant.id)}>
-                        {plant.name}
+                        {locale === "en" ? plantNameEn[plant.id] ?? plant.name : plant.name}
                       </Chip>
                     ))}
                   </div>
@@ -291,9 +314,9 @@ export default function SanatatePage() {
                 <h2 className="text-base font-semibold text-ink">{tr("5 pârghii pentru control glicemic", "5 levers for glycemic control")}</h2>
                 {GLYCEMIC_LEVERS.map((lever) => (
                   <div key={lever.id} className="border-t border-line/70 pt-2.5 first:border-t-0 first:pt-0">
-                    <p className="text-sm font-semibold text-ink">{lever.order}. {lever.title}</p>
-                    <p className="mt-0.5 text-xs text-ink-2">{lever.detail}</p>
-                    {lever.caution && <p className="mt-1 text-xs font-medium text-warn">{lever.caution}</p>}
+                    <p className="text-sm font-semibold text-ink">{lever.order}. {locale === "en" ? leverCopy[lever.id]?.title ?? lever.title : lever.title}</p>
+                    <p className="mt-0.5 text-xs text-ink-2">{locale === "en" ? leverCopy[lever.id]?.detail ?? lever.detail : lever.detail}</p>
+                    {lever.caution && <p className="mt-1 text-xs font-medium text-warn">{locale === "en" ? leverCopy[lever.id]?.caution ?? lever.caution : lever.caution}</p>}
                   </div>
                 ))}
               </Card>
@@ -325,10 +348,10 @@ export default function SanatatePage() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-ink">{d.title}</span>
+                        <span className="text-sm font-semibold text-ink">{locale === "en" ? fmdDayCopy[d.day]?.title ?? d.title : d.title}</span>
                         <span className="text-xs font-medium text-brand">{d.kcal}</span>
                       </span>
-                      <span className="mt-0.5 block text-xs text-ink-2">{d.detail}</span>
+                      <span className="mt-0.5 block text-xs text-ink-2">{locale === "en" ? fmdDayCopy[d.day]?.detail ?? d.detail : d.detail}</span>
                     </span>
                   </label>
                 ))}
