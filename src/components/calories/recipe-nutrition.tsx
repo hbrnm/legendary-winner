@@ -136,14 +136,14 @@ function NutritionAmountForm({ name, initial, onApply }: {
 }
 
 export function RecipeNutritionCard({ recipe, ingredients, products, labels, servings }: {
-  const { locale } = useLanguage();
-  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   recipe: Recipe;
   ingredients: RecipeIngredient[];
   products: ReadonlyMap<string, Product>;
   labels: readonly ProductNutritionLabel[];
   servings: number;
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [editing, setEditing] = useState<Product | null>(null);
   const [editingAmount, setEditingAmount] = useState<{ id: string; name: string } | null>(null);
   const [amounts, setAmounts] = useState<Record<string, NutritionAmount>>({});
