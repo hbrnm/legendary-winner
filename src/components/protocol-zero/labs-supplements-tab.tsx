@@ -25,12 +25,6 @@ const ZONE_TONE = {
   out_of_range: "accent",
 } as const;
 
-const ZONE_LABEL = {
-  optimal: "Optimal",
-  standard: "Standard",
-  out_of_range: "Out of range",
-} as const;
-
 export function LabsAndSupplementsTab({ userId, today }: { userId: string; today: string }) {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
@@ -119,7 +113,7 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
               </Button>
             )}
             <Button size="sm" icon={<Plus size={15} />} onClick={() => { setPanelDate(today); setPanelOpen(true); }}>
-              Adaugă analize
+              {tr("Adaugă analize", "Add lab results")}
             </Button>
           </div>
         </div>
