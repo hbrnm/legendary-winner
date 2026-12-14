@@ -105,9 +105,9 @@ export function BarcodeLookup({
       setStatus(
         picked
           ? picked.nutrition
-            ? "Compară produsul, gramajul și valorile cu ambalajul."
-            : "Datele nutriționale sunt incomplete. Completează valorile de pe ambalaj."
-          : "Codul nu a fost găsit. Poți completa valorile de pe ambalaj.",
+            ? tr("Compară produsul, gramajul și valorile cu ambalajul.", "Compare the product, package size, and values with the packaging.")
+            : tr("Datele nutriționale sunt incomplete. Completează valorile de pe ambalaj.", "Nutrition data is incomplete. Enter the values from the package.")
+          : tr("Codul nu a fost găsit. Poți completa valorile de pe ambalaj.", "Barcode not found. You can enter the values from the package."),
       );
     } catch {
       if (local) {
@@ -151,11 +151,11 @@ export function BarcodeLookup({
       />
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="auto" variant="outlined" disabled={lookup || cameraOpen} onClick={() => void search()}>
-          Caută produsul
+          {tr("Caută produsul", "Search product")}
         </Button>
         {!cameraOpen && (
           <Button type="button" size="auto" variant="ghost" disabled={lookup} onClick={() => setCameraOpen(true)}>
-            Scanează codul
+            {tr("Scanează codul", "Scan barcode")}
           </Button>
         )}
       </div>
@@ -166,12 +166,12 @@ export function BarcodeLookup({
           <p className="font-semibold">{title}</p>
           {!isLocalFallback && (
             <a className="text-sm text-brand underline" href={`https://world.openfoodfacts.org/product/${suggestion.code}`} target="_blank" rel="noreferrer">
-              Sursă Open Food Facts · ODbL
+              {tr("Sursă Open Food Facts · ODbL", "Open Food Facts source · ODbL")}
             </a>
           )}
           {suggestion.nutrition && (
             <>
-              <p className="text-sm">La 100 {suggestion.nutrition.basis}</p>
+              <p className="text-sm">{tr("La 100", "Per 100")} {suggestion.nutrition.basis}</p>
               <NutritionNumbers values={suggestion.nutrition.values} />
             </>
           )}
