@@ -38,17 +38,17 @@ const STAMP = "text-xs font-medium uppercase tracking-wider text-ink-2";
 
 function expiryBadge(item: PantryItem, today: string, tr: (ro: string, en: string) => string) {
   const s = expiryState(item, today);
-  if (s === tr("expirat", "Expired")) return <span className={STAMP}>expirat</span>;
+  if (s === "expirat") return <span className={STAMP}>{tr("expirat", "Expired")}</span>;
   if (s === "expira_curand") {
     const d = daysBetween(today, item.expires_on!);
     return (
       <span className={STAMP}>
-        <span className="sr-only">expiră </span>
+        <span className="sr-only">{tr("expiră ", "expires ")}</span>
         {d === 0 ? tr("azi", "today") : d === 1 ? tr("mâine", "tomorrow") : tr(`în ${d} zile`, `in ${d} days`)}
       </span>
     );
   }
-  if (s === "ok") return <span className="text-xs text-ink-2">până pe <span>{formatShortDate(item.expires_on!)}</span></span>;
+  if (s === "ok") return <span className="text-xs text-ink-2">{tr("până pe", "until")} <span>{formatShortDate(item.expires_on!)}</span></span>;
   return null;
 }
 
