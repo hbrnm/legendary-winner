@@ -27,8 +27,8 @@ function renderRecipesPage() {
 describe("recipe collection controls", () => {
   it("starts with collapsed categories and offers the full collection", () => {
     renderRecipesPage();
-    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(/^\\/retete\\/?$/);
-    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(/^\\/plan\\/?$/);
+    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(new RegExp("^/retete/?$"));
+    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(new RegExp("^/plan/?$"));
     const mainCategory = screen.getByText("Prânz").closest("details");
     expect(mainCategory?.querySelector("summary")?.textContent).toBe("Prânz3 rețete");
     expect(mainCategory?.hasAttribute("open")).toBe(false);
