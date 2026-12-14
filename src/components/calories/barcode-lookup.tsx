@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { Button } from "@/components/ui/button";
 import { LabeledInput } from "@/components/ui/fields";
 import { kcalFormat, type ProductNutritionSuggestion } from "@/lib/domain/calories";
@@ -17,15 +18,17 @@ export const NUTRIENT_FIELDS = [
 ] as const;
 
 export function NutritionNumbers({ values, fiber }: { values: NutritionValues; fiber?: number }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   return (
     <dl className="space-y-1 text-sm">
       {NUTRIENT_FIELDS.map(([key, label]) => (
         <div key={key} className="flex justify-between gap-1">
-          <dt>{label}</dt>
+          <dt>{locale === "en" ? ({ kcal: "Energy", protein_g: "Protein", carbs_g: "Carbohydrates", fat_g: "Fat" } as Record<string, string>)[key] : label}</dt>
           <dd className="font-semibold tabular">{kcalFormat.format(values[key])} {key === "kcal" ? "kcal" : "g"}</dd>
         </div>
       ))}
-      {fiber != null && <div className="flex justify-between gap-1"><dt>Fibre</dt><dd className="font-semibold tabular">{kcalFormat.format(fiber)} g</dd></div>}
+      {fiber != null && <div className="flex justify-between gap-1"><dt>{tr("Fibre", "Fiber")}</dt><dd className="font-semibold tabular">{kcalFormat.format(fiber)} g</dd></div>}
     </dl>
   );
 }
@@ -47,6 +50,8 @@ export function BarcodeLookup({
   onAccept: (suggestion: ProductNutritionSuggestion) => void;
   startWithCamera?: boolean;
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const [code, setCode] = useState(initialCode);
   const [suggestion, setSuggestion] = useState<ProductNutritionSuggestion | null>(null);
   const [lookup, setLookup] = useState(false);
@@ -64,33 +69,33 @@ export function BarcodeLookup({
     const gtin = (overrideCode ?? code).trim();
     setSuggestion(null);
     if (!isGtin(gtin)) {
-      setStatus("Verifică cifrele codului de bare.");
+      setStatus(tr("Verifică cifrele codului de bare.", "Check the barcode digits."));
       return;
     }
 
     const local = findLocal?.(gtin) ?? null;
     if (local?.nutrition) {
       setSuggestion(local);
-      setStatus("Compară produsul, gramajul și valorile cu ambalajul.");
+      setStatus(tr("Compară produsul, gramajul și valorile cu ambalajul.", "Compare the product, package size, and values with the packaging."));
       return;
     }
 
     if (!cloudAvailable) {
       if (local) {
         setSuggestion(local);
-        setStatus("Datele nutriționale sunt incomplete. Completează caloriile manual.");
+        setStatus(tr("Datele nutriționale sunt incomplete. Completează caloriile manual.", "Nutrition data is incomplete. Enter the calories manually."));
       } else {
-        setStatus("Codul nu a fost găsit local. Conectează-te pentru Open Food Facts sau scrie manual.");
+        setStatus(tr("Codul nu a fost găsit local. Conectează-te pentru Open Food Facts sau scrie manual.", "Product not found locally. Connect to search Open Food Facts or enter the values manually."));
       }
       return;
     }
 
     setLookup(true);
-    setStatus("Se caută produsul…");
+    setStatus(tr("Se caută produsul…", "Searching for product…"));
     try {
       const response = await callLookupNutrition(gtin);
       if (response.status === 429) {
-        setStatus("Încearcă din nou peste câteva secunde. Poți completa și manual.");
+        setStatus(tr("Încearcă din nou peste câteva secunde. Poți completa și manual.", "Try again in a few seconds. You can also enter the values manually."));
         return;
       }
       if (!response.ok) throw new Error("lookup");
@@ -100,16 +105,16 @@ export function BarcodeLookup({
       setStatus(
         picked
           ? picked.nutrition
-            ? "Compară produsul, gramajul și valorile cu ambalajul."
-            : "Datele nutriționale sunt incomplete. Completează valorile de pe ambalaj."
-          : "Codul nu a fost găsit. Poți completa valorile de pe ambalaj.",
+            ? tr("Compară produsul, gramajul și valorile cu ambalajul.", "Compare the product, package size, and values with the packaging.")
+            : tr("Datele nutriționale sunt incomplete. Completează valorile de pe ambalaj.", "Nutrition data is incomplete. Enter the values from the package.")
+          : tr("Codul nu a fost găsit. Poți completa valorile de pe ambalaj.", "Barcode not found. You can enter the values from the package."),
       );
     } catch {
       if (local) {
         setSuggestion(local);
-        setStatus("Căutarea online nu este disponibilă. Am găsit produsul în catalog.");
+        setStatus(tr("Căutarea online nu este disponibilă. Am găsit produsul în catalog.", "Online search is unavailable. The product was found in the catalog."));
       } else {
-        setStatus("Căutarea nu este disponibilă acum. Poți completa valorile manual.");
+        setStatus(tr("Căutarea nu este disponibilă acum. Poți completa valorile manual.", "Search is currently unavailable. You can enter the values manually."));
       }
     } finally {
       setLookup(false);
@@ -119,20 +124,20 @@ export function BarcodeLookup({
   const acceptScan = useCallback((value: string) => {
     setBarcode(value);
     closeCamera();
-    setStatus("Cod citit. Apasă «Caută produsul» pentru a verifica rezultatul.");
+    setStatus(tr("Cod citit. Apasă «Caută produsul» pentru a verifica rezultatul.", "Code scanned. Select “Search product” to check the result."));
   }, [closeCamera, setBarcode]);
 
   const title = suggestion ? [suggestion.name, suggestion.brand, suggestion.quantity].filter(Boolean).join(" · ") || suggestion.code : "";
   const isLocalFallback = suggestion ? !suggestion.nutrition && Boolean(findLocal?.(suggestion.code)) : false;
 
   if (startWithCamera && cameraOpen) {
-    return <BarcodeCamera onRead={acceptScan} onClose={closeCamera} closeLabel="Introdu codul manual" />;
+    return <BarcodeCamera onRead={acceptScan} onClose={closeCamera} closeLabel={tr("Introdu codul manual", "Enter barcode manually")} />;
   }
 
   return (
     <div className="space-y-3">
       <LabeledInput
-        label="Cod de bare"
+        label={tr("Cod de bare", "Barcode")}
         inputMode="numeric"
         maxLength={14}
         value={code}
@@ -146,11 +151,11 @@ export function BarcodeLookup({
       />
       <div className="flex flex-wrap gap-2">
         <Button type="button" size="auto" variant="outlined" disabled={lookup || cameraOpen} onClick={() => void search()}>
-          Caută produsul
+          {tr("Caută produsul", "Search product")}
         </Button>
         {!cameraOpen && (
           <Button type="button" size="auto" variant="ghost" disabled={lookup} onClick={() => setCameraOpen(true)}>
-            Scanează codul
+            {tr("Scanează codul", "Scan barcode")}
           </Button>
         )}
       </div>
@@ -161,12 +166,12 @@ export function BarcodeLookup({
           <p className="font-semibold">{title}</p>
           {!isLocalFallback && (
             <a className="text-sm text-brand underline" href={`https://world.openfoodfacts.org/product/${suggestion.code}`} target="_blank" rel="noreferrer">
-              Sursă Open Food Facts · ODbL
+              {tr("Sursă Open Food Facts · ODbL", "Open Food Facts source · ODbL")}
             </a>
           )}
           {suggestion.nutrition && (
             <>
-              <p className="text-sm">La 100 {suggestion.nutrition.basis}</p>
+              <p className="text-sm">{tr("La 100", "Per 100")} {suggestion.nutrition.basis}</p>
               <NutritionNumbers values={suggestion.nutrition.values} />
             </>
           )}

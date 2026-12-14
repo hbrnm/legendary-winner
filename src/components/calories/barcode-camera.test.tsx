@@ -2,6 +2,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { BarcodeCamera } from "./barcode-camera";
+import { LanguageProvider } from "@/components/app/language-provider";
+
+function renderWithLanguage(ui: Parameters<typeof render>[0]) {
+  return render(ui, { wrapper: LanguageProvider });
+}
 
 const decode = vi.hoisted(() => vi.fn());
 vi.mock("@zxing/browser", () => ({
@@ -31,7 +36,7 @@ it("completează doar un cod valid și oprește camera după citire", async () =
   const onRead = vi.fn();
   const stop = vi.fn();
   decode.mockResolvedValue({ stop });
-  render(<BarcodeCamera onRead={onRead} onClose={vi.fn()} />);
+  renderWithLanguage(<BarcodeCamera onRead={onRead} onClose={vi.fn()} />);
   await waitFor(() => expect(decode).toHaveBeenCalledOnce());
   const onResult = decode.mock.calls[0][2];
   act(() => {
@@ -48,7 +53,7 @@ it("permite închiderea și introducerea manuală dacă permisiunea este refuzat
   const { getUserMedia } = mockCamera();
   getUserMedia.mockRejectedValue(new DOMException("Permission denied", "NotAllowedError"));
   const onClose = vi.fn();
-  render(<BarcodeCamera onRead={vi.fn()} onClose={onClose} />);
+  renderWithLanguage(<BarcodeCamera onRead={vi.fn()} onClose={onClose} />);
   expect((await screen.findByRole("alert")).textContent).toContain("introdu codul manual");
   fireEvent.click(screen.getByRole("button", { name: "Închide camera" }));
   expect(onClose).toHaveBeenCalledOnce();
