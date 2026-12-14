@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { recipe } from "@/test/factories";
 import RecipesPage from "@/app/retete/page";
+import { LanguageProvider } from "@/components/app/language-provider";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/app/shell", () => ({ AppShell: ({ children }: { children: ReactNode }) => children }));
@@ -19,11 +20,15 @@ vi.mock("@/components/app/hooks", () => ({ useAction: () => ({ run: vi.fn(), bus
 
 afterEach(cleanup);
 
+function renderRecipesPage() {
+  return render(<LanguageProvider><RecipesPage /></LanguageProvider>);
+}
+
 describe("recipe collection controls", () => {
   it("starts with collapsed categories and offers the full collection", () => {
-    render(<RecipesPage />);
-    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(/^\/retete\/?$/);
-    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(/^\/plan\/?$/);
+    renderRecipesPage();
+    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(new RegExp("^/retete/?$"));
+    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(new RegExp("^/plan/?$"));
     const mainCategory = screen.getByText("Prânz").closest("details");
     expect(mainCategory?.querySelector("summary")?.textContent).toBe("Prânz3 rețete");
     expect(mainCategory?.hasAttribute("open")).toBe(false);
@@ -43,7 +48,7 @@ describe("recipe collection controls", () => {
   });
 
   it("combines pantry with search and replaces the active time option", () => {
-    render(<RecipesPage />);
+    renderRecipesPage();
     fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
     fireEvent.click(screen.getByRole("button", { name: "Ce pot găti" }));
     expect(screen.getByRole("status").textContent).toBe("1 rețetă");
