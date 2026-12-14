@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { catalogNutrition } from "@/data/nutrition-lookup";
 import { useApp } from "@/components/app/app-provider";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,8 @@ import { AddRecipeCalories } from "./journal";
 import { BarcodeLookup, NUTRIENT_FIELDS, NutritionNumbers } from "./barcode-lookup";
 
 function NutritionLabelForm({ product, label, onClose }: { product: Product; label?: ProductNutritionLabel; onClose: () => void }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { ctx, mode } = useApp();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -32,7 +35,7 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
       return [key, raw ? Number(raw.replace(",", ".")) : Number.NaN];
     })) as unknown as NutritionValues;
     if (Object.values(values).some((value) => !Number.isFinite(value) || value < 0)) {
-      setError("Introdu valori numerice pozitive sau zero.");
+      setError(tr("Introdu valori numerice pozitive sau zero.", "Enter positive numbers or zero."));
       return;
     }
     const basis = form.get("basis") === "ml" ? "ml" : "g";
@@ -51,7 +54,7 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
       toast("Valorile nutriționale au fost salvate.");
       onClose();
     } catch {
-      setError("Valorile nu au putut fi salvate pe dispozitiv.");
+      setError(tr("Valorile nu au putut fi salvate pe dispozitiv.", "Could not save values on this device."));
     } finally {
       setBusy(false);
     }
@@ -62,35 +65,35 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
       <p className="font-semibold">{product.name}</p>
       {mode === "cloud" && (
         <details className="space-y-3 rounded-xl border border-line p-3">
-          <summary className="cursor-pointer font-medium">Caută după codul de bare</summary>
+          <summary className="cursor-pointer font-medium">{tr("Caută după codul de bare", "Search by barcode")}</summary>
           <BarcodeLookup
             initialCode={label?.open_food_facts_code ?? product.ean ?? ""}
             cloudAvailable
-            acceptLabel="Confirmă produsul și preia valorile"
+            acceptLabel={tr("Confirmă produsul și preia valorile", "Confirm product and import values")}
             onAccept={(suggestion) => {
               setApplied(suggestion);
-              setLookupStatus("Valorile sunt în formular. Le poți corecta înainte de salvare.");
+              setLookupStatus(tr("Valorile sunt în formular. Le poți corecta înainte de salvare.", "Values are in the form. You can edit them before saving."));
             }}
           />
           {lookupStatus && <p role="status" className="text-sm text-ink-2">{lookupStatus}</p>}
         </details>
       )}
       <div className="space-y-3" key={applied ? `off-${applied.code}` : "label"}>
-        <LabeledSelect label="Baza de calcul" name="basis" defaultValue={applied?.nutrition?.basis ?? label?.basis ?? "g"}>
-          <option value="g">La 100 g</option>
-          <option value="ml">La 100 ml</option>
+        <LabeledSelect label={tr("Baza de calcul", "Calculation basis")} name="basis" defaultValue={applied?.nutrition?.basis ?? label?.basis ?? "g"}>
+          <option value="g">{tr("La 100 g", "Per 100 g")}</option>
+          <option value="ml">{tr("La 100 ml", "Per 100 ml")}</option>
         </LabeledSelect>
-        <LabeledSelect label="Starea produsului" name="preparation" defaultValue={applied ? "as_sold" : label?.preparation ?? "as_sold"}>
-          <option value="as_sold">Așa cum se vinde</option>
-          <option value="raw">Crud</option>
-          <option value="cooked">Gătit</option>
+        <LabeledSelect label={tr("Starea produsului", "Product state")} name="preparation" defaultValue={applied ? "as_sold" : label?.preparation ?? "as_sold"}>
+          <option value="as_sold">{tr("Așa cum se vinde", "As sold")}</option>
+          <option value="raw">{tr("Crud", "Raw")}</option>
+          <option value="cooked">{tr("Gătit", "Cooked")}</option>
         </LabeledSelect>
         {NUTRIENT_FIELDS.map(([key, title]) => (
-          <LabeledInput key={key} name={key} label={`${title} (${key === "kcal" ? "kcal" : "g"})`} inputMode="decimal" required defaultValue={(applied?.nutrition?.values ?? label?.values)?.[key]} />
+          <LabeledInput key={key} name={key} label={`${locale === "en" ? ({ kcal: "Energy", protein_g: "Protein", carbs_g: "Carbohydrates", fat_g: "Fat" } as Record<string, string>)[key] : title} (${key === "kcal" ? "kcal" : "g"})`} inputMode="decimal" required defaultValue={(applied?.nutrition?.values ?? label?.values)?.[key]} />
         ))}
       </div>
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-      <Button block type="submit" disabled={busy}>Salvează valorile</Button>
+      <Button block type="submit" disabled={busy}>{tr("Salvează valorile", "Save values")}</Button>
     </form>
   );
 }
@@ -98,6 +101,8 @@ function NutritionLabelForm({ product, label, onClose }: { product: Product; lab
 type NutritionAmount = { quantity: number; unit: "g" | "ml" };
 
 function NutritionAmountForm({ name, initial, onApply }: {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   name: string;
   initial?: NutritionAmount;
   onApply: (amount: NutritionAmount) => void;
@@ -109,7 +114,7 @@ function NutritionAmountForm({ name, initial, onApply }: {
     const form = new FormData(event.currentTarget);
     const quantity = Number(String(form.get("quantity") ?? "").trim().replace(",", "."));
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      setError("Introdu o cantitate mai mare decât zero.");
+      setError(tr("Introdu o cantitate mai mare decât zero.", "Enter a quantity greater than zero."));
       return;
     }
     onApply({ quantity, unit: form.get("unit") === "ml" ? "ml" : "g" });
@@ -118,19 +123,21 @@ function NutritionAmountForm({ name, initial, onApply }: {
   return (
     <form onSubmit={submit} className="space-y-3">
       <p className="font-semibold">{name}</p>
-      <p className="text-sm text-ink-2">Introdu cantitatea folosită pentru toate porțiile afișate. Se aplică doar acestui calcul nutrițional.</p>
-      <LabeledInput name="quantity" label="Cantitate" inputMode="decimal" required defaultValue={initial?.quantity} />
-      <LabeledSelect name="unit" label="Unitate" defaultValue={initial?.unit ?? "g"}>
-        <option value="g">Grame (g)</option>
-        <option value="ml">Mililitri (ml)</option>
+      <p className="text-sm text-ink-2">{tr("Introdu cantitatea folosită pentru toate porțiile afișate. Se aplică doar acestui calcul nutrițional.", "Enter the amount used for all displayed servings. This applies only to this nutrition calculation.")}</p>
+      <LabeledInput name="quantity" label={tr("Cantitate", "Amount")} inputMode="decimal" required defaultValue={initial?.quantity} />
+      <LabeledSelect name="unit" label={tr("Unitate", "Unit")} defaultValue={initial?.unit ?? "g"}>
+        <option value="g">{tr("Grame (g)", "Grams (g)")}</option>
+        <option value="ml">{tr("Mililitri (ml)", "Milliliters (ml)")}</option>
       </LabeledSelect>
       {error && <p role="alert" className="text-sm text-ink">{error}</p>}
-      <Button block type="submit">Recalculează</Button>
+      <Button block type="submit">{tr("Recalculează", "Recalculate")}</Button>
     </form>
   );
 }
 
 export function RecipeNutritionCard({ recipe, ingredients, products, labels, servings }: {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   recipe: Recipe;
   ingredients: RecipeIngredient[];
   products: ReadonlyMap<string, Product>;
@@ -152,12 +159,12 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
   const perServing = declared ?? calculation.exact_per_serving;
   const total = perServing && scaleNutrition(perServing, servings);
   const excluded = calculation.contributions.filter((row) => !row.values && row.reason !== "Opțional").length;
-  const excludedText = excluded === 1 ? "1 ingredient necalculat" : `${excluded} ingrediente necalculate`;
+  const excludedText = excluded === 1 ? tr("1 ingredient necalculat", "1 ingredient not calculated") : `${excluded}${tr(" ingrediente necalculate", " ingredients not calculated")}`;
   const partial = !declared && excluded > 0;
 
   return (
-    <Card as="section" className="space-y-4 p-4 sm:p-5" aria-label="Valori nutriționale">
-      <h2 className="font-semibold">Valori nutriționale</h2>
+    <Card as="section" className="space-y-4 p-4 sm:p-5" aria-label={tr("Valori nutriționale", "Nutrition facts")}>
+      <h2 className="font-semibold">{tr("Valori nutriționale", "Nutrition facts")}</h2>
       <div role="status" className="empty:hidden">
         {excluded > 0 && <p className="text-sm text-ink">{partial ? "Calcul parțial" : "Calcul pe ingrediente"} · {excludedText}</p>}
       </div>
@@ -166,7 +173,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
           <p className="text-sm text-ink-2">{declared ? "Valori declarate de sursă pentru rețeta originală" : "Estimare din ingrediente"}</p>
           <div className="grid gap-3 min-[390px]:grid-cols-2">
             <div className="rounded-2xl bg-surface-container-low p-3">
-              <h3 className="mb-2 font-semibold">Per porție</h3>
+              <h3 className="mb-2 font-semibold">{tr("Per porție", "Per serving")}</h3>
               <NutritionNumbers values={perServing} fiber={declared?.fiber_g} />
             </div>
             <div className="rounded-2xl bg-surface-container-low p-3">
@@ -175,10 +182,10 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
             </div>
           </div>
         </>
-      ) : <p className="text-sm text-ink-2">Calorii necunoscute. Lipsesc date pentru calcul.</p>}
+      ) : <p className="text-sm text-ink-2">{tr("Calorii necunoscute. Lipsesc date pentru calcul.", "Calories unknown. Data is missing for the calculation.")}</p>}
       {original && !declared && <p className="text-sm text-ink-2">Sursa declară {kcalFormat.format(original.kcal)} kcal pentru o porție din rețeta originală.</p>}
       <details className="border-y border-line py-2">
-        <summary className="min-h-11 cursor-pointer py-2 font-medium focus-visible:outline-2 focus-visible:outline-brand">Contribuția estimată pe ingredient</summary>
+        <summary className="min-h-11 cursor-pointer py-2 font-medium focus-visible:outline-2 focus-visible:outline-brand">{tr("Contribuția estimată pe ingredient", "Estimated contribution per ingredient")}</summary>
         <ul className="divide-y divide-line">
           {calculation.contributions.map((row) => {
             const product = products.get(row.product_id);
@@ -207,7 +214,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
                   const next = { ...previous };
                   delete next[row.ingredient_id];
                   return next;
-                })}>Revino la cantitatea din rețetă</Button>}
+                })}>{tr("Revino la cantitatea din rețetă", "Restore recipe amount")}</Button>}
                 {product && !needsAmount && row.reason !== "Opțional" && row.reason !== "Absorbție necunoscută la prăjire" && (
                   <Button variant="ghost" onClick={() => setEditing(product)}>{sourceCode ? "Editează valorile" : label ? "Editează eticheta" : "Valori de pe etichetă"}</Button>
                 )}
@@ -226,7 +233,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
         </p>}
         <AddRecipeCalories recipe={{ name: recipe.name, per_serving: perServing, source: declared ? "declared" : "estimated", incomplete: partial }} />
       </div>
-      <Sheet open={editingAmount != null} title="Cantitate pentru calcul" onClose={() => setEditingAmount(null)}>
+      <Sheet open={editingAmount != null} title={tr("Cantitate pentru calcul", "Amount for calculation")} onClose={() => setEditingAmount(null)}>
         {editingAmount && <NutritionAmountForm
           key={editingAmount.id}
           name={editingAmount.name}
@@ -237,7 +244,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
           }}
         />}
       </Sheet>
-      <Sheet open={editing != null} title="Valori de pe etichetă" onClose={() => setEditing(null)}>
+      <Sheet open={editing != null} title={tr("Valori de pe etichetă", "Label values")} onClose={() => setEditing(null)}>
         {editing && <NutritionLabelForm key={editing.id} product={editing} label={labels.find((label) => label.product_id === editing.id)} onClose={() => setEditing(null)} />}
       </Sheet>
     </Card>
