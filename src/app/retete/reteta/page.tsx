@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, BasketIcon, CalendarPlus, Check, ChefHat, Clock, Heart, Minus, Pencil, Trash2, Users } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
+import { useLanguage } from "@/components/app/language-provider";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
@@ -47,6 +48,14 @@ function RecipeScreen() {
 }
 
 function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; cookingKey: string; resume: boolean; startCooking: boolean }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const categoryLabel = (key: string) => {
+    const labels: Record<string, string> = { mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustari: "Snacks", carne: "Meat", peste: "Fish", vegetariene: "Vegetarian", de_post: "Fasting", traditionale: "Traditional", deserturi: "Desserts", meal_prep: "Meal prep" };
+    return locale === "en" ? labels[key] ?? RECIPE_CATEGORY_LABELS[key as keyof typeof RECIPE_CATEGORY_LABELS] : RECIPE_CATEGORY_LABELS[key as keyof typeof RECIPE_CATEGORY_LABELS];
+  };
+  const difficultyLabel = (key: string) => locale === "en" ? ({ usor: "Easy", mediu: "Medium", dificil: "Hard" }[key] ?? DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS]) : DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS];
+  const slotLabel = (key: MealSlot) => locale === "en" ? ({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" }[key] ?? SLOT_LABELS[key]) : SLOT_LABELS[key];
   const router = useRouter();
   const toast = useToast();
   const { isAppAdmin } = useApp();
@@ -124,7 +133,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
   if (!data) return <Spinner />;
   if (!data.recipe) {
     return (
-      <EmptyState title="Rețeta nu mai există" action={<Button onClick={() => router.push("/retete/")}>Înapoi la rețete</Button>}>
+      <EmptyState title={tr("Rețeta nu mai există", "Recipe no longer exists")} action={<Button onClick={() => router.push("/retete/")}>Înapoi la rețete</Button>}>
         Poate a fost ștearsă.
       </EmptyState>
     );
@@ -162,15 +171,15 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
           <ArrowLeft size={20} />
         </button>
         <div className="flex items-center gap-2">
-          <IconButton label={data.favorite ? "Scoate de la favorite" : "Adaugă la favorite"} onClick={() => run((ctx) => toggleFavorite(ctx, id))}>
+          <IconButton label={data.favorite ? tr("Scoate de la favorite", "Remove from favorites") : tr("Adaugă la favorite", "Add to favorites")} onClick={() => run((ctx) => toggleFavorite(ctx, id))}>
             <Heart size={20} className={data.favorite ? "fill-accent text-accent" : ""} />
           </IconButton>
           {canEdit && (
             <>
-              <Link href={`/retete/editare/?id=${id}`} aria-label="Modifică rețeta" className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2">
+              <Link href={`/retete/editare/?id=${id}`} aria-label={tr("Modifică rețeta", "Edit recipe")} className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2">
                 <Pencil size={20} />
               </Link>
-              <IconButton label="Șterge rețeta" onClick={() => setConfirmDelete(true)}>
+              <IconButton label={tr("Șterge rețeta", "Delete recipe")} onClick={() => setConfirmDelete(true)}>
                 <Trash2 size={20} />
               </IconButton>
             </>
@@ -183,9 +192,9 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
       {r.source_url && <RecipeSource url={r.source_url} />}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {r.categories.map((c) => (
-          <Badge key={c}>{RECIPE_CATEGORY_LABELS[c]}</Badge>
+          <Badge key={c}>{categoryLabel(c)}</Badge>
         ))}
-        <Badge>{r.cuisine === "romaneasca" ? "Bucătărie românească" : "Bucătărie internațională"}</Badge>
+        <Badge>{r.cuisine === "romaneasca" ? tr("Bucătărie românească", "Romanian cuisine") : tr("Bucătărie internațională", "International cuisine")}</Badge>
       </div>
 
       <div className="mt-4">
@@ -193,9 +202,9 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
       </div>
 
       <div className="kitchen-recipe-photo mt-4 empty:hidden"><RecipePhotoPanel recipe={r} /></div>
-      <nav aria-label="În această rețetă" className="mt-4 flex flex-wrap gap-2">
-        <a href="#ingrediente" className="inline-flex min-h-12 items-center rounded-full bg-surface-container px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high">Ingrediente</a>
-        <a href="#preparare" className="inline-flex min-h-12 items-center rounded-full bg-surface-container px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high">Mod de preparare</a>
+      <nav aria-label={tr("În această rețetă", "In this recipe")} className="mt-4 flex flex-wrap gap-2">
+        <a href="#ingrediente" className="inline-flex min-h-12 items-center rounded-full bg-surface-container px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high">{tr("Ingrediente", "Ingredients")}</a>
+        <a href="#preparare" className="inline-flex min-h-12 items-center rounded-full bg-surface-container px-4 text-sm font-semibold text-on-surface transition-colors hover:bg-surface-container-high">{tr("Mod de preparare", "Method")}</a>
       </nav>
 
       {/* Timpul, dificultatea și porțiile pe aceeași foaie, separate de filete. */}
@@ -204,18 +213,18 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
           <Clock size={18} strokeWidth={1.75} className="mx-auto text-ink-2" />
           <p className="mt-1 text-sm font-semibold tabular text-ink">{totalMinutes(r)} min</p>
           <p className="text-xs text-ink-2 tabular">
-            <span>{r.prep_minutes}</span> pregătire · <span>{r.cook_minutes}</span> gătire
+            <span>{r.prep_minutes}</span> {tr("pregătire", "prep")} · <span>{r.cook_minutes}</span> {tr("gătire", "cooking")}
           </p>
         </div>
         <div className="bg-surface p-3.5">
           <ChefHat size={18} strokeWidth={1.75} className="mx-auto text-ink-2" />
-          <p className="mt-1 text-sm font-semibold text-ink">{DIFFICULTY_LABELS[r.difficulty]}</p>
-          <p className="text-xs text-ink-2">dificultate</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{difficultyLabel(r.difficulty)}</p>
+          <p className="text-xs text-ink-2">{tr("dificultate", "difficulty")}</p>
         </div>
         <div className="col-span-2 bg-surface p-3.5 min-[480px]:col-span-1">
           <Users size={18} strokeWidth={1.75} className="mx-auto text-ink-2" />
           <div className="mt-1 flex items-center justify-center gap-1">
-            <button type="button" aria-label="Mai puține porții" onClick={() => setServings(Math.max(1, servings - 1))} className="group inline-flex h-12 w-12 shrink-0 items-center justify-center">
+            <button type="button" aria-label={tr("Mai puține porții", "Fewer servings")} onClick={() => setServings(Math.max(1, servings - 1))} className="group inline-flex h-12 w-12 shrink-0 items-center justify-center">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface-2 transition-all duration-150 ease-out group-active:scale-[0.92] group-active:bg-line">
                 <Minus size={14} />
               </span>
@@ -223,39 +232,39 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
             <span className="w-6 text-sm font-bold tabular" aria-live="polite">
               {servings}
             </span>
-            <AddButton aria-label="Mai multe porții" onClick={() => setServings(Math.min(50, servings + 1))} disabled={servings >= 50} />
+            <AddButton aria-label={tr("Mai multe porții", "More servings")} onClick={() => setServings(Math.min(50, servings + 1))} disabled={servings >= 50} />
           </div>
-          <p className="text-xs text-ink-2">porții</p>
+          <p className="text-xs text-ink-2">{tr("porții", "servings")}</p>
         </div>
       </Card>
 
       {/* Suma apare doar peste 80% din ingrediente cu preț; altfel, pentru câte ingrediente e (decizia proprietarului, 18 oct. 2026). */}
       <Card className="mt-3 overflow-hidden p-4 sm:p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <span className="text-sm font-medium text-ink-2">{coverage === "partial" ? capitalizeFirst(partialCostLabel(view.cost.priced_count, view.cost.costable_count)) : "Cost estimat"}</span>
+          <span className="text-sm font-medium text-ink-2">{coverage === "partial" ? capitalizeFirst(partialCostLabel(view.cost.priced_count, view.cost.costable_count)) : tr("Cost estimat", "Estimated cost")}</span>
           <span className="shrink-0 text-lg font-bold tabular text-ink">{coverage === "none" ? "—" : coverage === "partial" ? formatRon(view.cost.total) : costAmount(view.cost.total, view.cost.priced_count, view.cost.costable_count)}</span>
         </div>
         {perServing && (
           <div className="mt-1 flex items-baseline justify-between text-sm">
-            <span className="text-ink-2">pe porție</span>
+            <span className="text-ink-2">{tr("pe porție", "per serving")}</span>
             <span className="font-medium tabular text-ink">{perServing}</span>
           </div>
         )}
         <p className="mt-2 text-xs text-ink-2">
           {view.cost.complete
-            ? `Toate ingredientele au preț. Prețuri din ${view.cost.oldest_price_on === view.cost.newest_price_on ? formatShortDate(view.cost.newest_price_on!) : `${formatShortDate(view.cost.oldest_price_on!)} – ${formatShortDate(view.cost.newest_price_on!)}`}.`
+            ? `${tr("Toate ingredientele au preț. Prețuri din", "All ingredients are priced. Prices from")} ${view.cost.oldest_price_on === view.cost.newest_price_on ? formatShortDate(view.cost.newest_price_on!) : `${formatShortDate(view.cost.oldest_price_on!)} – ${formatShortDate(view.cost.newest_price_on!)}`}.`
             : view.cost.priced_count === 0
-              ? "Costul apare după ce introduci prețuri: la cumpărături sau în Buget → Prețuri."
-              : `Cost incomplet: ${view.cost.coverage_pct}% din ingrediente au preț. Lipsesc: ${missingNames.slice(0, 4).join(", ")}${missingNames.length > 4 ? "…" : ""}.`}
-          {view.cost.priced_count > 0 && " Estimare generală, din prețurile tuturor surselor."}
-          {view.cost.has_stale_price && " Unele prețuri sunt mai vechi de 3 luni."}
+              ? tr("Costul apare după ce introduci prețuri: la cumpărături sau în Buget → Prețuri.", "Cost appears after you enter prices in Shopping or Budget → Prices.")
+              : `${tr("Cost incomplet:", "Incomplete cost:")} ${view.cost.coverage_pct}% ${tr("din ingrediente au preț. Lipsesc:", "of ingredients are priced. Missing:")} ${missingNames.slice(0, 4).join(", ")}${missingNames.length > 4 ? "…" : ""}.`}
+          {view.cost.priced_count > 0 && " " + tr("Estimare generală, din prețurile tuturor surselor.", "General estimate based on prices from all sources.")}
+          {view.cost.has_stale_price && " " + tr("Unele prețuri sunt mai vechi de 3 luni.", "Some prices are older than 3 months.")}
         </p>
       </Card>
 
       {view.allergens.length > 0 && (
         // Etichetă de borcan, ca „Expiră curând” (decizia proprietarului, 18 oct. 2026).
         <p data-testid="alergeni" className="mt-3 rounded-[20px] border border-dashed border-accent bg-surface px-4 py-3 text-sm text-ink">
-          <span className="text-xs font-semibold uppercase tracking-wider text-accent">Conține:</span> {view.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}. Verifică și eticheta produselor folosite.
+          <span className="text-xs font-semibold uppercase tracking-wider text-accent">{tr("Conține:", "Contains:")}</span> {view.allergens.map((a) => ALLERGEN_LABELS[a]).join(", ")}. {tr("Verifică și eticheta produselor folosite.", "Check the labels of the products used as well.")}
         </p>
       )}
 
@@ -266,48 +275,48 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
           saveCookingProgress(progress);
           setCookingOpen(true);
         }}>
-          {cookingProgress ? "Reia gătitul" : "Începe să gătești"}
+          {cookingProgress ? tr("Reia gătitul", "Resume cooking") : tr("Începe să gătești", "Start cooking")}
         </Button>
       )}
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         <Button variant={data.steps.length ? "secondary" : "primary"} size="auto" onClick={() => setAddOpen(true)} className="flex-col min-h-14 py-2.5 rounded-2xl transition-transform active:scale-[0.96]" icon={<BasketIcon size={20} />}>
-          <span className="text-xs">În listă</span>
+          <span className="text-xs">{tr("În listă", "Shopping list")}</span>
         </Button>
         <Button variant="secondary" size="auto" onClick={() => setPlanOpen(true)} className="flex-col min-h-14 py-2.5 rounded-2xl transition-transform active:scale-[0.96]" icon={<CalendarPlus size={20} />}>
-          <span className="text-xs">Planifică</span>
+          <span className="text-xs">{tr("Planifică", "Plan")}</span>
         </Button>
         <Button variant="secondary" size="auto" onClick={() => setCookOpen(true)} className="flex-col min-h-14 py-2.5 rounded-2xl transition-transform active:scale-[0.96]" icon={<ChefHat size={20} />}>
-          <span className="text-xs">Am gătit</span>
+          <span className="text-xs">{tr("Am gătit", "Cooked")}</span>
         </Button>
       </div>
 
-      <SectionTitle><span id="ingrediente" className="scroll-mt-4">Ingrediente</span></SectionTitle>
+      <SectionTitle><span id="ingrediente" className="scroll-mt-4">{tr("Ingrediente", "Ingredients")}</span></SectionTitle>
       <ul className="divide-y divide-line overflow-hidden app-card">
         {view.scaled.map((i) => {
           const p = data.products.get(i.product_id);
           const have = view.available.has(i.product_id);
           return (
             <li key={i.id} className="flex items-center gap-3 px-4 py-3">
-              <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${have ? "bg-sprout text-sprout-ink" : "bg-surface-2 text-ink-3"}`} title={have ? "Ai în cămară" : undefined}>
+              <span className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ${have ? "bg-sprout text-sprout-ink" : "bg-surface-2 text-ink-3"}`} title={have ? tr("Ai în cămară", "In pantry") : undefined}>
                 {have && <Check size={12} strokeWidth={3} />}
               </span>
               <span className="min-w-0 flex-1 text-[15px] text-ink font-medium">
                 {p?.name ?? i.product_id}
                 {i.note && <span className="font-normal text-ink-2">, {i.note}</span>}
-                {i.optional && <span className="font-normal text-ink-2"> (opțional)</span>}
+                {i.optional && <span className="font-normal text-ink-2"> ({tr("opțional", "optional")})</span>}
               </span>
-              <span className="shrink-0 text-sm tabular text-ink-2">{i.quantity == null ? "după gust" : formatQuantity(i.quantity, i.unit)}</span>
+              <span className="shrink-0 text-sm tabular text-ink-2">{i.quantity == null ? tr("după gust", "to taste") : formatQuantity(i.quantity, i.unit)}</span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-1.5 px-1 text-xs text-ink-2">Bifa verde: ai ingredientul în cămară, în cantitatea necesară.</p>
+      <p className="mt-1.5 px-1 text-xs text-ink-2">{tr("Bifa verde: ai ingredientul în cămară, în cantitatea necesară.", "Green check: you have the ingredient in your pantry in the required quantity.")}</p>
 
-      <SectionTitle>Valori nutriționale</SectionTitle>
+      <SectionTitle>{tr("Valori nutriționale", "Nutrition facts")}</SectionTitle>
       <RecipeNutritionCard recipe={r} ingredients={data.ingredients} products={data.products} labels={data.nutritionLabels} servings={servings} />
 
-      <SectionTitle><span id="preparare" className="scroll-mt-4">Mod de preparare</span></SectionTitle>
+      <SectionTitle><span id="preparare" className="scroll-mt-4">{tr("Mod de preparare", "Method")}</span></SectionTitle>
       <ol className="mt-2 flex flex-col gap-3">
         {data.steps.map((s, k) => (
           <li key={s.id} className="app-card flex gap-3.5 p-4">
@@ -317,30 +326,30 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         ))}
       </ol>
 
-      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title="Adaugă ingredientele în listă" footer={<Button block onClick={addToList} disabled={busy}>Adaugă pentru {servings} porții</Button>}>
+      <Sheet open={addOpen} onClose={() => setAddOpen(false)} title={tr("Adaugă ingredientele în listă", "Add ingredients to list")} footer={<Button block onClick={addToList} disabled={busy}>{tr("Adaugă pentru", "Add for")} {servings} {tr("porții", "servings")}</Button>}>
         <div className="flex flex-col gap-4">
-          <LabeledSelect label="În lista" value={listId} onChange={(e) => setListId(e.target.value)}>
-            {data.lists.length === 0 && <option value="">O listă nouă „Cumpărături”</option>}
+          <LabeledSelect label={tr("În lista", "Shopping list")} value={listId} onChange={(e) => setListId(e.target.value)}>
+            {data.lists.length === 0 && <option value="">{tr("O listă nouă „Cumpărături”", "A new “Shopping” list")}</option>}
             {data.lists.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
               </option>
             ))}
           </LabeledSelect>
-          <Toggle checked={onlyMissing} onChange={setOnlyMissing} label="Doar ce lipsește din cămară" description="Scade ce ai deja acasă. Produsele aflate deja pe listă primesc cantitatea în plus." />
+          <Toggle checked={onlyMissing} onChange={setOnlyMissing} label={tr("Doar ce lipsește din cămară", "Only what is missing from the pantry")} description={tr("Scade ce ai deja acasă. Produsele aflate deja pe listă primesc cantitatea în plus.", "Subtract what you already have at home. Items already on the list receive the additional quantity.")} />
         </div>
       </Sheet>
 
       <Sheet
         open={planOpen}
         onClose={() => setPlanOpen(false)}
-        title="Planifică rețeta"
+        title={tr("Planifică rețeta", "Plan recipe")}
         footer={
           <Button
             block
             disabled={busy}
             onClick={async () => {
-              const ok = await run((ctx) => addMeal(ctx, { date: planDate, slot: planSlot, recipe_id: id, servings }), "Am pus rețeta în plan.");
+              const ok = await run((ctx) => addMeal(ctx, { date: planDate, slot: planSlot, recipe_id: id, servings }), tr("Am pus rețeta în plan.", "Recipe added to your plan."));
               if (ok) setPlanOpen(false);
             }}
           >
@@ -349,15 +358,15 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         }
       >
         <div className="flex flex-col gap-4">
-          <LabeledInput label="Ziua" type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} />
-          <LabeledSelect label="Masa" value={planSlot} onChange={(e) => setPlanSlot(e.target.value as MealSlot)}>
+          <LabeledInput label={tr("Ziua", "Date")} type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} />
+          <LabeledSelect label={tr("Masa", "Meal")} value={planSlot} onChange={(e) => setPlanSlot(e.target.value as MealSlot)}>
             {(Object.keys(SLOT_LABELS) as MealSlot[]).map((s) => (
               <option key={s} value={s}>
-                {SLOT_LABELS[s]}
+                {slotLabel(s)}
               </option>
             ))}
           </LabeledSelect>
-          <p className="text-sm text-ink-2">Pentru {servings} porții. Din planul meselor poți genera apoi lista pentru toată săptămâna.</p>
+          <p className="text-sm text-ink-2">{tr("Pentru", "For")} {servings} {tr("porții. Din planul meselor poți genera apoi lista pentru toată săptămâna.", "servings. You can then generate a shopping list for the entire week from the meal plan.")}</p>
         </div>
       </Sheet>
 
@@ -372,9 +381,9 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
             name: [
               data.products.get(ingredient.product_id)?.name ?? ingredient.product_id,
               servings === r.servings ? ingredient.note : null,
-              ingredient.optional ? "opțional" : null,
+              ingredient.optional ? tr("opțional", "optional") : null,
             ].filter(Boolean).join(", "),
-            quantity: ingredient.quantity == null ? "după gust" : formatQuantity(ingredient.quantity, ingredient.unit),
+            quantity: ingredient.quantity == null ? tr("după gust", "to taste") : formatQuantity(ingredient.quantity, ingredient.unit),
           }))}
           onStep={stepId => saveCookingProgress({ servings, stepId })}
           onClose={() => {
@@ -388,7 +397,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
       <Sheet
         open={cookOpen}
         onClose={() => setCookOpen(false)}
-        title="Ai gătit rețeta?"
+        title={tr("Ai gătit rețeta?", "Did you cook this recipe?")}
         footer={
           <Button
             block
@@ -402,7 +411,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
                 setCookOpen(false);
                 setCookingOpen(false);
                 saveCookingProgress(null);
-                toast(res.updated ? `Am scăzut ${res.updated} ${res.updated === 1 ? "produs" : "produse"} din cămară.` : "Nimic de scăzut: ingredientele nu erau în cămară.");
+                toast(res.updated ? `Am scăzut ${res.updated} ${res.updated === 1 ? tr("produs", "product") : tr("produse", "products")} din cămară.` : "Nimic de scăzut: ingredientele nu erau în cămară.");
               } finally {
                 confirmingCook.current = false;
               }
@@ -413,26 +422,26 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         }
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <span className="text-sm font-medium">Porții gătite</span>
+          <span className="text-sm font-medium">{tr("Porții gătite", "Servings cooked")}</span>
           <div className="flex items-center gap-3">
-            <Button variant="secondary" aria-label="Mai puține porții gătite" disabled={servings <= 1} onClick={() => setServings(Math.max(1, servings - 1))}>−</Button>
+            <Button variant="secondary" aria-label={tr("Mai puține porții gătite", "Fewer cooked servings")} disabled={servings <= 1} onClick={() => setServings(Math.max(1, servings - 1))}>−</Button>
             <span className="min-w-6 text-center tabular-nums">{servings}</span>
-            <AddButton aria-label="Mai multe porții gătite" disabled={servings >= 50} onClick={() => setServings(Math.min(50, servings + 1))} />
+            <AddButton aria-label={tr("Mai multe porții gătite", "More cooked servings")} disabled={servings >= 50} onClick={() => setServings(Math.min(50, servings + 1))} />
           </div>
         </div>
         <p className="text-[15px] text-ink-2">
-          Scădem din cămară cantitățile pentru {servings} porții, începând cu produsele care expiră primele. Ce nu e în cămară rămâne neschimbat.
+          {tr("Scădem din cămară cantitățile pentru", "We will subtract the quantities for")} {servings} {tr("porții, începând cu produsele care expiră primele. Ce nu e în cămară rămâne neschimbat.", "servings from your pantry, starting with items that expire first. Items not in the pantry remain unchanged.")}
         </p>
       </Sheet>
 
       <ConfirmSheet
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title="Ștergi rețeta?"
-        message={r.household_id ? "Rețeta dispare pentru toată gospodăria. Mesele deja planificate cu ea rămân în istoric." : "Rețeta dispare din catalogul comun, pentru toți utilizatorii."}
-        confirmLabel="Șterge"
+        title={tr("Ștergi rețeta?", "Delete recipe?")}
+        message={r.household_id ? tr("Rețeta dispare pentru toată gospodăria. Mesele deja planificate cu ea rămân în istoric.", "The recipe will be removed for the entire household. Meals already planned with it remain in history.") : tr("Rețeta dispare din catalogul comun, pentru toți utilizatorii.", "The recipe will be removed from the shared catalog for all users.")}
+        confirmLabel={tr("Șterge", "Delete")}
         onConfirm={async () => {
-          await run((ctx) => deleteRecipe(ctx, id), "Am șters rețeta.");
+          await run((ctx) => deleteRecipe(ctx, id), tr("Am șters rețeta.", "Recipe deleted."));
           router.push("/retete/");
         }}
       />
@@ -462,7 +471,7 @@ function RecipeSource({ url }: { url: string }) {
   }
   return (
     <p className="mt-1 text-sm text-ink-2">
-      Sursa:{" "}
+      {tr("Sursa:", "Source:")}{" "}
       <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="-my-3 inline-block py-3 underline underline-offset-2">
         {host}
       </a>
