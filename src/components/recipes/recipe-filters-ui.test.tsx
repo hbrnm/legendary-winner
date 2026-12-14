@@ -27,8 +27,8 @@ function renderRecipesPage() {
 describe("recipe collection controls", () => {
   it("starts with collapsed categories and offers the full collection", () => {
     renderRecipesPage();
-    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(/^\/retete\/?$/);
-    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(/^\/plan\/?$/);
+    expect(screen.getByRole("link", { name: "Colecție" }).getAttribute("href")).toMatch(/^\\/retete\\/?$/);
+    expect(screen.getByRole("link", { name: "Plan" }).getAttribute("href")).toMatch(/^\\/plan\\/?$/);
     const mainCategory = screen.getByText("Prânz").closest("details");
     expect(mainCategory?.querySelector("summary")?.textContent).toBe("Prânz3 rețete");
     expect(mainCategory?.hasAttribute("open")).toBe(false);
@@ -48,7 +48,7 @@ describe("recipe collection controls", () => {
   });
 
   it("combines pantry with search and replaces the active time option", () => {
-    render(<RecipesPage />);
+    renderRecipesPage();
     fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
     fireEvent.click(screen.getByRole("button", { name: "Ce pot găti" }));
     expect(screen.getByRole("status").textContent).toBe("1 rețetă");
