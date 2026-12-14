@@ -113,7 +113,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
         manual_kcal: null,
       },
     ];
-    rerenderWithLanguage(<HomeCalories today="2026-03-08" />);
+    rerender(<HomeCalories today="2026-03-08" />);
     expect(screen.getByText(/1 porție · 300 kcal/)).toBeTruthy();
     expect(screen.getByText("P 20 g · C 2 g · G 22 g")).toBeTruthy();
     expect(screen.getByText("Proteine 20 g · Carbohidrați 2 g · Grăsimi 22 g")).toBeTruthy();
@@ -182,7 +182,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     })));
     await waitFor(() => expect(screen.getByText("1 intrare adăugată")).toBeTruthy());
 
-    rerenderWithLanguage(<HomeCalories today="2026-03-08" />);
+    rerender(<HomeCalories today="2026-03-08" />);
     expect(screen.getByText("Adăugate recent")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Adaugă rapid Ouă de găină" }));
     await waitFor(() => expect(state.addEntry).toHaveBeenCalledTimes(2));
@@ -213,7 +213,7 @@ describe("jurnalul de calorii de pe Acasă", () => {
     })));
     await waitFor(() => expect(screen.getByText("3 intrări adăugate")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Gata" }));
-    rerenderWithLanguage(<HomeCalories today="2026-03-08" />);
+    rerender(<HomeCalories today="2026-03-08" />);
     expect(screen.getByText(/Rămase: 1[.,]558 kcal/)).toBeTruthy();
   }, 15_000);
 
