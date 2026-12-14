@@ -189,7 +189,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
 
       <PageTitle variant="editorial" className="mt-4">{r.name}</PageTitle>
       <p className="mt-1 max-w-[70ch] text-[15px] text-ink-2">{r.description}</p>
-      {r.source_url && <RecipeSource url={r.source_url} />}
+      {r.source_url && <RecipeSource url={r.source_url} label={tr("Sursa:", "Source:")} />}
       <div className="mt-3 flex flex-wrap gap-1.5">
         {r.categories.map((c) => (
           <Badge key={c}>{categoryLabel(c)}</Badge>
@@ -460,7 +460,7 @@ export default function Page() {
 }
 
 /** De unde vine rețeta importată: numele site-ului, cu legătură către pagină (.tasks/009). */
-function RecipeSource({ url }: { url: string }) {
+function RecipeSource({ url, label }: { url: string; label: string }) {
   let host: string;
   try {
     const u = new URL(url);
@@ -471,7 +471,7 @@ function RecipeSource({ url }: { url: string }) {
   }
   return (
     <p className="mt-1 text-sm text-ink-2">
-      {tr("Sursa:", "Source:")}{" "}
+      {label}{" "}
       <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="-my-3 inline-block py-3 underline underline-offset-2">
         {host}
       </a>
