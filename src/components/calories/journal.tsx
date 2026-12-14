@@ -81,6 +81,7 @@ function ProgressBar({ pct, over, value, max, label }: { pct: number; over: bool
 }
 
 function MealSelect({ value, onChange }: { value: MealSlot; onChange: (meal: MealSlot) => void }) {
+  const tr = useTr();
   return (
     <LabeledSelect label={tr("Masă", "Meal")} value={value} onChange={(e) => onChange(e.target.value as MealSlot)}>
       {MEAL_SLOTS.map((m) => (
@@ -109,6 +110,7 @@ function GoalCalculatorForm({
   onSubmit: (goal: CalorieGoal, profile: CalorieProfile) => Promise<void>;
   onCancel: () => void;
 }) {
+  const tr = useTr();
   const [goalType, setGoalType] = useState<CalorieGoalType>(initialProfile?.goal_type ?? "slabit");
   const [sex, setSex] = useState<CalorieSex>(initialProfile?.sex ?? "f");
   const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "30");
@@ -207,6 +209,7 @@ function Activation({
 }: {
   onActivate: (pref?: { goal?: CalorieGoal | null; profile?: CalorieProfile | null }) => Promise<void>;
 }) {
+  const tr = useTr();
   const [onboarding, setOnboarding] = useState(false);
 
   if (onboarding) {
@@ -245,6 +248,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
   onSave: (goal: CalorieGoal | null, profile?: CalorieProfile | null) => Promise<void>;
   onCancel: () => void;
 }) {
+  const tr = useTr();
   const [calculating, setCalculating] = useState(false);
   const [kcal, setKcal] = useState(goal?.kcal == null ? "" : String(goal.kcal));
   const [protein, setProtein] = useState(goal?.protein_g == null ? "" : String(goal.protein_g));
@@ -329,6 +333,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
 }
 
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
+  const tr = useTr();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [label, setLabel] = useState(entry.label ?? "");
@@ -406,6 +411,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
 }
 
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
+  const tr = useTr();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [quantity, setQuantity] = useState(String(food.quantity));
@@ -507,6 +513,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   onSave: (entry: CalorieEntry, options?: { keepOpen?: boolean }) => Promise<void>;
   onDone: () => void;
 }) {
+  const tr = useTr();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
   const [addedCount, setAddedCount] = useState(0);
@@ -763,6 +770,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
 }
 
 function EntryRow({ entry, onEdit, onDelete }: { entry: CalorieEntry; onEdit: () => void; onDelete: () => void }) {
+  const tr = useTr();
   const itemMacros = entryNutrition(entry);
   const offCode = entry.food?.open_food_facts_code;
   return (
@@ -810,6 +818,7 @@ async function activateJournalPreferences(
 }
 
 export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
+  const tr = useTr();
   const { ctx } = useApp();
   const toast = useToast();
   const [entry, setEntry] = useState<CalorieEntry | null>(null);
@@ -834,6 +843,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
 }
 
 export function HomeCalories({ today }: { today: string }) {
+  const tr = useTr();
   const { ctx } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState(false);
