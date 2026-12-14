@@ -23,6 +23,8 @@ import {
 export function TrainingTab({ userId, today }: { userId: string; today: string }) {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const workoutLabels: Record<WorkoutType, string> = { upper: "Upper body (Strength 60–85% 1RM)", lower: "Lower body (Strength & Stability)", full: "Full Body (40% endurance)", cardio: "Cardio (Zone 2 / 4×4)" };
+  const timerLabels: Record<string, string> = { breath: "4–6 breathing", nsdr: "NSDR", hiit4x4: "Norwegian 4×4", cold: "Cold shower 2 min", sauna: "Sauna 15 min" };
   const toast = useToast();
   const db = protocolZeroDatabase();
   const week = isoWeekKey(today);
@@ -150,7 +152,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
                 setActiveTimer({ id: t.id, label: t.label, endAt: Date.now() + t.seconds * 1000 });
               }}
             >
-              {t.label}
+              {locale === "en" ? timerLabels[t.id] ?? t.label : t.label}
             </Chip>
           ))}
         </div>
@@ -172,7 +174,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
           {sessions.slice(0, 10).map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink">{WORKOUT_TEMPLATE_LABELS[s.type]}</p>
+                <p className="text-sm font-semibold text-ink">{locale === "en" ? workoutLabels[s.type] : WORKOUT_TEMPLATE_LABELS[s.type]}</p>
                 <p className="text-xs text-ink-2 tabular-nums">
                   {s.date} · {s.durationMinutes} min
                   {s.tonnageKg > 0 ? ` · ${s.tonnageKg} kg` : ""}
@@ -210,7 +212,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
             }}
           >
             {(Object.keys(WORKOUT_TEMPLATE_LABELS) as WorkoutType[]).map((k) => (
-              <option key={k} value={k}>{WORKOUT_TEMPLATE_LABELS[k]}</option>
+              <option key={k} value={k}>{locale === "en" ? workoutLabels[k] : WORKOUT_TEMPLATE_LABELS[k]}</option>
             ))}
           </LabeledSelect>
           <div className="grid grid-cols-2 gap-3">
