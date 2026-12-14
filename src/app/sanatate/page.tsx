@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { useLiveQuery } from "dexie-react-hooks";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
@@ -44,6 +45,8 @@ const CATEGORIES = Object.keys(PLANT_CATEGORY_LABELS) as PlantCategory[];
 
 export default function SanatatePage() {
   const { ctx } = useApp();
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const toast = useToast();
   const today = toISODate(now());
   const week = isoWeekKey(today);
@@ -170,26 +173,26 @@ export default function SanatatePage() {
     <AppShell>
       <PageHeader
         title="Protocol 0"
-        subtitle="Strict local pe acest telefon · informații educaționale"
-        back={{ href: "/gospodarie/", label: "Setări" }}
+        subtitle={tr("Strict local pe acest telefon · informații educaționale", "Stored locally on this phone · educational information")}
+        back={{ href: "/gospodarie/", label: tr("Setări", "Settings") }}
       />
 
       {pref && !pref.enabled ? (
         <EmptyState
           icon={<Heart size={32} />}
-          title="Modul Protocol 0 este oprit"
-          action={<Button onClick={() => void setEnabled(true)}>Activează Protocol 0</Button>}
+          title={tr("Modul Protocol 0 este oprit", "Protocol 0 is turned off")}
+          action={<Button onClick={() => void setEnabled(true)}>{tr("Activează Protocol 0", "Enable Protocol 0")}</Button>}
         >
-          Include rutină circadiană zilnică, 30 plante/săptămână, cronometru 10 min post-masă și ciclul FMD cu listă de cumpărături.
+          {tr("Include rutină circadiană zilnică, 30 plante/săptămână, cronometru 10 min post-masă și ciclul FMD cu listă de cumpărături.", "Includes a daily circadian routine, 30 plants per week, a 10-minute post-meal timer, and an FMD cycle with a shopping list.")}
         </EmptyState>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Secțiuni Protocol 0">
-            <Chip active={tab === "azi"} onClick={() => setTab("azi")}>Azi ({summary.completedToday}/4)</Chip>
-            <Chip active={tab === "plante"} onClick={() => setTab("plante")}>30 Plante ({selectedPlants.size}/30)</Chip>
-            <Chip active={tab === "fmd"} onClick={() => setTab("fmd")}>FMD ({completedFmd.size}/6)</Chip>
-            <Chip active={tab === "antrenament"} onClick={() => setTab("antrenament")}>Antrenament</Chip>
-            <Chip active={tab === "analize"} onClick={() => setTab("analize")}>Analize & Suplimente</Chip>
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr("Secțiuni Protocol 0", "Protocol 0 sections")}>
+            <Chip active={tab === "azi"} onClick={() => setTab("azi")}>{tr("Azi", "Today")} ({summary.completedToday}/4)</Chip>
+            <Chip active={tab === "plante"} onClick={() => setTab("plante")}>{tr("30 Plante", "30 plants")} ({selectedPlants.size}/30)</Chip>
+            <Chip active={tab === "fmd"} onClick={() => setTab("fmd")}>{tr("FMD", "FMD")} ({completedFmd.size}/6)</Chip>
+            <Chip active={tab === "antrenament"} onClick={() => setTab("antrenament")}>{tr("Antrenament", "Training")}</Chip>
+            <Chip active={tab === "analize"} onClick={() => setTab("analize")}>{tr("Analize & Suplimente", "Labs & Supplements")}</Chip>
           </div>
 
           {tab === "azi" && (
@@ -197,15 +200,15 @@ export default function SanatatePage() {
               <div className="grid grid-cols-3 gap-2">
                 <Card className="p-3 text-center">
                   <p className="text-xl font-bold text-brand tabular-nums">{summary.consecutiveDays}</p>
-                  <p className="text-xs text-ink-2">Zile la rând</p>
+                  <p className="text-xs text-ink-2">{tr("Zile la rând", "Consecutive days")}</p>
                 </Card>
                 <Card className="p-3 text-center">
                   <p className="text-xl font-bold text-ink tabular-nums">{summary.activeLast7Days}/7</p>
-                  <p className="text-xs text-ink-2">Active (7 zile)</p>
+                  <p className="text-xs text-ink-2">{tr("Active (7 zile)", "Active (7 days)")}</p>
                 </Card>
                 <Card className="p-3 text-center">
                   <p className="text-xl font-bold text-ink tabular-nums">{summary.avgSleepLast7Days ?? "—"}h</p>
-                  <p className="text-xs text-ink-2">Somn mediu</p>
+                  <p className="text-xs text-ink-2">{tr("Somn mediu", "Average sleep")}</p>
                 </Card>
               </div>
 
@@ -231,7 +234,7 @@ export default function SanatatePage() {
                   );
                 })}
                 <div className="flex items-center justify-between gap-3 p-4">
-                  <label htmlFor="p0-sleep" className="text-sm font-semibold text-ink">Ore de somn azi</label>
+                  <label htmlFor="p0-sleep" className="text-sm font-semibold text-ink">{tr("Ore de somn azi", "Sleep hours today")}</label>
                   <input
                     id="p0-sleep"
                     type="number"
@@ -250,7 +253,7 @@ export default function SanatatePage() {
               </Card>
 
               <Button variant="secondary" block icon={<Download size={18} />} onClick={downloadIcs}>
-                Descarcă alarme zilnice pentru calendar (.ics)
+                {tr("Descarcă alarme zilnice pentru calendar (.ics)", "Download daily calendar reminders (.ics)")}
               </Button>
             </div>
           )}
@@ -260,9 +263,9 @@ export default function SanatatePage() {
               <Card className="p-4">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-semibold text-ink">Diversitate săptămânală: {selectedPlants.size} / 30 plante</h2>
+                    <h2 className="text-base font-semibold text-ink">{tr("Diversitate săptămânală", "Weekly diversity")}: {selectedPlants.size} / 30 {tr("plante", "plants")}</h2>
                     <p className="text-xs text-ink-2">
-                      Săptămâna {week} · {autoPlantIds.size > 0 ? `${autoPlantIds.size} detectate din plan și jurnal · ` : ""}Bifează și manual ce ai mâncat.
+                      {tr("Săptămâna", "Week")} {week} · {autoPlantIds.size > 0 ? `${autoPlantIds.size} detectate din plan și jurnal · ` : ""}{tr("Bifează și manual ce ai mâncat.", "You can also manually check off what you ate.")}
                     </p>
                   </div>
                 </div>
@@ -285,7 +288,7 @@ export default function SanatatePage() {
               ))}
 
               <Card className="space-y-3 p-4">
-                <h2 className="text-base font-semibold text-ink">5 pârghii pentru control glicemic</h2>
+                <h2 className="text-base font-semibold text-ink">{tr("5 pârghii pentru control glicemic", "5 levers for glycemic control")}</h2>
                 {GLYCEMIC_LEVERS.map((lever) => (
                   <div key={lever.id} className="border-t border-line/70 pt-2.5 first:border-t-0 first:pt-0">
                     <p className="text-sm font-semibold text-ink">{lever.order}. {lever.title}</p>
@@ -300,13 +303,13 @@ export default function SanatatePage() {
           {tab === "fmd" && (
             <div className="space-y-4">
               <Card className="p-4">
-                <h2 className="text-base font-semibold text-ink">Ciclu FMD (5–6 zile)</h2>
+                <h2 className="text-base font-semibold text-ink">{tr("Ciclu FMD (5–6 zile)", "FMD cycle (5–6 days)")}</h2>
                 <p className="mt-1 text-xs text-ink-2">
-                  Protocol vegetal cu restricție dozată. Verifică întâi contraindicațiile înainte de a genera lista de cumpărături.
+                  {tr("Protocol vegetal cu restricție dozată. Verifică întâi contraindicațiile înainte de a genera lista de cumpărături.", "A plant-based, calorie-restricted protocol. Check contraindications before generating the shopping list.")}
                 </p>
                 <div className="mt-3">
                   <Button block onClick={() => setFmdSheetOpen(true)}>
-                    Verificare siguranță & Listă cumpărături FMD
+                    {tr("Verificare siguranță & Listă cumpărături FMD", "FMD safety check & shopping list")}
                   </Button>
                 </div>
               </Card>
