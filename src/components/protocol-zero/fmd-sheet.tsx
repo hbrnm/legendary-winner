@@ -61,14 +61,14 @@ export function FmdShoppingSheet({
       footer={
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onClose} className="flex-1">
-            Închide
+            {tr("Închide", "Close")}
           </Button>
           <Button
             onClick={() => void addFmdToShoppingList()}
             disabled={busy || hasExclusion || !confirmedClear}
             className="flex-1"
           >
-            Adaugă lista FMD (16)
+            {tr("Adaugă lista FMD (16)", "Add FMD list (16 items)")}
           </Button>
         </div>
       }
@@ -97,8 +97,8 @@ export function FmdShoppingSheet({
                     className="mt-0.5 h-5 w-5 shrink-0"
                   />
                   <span>
-                    <span className="block font-medium text-ink">{ex.label}</span>
-                    {active && <span className="mt-1 block text-xs text-error">{ex.reason}</span>}
+                    <span className="block font-medium text-ink">{locale === "en" ? ({ pregnancy: "Pregnancy or breastfeeding", diabetes_meds: "Diabetes or glucose-lowering / blood-pressure medication (without medical advice)", underweight_ed: "Underweight (BMI < 18.5) or history of eating disorders", minor_illness: "Under 18, over 70 (frailty), or currently acutely ill" } as Record<string, string>)[ex.id] : ex.label}</span>
+                    {active && <span className="mt-1 block text-xs text-error">{locale === "en" ? ({ pregnancy: "Calorie and protein restriction is contraindicated during pregnancy and breastfeeding.", diabetes_meds: "There is a real risk of hypoglycemia or a sudden drop in blood pressure without clinician-led dose adjustments.", underweight_ed: "This protocol is not suitable for people with low body reserves or vulnerability to dietary restriction.", minor_illness: "The body needs adequate energy and protein during growth or acute recovery." } as Record<string, string>)[ex.id] : ex.reason}</span>}
                   </span>
                 </label>
               </li>
