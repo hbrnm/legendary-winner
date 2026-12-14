@@ -72,7 +72,7 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
             {tr("Plimbare 10 min după masă", "10-minute post-meal walk")}
           </p>
           <p className="mt-0.5 text-xs text-ink-2">
-            {done ? "{tr("Bifată pentru azi — captare GLUT-4 activată.", "Completed today — GLUT-4 uptake activated.")}" : "{tr("Activează mușchii în primele 30 min după masă.", "Activate your muscles within the first 30 minutes after a meal.")}"}
+            {done ? tr("Bifată pentru azi — captare GLUT-4 activată.", "Completed today — GLUT-4 uptake activated.") : tr("Activează mușchii în primele 30 min după masă.", "Activate your muscles within the first 30 minutes after a meal.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
                 setEndAt(Date.now() + WALK_SECONDS * 1000);
               }}
             >
-              {done ? "{tr("Pornește din nou", "Start again")}" : "{tr("Pornește 10:00", "Start 10:00")}"}
+              {done ? tr("Pornește din nou", "Start again") : tr("Pornește 10:00", "Start 10:00")}
             </Button>
           )}
         </div>
