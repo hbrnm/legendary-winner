@@ -54,8 +54,8 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
     const labels: Record<string, string> = { mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustari: "Snacks", carne: "Meat", peste: "Fish", vegetariene: "Vegetarian", de_post: "Fasting", traditionale: "Traditional", deserturi: "Desserts", meal_prep: "Meal prep" };
     return locale === "en" ? labels[key] ?? RECIPE_CATEGORY_LABELS[key as keyof typeof RECIPE_CATEGORY_LABELS] : RECIPE_CATEGORY_LABELS[key as keyof typeof RECIPE_CATEGORY_LABELS];
   };
-  const difficultyLabel = (key: string) => locale === "en" ? ({ usor: "Easy", mediu: "Medium", dificil: "Hard" }[key] ?? DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS]) : DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS];
-  const slotLabel = (key: MealSlot) => locale === "en" ? ({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" }[key] ?? SLOT_LABELS[key]) : SLOT_LABELS[key];
+  const difficultyLabel = (key: string) => locale === "en" ? (({ usor: "Easy", mediu: "Medium", dificil: "Hard" } as Record<string, string>)[key] ?? DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS]) : DIFFICULTY_LABELS[key as keyof typeof DIFFICULTY_LABELS];
+  const slotLabel = (key: MealSlot) => locale === "en" ? (({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" } as Record<string, string>)[key] ?? SLOT_LABELS[key]) : SLOT_LABELS[key];
   const router = useRouter();
   const toast = useToast();
   const { isAppAdmin } = useApp();
@@ -133,7 +133,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
   if (!data) return <Spinner />;
   if (!data.recipe) {
     return (
-      <EmptyState title={tr("Rețeta nu mai există", "Recipe no longer exists")} action={<Button onClick={() => router.push("/retete/")}>Înapoi la rețete</Button>}>
+      <EmptyState title={tr("Rețeta nu mai există", "Recipe no longer exists")} action={<Button onClick={() => router.push("/retete/")}>{tr("Înapoi la rețete", "Back to recipes")}</Button>}>
         Poate a fost ștearsă.
       </EmptyState>
     );
@@ -159,7 +159,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         res.added + res.updated === 0
           ? "Ai deja tot ce trebuie pentru această rețetă."
           : `Am pus ${res.added + res.updated} ${res.added + res.updated === 1 ? "ingredient" : "ingrediente"} în listă${res.covered ? `; ${res.covered} le ai deja` : ""}.`,
-        { action: { label: "Vezi lista", run: () => router.push(`/cumparaturi/lista/?id=${res.target}`) } },
+        { action: { label: tr("Vezi lista", "View list"), run: () => router.push(`/cumparaturi/lista/?id=${res.target}`) } },
       );
     }
   }
@@ -167,7 +167,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-1">
-        <button type="button" onClick={() => router.back()} aria-label="Înapoi" className="-ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2">
+        <button type="button" onClick={() => router.back()} aria-label={tr("Înapoi", "Back")} className="-ml-2 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:bg-surface-2">
           <ArrowLeft size={20} />
         </button>
         <div className="flex items-center gap-2">
@@ -411,7 +411,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
                 setCookOpen(false);
                 setCookingOpen(false);
                 saveCookingProgress(null);
-                toast(res.updated ? `Am scăzut ${res.updated} ${res.updated === 1 ? tr("produs", "product") : tr("produse", "products")} din cămară.` : "Nimic de scăzut: ingredientele nu erau în cămară.");
+                toast(res.updated ? `${tr("Am scăzut", "Removed")} ${res.updated} ${res.updated === 1 ? tr("produs", "item") : tr("produse", "items")} ${tr("din cămară.", "from the pantry.")}` : tr("Nimic de scăzut: ingredientele nu erau în cămară.", "Nothing to subtract: the ingredients were not in your pantry."));
               } finally {
                 confirmingCook.current = false;
               }
