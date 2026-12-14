@@ -271,16 +271,16 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             </div>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
               {r.nutrition && <span>{r.nutrition.kcal} kcal</span>}
-              {r.nutrition && <span>{r.nutrition.protein_g} g proteine</span>}
-              {r.nutrition?.fiber_g != null && <span>{r.nutrition.fiber_g} g fibre</span>}
-              {!r.nutrition && <span>{r.servings} porții</span>}
+              {r.nutrition && <span>{r.nutrition.protein_g} g {tr("proteine", "protein")}</span>}
+              {r.nutrition?.fiber_g != null && <span>{r.nutrition.fiber_g} g {tr("fibre", "fiber")}</span>}
+              {!r.nutrition && <span>{r.servings} {tr("porții", "servings")}</span>}
               {r.categories.includes("meal_prep") && <span className="font-medium text-brand">Meal prep</span>}
               {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
-              {r.household_id && <span className="font-medium text-brand">A gospodăriei</span>}
+              {r.household_id && <span className="font-medium text-brand">{tr("A gospodăriei", "Household")}</span>}
               {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
               {data!.pantryCount > 0 && matchPercent > 0 && (
                 <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${matchPercent === 100 ? "bg-brand-soft text-brand" : "bg-surface-container-high text-ink-2"}`}>
-                  {matchPercent}% în cămară
+                  {matchPercent}% {tr("în cămară", "in pantry")}
                 </span>
               )}
             </div>
@@ -306,7 +306,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <ul className="grid gap-3 min-[900px]:grid-cols-2">
         {recipes.map((recipe) => {
           const missing = pantryOnly ? data!.cook.find((match) => match.recipe.id === recipe.id)?.missing.length : undefined;
-          return renderRecipeRow({ r: recipe, action: readyOnly && <Link href={"/retete/reteta/?id=" + encodeURIComponent(recipe.id) + "&gatit=incepe"} aria-label={"Începe să gătești " + recipe.name} className="inline-flex min-h-12 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary">Începe să gătești</Link>, extra: missing === undefined ? undefined : (
+          return renderRecipeRow({ r: recipe, action: readyOnly && <Link href={"/retete/reteta/?id=" + encodeURIComponent(recipe.id) + "&gatit=incepe"} aria-label={"Începe să gătești " + recipe.name} className="inline-flex min-h-12 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary">{tr("Începe să gătești", "Start cooking")}</Link>, extra: missing === undefined ? undefined : (
             <p className="mt-1 text-xs text-ink-2">{missing === 0 ? tr("Ai tot ce trebuie", "You have everything you need") : `${tr("Îți lipsesc", "Missing")} ${missing} ${tr("ingrediente", "ingredients")}`}</p>
           ) });
         })}
@@ -447,9 +447,9 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         </section>
       )}
       <Sheet open={Boolean(preview && previewLines.length)} onClose={() => setPreviewId(null)} title={tr("Ce lipsește", "What is missing")} footer={
-        <Button block disabled={busy} onClick={addMissing}>Adaugă pe listă</Button>
+        <Button block disabled={busy} onClick={addMissing}>{tr("Adaugă pe listă", "Add to list")}</Button>
       }>
-        <p className="text-sm text-on-surface-variant">{preview?.recipe.name} · {preview?.recipe.servings} {preview?.recipe.servings === 1 ? "porție" : tr("porții", "servings")}</p>
+        <p className="text-sm text-on-surface-variant">{preview?.recipe.name} · {preview?.recipe.servings} {preview?.recipe.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}</p>
         <ul className="mt-3 divide-y divide-outline-variant">
           {previewLines.map((line, index) => (
             <li key={line.product_id + ":" + index} className="flex items-baseline justify-between gap-4 py-3">
@@ -469,7 +469,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           <div className="space-y-3 text-sm text-ink-2">
             <p>{tr("Cămara este goală. Adaugă ingredientele pe care le ai acasă ca să îți recomandăm rețete potrivite.", "Your pantry is empty. Add the ingredients you have at home so we can recommend suitable recipes.")}</p>
             <Link href="/camara/" className="inline-flex min-h-10 items-center font-semibold text-brand underline">
-              Deschide Cămara →
+              {tr("Deschide Cămara →", "Open pantry →")}
             </Link>
           </div>
         ) : !(data.chefSuggestions?.length) ? (
@@ -488,12 +488,12 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                         {recipe.name}
                       </Link>
                       <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${isReady ? "bg-brand-soft text-brand" : "bg-surface-container-high text-ink-2"}`}>
-                        {pct}% în cămară
+                        {pct}% {tr("în cămară", "in pantry")}
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-ink-2">
                       {totalMinutes(recipe)} min · {recipe.servings} {recipe.servings === 1 ? "porție" : tr("porții", "servings")}
-                      {missingCount > 0 ? ` · lipsesc ${missingCount}` : ` · ${tr("ai tot ce trebuie", "you have everything")}`}
+                      {missingCount > 0 ? ` · ${tr("lipsesc", "missing")} ${missingCount}` : ` · ${tr("ai tot ce trebuie", "you have everything")}`}
                     </p>
                     {usesUrgent.length > 0 && (
                       <p className="mt-1.5 text-xs font-medium text-warn">
