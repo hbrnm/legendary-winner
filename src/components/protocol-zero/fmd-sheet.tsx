@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,8 @@ export function FmdShoppingSheet({
   onAdded?: () => void;
 }) {
   const { ctx } = useApp();
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const { run, busy } = useAction();
   const toast = useToast();
   const [checkedExclusions, setCheckedExclusions] = useState<Set<string>>(() => new Set());
@@ -31,7 +34,7 @@ export function FmdShoppingSheet({
   async function addFmdToShoppingList() {
     if (!ctx || hasExclusion || !confirmedClear) return;
     const ok = await run(async (c) => {
-      const targetId = lists?.[0]?.id ?? (await shop.createList(c, { name: "Protocol FMD (5 zile)" }));
+      const targetId = lists?.[0]?.id ?? (await shop.createList(c, { name: tr("Protocol FMD (5 zile)", "FMD protocol (5 days)") }));
       for (const item of FMD_SHOPPING_ITEMS) {
         await shop.addItem(c, targetId, {
           name: item.name,
@@ -41,9 +44,9 @@ export function FmdShoppingSheet({
         });
       }
       return true;
-    }, "Am adăugat lista FMD în cumpărături.");
+    }, tr("Am adăugat lista FMD în cumpărături.", "Added the FMD list to shopping."));
     if (ok) {
-      toast("Lista FMD (16 produse) a fost adăugată.");
+      toast(tr("Lista FMD (16 produse) a fost adăugată.", "The FMD list (16 items) was added."));
       onAdded?.();
       onClose();
     }
@@ -53,8 +56,8 @@ export function FmdShoppingSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Verificare siguranță FMD"
-      description="Răspunsurile sunt temporare și nu se salvează nicăieri."
+      title={tr("Verificare siguranță FMD", "FMD safety check")}
+      description={tr("Răspunsurile sunt temporare și nu se salvează nicăieri.", "Your answers are temporary and are not saved.")}
       footer={
         <div className="flex gap-2">
           <Button variant="secondary" onClick={onClose} className="flex-1">
@@ -72,7 +75,7 @@ export function FmdShoppingSheet({
     >
       <div className="space-y-4">
         <p className="text-sm text-ink-2">
-          Bifează dacă te regăsești în vreuna dintre situațiile de mai jos:
+          {tr("Bifează dacă te regăsești în vreuna dintre situațiile de mai jos:", "Check any of the situations below that apply to you:")}
         </p>
         <ul className="space-y-2">
           {FMD_EXCLUSIONS.map((ex) => {
@@ -104,7 +107,7 @@ export function FmdShoppingSheet({
         </ul>
         {hasExclusion ? (
           <p role="alert" className="rounded-2xl bg-error-container px-4 py-3 text-sm font-medium text-on-error-container">
-            Protocolul FMD este contraindicat în situația bifată. Consultă medicul înainte de orice restricție calorică.
+            {tr("Protocolul FMD este contraindicat în situația bifată. Consultă medicul înainte de orice restricție calorică.", "FMD is contraindicated in the selected situation. Consult a clinician before any calorie restriction.")}
           </p>
         ) : (
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-outline-variant bg-surface-container-low p-3 text-sm">
@@ -115,7 +118,7 @@ export function FmdShoppingSheet({
               className="mt-0.5 h-5 w-5 shrink-0"
             />
             <span className="text-ink">
-              Confirm că nu mă aflu în niciuna dintre situațiile de mai sus și înțeleg că informațiile au scop exclusiv educațional.
+              {tr("Confirm că nu mă aflu în niciuna dintre situațiile de mai sus și înțeleg că informațiile au scop exclusiv educațional.", "I confirm that none of the situations above apply to me and understand that this information is for educational purposes only.")}
             </span>
           </label>
         )}
