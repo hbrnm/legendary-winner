@@ -47,6 +47,14 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const router = useRouter();
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const categoryLabel = (category: string) => {
+    const labels: Record<string, string> = {
+      mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustari: "Snacks",
+      carne: "Meat", peste: "Fish", vegetariene: "Vegetarian", de_post: "Fasting",
+      traditionale: "Traditional", deserturi: "Desserts", meal_prep: "Meal prep",
+    };
+    return locale === "en" ? labels[category] ?? RECIPE_CATEGORY_LABELS[category as keyof typeof RECIPE_CATEGORY_LABELS] : RECIPE_CATEGORY_LABELS[category as keyof typeof RECIPE_CATEGORY_LABELS];
+  };
   const params = useSearchParams();
   const { run, busy } = useAction();
   const toast = useToast();
@@ -244,8 +252,8 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     const isFav = data!.favorites.has(r.id);
     const mealCategory = r.categories.find((category) => ["mic_dejun", "pranz", "cina", "gustari"].includes(category));
     const familyCategory = r.categories.find((category) => ["carne", "peste", "vegetariene", "de_post", "traditionale"].includes(category));
-    const mealLabel = mealCategory ? RECIPE_CATEGORY_LABELS[mealCategory] : tr("Alte rețete", "Other recipes");
-    const familyLabel = familyCategory ? RECIPE_CATEGORY_LABELS[familyCategory] : (r.cuisine === "romaneasca" ? tr("Bucătărie românească", "Romanian cuisine") : tr("Bucătărie internațională", "International cuisine"));
+    const mealLabel = mealCategory ? categoryLabel(mealCategory) : tr("Alte rețete", "Other recipes");
+    const familyLabel = familyCategory ? categoryLabel(familyCategory) : (r.cuisine === "romaneasca" ? tr("Bucătărie românească", "Romanian cuisine") : tr("Bucătărie internațională", "International cuisine"));
     const minutes = totalMinutes(r);
     const match = data!.matchByRecipe?.get(r.id);
     const matchPercent = data!.ready.has(r.id) ? 100 : match ? Math.round(match.ratio * 100) : 0;
@@ -311,7 +319,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <PageHeader
         title={tr("Rețete", "Recipes")}
         captureRef={captureRef}
-        subtitle={`${filtered.length === data.recipes.length ? data.recipes.length : `${filtered.length} ${tr("din", "of")} ${data.recipes.length}`} rețete`}
+        subtitle={`${filtered.length === data.recipes.length ? data.recipes.length : `${filtered.length} ${tr("din", "of")} ${data.recipes.length}`} ${tr("rețete", "recipes")}`}
       />
       <RecipeNavigation active={pantryOnly ? "camara" : "retete"} />
 
@@ -328,9 +336,9 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           setShowAll(!showAll || hasFilters);
         }}>{showAll && !hasFilters ? tr("Pe categorii", "By category") : tr("Toate", "All")}</Chip>
         <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
-        <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> Favorite</Chip>
+        <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> {tr("Favorite", "Favorites")}</Chip>
         <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
-        <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> Ce gătim din cămară</Chip>
+        <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> {tr("Ce gătim din cămară", "What can we cook from the pantry?")}</Chip>
       </div>
       {filtersOpen && (
         <div id="recipe-filters" className="mt-2 app-card p-3">
@@ -343,7 +351,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           </div>
           <p className="mb-2 mt-3 text-xs font-medium text-ink-2">{tr("Stil", "Style")}</p>
           <div className="flex flex-wrap gap-2">
-            {STYLES.map((s) => <Chip key={s} active={style === s} onClick={() => setStyle(style === s ? null : s)}>{RECIPE_CATEGORY_LABELS[s]}</Chip>)}
+            {STYLES.map((s) => <Chip key={s} active={style === s} onClick={() => setStyle(style === s ? null : s)}>{categoryLabel(s)}</Chip>)}
           </div>
           <div className="mt-3">
             <LabeledSelect label={tr("Sortează", "Sort by")} value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
@@ -357,7 +365,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         </div>
       )}
       {pantryOnly && <p className="mt-3 text-sm text-ink-2">{tr("Ai cel puțin jumătate din ingrediente în cămară. Sarea și piperul nu contează.", "You have at least half the ingredients in your pantry. Salt and pepper are not counted.")}</p>}
-      <div role="status" className="sr-only">{filtered.length} {filtered.length === 1 ? "recipe" : "recipes"}</div>
+      <div role="status" className="sr-only">{filtered.length} {filtered.length === 1 ? tr("rețetă", "recipe") : tr("rețete", "recipes")}</div>
       {readyOnly && filtered.length > 0 && <h2 className="mt-5 text-section-title font-semibold">{tr("Ai toate ingredientele", "You have all the ingredients")}</h2>}
       {filtered.length === 0 ? (
         <EmptyState title={(pantryOnly || readyOnly) && data.pantryCount === 0 ? tr("Cămara e goală", "Your pantry is empty") : favoritesOnly && data.favorites.size === 0 ? tr("Încă nu ai rețete favorite", "You have no favorite recipes yet") : readyOnly ? tr("Nicio rețetă completă", "No complete recipes") : tr("Nicio rețetă găsită", "No recipes found")} action={
@@ -371,7 +379,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             const featured = data.recipes.find((r) => data.ready.has(r.id)) ?? data.recipes.find((r) => data.favorites.has(r.id)) ?? data.recipes[0];
             if (!featured) return null;
             return (
-              <section aria-label=tr("Rețetă recomandată", "Recommended recipe") className="mt-4 rounded-[24px] bg-meal-hero text-ink shadow-card">
+              <section aria-label={tr("Rețetă recomandată", "Recommended recipe")} className="mt-4 rounded-[24px] bg-meal-hero text-ink shadow-card">
                 <Link href={`/retete/reteta/?id=${featured.id}`} className="block rounded-[24px] p-4 hover:bg-meal-hero-border/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
                       <span className="size-1.5 rounded-full bg-brand" aria-hidden />
@@ -386,7 +394,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                         <Users size={15} aria-hidden /> {featured.servings} {featured.servings === 1 ? "porție" : tr("porții", "servings")}
                       </span>
                       <span className="ml-auto inline-flex items-center gap-1 font-semibold text-brand">
-                        Vezi rețeta <ArrowRight size={16} aria-hidden />
+                        {tr("Vezi rețeta", "View recipe")} <ArrowRight size={16} aria-hidden />
                       </span>
                     </div>
                 </Link>
@@ -400,8 +408,8 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   <div className="flex flex-col items-start gap-2.5 min-[480px]:flex-row min-[480px]:items-center">
                     <RecipeMealBadge meal={id === "desert" ? "alte" : id} size="sm" plain />
                     <div className="min-w-0">
-                      <span className="kitchen-category-title block">{label}</span>
-                      <span className="text-sm opacity-85">{recipes.length} {recipes.length === 1 ? "recipe" : "recipes"}</span>
+                      <span className="kitchen-category-title block">{id === "desert" ? tr("Desert", "Desserts") : id === "alte" ? tr("Alte rețete", "Other recipes") : label}</span>
+                      <span className="text-sm opacity-85">{recipes.length} {recipes.length === 1 ? tr("rețetă", "recipe") : tr("rețete", "recipes")}</span>
                     </div>
                   </div>
                   <ChevronDown size={18} aria-hidden className="absolute right-4 bottom-4 shrink-0 opacity-80 group-open/category:rotate-180" />
