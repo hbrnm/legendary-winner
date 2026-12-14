@@ -30,7 +30,7 @@ async function fileToBase64Jpeg(file: File): Promise<string> {
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error(tr("Canvas indisponibil.", "Canvas is unavailable."));
+    if (!ctx) throw new Error("Canvas indisponibil.");
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
     return dataUrl.split(",")[1] ?? "";
