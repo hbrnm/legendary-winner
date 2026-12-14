@@ -33,7 +33,7 @@ import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, proteinDesserts
 import { isAvailableRecipe } from "@/data/recipes/visibility";
 
 const STYLES: RecipeStyle[] = ["carne", "peste", "vegetariene", "de_post", "traditionale"];
-const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "desert", label: "Desert" }, { id: "alte", label: tr("Alte rețete", "Other recipes") }] as const;
+const COLLECTION_CATEGORIES = [...COLLECTION_MEALS, { id: "desert", label: "Desert" }, { id: "alte", label: "Alte rețete" }] as const;
 const CATEGORY_CARD_TONES: Record<string, string> = {
   mic_dejun: "bg-meal-morning text-meal-morning-ink",
   pranz: "bg-meal-noon text-meal-noon-ink",
@@ -317,53 +317,53 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
       <div className="mt-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-colors duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder=tr("Caută rețete", "Search recipes") aria-label=tr("Caută rețete", "Search recipes") className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Caută rețete", "Search recipes")} aria-label={tr("Caută rețete", "Search recipes")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(!filtersOpen)} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand ${filtersOpen || activeFilters > 0 ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant hover:bg-surface-container"}`}>
           <SlidersHorizontal size={18} /> Filtre{activeFilters > 0 && ` (${activeFilters})`}
         </button>
       </div>
-      <div role="group" aria-label=tr("Scurtături pentru colecție", "Collection shortcuts") className="mt-3 flex flex-wrap gap-2">
+      <div role="group" aria-label={tr("Scurtături pentru colecție", "Collection shortcuts")} className="mt-3 flex flex-wrap gap-2">
         <Chip active={showAll && !hasFilters} onClick={() => {
           clearFilters();
           setShowAll(!showAll || hasFilters);
         }}>{showAll && !hasFilters ? tr("Pe categorii", "By category") : tr("Toate", "All")}</Chip>
         <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
         <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> Favorite</Chip>
-        <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>Gata de gătit</Chip>
+        <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
         <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> Ce gătim din cămară</Chip>
       </div>
       {filtersOpen && (
         <div id="recipe-filters" className="mt-2 app-card p-3">
           <div className="flex flex-wrap gap-2">
-            <Chip active={pantryOnly} onClick={() => setPantryOnly(!pantryOnly)}>Ce pot găti</Chip>
+            <Chip active={pantryOnly} onClick={() => setPantryOnly(!pantryOnly)}>{tr("Ce pot găti", "What can I cook?")}</Chip>
           </div>
-          <p className="mb-2 mt-3 text-xs font-medium text-ink-2>{tr("Timp", "Time")}</p>
+          <p className="mb-2 mt-3 text-xs font-medium text-ink-2">{tr("Timp", "Time")}</p>
           <div className="flex flex-wrap gap-2">
             {([{ id: "30", label: tr("Sub 30 min", "Under 30 min") }, { id: "60", label: tr("Sub 60 min", "Under 60 min") }, { id: "meal_prep", label: tr("Din timp", "Meal prep") }] as const).map((t) => <Chip key={t.id} active={time === t.id} onClick={() => setTime(time === t.id ? null : t.id)}>{t.label}</Chip>)}
           </div>
-          <p className="mb-2 mt-3 text-xs font-medium text-ink-2>{tr("Stil", "Style")}</p>
+          <p className="mb-2 mt-3 text-xs font-medium text-ink-2">{tr("Stil", "Style")}</p>
           <div className="flex flex-wrap gap-2">
             {STYLES.map((s) => <Chip key={s} active={style === s} onClick={() => setStyle(style === s ? null : s)}>{RECIPE_CATEGORY_LABELS[s]}</Chip>)}
           </div>
           <div className="mt-3">
             <LabeledSelect label={tr("Sortează", "Sort by")} value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
-              <option value="name>{tr("Alfabetic", "Alphabetical")}</option>
-              <option value="pantry>{tr("Potrivire cu cămara", "Pantry match")}</option>
-              <option value="protein>{tr("Cele mai bogate în proteine", "Highest protein")}</option>
-              <option value="time>{tr("Cele mai rapide", "Quickest")}</option>
-              <option value="calories>{tr("Cele mai puține calorii", "Lowest calories")}</option>
+              <option value="name">{tr("Alfabetic", "Alphabetical")}</option>
+              <option value="pantry">{tr("Potrivire cu cămara", "Pantry match")}</option>
+              <option value="protein">{tr("Cele mai bogate în proteine", "Highest protein")}</option>
+              <option value="time">{tr("Cele mai rapide", "Quickest")}</option>
+              <option value="calories">{tr("Cele mai puține calorii", "Lowest calories")}</option>
             </LabeledSelect>
           </div>
         </div>
       )}
-      {pantryOnly && <p className="mt-3 text-sm text-ink-2">Ai cel puțin jumătate din ingrediente în cămară. Sarea și piperul nu contează.</p>}
+      {pantryOnly && <p className="mt-3 text-sm text-ink-2">{tr("Ai cel puțin jumătate din ingrediente în cămară. Sarea și piperul nu contează.", "You have at least half the ingredients in your pantry. Salt and pepper are not counted.")}</p>}
       <div role="status" className="sr-only">{filtered.length} {filtered.length === 1 ? "recipe" : "recipes"}</div>
-      {readyOnly && filtered.length > 0 && <h2 className="mt-5 text-section-title font-semibold">Ai toate ingredientele</h2>}
+      {readyOnly && filtered.length > 0 && <h2 className="mt-5 text-section-title font-semibold">{tr("Ai toate ingredientele", "You have all the ingredients")}</h2>}
       {filtered.length === 0 ? (
         <EmptyState title={(pantryOnly || readyOnly) && data.pantryCount === 0 ? tr("Cămara e goală", "Your pantry is empty") : favoritesOnly && data.favorites.size === 0 ? tr("Încă nu ai rețete favorite", "You have no favorite recipes yet") : readyOnly ? tr("Nicio rețetă completă", "No complete recipes") : tr("Nicio rețetă găsită", "No recipes found")} action={
-          hasFilters ? <Button variant="secondary" onClick={clearFilters}>Șterge filtrele</Button> : undefined
+          hasFilters ? <Button variant="secondary" onClick={clearFilters}>{tr("Șterge filtrele", "Clear filters")}</Button> : undefined
         }>
-          {(pantryOnly || readyOnly) && data.pantryCount === 0 ? <Link href="/camara/" className="font-medium text-brand underline">Adaugă ce ai acasă</Link> : favoritesOnly ? tr("Apasă inima de pe o rețetă ca s-o găsești repede aici.", "Tap the heart on a recipe to find it here quickly.") : tr("Încearcă alt cuvânt sau alt filtru.", "Try another search term or filter.")}
+          {(pantryOnly || readyOnly) && data.pantryCount === 0 ? <Link href="/camara/" className="font-medium text-brand underline">{tr("Adaugă ce ai acasă", "Add what you have at home")}</Link> : favoritesOnly ? tr("Apasă inima de pe o rețetă ca s-o găsești repede aici.", "Tap the heart on a recipe to find it here quickly.") : tr("Încearcă alt cuvânt sau alt filtru.", "Try another search term or filter.")}
         </EmptyState>
       ) : grouped ? (
         <>
@@ -407,19 +407,19 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   <ChevronDown size={18} aria-hidden className="absolute right-4 bottom-4 shrink-0 opacity-80 group-open/category:rotate-180" />
                 </summary>
                 <div className="rounded-b-[20px] border-t border-outline-variant bg-bg p-3">
-                  {recipes.length ? renderRecipes(recipes) : <p className="px-2 text-sm text-ink-2">Încă nu sunt rețete pentru această masă.</p>}
+                  {recipes.length ? renderRecipes(recipes) : <p className="px-2 text-sm text-ink-2">{tr("Încă nu sunt rețete pentru această masă.", "No recipes for this meal yet.")}</p>}
                 </div>
               </details>
             ))}
           </div>
-          {hasOverlappingCategories && <p className="mt-2 text-sm text-ink-2">Unele rețete apar la mai multe mese. Totalul numără fiecare rețetă o singură dată.</p>}
+          {hasOverlappingCategories && <p className="mt-2 text-sm text-ink-2">{tr("Unele rețete apar la mai multe mese. Totalul numără fiecare rețetă o singură dată.", "Some recipes appear under multiple meals. The total counts each recipe only once.")}</p>}
         </>
       ) : (
         <div className="mt-3">{renderRecipes(readyOnly ? [...filtered].sort((a, b) => totalMinutes(a) - totalMinutes(b)) : filtered)}</div>
       )}
       {near.length > 0 && (
         <section aria-labelledby="near-ready-title" className="mt-6">
-          <h2 id="near-ready-title" className="mb-3 text-section-title font-semibold">Îți mai lipsesc câteva ingrediente</h2>
+          <h2 id="near-ready-title" className="mb-3 text-section-title font-semibold">{tr("Îți mai lipsesc câteva ingrediente", "You are missing a few ingredients")}</h2>
           <ul className="grid gap-3 min-[900px]:grid-cols-2">
             {near.map(({ recipe, missing }) => renderRecipeRow({
               r: recipe,
@@ -432,13 +432,13 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   setPreviewError(false);
                   setPreviewId(recipe.id);
                   setListId("");
-                }}>Adaugă ce lipsește pe listă</Button>
+                }}>{tr("Adaugă ce lipsește pe listă", "Add missing items to list")}</Button>
               ),
             }))}
           </ul>
         </section>
       )}
-      <Sheet open={Boolean(preview && previewLines.length)} onClose={() => setPreviewId(null)} title=tr("Ce lipsește", "What is missing") footer={
+      <Sheet open={Boolean(preview && previewLines.length)} onClose={() => setPreviewId(null)} title={tr("Ce lipsește", "What is missing")} footer={
         <Button block disabled={busy} onClick={addMissing}>Adaugă pe listă</Button>
       }>
         <p className="text-sm text-on-surface-variant">{preview?.recipe.name} · {preview?.recipe.servings} {preview?.recipe.servings === 1 ? "porție" : tr("porții", "servings")}</p>
@@ -450,25 +450,25 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             </li>
           ))}
         </ul>
-        {previewError && <p role="alert" className="mb-3 text-sm text-error">Lista nu a fost actualizată. Verifică ingredientele și încearcă din nou.</p>}
-        <LabeledSelect label=tr("În lista", "Shopping list") className="mt-1" value={targetList?.id ?? ""} onChange={event => setListId(event.target.value)}>
-          {!targetList && <option value="">O listă nouă „Cumpărături”</option>}
+        {previewError && <p role="alert" className="mb-3 text-sm text-error">{tr("Lista nu a fost actualizată. Verifică ingredientele și încearcă din nou.", "The list was not updated. Check the ingredients and try again.")}</p>}
+        <LabeledSelect label={tr("În lista", "Shopping list")} className="mt-1" value={targetList?.id ?? ""} onChange={event => setListId(event.target.value)}>
+          {!targetList && <option value="">{tr("O listă nouă „Cumpărături”", "A new “Shopping” list")}</option>}
           {data.lists?.map(list => <option key={list.id} value={list.id}>{list.name}</option>)}
         </LabeledSelect>
       </Sheet>
-      <Sheet open={chefOpen} onClose={() => setChefOpen(false)} title=tr("Ce gătim din cămară", "What can we cook from the pantry?")>
+      <Sheet open={chefOpen} onClose={() => setChefOpen(false)} title={tr("Ce gătim din cămară", "What can we cook from the pantry?")}>
         {data.pantryCount === 0 ? (
           <div className="space-y-3 text-sm text-ink-2">
-            <p>Cămara este goală. Adaugă ingredientele pe care le ai acasă ca să îți recomandăm rețete potrivite.</p>
+            <p>{tr("Cămara este goală. Adaugă ingredientele pe care le ai acasă ca să îți recomandăm rețete potrivite.", "Your pantry is empty. Add the ingredients you have at home so we can recommend suitable recipes.")}</p>
             <Link href="/camara/" className="inline-flex min-h-10 items-center font-semibold text-brand underline">
               Deschide Cămara →
             </Link>
           </div>
         ) : !(data.chefSuggestions?.length) ? (
-          <p className="text-sm text-ink-2">Nu am găsit încă rețete care să folosească produsele din cămară.</p>
+          <p className="text-sm text-ink-2">{tr("Nu am găsit încă rețete care să folosească produsele din cămară.", "No recipes using your pantry items were found yet.")}</p>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-ink-2">Rețete ordonate după ingredientele care expiră curând și ce ai deja în cămară.</p>
+            <p className="text-sm text-ink-2">{tr("Rețete ordonate după ingredientele care expiră curând și ce ai deja în cămară.", "Recipes ranked by ingredients expiring soon and items you already have in your pantry.")}</p>
             <ul className="space-y-2.5">
               {(data.chefSuggestions ?? []).map(({ recipe, ratio, missingCount, usesUrgent }) => {
                 const pct = Math.round(ratio * 100);
@@ -489,7 +489,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                     </p>
                     {usesUrgent.length > 0 && (
                       <p className="mt-1.5 text-xs font-medium text-warn">
-                        Folosește ce expiră curând: {usesUrgent.join(", ")}
+                        {tr("Folosește ce expiră curând:", "Use items expiring soon:")} {usesUrgent.join(", ")}
                       </p>
                     )}
                     <div className="mt-2.5 flex flex-wrap gap-2">
