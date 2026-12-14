@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
 it("filters shopping by saved place without hiding checkout", () => {
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
   fireEvent.click(screen.getByRole("button", { name: "Lidl" }));
   fireEvent.click(screen.getByRole("button", { name: "Închide" }));
@@ -43,7 +43,7 @@ it("filters shopping by saved place without hiding checkout", () => {
   expect(screen.getByRole("button", { name: "Am plătit" }).hasAttribute("disabled")).toBe(false);
 });
 it("finalizes a partial list with authoritative total and place, leaving it accessible", async () => {
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
   fireEvent.change(screen.getByLabelText("Total plătit (lei)"), { target: { value: "25,00" } });
   fireEvent.change(screen.getByLabelText("Locul cumpărăturilor"), { target: { value: "lidl" } });
@@ -54,7 +54,7 @@ it("finalizes a partial list with authoritative total and place, leaving it acce
 });
 it("opens shared receipt capture with the current list context", () => {
   const capture = vi.fn(); window.addEventListener("camara:capture", capture);
-  render(<Page />); fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
+  render(<LanguageProvider><Page /></LanguageProvider>); fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
   fireEvent.click(screen.getByRole("button", { name: "Scanează bonul" }));
   expect(capture.mock.calls[0][0].detail).toEqual({ mode: "scan", listId: "list" });
   window.removeEventListener("camara:capture", capture);
@@ -77,13 +77,13 @@ it("creates a dated list and navigates to it when visiting with ?nou=1", async (
 });
 it("imports checked food on payment regardless of the old pantry preference, with no extra toggle", async () => {
   state.data = { ...state.data, pantrySetting: "niciodata" };
-  render(<Page />); fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
+  render(<LanguageProvider><Page /></LanguageProvider>); fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
   expect(screen.queryByRole("switch", { name: "Pune alimentele în cămară" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Finalizează cumpărăturile" }));
   await waitFor(() => expect(state.finalize).toHaveBeenCalledWith({}, "list", { addToPantry: true, retailerId: "lidl" }));
 });
 it("returns from list capture to checkout with its draft total and ignores other lists", () => {
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
   fireEvent(window, new CustomEvent("camara:checkout", { detail: { listId: "other" } }));
   expect(screen.queryByLabelText("Total plătit (lei)")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Am plătit" }));
@@ -95,7 +95,7 @@ it("returns from list capture to checkout with its draft total and ignores other
 });
 it("always offers the supermarket source and limits place chips to saved or assigned places", () => {
   state.data = { ...state.data, items: [{ ...line("b", "Pere", null), source: null }], retailers: [{ id: "global", name: "Unrelated global store", household_id: null }, { id: "obor", name: "Piața Obor", household_id: "h1", kind: "piata" }] };
-  render(<Page />);
+  render(<LanguageProvider><Page /></LanguageProvider>);
   expect(screen.queryByRole("button", { name: "Piața Obor" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
   expect(screen.queryByRole("button", { name: "Unrelated global store" })).toBeNull();
