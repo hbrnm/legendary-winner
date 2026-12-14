@@ -275,7 +275,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               {r.nutrition?.fiber_g != null && <span>{r.nutrition.fiber_g} g {tr("fibre", "fiber")}</span>}
               {!r.nutrition && <span>{r.servings} {tr("porții", "servings")}</span>}
               {r.categories.includes("meal_prep") && <span className="font-medium text-brand">Meal prep</span>}
-              {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/porție` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
+              {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/${tr("porție", "serving")}` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
               {r.household_id && <span className="font-medium text-brand">{tr("A gospodăriei", "Household")}</span>}
               {data?.allergenEvals?.get(r.id) && <AllergenStatusBadge evaluation={data.allergenEvals.get(r.id)!} />}
               {data!.pantryCount > 0 && matchPercent > 0 && (
@@ -306,7 +306,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <ul className="grid gap-3 min-[900px]:grid-cols-2">
         {recipes.map((recipe) => {
           const missing = pantryOnly ? data!.cook.find((match) => match.recipe.id === recipe.id)?.missing.length : undefined;
-          return renderRecipeRow({ r: recipe, action: readyOnly && <Link href={"/retete/reteta/?id=" + encodeURIComponent(recipe.id) + "&gatit=incepe"} aria-label={"Începe să gătești " + recipe.name} className="inline-flex min-h-12 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary">{tr("Începe să gătești", "Start cooking")}</Link>, extra: missing === undefined ? undefined : (
+          return renderRecipeRow({ r: recipe, action: readyOnly && <Link href={"/retete/reteta/?id=" + encodeURIComponent(recipe.id) + "&gatit=incepe"} aria-label={tr("Începe să gătești ", "Start cooking ") + recipe.name} className="inline-flex min-h-12 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary">{tr("Începe să gătești", "Start cooking")}</Link>, extra: missing === undefined ? undefined : (
             <p className="mt-1 text-xs text-ink-2">{missing === 0 ? tr("Ai tot ce trebuie", "You have everything you need") : `${tr("Îți lipsesc", "Missing")} ${missing} ${tr("ingrediente", "ingredients")}`}</p>
           ) });
         })}
@@ -391,7 +391,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                         <Clock size={15} aria-hidden /> {totalMinutes(featured)} min
                       </span>
                       <span className="inline-flex items-center gap-1.5 tabular">
-                        <Users size={15} aria-hidden /> {featured.servings} {featured.servings === 1 ? "porție" : tr("porții", "servings")}
+                        <Users size={15} aria-hidden /> {featured.servings} {featured.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}
                       </span>
                       <span className="ml-auto inline-flex items-center gap-1 font-semibold text-brand">
                         {tr("Vezi rețeta", "View recipe")} <ArrowRight size={16} aria-hidden />
@@ -408,7 +408,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   <div className="flex flex-col items-start gap-2.5 min-[480px]:flex-row min-[480px]:items-center">
                     <RecipeMealBadge meal={id === "desert" ? "alte" : id} size="sm" plain />
                     <div className="min-w-0">
-                      <span className="kitchen-category-title block">{id === "desert" ? tr("Desert", "Desserts") : id === "alte" ? tr("Alte rețete", "Other recipes") : label}</span>
+                      <span className="kitchen-category-title block">{id === "desert" ? tr("Desert", "Desserts") : id === "alte" ? tr("Alte rețete", "Other recipes") : categoryLabel(id) || label}</span>
                       <span className="text-sm opacity-85">{recipes.length} {recipes.length === 1 ? tr("rețetă", "recipe") : tr("rețete", "recipes")}</span>
                     </div>
                   </div>
