@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { Button } from "@/components/ui/button";
 import { LabeledInput } from "@/components/ui/fields";
@@ -39,6 +40,8 @@ async function fileToBase64Jpeg(file: File): Promise<string> {
 }
 
 export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: MealPhotoEstimatorProps) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,14 +56,14 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
       const kcal = Math.max(50, Math.round(Number(manualKcal) || 450));
       setProposal(
         createAiProposal({
-          title: "Estimare masă din fotografie (offline)",
-          summary: `${manualLabel.trim() || "Masă fotografiată"} · ~${kcal} kcal (interval ${Math.round(kcal * 0.75)}–${Math.round(kcal * 1.25)} kcal)`,
-          sources: ["Fotografie locală (fără analiză AI în modul offline/demonstrativ)"],
+          title: tr("Estimare masă din fotografie (offline)", "Meal photo estimate (offline)"),
+          summary: `${manualLabel.trim() || tr("Masă fotografiată", "Photographed meal")} · ~${kcal} kcal (${tr("interval", "range")} ${Math.round(kcal * 0.75)}–${Math.round(kcal * 1.25)} kcal)`,
+          sources: [tr("Fotografie locală (fără analiză AI în modul offline/demonstrativ)", "Local photo (no AI analysis in offline/demo mode)")],
           confidence: "scazuta",
-          uncertainty_note: "Fără conexiune cloud, valoarea este orientativă (±25%). Ajustează înainte de salvare.",
-          possible_errors: ["Ingredientele ascunse (ulei, sosuri, brânzeturi) pot schimba semnificativ caloriile."],
+          uncertainty_note: tr("Fără conexiune cloud, valoarea este orientativă (±25%). Ajustează înainte de salvare.", "Without a cloud connection, this is an indicative estimate (±25%). Adjust it before saving."),
+          possible_errors: [tr("Ingredientele ascunse (ulei, sosuri, brânzeturi) pot schimba semnificativ caloriile.", "Hidden ingredients (oil, sauces, cheese) can significantly change the calorie count.")],
           data: {
-            label: manualLabel.trim() || "Masă fotografiată",
+            label: manualLabel.trim() || tr("Masă fotografiată", "Photographed meal"),
             kcal,
             kcal_min: Math.round(kcal * 0.75),
             kcal_max: Math.round(kcal * 1.25),
@@ -76,7 +79,7 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
       const res = await callEstimateMealPhoto({ image: { mimeType: "image/jpeg", data } });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || "Nu am putut analiza fotografia.");
+        throw new Error(body.error || tr("Nu am putut analiza fotografia.", "Could not analyse the photo."));
       }
       const est = (await res.json()) as {
         label: string;
@@ -88,15 +91,15 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
       };
       setProposal(
         createAiProposal({
-          title: "Estimare nutrițională din fotografie",
+          title: tr("Estimare nutrițională din fotografie", "Nutrition estimate from photo"),
           summary: `${est.label} · ~${est.kcal} kcal (interval ${est.kcal_min}–${est.kcal_max} kcal)`,
-          sources: ["Fotografia mesei (analizată fără stocare permanentă)"],
+          sources: [tr("Fotografia mesei (analizată fără stocare permanentă)", "Meal photo (analysed without permanent storage)")],
           confidence: est.confidence ?? "medie",
           uncertainty_note:
             est.uncertainty_note || "Estimare vizuală aproximativă; gramajul real și uleiul adăugat pot varia.",
           possible_errors: [
-            `Interval estimat: ${est.kcal_min}–${est.kcal_max} kcal.`,
-            "Sosurile, untul sau uleiul nu se văd complet în fotografie.",
+            `${tr("Interval estimat", "Estimated range")}: ${est.kcal_min}–${est.kcal_max} kcal.`,
+            tr("Sosurile, untul sau uleiul nu se văd complet în fotografie.", "Sauces, butter, or oil may not be fully visible in the photo."),
           ],
           data: {
             label: est.label,
@@ -107,7 +110,7 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
         }),
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Nu am putut estima fotografia.");
+      setError(e instanceof Error ? e.message : tr("Nu am putut estima fotografia.", "Could not estimate the photo."));
     } finally {
       setBusy(false);
     }
@@ -116,9 +119,9 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
   return (
     <div className="space-y-3 rounded-xl border border-line p-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-ink">Estimare foto masă</p>
+        <p className="text-sm font-semibold text-ink">{tr("Estimare foto masă", "Meal photo estimate")}</p>
         <Button type="button" size="auto" variant="ghost" onClick={onCancel}>
-          Înapoi
+          {tr("Înapoi", "Back")}
         </Button>
       </div>
 
@@ -126,12 +129,12 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
         <div className="space-y-3">
           {!cloudAvailable && (
             <div className="grid grid-cols-2 gap-2">
-              <LabeledInput label="Descriere masă" value={manualLabel} onChange={(e) => setManualLabel(e.target.value)} placeholder="ex. Supă și pâine" />
-              <LabeledInput label="Estimare (kcal)" inputMode="numeric" value={manualKcal} onChange={(e) => setManualKcal(e.target.value)} />
+              <LabeledInput label={tr("Descriere masă", "Meal description")} value={manualLabel} onChange={(e) => setManualLabel(e.target.value)} placeholder={tr("ex. Supă și pâine", "e.g. Soup and bread")} />
+              <LabeledInput label={tr("Estimare (kcal)", "Estimate (kcal)")} inputMode="numeric" value={manualKcal} onChange={(e) => setManualKcal(e.target.value)} />
             </div>
           )}
           <Button type="button" block disabled={busy} onClick={() => inputRef.current?.click()}>
-            {busy ? "Analizez fotografia…" : "Alege sau fotografiază masa"}
+            {busy ? tr("Analizez fotografia…", "Analysing photo…") : tr("Alege sau fotografiază masa", "Choose or take a photo of your meal")}
           </Button>
           <input
             ref={inputRef}
@@ -150,7 +153,7 @@ export function MealPhotoEstimator({ cloudAvailable, onConfirm, onCancel }: Meal
       ) : (
         <AIProposalCard
           proposal={proposal}
-          confirmLabel={`Adaugă ~${proposal.data.kcal} kcal în jurnal`}
+          confirmLabel={`${tr("Adaugă", "Add")} ~${proposal.data.kcal} kcal ${tr("în jurnal", "to journal")}`}
           onCancel={() => setProposal(null)}
           onConfirm={() => onConfirm(proposal.data.kcal, proposal.data.label)}
         />
