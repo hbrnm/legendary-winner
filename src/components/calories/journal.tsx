@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import Dexie from "dexie";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -896,7 +897,21 @@ export function HomeCalories({ today }: { today: string }) {
   );
 
   const rows = date === today ? todayRows : otherRows;
-  if (!ctx || !active) return null;
+  if (!ctx) return null;
+  if (!active) {
+    return (
+      <Link
+        href="/gospodarie/#module-settings"
+        className="bento-card flex min-h-16 items-center justify-between gap-3 !rounded-[22px] px-4 py-3.5 text-ink transition-colors hover:border-brand/40 hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-brand"
+      >
+        <span>
+          <span className="block font-semibold">{tr("Jurnal calorii", "Calorie journal")}</span>
+          <span className="block text-xs text-ink-2">{tr("Modul dezactivat · activează-l din Setări", "Module disabled · enable it in Settings")}</span>
+        </span>
+        <span className="shrink-0 text-xs font-semibold text-brand">{tr("Setări", "Settings")} →</span>
+      </Link>
+    );
+  }
   const { userId } = ctx;
   const db = calorieDatabase();
   const goal = active?.goal ?? null;
