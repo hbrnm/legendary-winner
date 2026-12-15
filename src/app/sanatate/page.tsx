@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/app/language-provider";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -126,11 +127,6 @@ export default function SanatatePage() {
   if (!ctx) return <AppShell><div /></AppShell>;
   const userId = ctx.userId;
 
-  async function setEnabled(enabled: boolean) {
-    await db.preferences.put({ user_id: userId, enabled, updated_at: now().toISOString() });
-    toast(enabled ? tr("Protocol 0 activat pe acest dispozitiv.", "Protocol 0 enabled on this device.") : tr("Protocol 0 dezactivat.", "Protocol 0 disabled."));
-  }
-
   async function patchToday(patch: Partial<DailyHabitLog>) {
     const id = `${userId}:${today}`;
     const existing = logs.find((l) => l.date === today);
@@ -201,13 +197,20 @@ export default function SanatatePage() {
       />
 
       {pref && !pref.enabled ? (
-        <EmptyState
-          icon={<Heart size={32} />}
-          title={tr("Modul Protocol 0 este oprit", "Protocol 0 is turned off")}
-          action={<Button onClick={() => void setEnabled(true)}>{tr("Activează Protocol 0", "Enable Protocol 0")}</Button>}
-        >
-          {tr("Include rutină circadiană zilnică, 30 plante/săptămână, cronometru 10 min post-masă și ciclul FMD cu listă de cumpărături.", "Includes a daily circadian routine, 30 plants per week, a 10-minute post-meal timer, and an FMD cycle with a shopping list.")}
-        </EmptyState>
+        <>
+          <EmptyState
+            icon={<Heart size={32} />}
+            title={tr("Modul Protocol 0 este oprit", "Protocol 0 is turned off")}
+            action={
+              <Link href="/gospodarie/#module-settings" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-strong">
+                {tr("Activează din Setări", "Enable in Settings")}
+              </Link>
+            }
+          >
+            {tr("Activează Protocol 0 din Setări pentru a folosi rutina zilnică, cele 30 de plante, antrenamentele și analizele.", "Enable Protocol 0 in Settings to use daily habits, the 30-plant tracker, workouts and lab records.")}
+          </EmptyState>
+          <HomeCalories today={today} />
+        </>
       ) : (
         <div className="space-y-4">
           <ChipGroup role="tablist" aria-label={tr("Secțiuni Protocol 0", "Protocol 0 sections")}>
