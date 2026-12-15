@@ -91,7 +91,7 @@ afterEach(() => {
 describe("jurnalul de calorii de pe Acasă", () => {
   it("trimite către setări când jurnalul este dezactivat, apoi afișează jurnalul activ și macronutrienții", async () => {
     renderWithLanguage(<HomeCalories today="2026-03-08" />);
-    expect(screen.getByRole("link", { name: /Jurnal calorii/ }).getAttribute("href")).toBe("/gospodarie/#module-settings");
+    expect(screen.getByRole("link", { name: /Jurnal calorii/ }).getAttribute("href")).toBe("/gospodarie#module-settings");
     cleanup();
 
     const recipeBtn = renderWithLanguage(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
