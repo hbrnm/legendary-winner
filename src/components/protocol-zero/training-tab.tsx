@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
@@ -20,6 +21,10 @@ import {
 } from "@/lib/protocol-zero/health";
 
 export function TrainingTab({ userId, today }: { userId: string; today: string }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const workoutLabels: Record<WorkoutType, string> = { upper: "Upper body (Strength 60–85% 1RM)", lower: "Lower body (Strength & Stability)", full: "Full Body (40% endurance)", cardio: "Cardio (Zone 2 / 4×4)" };
+  const timerLabels: Record<string, string> = { breath: "4–6 breathing", nsdr: "NSDR", hiit4x4: "Norwegian 4×4", cold: "Cold shower 2 min", sauna: "Sauna 15 min" };
   const toast = useToast();
   const db = protocolZeroDatabase();
   const week = isoWeekKey(today);
@@ -43,7 +48,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
       const left = Math.max(0, Math.ceil((activeTimer.endAt - Date.now()) / 1000));
       setSecondsLeft(left);
       if (left === 0) {
-        toast(`Cronometru terminat: ${activeTimer.label}.`);
+        toast(tr(`Cronometru terminat: ${activeTimer.label}.`, `Timer finished: ${activeTimer.label}.`));
         setActiveTimer(null);
       }
     };
@@ -77,7 +82,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
       tonnageKg: lastSession.tonnageKg,
       updated_at: new Date().toISOString(),
     });
-    toast("Am repetat ultima sesiune pentru azi.");
+    toast(tr("Am repetat ultima sesiune pentru azi.", "Repeated the last session for today."));
   }
 
   async function saveWorkout() {
@@ -97,7 +102,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
       updated_at: new Date().toISOString(),
     });
     setLogOpen(false);
-    toast("Sesiune salvată.");
+    toast(tr("Sesiune salvată.", "Workout saved."));
   }
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -108,11 +113,11 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
       <div className="grid grid-cols-3 gap-2">
         <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-brand tabular-nums">{weekly.sessionsCount}</p>
-          <p className="break-words text-[11px] text-ink-2 sm:text-xs">Sesiuni ({week})</p>
+          <p className="break-words text-[11px] text-ink-2 sm:text-xs">{tr("Sesiuni", "Sessions")} ({week})</p>
         </Card>
         <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-ink tabular-nums">{weekly.totalTonnageKg}</p>
-          <p className="break-words text-[11px] text-ink-2 sm:text-xs">Tonaj (kg)</p>
+          <p className="break-words text-[11px] text-ink-2 sm:text-xs">{tr("Tonaj (kg)", "Volume (kg)")}</p>
         </Card>
         <Card className="min-w-0 p-2.5 text-center sm:p-3">
           <p className="text-xl font-bold text-ink tabular-nums">{weekly.totalZone2Minutes}</p>
@@ -124,7 +129,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
             <Clock size={16} className="text-brand" aria-hidden />
-            5 cronometre offline
+            {tr("5 cronometre offline", "5 offline timers")}
           </p>
           {activeTimer && (
             <div className="flex items-center gap-2">
@@ -132,7 +137,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
                 {activeTimer.label}: {mm}:{ss}
               </span>
               <Button size="sm" variant="secondary" onClick={() => setActiveTimer(null)}>
-                Oprește
+                {tr("Oprește", "Stop")}
               </Button>
             </div>
           )}
@@ -147,7 +152,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
                 setActiveTimer({ id: t.id, label: t.label, endAt: Date.now() + t.seconds * 1000 });
               }}
             >
-              {t.label}
+              {locale === "en" ? timerLabels[t.id] ?? t.label : t.label}
             </Chip>
           ))}
         </div>
@@ -155,11 +160,11 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
 
       <div className="flex flex-wrap gap-2">
         <Button icon={<Plus size={16} />} onClick={() => openNew("upper")}>
-          Înregistrează sesiune
+          {tr("Înregistrează sesiune", "Log workout")}
         </Button>
         {lastSession && (
           <Button variant="secondary" onClick={() => void repeatLast()}>
-            Repetă ultima sesiune
+            {tr("Repetă ultima sesiune", "Repeat last workout")}
           </Button>
         )}
       </div>
@@ -169,7 +174,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
           {sessions.slice(0, 10).map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-3 p-4">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-ink">{WORKOUT_TEMPLATE_LABELS[s.type]}</p>
+                <p className="text-sm font-semibold text-ink">{locale === "en" ? workoutLabels[s.type] : WORKOUT_TEMPLATE_LABELS[s.type]}</p>
                 <p className="text-xs text-ink-2 tabular-nums">
                   {s.date} · {s.durationMinutes} min
                   {s.tonnageKg > 0 ? ` · ${s.tonnageKg} kg` : ""}
@@ -178,7 +183,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
               </div>
               <button
                 type="button"
-                aria-label="Șterge sesiunea"
+                aria-label={tr("Șterge sesiunea", "Delete workout")}
                 onClick={() => void db.workoutSessions.delete(s.id)}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-error"
               >
@@ -192,12 +197,12 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
       <Sheet
         open={logOpen}
         onClose={() => setLogOpen(false)}
-        title="Sesiune de antrenament"
-        footer={<Button block onClick={() => void saveWorkout()}>Salvează sesiunea</Button>}
+        title={tr("Sesiune de antrenament", "Workout session")}
+        footer={<Button block onClick={() => void saveWorkout()}>{tr("Salvează sesiunea", "Save workout")}</Button>}
       >
         <div className="space-y-4">
           <LabeledSelect
-            label="Tip antrenament"
+            label={tr("Tip antrenament", "Workout type")}
             value={type}
             onChange={(e) => {
               const next = e.target.value as WorkoutType;
@@ -207,29 +212,29 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
             }}
           >
             {(Object.keys(WORKOUT_TEMPLATE_LABELS) as WorkoutType[]).map((k) => (
-              <option key={k} value={k}>{WORKOUT_TEMPLATE_LABELS[k]}</option>
+              <option key={k} value={k}>{locale === "en" ? workoutLabels[k] : WORKOUT_TEMPLATE_LABELS[k]}</option>
             ))}
           </LabeledSelect>
           <div className="grid grid-cols-2 gap-3">
-            <LabeledInput label="Durată (min)" type="number" min={5} max={300} value={duration} onChange={(e) => setDuration(e.target.value)} />
+            <LabeledInput label={tr("Durată (min)", "Duration (min)")} type="number" min={5} max={300} value={duration} onChange={(e) => setDuration(e.target.value)} />
             <LabeledInput label="Zone 2 (min)" type="number" min={0} max={300} value={zone2} onChange={(e) => setZone2(e.target.value)} />
           </div>
           {exercises.length > 0 && (
             <div className="space-y-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">Exerciții (serii × repetări × kg)</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">{tr("Exerciții (serii × repetări × kg)", "Exercises (sets × reps × kg)")}</p>
               {exercises.map((ex, idx) => (
                 <div key={`${ex.name}-${idx}`} className="rounded-2xl border border-outline-variant p-3">
                   <p className="mb-2 text-sm font-medium text-ink">{ex.name}</p>
                   <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
                     <LabeledInput
-                      label="Serii"
+                      label={tr("Serii", "Sets")}
                       type="number"
                       min={1}
                       value={ex.sets}
                       onChange={(e) => setExercises((prev) => prev.map((it, i) => (i === idx ? { ...it, sets: Number(e.target.value) || 0 } : it)))}
                     />
                     <LabeledInput
-                      label="Rep."
+                      label={tr("Rep.", "Reps")}
                       type="number"
                       min={1}
                       value={ex.reps}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useApp } from "@/components/app/app-provider";
@@ -32,6 +33,8 @@ export async function markPostMealWalkDone(userId: string, date: string) {
 
 export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
   const { ctx } = useApp();
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const today = toISODate(now());
   const [endAt, setEndAt] = useState<number | null>(null);
   const [remaining, setRemaining] = useState(WALK_SECONDS);
@@ -66,10 +69,10 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-ink">
             <Clock size={15} className="shrink-0 text-brand" aria-hidden />
-            Plimbare 10 min după masă
+            {tr("Plimbare 10 min după masă", "10-minute post-meal walk")}
           </p>
           <p className="mt-0.5 text-xs text-ink-2">
-            {done ? "Bifată pentru azi — captare GLUT-4 activată." : "Activează mușchii în primele 30 min după masă."}
+            {done ? tr("Bifată pentru azi — captare GLUT-4 activată.", "Completed today — GLUT-4 uptake activated.") : tr("Activează mușchii în primele 30 min după masă.", "Activate your muscles within the first 30 minutes after a meal.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -79,7 +82,7 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
                 {mins}:{secs}
               </span>
               <Button size="sm" variant="secondary" onClick={() => { setEndAt(null); setRemaining(WALK_SECONDS); }}>
-                Oprește
+                {tr("Oprește", "Stop")}
               </Button>
             </>
           ) : (
@@ -92,7 +95,7 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
                 setEndAt(Date.now() + WALK_SECONDS * 1000);
               }}
             >
-              {done ? "Pornește din nou" : "Pornește 10:00"}
+              {done ? tr("Pornește din nou", "Start again") : tr("Pornește 10:00", "Start 10:00")}
             </Button>
           )}
         </div>
@@ -103,6 +106,8 @@ export function WalkTimerCard({ compact = false }: { compact?: boolean }) {
 
 export function HomeProtocolZero({ today }: { today: string }) {
   const { ctx } = useApp();
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const week = isoWeekKey(today);
   const pref = useLiveQuery(
     () => (ctx ? protocolZeroDatabase().preferences.get(ctx.userId) : undefined),
@@ -128,13 +133,13 @@ export function HomeProtocolZero({ today }: { today: string }) {
       className="bento-card flex w-full items-center justify-between gap-3 !rounded-[22px] px-4 py-3.5 text-left text-ink transition-colors hover:border-brand/40 hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-brand"
     >
       <span className="min-w-0">
-        <span className="block font-semibold text-ink">Protocol 0 · Sănătate</span>
+        <span className="block font-semibold text-ink">{tr("Protocol 0 · Sănătate", "Protocol 0 · Health")}</span>
         <span className="block text-xs text-ink-2 tabular-nums">
-          {habits}/4 obiceiuri azi · {plantCount}/30 plante săptămâna asta
+          {habits}/4 {tr("obiceiuri azi", "habits today")} · {plantCount}/30 {tr("plante săptămâna asta", "plants this week")}
         </span>
       </span>
       <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand">
-        Deschide <ArrowRight size={14} aria-hidden />
+        {tr("Deschide", "Open")} <ArrowRight size={14} aria-hidden />
       </span>
     </Link>
   );
