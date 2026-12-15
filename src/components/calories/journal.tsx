@@ -345,7 +345,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
               }
             }}
           >
-            Șterge obiectivul
+            {tr("Șterge obiectivul", "Delete goal")}
           </Button>
         )}
       </div>
@@ -477,7 +477,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
     try {
       await onSave(next);
     } catch {
-      setError("Intrarea nu a putut fi salvată pe dispozitiv.");
+      setError(tr("Intrarea nu a putut fi salvată pe dispozitiv.", "The entry could not be saved on this device."));
     } finally {
       setBusy(false);
     }
@@ -537,6 +537,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   onDone: () => void;
 }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const { locale } = useLanguage();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
@@ -935,7 +936,7 @@ export function HomeCalories({ today }: { today: string }) {
   ].flatMap((m) => (m.target != null ? [{ label: m.label, consumed: m.consumed, target: m.target }] : []));
 
   const mealGroups = rows
-    ? MEAL_SLOTS.map((m) => ({ ...m, entries: rows.filter((r) => r.meal === m.slot) }))
+    ? MEAL_SLOTS.map((m) => ({ ...m, label: mealLabel(m.slot, locale), entries: rows.filter((r) => r.meal === m.slot) }))
     : [];
   const unassignedRows = rows ? rows.filter((r) => !r.meal) : [];
 
