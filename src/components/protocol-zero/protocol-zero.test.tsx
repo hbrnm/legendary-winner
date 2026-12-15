@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/components/app/language-provider";
 import { FmdShoppingSheet } from "./fmd-sheet";
 import { WalkTimerCard } from "./walk-timer-card";
 
@@ -28,6 +29,10 @@ vi.mock("@/lib/services/shopping", () => ({
   createList: (...args: unknown[]) => createListMock(...args),
 }));
 
+function renderWithLanguage(ui: React.ReactElement) {
+  return render(<LanguageProvider>{ui}</LanguageProvider>);
+}
+
 afterEach(() => {
   cleanup();
   addItemMock.mockClear();
@@ -40,7 +45,7 @@ describe("Protocol 0 UI components", () => {
       this.open = true;
     };
     const onClose = vi.fn();
-    render(<FmdShoppingSheet open onClose={onClose} />);
+    renderWithLanguage(<FmdShoppingSheet open onClose={onClose} />);
 
     const addBtn = screen.getByRole("button", { name: "Adaugă lista FMD (16)" }) as HTMLButtonElement;
     expect(addBtn.disabled).toBe(true);
@@ -60,7 +65,7 @@ describe("Protocol 0 UI components", () => {
   });
 
   it("starts and stops the 10-minute post-meal walk timer", () => {
-    render(<WalkTimerCard compact />);
+    renderWithLanguage(<WalkTimerCard compact />);
     fireEvent.click(screen.getByRole("button", { name: "Pornește 10:00" }));
     expect(screen.getByText(/^(10:00|09:59)$/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Oprește" }));
