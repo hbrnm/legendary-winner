@@ -538,7 +538,6 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
 }) {
   const tr = useTr();
   const { locale } = useLanguage();
-  const { locale } = useLanguage();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
   const [addedCount, setAddedCount] = useState(0);
