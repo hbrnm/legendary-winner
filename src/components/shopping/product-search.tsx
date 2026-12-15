@@ -5,6 +5,7 @@ import { Search } from "@/components/ui/icons";
 import { AddMark } from "@/components/ui/button";
 import { keyboardInset } from "@/components/ui/sheet";
 import { useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { productSearchIndex } from "@/lib/services/catalog";
 import { frequentProducts } from "@/lib/domain/pantry";
 import { search } from "@/lib/domain/search";
@@ -28,7 +29,7 @@ export interface PickedProduct {
  */
 export function ProductSearch({
   onPick,
-  placeholder = "Adaugă: ex. 2 kg roșii",
+  placeholder,
   autoFocus,
   allowNew = true,
   inline = false,
@@ -41,6 +42,9 @@ export function ProductSearch({
   inline?: boolean;
   intent?: "add" | "search";
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const effectivePlaceholder = placeholder ?? tr("Adaugă: ex. 2 kg roșii", "Add: e.g. 2 kg tomatoes");
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
   const [keyboardOffset, setKeyboardOffset] = useState(0);
@@ -120,8 +124,8 @@ export function ProductSearch({
               else pick(options[active] ?? null);
             } else if (e.key === "Escape") setText("");
           }}
-          placeholder={placeholder}
-          aria-label="Caută sau adaugă un produs"
+          placeholder={effectivePlaceholder}
+          aria-label={tr("Caută sau adaugă un produs", "Search or add a product")}
           role="combobox"
           aria-expanded={Boolean(parsed.text.trim() && options.length > 0)}
           aria-controls={parsed.text.trim() && options.length > 0 ? "rezultate-produse" : undefined}
@@ -145,7 +149,7 @@ export function ProductSearch({
               : { position: "fixed", bottom: `calc(${Math.max(104, keyboardOffset + 8)}px + env(safe-area-inset-bottom))` }
           }
         >
-          <div role="group" aria-label="Cantități rapide" className="flex gap-2 overflow-x-auto pb-1">
+          <div role="group" aria-label={tr("Cantități rapide", "Quick quantities")} className="flex gap-2 overflow-x-auto pb-1">
             {([{ quantity: 1, unit: "buc" }, { quantity: 500, unit: "g" }, { quantity: 1, unit: "kg" }, { quantity: 1, unit: "l" }] as const).map(({ quantity, unit }) => (
               <button key={unit} type="button" aria-pressed={parsed.unit === unit && parsed.quantity === quantity} onMouseDown={(e) => e.preventDefault()} onClick={() => {
                 const quantityOnly = /^\d+(?:[.,]\d+)?$/.test(text.trim());
@@ -156,14 +160,14 @@ export function ProductSearch({
               }} className="min-h-11 min-w-11 shrink-0 rounded-xl bg-surface-container px-3 text-sm text-ink-2 hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{quantity} {unit}</button>
             ))}
           </div>
-          {!parsed.text && (data?.frequent.length ?? 0) > 0 && <div role="group" aria-label="Cumperi des" className="flex gap-2 overflow-x-auto pb-1">
-            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={`Adaugă ${product.name}`} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick({ product, parsed: { ...parsed, text: product.name } }); setText(""); setActive(0); inputRef.current?.focus(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><AddMark size={15} />{product.name}</button>)}
+          {!parsed.text && (data?.frequent.length ?? 0) > 0 && <div role="group" aria-label={tr("Cumperi des", "Frequently bought")} className="flex gap-2 overflow-x-auto pb-1">
+            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={tr(`Adaugă ${product.name}`, `Add ${product.name}`)} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick({ product, parsed: { ...parsed, text: product.name } }); setText(""); setActive(0); inputRef.current?.focus(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><AddMark size={15} />{product.name}</button>)}
           </div>}
         </div>
       )}
       {parsed.text.trim() && options.length === 0 && (
         <p role="status" className={`${inline ? "" : "absolute inset-x-0 top-full z-20 shadow-elevated"} app-card mt-1 px-4 py-3 text-sm text-ink-2`}>
-          {data ? `Nu am găsit „${parsed.text}” în catalog.` : "Caut în catalog…"}
+          {data ? tr(`Nu am găsit „${parsed.text}” în catalog.`, `Could not find “${parsed.text}” in the catalog.`) : tr("Caut în catalog…", "Searching catalog…")}
         </p>
       )}
       {parsed.text.trim() && options.length > 0 && (
@@ -186,7 +190,7 @@ export function ProductSearch({
               ) : (
                 <span className="flex items-center gap-2 text-[15px] font-medium text-brand">
                   <AddMark size={16} />
-                  Adaugă „{parsed.text}” ca produs nou
+                  {tr(`Adaugă „${parsed.text}” ca produs nou`, `Add “${parsed.text}” as new product`)}
                 </span>
               )}
             </li>

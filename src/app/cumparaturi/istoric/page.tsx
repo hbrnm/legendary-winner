@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ReceiptIcon, Trash2 } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { EmptyState, Spinner, PageHeader } from "@/components/ui/misc";
 import { ShoppingNavigation } from "@/components/shopping/navigation";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/fields";
 import { owned, spendRecords, visible } from "@/lib/services/queries";
 import { deleteTransaction, setTransactionItemAmount } from "@/lib/services/shopping";
-import { formatRon, parseMoney, sumMoney } from "@/lib/domain/money";
+import { currencyUnitLabel, formatRon, parseMoney, sumMoney } from "@/lib/domain/money";
 import { formatLongDate, formatMonth, localDateOf } from "@/lib/domain/dates";
 import { formatQuantity } from "@/lib/domain/units";
 import { SOURCE_LABELS } from "@/lib/domain/budget";
@@ -40,6 +41,9 @@ interface OpenTrip {
 }
 
 function HistoryScreen() {
+  const { locale, currency } = useLanguage();
+  const unit = currencyUnitLabel(currency, locale);
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run } = useAction();
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -60,7 +64,7 @@ function HistoryScreen() {
       const listId = key.slice("in-curs:".length);
       return {
         listId,
-        title: `În curs: ${listName.get(listId) ?? "Cumpărături"}`,
+        title: tr(`În curs: ${listName.get(listId) ?? "Cumpărături"}`, `In progress: ${listName.get(listId) ?? "Shopping"}`),
         date: its.map((i) => i.purchased_at).sort().at(-1)!,
         count: its.length,
         total: sumMoney(its.map((i) => i.amount ?? 0)),
@@ -71,7 +75,7 @@ function HistoryScreen() {
       .map((tx) => {
         const its = items.filter((i) => i.transaction_id === tx.id).sort((a, b) => (a.receipt_name || a.name).localeCompare(b.receipt_name || b.name, "ro"));
         const places = [...new Set(its.map((i) => (i.retailer_id ? (retailerName.get(i.retailer_id) ?? "") : i.source !== "supermarket" ? SOURCE_LABELS[i.source] : "")).filter(Boolean))];
-        const name = tx.list_id ? (listName.get(tx.list_id) ?? "Listă ștearsă") : "Cumpărături";
+        const name = tx.list_id ? (listName.get(tx.list_id) ?? tr("Listă ștearsă", "Deleted list")) : tr("Cumpărături", "Shopping");
         const title = (tx.retailer_id ? retailerName.get(tx.retailer_id) : null) || places.join(", ") || name;
         // Lista apare sub titlu doar dacă există și nu e deja titlul.
         return { tx, title, listNote: tx.list_id && title !== name ? name : null, items: its, total: tx.declared_total ?? sumMoney(its.map((i) => i.amount ?? 0)), missing: its.filter((i) => i.amount == null).length };
@@ -89,12 +93,12 @@ function HistoryScreen() {
 
   return (
     <>
-      <PageHeader back={{ href: "/cumparaturi/?toate=1", label: "Înapoi la liste" }} title="Istoric" />
+      <PageHeader back={{ href: "/cumparaturi/?toate=1", label: tr("Înapoi la liste", "Back to lists") }} title={tr("Istoric", "History")} />
       <ShoppingNavigation active="istoric" />
 
       {byMonth.size === 0 ? (
-        <EmptyState icon={<ReceiptIcon size={32} />} title="Încă nu ai cumpărături finalizate">
-          Când termini cumpărăturile dintr-o listă și apeși „Am plătit”, ele apar aici, cu sumele plătite.
+        <EmptyState icon={<ReceiptIcon size={32} />} title={tr("Încă nu ai cumpărături finalizate", "No completed shopping trips yet")}>
+          {tr("Când termini cumpărăturile dintr-o listă și apeși „Am plătit”, ele apar aici, cu sumele plătite.", "When you finish a shopping list and tap “I paid”, trips appear here with the amounts paid.")}
         </EmptyState>
       ) : (
         [...byMonth.entries()].sort(([a], [b]) => b.localeCompare(a)).map(([month, { trips, openTrips }]) => (
@@ -112,12 +116,12 @@ function HistoryScreen() {
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-[15px] font-medium leading-snug">{t.title}</span>
                       <span className="block text-xs leading-snug text-ink-2">
-                        {capitalizeFirst(formatLongDate(localDateOf(t.date)))} · <span className="whitespace-nowrap">{count(t.count, "produs", "produse")}</span>
+                        {capitalizeFirst(formatLongDate(localDateOf(t.date)))} · <span className="whitespace-nowrap">{locale === "en" ? `${t.count} ${t.count === 1 ? "item" : "items"}` : count(t.count, "produs", "produse")}</span>
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block text-[15px] font-medium">{formatRon(t.total)}</span>
-                      {t.missing > 0 && <span className="block text-xs font-medium uppercase tracking-wider text-accent">{t.missing} fără preț</span>}
+                      {t.missing > 0 && <span className="block text-xs font-medium uppercase tracking-wider text-accent">{t.missing} {tr("fără preț", "no price")}</span>}
                     </span>
                   </Link>
                 </li>
@@ -128,13 +132,13 @@ function HistoryScreen() {
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-[15px] font-medium leading-snug">{t.title}</span>
                       <span className="block text-xs leading-snug text-ink-2">
-                        {capitalizeFirst(formatLongDate(localDateOf(t.tx.completed_at ?? t.tx.started_at)))} · <span className="whitespace-nowrap">{count(t.items.length, "produs", "produse")}</span>
+                        {capitalizeFirst(formatLongDate(localDateOf(t.tx.completed_at ?? t.tx.started_at)))} · <span className="whitespace-nowrap">{locale === "en" ? `${t.items.length} ${t.items.length === 1 ? "item" : "items"}` : count(t.items.length, "produs", "produse")}</span>
                         {t.listNote && ` · ${t.listNote}`}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
                       <span className="block text-[15px] font-medium">{formatRon(t.total)}</span>
-                      {t.missing > 0 && <span className="block text-xs font-medium uppercase tracking-wider text-accent">{t.missing} fără preț</span>}
+                      {t.missing > 0 && <span className="block text-xs font-medium uppercase tracking-wider text-accent">{t.missing} {tr("fără preț", "no price")}</span>}
                     </span>
                   </button>
                 </li>
@@ -153,7 +157,7 @@ function HistoryScreen() {
         title={open?.title ?? ""}
         footer={
           <Button variant="danger" onClick={() => setConfirmDelete(true)} icon={<Trash2 size={18} />}>
-            Șterge din istoric
+            {tr("Șterge din istoric", "Delete from history")}
           </Button>
         }
       >
@@ -161,7 +165,9 @@ function HistoryScreen() {
           <div className="flex flex-col gap-1">
             <p className="mb-2 text-sm text-ink-2">
               {capitalizeFirst(formatLongDate(localDateOf(open.tx.completed_at ?? open.tx.started_at)))}
-              {open.listNote && ` · ${open.listNote}`}. {open.tx.declared_total != null ? "Totalul declarat rămâne suma plătită. Prețurile individuale completează istoricul de prețuri." : "Completează prețurile lipsă: intră în buget și în istoricul de prețuri."}
+              {open.listNote && ` · ${open.listNote}`}. {open.tx.declared_total != null
+                ? tr("Totalul declarat rămâne suma plătită. Prețurile individuale completează istoricul de prețuri.", "The declared total remains the amount paid. Individual prices update price history.")
+                : tr("Completează prețurile lipsă: intră în buget și în istoricul de prețuri.", "Fill in missing prices: they count toward the budget and price history.")}
             </p>
             <ul className="divide-y divide-line">
               {open.items.map((i) => (
@@ -178,9 +184,9 @@ function HistoryScreen() {
                   <div className="w-28 shrink-0">
                     <Input
                       inputMode="decimal"
-                      aria-label={`Suma pentru ${i.receipt_name || i.name}`}
+                      aria-label={tr(`Suma pentru ${i.receipt_name || i.name}`, `Amount for ${i.receipt_name || i.name}`)}
                       className="text-right"
-                      placeholder="lei"
+                      placeholder={unit}
                       value={drafts[i.id] ?? (i.amount == null ? "" : i.amount.toFixed(2).replace(".", ","))}
                       onChange={(e) => setDrafts((d) => ({ ...d, [i.id]: e.target.value }))}
                       onBlur={async (e) => {
@@ -205,13 +211,13 @@ function HistoryScreen() {
       <ConfirmSheet
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title="Ștergi cumpărătura din istoric?"
-        message="Suma ei dispare din buget și din rapoarte, pentru toți membrii gospodăriei."
-        confirmLabel="Șterge"
+        title={tr("Ștergi cumpărătura din istoric?", "Delete trip from history?")}
+        message={tr("Suma ei dispare din buget și din rapoarte, pentru toți membrii gospodăriei.", "Its total will be removed from the budget and reports for all household members.")}
+        confirmLabel={tr("Șterge", "Delete")}
         onConfirm={async () => {
           const id = openId!;
           setOpenId(null);
-          await run((ctx) => deleteTransaction(ctx, id), "Am șters cumpărătura din istoric.");
+          await run((ctx) => deleteTransaction(ctx, id), tr("Am șters cumpărătura din istoric.", "Trip deleted from history."));
         }}
       />
     </>

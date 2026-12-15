@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,8 @@ import { formatShortDate } from "@/lib/domain/dates";
 // mutate în categoria potrivită, cu tot cu cumpărăturile de până acum (.tasks/016).
 
 function DiverseScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const toast = useToast();
   const { mode } = useApp();
   const { run, busy } = useAction();
@@ -39,12 +42,12 @@ function DiverseScreen() {
 
   return (
     <>
-      <PageHeader variant="compact" back={{ href: "/buget/", label: "Înapoi la buget" }} title="Produse din Diverse" />
+      <PageHeader variant="compact" back={{ href: "/buget/", label: tr("Înapoi la buget", "Back to budget") }} title={tr("Produse din Diverse", "Items in Miscellaneous")} />
       {data.groups.length === 0 ? (
-        <EmptyState title="Nu mai ai nimic în Diverse." />
+        <EmptyState title={tr("Nu mai ai nimic în Diverse.", "Nothing left in Miscellaneous.")} />
       ) : (
         <>
-          <p className="mb-3 text-sm text-ink-2">Alege categoria potrivită. Se mută și cumpărăturile de până acum, ca bugetul să arate unde s-au dus banii.</p>
+          <p className="mb-3 text-sm text-ink-2">{tr("Alege categoria potrivită. Se mută și cumpărăturile de până acum, ca bugetul să arate unde s-au dus banii.", "Choose the right category. Past purchases move too, so your budget shows where money went.")}</p>
           {mode === "cloud" && isCloudConfigured && !aiProposal && (
             <div className="mb-3 flex flex-col gap-2">
               <Button
@@ -91,7 +94,7 @@ function DiverseScreen() {
                   }
                 }}
               >
-                {aiBusy ? "Analizez produsele…" : "Sugerează categorii (AI)"}
+                {aiBusy ? tr("Analizez produsele…", "Analyzing items…") : tr("Sugerează categorii (AI)", "Suggest categories (AI)")}
               </Button>
               {aiError && <p role="alert" className="text-xs text-accent">{aiError}</p>}
             </div>
@@ -100,7 +103,7 @@ function DiverseScreen() {
             <div className="mb-4">
               <AIProposalCard
                 proposal={aiProposal}
-                confirmLabel={`Mută ${aiProposal.data.length} produse`}
+                confirmLabel={tr(`Mută ${aiProposal.data.length} produse`, `Move ${aiProposal.data.length} items`)}
                 busy={busy}
                 onCancel={() => setAiProposal(null)}
                 onConfirm={async () => {
@@ -111,7 +114,7 @@ function DiverseScreen() {
                   });
                   if (ok) {
                     setAiProposal(null);
-                    toast(`Am mutat ${items.length} produse în categoriile sugerate.`);
+                    toast(tr(`Am mutat ${items.length} produse în categoriile sugerate.`, `Moved ${items.length} items to the suggested categories.`));
                   }
                 }}
               >
@@ -138,12 +141,12 @@ function DiverseScreen() {
                   <span className="shrink-0 font-medium">{formatRon(g.total)}</span>
                 </div>
                 <LabeledSelect
-                  label="Categoria"
+                  label={tr("Categoria", "Category")}
                   value="diverse"
                   disabled={busy}
                   onChange={(e) => {
                     const to = e.target.value;
-                    void run((ctx) => moveOutOfDiverse(ctx, g.key, to), `Am mutat „${g.label}” la ${catName.get(to) ?? to}.`);
+                    void run((ctx) => moveOutOfDiverse(ctx, g.key, to), tr(`Am mutat „${g.label}” la ${catName.get(to) ?? to}.`, `Moved “${g.label}” to ${catName.get(to) ?? to}.`));
                   }}
                 >
                   {data.categories.map((c) => (

@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { ProductSearch } from "@/components/shopping/product-search";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
-import { Chip, SectionTitle, PageHeader } from "@/components/ui/misc";
+import { Chip, ChipGroup, SectionTitle, PageHeader } from "@/components/ui/misc";
 import { Field, Input, LabeledInput, LabeledSelect, Select, TextArea } from "@/components/ui/fields";
 import { RECIPE_CATEGORY_LABELS } from "@/components/recipes/recipe-visual";
 import { saveRecipe } from "@/lib/services/kitchen";
@@ -51,6 +52,28 @@ const qty = (q: number | null) => (q == null ? "" : String(q).replace(".", ","))
  * importate (`imported`), unde ingredientele fără produs sunt de ales.
  */
 export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: string | null; isGlobal: boolean; source: EditorSource; imported?: PreparedImport; onBack?: () => void }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const categoryLabel = (c: RecipeCategoryId) => {
+    if (locale !== "en") return RECIPE_CATEGORY_LABELS[c];
+    const map: Record<RecipeCategoryId, string> = {
+      mic_dejun: "Breakfast",
+      pranz: "Lunch",
+      cina: "Dinner",
+      gustari: "Snacks",
+      supe_ciorbe: "Soups",
+      traditionale: "Traditional",
+      carne: "Meat",
+      peste: "Fish",
+      vegetariene: "Vegetarian",
+      de_post: "Fasting / Vegan",
+      salate: "Salads",
+      deserturi: "Desserts",
+      rapide: "Quick",
+      meal_prep: "Meal prep",
+    };
+    return map[c];
+  };
   const router = useRouter();
   const { isAppAdmin } = useApp();
   const { run, busy } = useAction();
@@ -92,13 +115,13 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
   const [photo, setPhoto] = useState<Omit<NewRecipePhoto, "recipeId"> | null>(null);
   const [steps, setSteps] = useState<string[]>(source.steps.length ? source.steps.map((s) => s.text) : d?.steps.length ? d.steps : [""]);
 
-  if (isGlobal && !isAppAdmin) return <p className="text-ink-2">Rețetele din catalogul comun pot fi modificate doar de administratori.</p>;
+  if (isGlobal && !isAppAdmin) return <p className="text-ink-2">{tr("Rețetele din catalogul comun pot fi modificate doar de administratori.", "Shared catalog recipes can only be edited by administrators.")}</p>;
 
   const pending = ingredients.filter((i) => !i.product_id).length;
 
   async function save() {
     const savedId = await run(async (ctx) => {
-      if (pending) throw new UserError("Alege produsul pentru fiecare ingredient sau scoate-l din rețetă.");
+      if (pending) throw new UserError(tr("Alege produsul pentru fiecare ingredient sau scoate-l din rețetă.", "Choose a product for each ingredient or remove it from the recipe."));
       const savedId = await saveRecipe(
         ctx,
         {
@@ -138,11 +161,13 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
         void save();
       }}
     >
-      <PageHeader variant="compact" back={{ onClick: () => (onBack ? onBack() : router.back()), label: "Înapoi" }} title={imported ? "Verifică rețeta" : id ? "Modifică rețeta" : "Rețetă nouă"} action={isGlobal && <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs text-info">catalog comun</span>} />
+      <PageHeader variant="compact" back={{ onClick: () => (onBack ? onBack() : router.back()), label: tr("Înapoi", "Back") }} title={imported ? tr("Verifică rețeta", "Review recipe") : id ? tr("Modifică rețeta", "Edit recipe") : tr("Rețetă nouă", "New recipe")} action={isGlobal && <span className="ml-2 rounded-full bg-info-soft px-2 py-0.5 text-xs text-info">{tr("catalog comun", "shared catalog")}</span>} />
       {imported && (
         <p className="mb-4 text-sm text-ink-2">
-          Am citit rețeta{(() => { try { return d?.source_url ? ` de pe ${new URL(d.source_url).hostname.replace(/^www\./, "")}` : ""; } catch { return ""; } })()}
-          {imported.translation === "done" ? " și am tradus-o în română" : ""}. Verifică ce am înțeles, alege categoriile și produsele lipsă, apoi salvează.
+          {tr("Am citit rețeta", "Read recipe")}
+          {(() => { try { return d?.source_url ? ` ${tr("de pe", "from")} ${new URL(d.source_url).hostname.replace(/^www\./, "")}` : ""; } catch { return ""; } })()}
+          {imported.translation === "done" ? tr(" și am tradus-o în română", " and translated it") : ""}.{" "}
+          {tr("Verifică ce am înțeles, alege categoriile și produsele lipsă, apoi salvează.", "Review what was parsed, pick categories and any missing products, then save.")}
         </p>
       )}
       {d?.image_url && (
@@ -150,50 +175,50 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
       )}
       {imported?.translation === "failed" && (
         <p role="note" className="mb-4 rounded-2xl bg-warn-soft px-3 py-2 text-sm text-ink">
-          Nu am putut traduce rețeta, așa că am păstrat textul original. Îl poți corecta aici.
+          {tr("Nu am putut traduce rețeta, așa că am păstrat textul original. Îl poți corecta aici.", "Could not translate the recipe, so the original text was kept. You can edit it here.")}
         </p>
       )}
 
       <div className="flex flex-col gap-4">
-        <LabeledInput label="Numele rețetei" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
-        <Field label="Descriere scurtă" htmlFor={descId}>
+        <LabeledInput label={tr("Numele rețetei", "Recipe name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} required />
+        <Field label={tr("Descriere scurtă", "Short description")} htmlFor={descId}>
           <TextArea id={descId} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} className="min-h-16" />
         </Field>
-        <Field label="Categorii">
-          <div className="flex flex-wrap gap-2">
+        <Field label={tr("Categorii", "Categories")}>
+          <ChipGroup>
             {ALL_CATEGORIES.map((c) => (
               <Chip key={c} active={categories.includes(c)} onClick={() => setCategories((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]))}>
-                {RECIPE_CATEGORY_LABELS[c]}
+                {categoryLabel(c)}
               </Chip>
             ))}
-          </div>
+          </ChipGroup>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <LabeledInput label="Porții" inputMode="numeric" value={servings} onChange={(e) => setServings(e.target.value)} />
-          <LabeledSelect label="Dificultate" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
-            <option value="usor">Ușor</option>
-            <option value="mediu">Mediu</option>
-            <option value="dificil">Dificil</option>
+          <LabeledInput label={tr("Porții", "Servings")} inputMode="numeric" value={servings} onChange={(e) => setServings(e.target.value)} />
+          <LabeledSelect label={tr("Dificultate", "Difficulty")} value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
+            <option value="usor">{tr("Ușor", "Easy")}</option>
+            <option value="mediu">{tr("Mediu", "Medium")}</option>
+            <option value="dificil">{tr("Dificil", "Hard")}</option>
           </LabeledSelect>
-          <LabeledInput label="Pregătire (min)" inputMode="numeric" value={prep} onChange={(e) => setPrep(e.target.value)} />
-          <LabeledInput label="Gătire (min)" inputMode="numeric" value={cook} onChange={(e) => setCook(e.target.value)} />
+          <LabeledInput label={tr("Pregătire (min)", "Prep (min)")} inputMode="numeric" value={prep} onChange={(e) => setPrep(e.target.value)} />
+          <LabeledInput label={tr("Gătire (min)", "Cook (min)")} inputMode="numeric" value={cook} onChange={(e) => setCook(e.target.value)} />
         </div>
-        <LabeledSelect label="Bucătărie" value={cuisine} onChange={(e) => setCuisine(e.target.value as "romaneasca" | "internationala")}>
-          <option value="romaneasca">Românească</option>
-          <option value="internationala">Internațională</option>
+        <LabeledSelect label={tr("Bucătărie", "Cuisine")} value={cuisine} onChange={(e) => setCuisine(e.target.value as "romaneasca" | "internationala")}>
+          <option value="romaneasca">{tr("Românească", "Romanian")}</option>
+          <option value="internationala">{tr("Internațională", "International")}</option>
         </LabeledSelect>
       </div>
 
-      <SectionTitle>Ingrediente</SectionTitle>
-      <p className="mb-2 text-sm text-ink-2">Alege din catalog, ca rețeta să poată calcula costul și lista de cumpărături. Lasă cantitatea goală pentru „după gust”.</p>
+      <SectionTitle>{tr("Ingrediente", "Ingredients")}</SectionTitle>
+      <p className="mb-2 text-sm text-ink-2">{tr("Alege din catalog, ca rețeta să poată calcula costul și lista de cumpărături. Lasă cantitatea goală pentru „după gust”.", "Choose from the catalog so the recipe can calculate cost and shopping list items. Leave quantity empty for “to taste”.")}</p>
       {pending > 0 && (
         <p role="status" className="mb-2 rounded-2xl bg-warn-soft px-3 py-2 text-sm text-warn">
-          {pending === 1 ? "Un ingredient nu are încă produsul ales." : `${pending} ingrediente nu au încă produsul ales.`}
+          {pending === 1 ? tr("Un ingredient nu are încă produsul ales.", "One ingredient still needs a product selected.") : tr(`${pending} ingrediente nu au încă produsul ales.`, `${pending} ingredients still need a product selected.`)}
         </p>
       )}
       <ProductSearch
         allowNew={false}
-        placeholder="Adaugă ingredient: ex. 500 g piept de pui"
+        placeholder={tr("Adaugă ingredient: ex. 500 g piept de pui", "Add ingredient: e.g. 500 g chicken breast")}
         onPick={({ product, parsed }) => {
           if (!product) return;
           setIngredients((xs) => [
@@ -217,20 +242,20 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{i.name}</span>
-                  {i.text && <span className="block truncate text-xs text-ink-2">din rețetă: {i.text}</span>}
+                  {i.text && <span className="block truncate text-xs text-ink-2">{tr("din rețetă:", "from recipe:")} {i.text}</span>}
                 </span>
                 {i.text && (
                   <button type="button" onClick={() => patch(i.key, { product_id: "", name: "" })} className="h-12 shrink-0 rounded-xl px-2 text-sm text-brand hover:bg-surface-2">
-                    Schimbă
+                    {tr("Schimbă", "Change")}
                   </button>
                 )}
-                <IconButton label={`Scoate ${i.name}`} onClick={() => setIngredients((xs) => xs.filter((x) => x.key !== i.key))}>
+                <IconButton label={tr(`Scoate ${i.name}`, `Remove ${i.name}`)} onClick={() => setIngredients((xs) => xs.filter((x) => x.key !== i.key))}>
                   <Trash2 size={18} />
                 </IconButton>
               </div>
               <div className="mt-2 grid grid-cols-[1fr_8rem] gap-2">
-                <Input inputMode="decimal" placeholder="după gust" aria-label={`Cantitate ${i.name}`} value={i.quantity} onChange={(e) => patch(i.key, { quantity: e.target.value })} />
-                <Select aria-label={`Unitate ${i.name}`} value={i.unit} onChange={(e) => patch(i.key, { unit: e.target.value as UnitCode })}>
+                <Input inputMode="decimal" placeholder={tr("după gust", "to taste")} aria-label={tr(`Cantitate ${i.name}`, `Quantity ${i.name}`)} value={i.quantity} onChange={(e) => patch(i.key, { quantity: e.target.value })} />
+                <Select aria-label={tr(`Unitate ${i.name}`, `Unit ${i.name}`)} value={i.unit} onChange={(e) => patch(i.key, { unit: e.target.value as UnitCode })}>
                   <option value="">—</option>
                   {UNIT_CODES.map((u) => (
                     <option key={u} value={u}>
@@ -238,10 +263,10 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
                     </option>
                   ))}
                 </Select>
-                <Input placeholder="observație (ex. tocat)" aria-label={`Observație ${i.name}`} value={i.note} onChange={(e) => patch(i.key, { note: e.target.value })} maxLength={120} />
+                <Input placeholder={tr("observație (ex. tocat)", "note (e.g. chopped)")} aria-label={tr(`Observație ${i.name}`, `Note ${i.name}`)} value={i.note} onChange={(e) => patch(i.key, { note: e.target.value })} maxLength={120} />
                 <label className="flex items-center gap-2 text-sm text-ink-2">
                   <input type="checkbox" checked={i.optional} onChange={(e) => patch(i.key, { optional: e.target.checked })} className="h-5 w-5 accent-[var(--brand)]" />
-                  opțional
+                  {tr("opțional", "optional")}
                 </label>
               </div>
             </li>
@@ -251,25 +276,25 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
         )}
       </ul>
 
-      <SectionTitle>Pași</SectionTitle>
+      <SectionTitle>{tr("Pași", "Steps")}</SectionTitle>
       <ol className="flex flex-col gap-2">
         {steps.map((s, k) => (
           <li key={k} className="flex gap-2">
             <span className="mt-2.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{k + 1}</span>
-            <TextArea value={s} onChange={(e) => setSteps((xs) => xs.map((x, j) => (j === k ? e.target.value : x)))} aria-label={`Pasul ${k + 1}`} className="min-h-16" maxLength={1500} />
-            <IconButton label={`Șterge pasul ${k + 1}`} onClick={() => setSteps((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== k) : [""]))}>
+            <TextArea value={s} onChange={(e) => setSteps((xs) => xs.map((x, j) => (j === k ? e.target.value : x)))} aria-label={tr(`Pasul ${k + 1}`, `Step ${k + 1}`)} className="min-h-16" maxLength={1500} />
+            <IconButton label={tr(`Șterge pasul ${k + 1}`, `Delete step ${k + 1}`)} onClick={() => setSteps((xs) => (xs.length > 1 ? xs.filter((_, j) => j !== k) : [""]))}>
               <Trash2 size={18} />
             </IconButton>
           </li>
         ))}
       </ol>
       <Button variant="secondary" className="mt-2" icon={<AddMark size={18} />} onClick={() => setSteps((xs) => [...xs, ""])}>
-        Adaugă un pas
+        {tr("Adaugă un pas", "Add step")}
       </Button>
 
       <div className="mt-8">
         <Button type="submit" block size="lg" disabled={busy}>
-          Salvează rețeta
+          {tr("Salvează rețeta", "Save recipe")}
         </Button>
       </div>
     </form>
@@ -278,6 +303,8 @@ export function RecipeEditor({ id, isGlobal, source, imported, onBack }: { id: s
 
 /** Un ingredient importat fără produs: variantele propuse, căutarea în catalog sau un produs nou al gospodăriei. */
 function PendingIngredient({ item, onChoose, onRemove }: { item: IngredientDraft; onChoose: (p: Pick<Product, "id" | "name">) => void; onRemove: () => void }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -294,29 +321,29 @@ function PendingIngredient({ item, onChoose, onRemove }: { item: IngredientDraft
     <li className="rounded-[20px] bg-warn-soft p-4">
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 text-sm">
-          <span className="font-medium">De ales:</span> {item.text}
+          <span className="font-medium">{tr("De ales:", "To select:")}</span> {item.text}
         </p>
-        <IconButton label={`Scoate ${item.text}`} onClick={onRemove}>
+        <IconButton label={tr(`Scoate ${item.text}`, `Remove ${item.text}`)} onClick={onRemove}>
           <Trash2 size={18} />
         </IconButton>
       </div>
       {!!item.candidates?.length && (
-        <div className="mt-2 flex flex-wrap gap-2" aria-label="Produse propuse">
+        <ChipGroup className="mt-1" aria-label={tr("Produse propuse", "Suggested products")}>
           {item.candidates.map((c) => (
             <Chip key={c.id} onClick={() => onChoose(c)}>
               {c.name}
             </Chip>
           ))}
-        </div>
+        </ChipGroup>
       )}
       <div className="mt-2">
-        <ProductSearch allowNew={false} placeholder="Caută produsul în catalog" onPick={({ product }) => product && onChoose(product)} />
+        <ProductSearch allowNew={false} placeholder={tr("Caută produsul în catalog", "Search product in catalog")} onPick={({ product }) => product && onChoose(product)} />
       </div>
       {creating ? (
         <div className="mt-2 grid gap-2">
-          <Input aria-label="Numele produsului nou" value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={120} />
-          <Select aria-label="Categoria produsului nou" value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">Alege categoria</option>
+          <Input aria-label={tr("Numele produsului nou", "New product name")} value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={120} />
+          <Select aria-label={tr("Categoria produsului nou", "New product category")} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">{tr("Alege categoria", "Choose category")}</option>
             {categories?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -324,7 +351,7 @@ function PendingIngredient({ item, onChoose, onRemove }: { item: IngredientDraft
             ))}
           </Select>
           <Button variant="secondary" disabled={busy || !newName.trim() || !category} onClick={() => void create()}>
-            Adaugă produsul
+            {tr("Adaugă produsul", "Add product")}
           </Button>
         </div>
       ) : (
@@ -336,7 +363,7 @@ function PendingIngredient({ item, onChoose, onRemove }: { item: IngredientDraft
           }}
           className="mt-1 h-12 rounded-xl px-2 text-sm font-medium text-brand hover:bg-surface-2"
         >
-          Nu e în catalog? Creează produsul
+          {tr("Nu e în catalog? Creează produsul", "Not in catalog? Create product")}
         </button>
       )}
     </li>

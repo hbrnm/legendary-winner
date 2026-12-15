@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/app/language-provider";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
-import { Badge, Card, Chip } from "@/components/ui/misc";
+import { Badge, Card, Chip, ChipGroup } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { Download, Plus, Trash2 } from "@/components/ui/icons";
@@ -175,12 +175,12 @@ export function LabsAndSupplementsTab({ userId, today }: { userId: string; today
 
       <section aria-label={tr("Suplimente și calculatoare", "Supplements and calculators")} className="space-y-3">
         <h2 className="text-base font-semibold text-ink">{tr("Suplimente (Filtru dovezi 1–3)", "Supplements (evidence filter 1–3)")}</h2>
-        <div className="flex flex-wrap gap-2">
+        <ChipGroup>
           <Chip active={tierFilter === 0} onClick={() => setTierFilter(0)}>{tr("Toate", "All")}</Chip>
           <Chip active={tierFilter === 1} onClick={() => setTierFilter(1)}>{tr("Nivel 1 (Bază)", "Tier 1 (Foundation)")}</Chip>
           <Chip active={tierFilter === 2} onClick={() => setTierFilter(2)}>{tr("Nivel 2 (Țintit)", "Tier 2 (Targeted)")}</Chip>
           <Chip active={tierFilter === 3} onClick={() => setTierFilter(3)}>{tr("Nivel 3 (Evită)", "Tier 3 (Avoid)")}</Chip>
-        </div>
+        </ChipGroup>
         <div className="space-y-2">
           {filteredSupplements.map((s) => (
             <Card key={s.id} className="p-4">

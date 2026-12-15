@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAction } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { createExpense } from "@/lib/services/expenses";
@@ -30,6 +31,8 @@ function RecurringExpensesForm({
   candidates: ManualExpense[];
   today: ISODate;
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const [items, setItems] = useState<DraftItem[]>(() =>
     candidates.map((expense) => ({
@@ -54,7 +57,7 @@ function RecurringExpensesForm({
     for (const item of selected) {
       const amount = parseMoney(item.amountText);
       if (amount == null || amount <= 0) {
-        setError(`Verifică suma pentru „${item.description}”.`);
+        setError(tr(`Verifică suma pentru „${item.description}”.`, `Check the amount for “${item.description}”.`));
         return;
       }
       parsed.push({ item, amount });
@@ -73,7 +76,7 @@ function RecurringExpensesForm({
         });
       }
       return true;
-    }, parsed.length === 1 ? "Am înregistrat plata în această lună." : `Am înregistrat ${parsed.length} plăți în această lună.`);
+    }, parsed.length === 1 ? tr("Am înregistrat plata în această lună.", "Payment recorded for this month.") : tr(`Am înregistrat ${parsed.length} plăți în această lună.`, `Recorded ${parsed.length} payments for this month.`));
     if (ok) onClose();
   }
 
@@ -83,15 +86,15 @@ function RecurringExpensesForm({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title="Preia plăți din luna trecută"
+      title={tr("Preia plăți din luna trecută", "Import payments from last month")}
       footer={
         <Button block onClick={saveSelected} disabled={busy || selected.length === 0}>
-          {selected.length === 1 ? "Adaugă 1 plată" : `Adaugă ${selected.length} plăți`}
+          {selected.length === 1 ? tr("Adaugă 1 plată", "Add 1 payment") : tr(`Adaugă ${selected.length} plăți`, `Add ${selected.length} payments`)}
         </Button>
       }
     >
       <p className="mb-3 text-sm text-ink-2">
-        Bifează cheltuielile fixe de luna trecută și ajustează sumele dacă s-au schimbat. Se înregistrează cu data de azi.
+        {tr("Bifează cheltuielile fixe de luna trecută și ajustează sumele dacă s-au schimbat. Se înregistrează cu data de azi.", "Check last month's recurring expenses and adjust amounts if needed. They will be recorded with today's date.")}
       </p>
       {error && (
         <p role="alert" className="mb-3 rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">

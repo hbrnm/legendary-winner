@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/components/app/language-provider";
-import { Pencil, Trash2 } from "@/components/ui/icons";
+import { Heart, Pencil, Trash2 } from "@/components/ui/icons";
 import { useAction, useData } from "@/components/app/hooks";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { LabeledInput, Segmented } from "@/components/ui/fields";
@@ -90,62 +90,67 @@ export function FamilyProfilesSection() {
 
   return (
     <>
-      <SectionTitle
-        action={
-          <Button variant="secondary" size="sm" icon={<AddMark size={16} />} onClick={() => setDraft(toDraft())}>
-            {t("householdProfiles.add")}
-          </Button>
-        }
-      >
-        {t("householdProfiles.title")}
+      <SectionTitle>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <Heart size={16} />
+          </span>
+          <span>{t("householdProfiles.title")}</span>
+        </span>
       </SectionTitle>
-      <p className="mb-2 text-sm text-ink-2">
-        {t("householdProfiles.description")}
-      </p>
+      <Card className="flex flex-col gap-3 p-4">
+        <p className="text-sm text-ink-2">
+          {t("householdProfiles.description")}
+        </p>
 
-      {profiles && profiles.length > 0 ? (
-        <ul className="app-card divide-y divide-line overflow-hidden">
-          {profiles.map((p) => (
-            <li key={p.id} className="flex items-start gap-3 px-4 py-3">
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-ink">{p.name}</span>
-                  <Badge tone="neutral">
-                    {p.kind === "copil" ? (p.age_years != null ? t("householdProfiles.childAge").replace("{age}", String(p.age_years)) : t("householdProfiles.child")) : t("householdProfiles.adult")}
-                  </Badge>
-                </div>
-                {p.allergens.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {p.allergens.map((a) => (
-                      <Badge key={a} tone="accent">
-                        {ALLERGEN_LABELS_RO[a]}
-                      </Badge>
-                    ))}
+        {profiles && profiles.length > 0 ? (
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface-2/60">
+            {profiles.map((p) => (
+              <li key={p.id} className="flex items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium text-ink">{p.name}</span>
+                    <Badge tone="neutral">
+                      {p.kind === "copil" ? (p.age_years != null ? t("householdProfiles.childAge").replace("{age}", String(p.age_years)) : t("householdProfiles.child")) : t("householdProfiles.adult")}
+                    </Badge>
                   </div>
-                )}
-                {p.restrictions.length > 0 && (
-                  <p className="text-xs text-ink-2">{t("householdProfiles.restrictions").replace("{items}", p.restrictions.join(", "))}</p>
-                )}
-                {p.preferences.length > 0 && (
-                  <p className="text-xs text-ink-3">{t("householdProfiles.preferences").replace("{items}", p.preferences.join(", "))}</p>
-                )}
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <IconButton label={t("householdProfiles.edit").replace("{name}", p.name)} onClick={() => setDraft(toDraft(p))}>
-                  <Pencil size={17} />
-                </IconButton>
-                <IconButton label={t("householdProfiles.delete").replace("{name}", p.name)} onClick={() => setConfirmDelete(p)}>
-                  <Trash2 size={17} />
-                </IconButton>
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Card className="p-4 text-sm text-ink-2">
-          {t("householdProfiles.empty")}
-        </Card>
-      )}
+                  {p.allergens.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {p.allergens.map((a) => (
+                        <Badge key={a} tone="accent">
+                          {ALLERGEN_LABELS_RO[a]}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  {p.restrictions.length > 0 && (
+                    <p className="text-xs text-ink-2">{t("householdProfiles.restrictions").replace("{items}", p.restrictions.join(", "))}</p>
+                  )}
+                  {p.preferences.length > 0 && (
+                    <p className="text-xs text-ink-3">{t("householdProfiles.preferences").replace("{items}", p.preferences.join(", "))}</p>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <IconButton label={t("householdProfiles.edit").replace("{name}", p.name)} onClick={() => setDraft(toDraft(p))}>
+                    <Pencil size={17} />
+                  </IconButton>
+                  <IconButton label={t("householdProfiles.delete").replace("{name}", p.name)} onClick={() => setConfirmDelete(p)}>
+                    <Trash2 size={17} />
+                  </IconButton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="rounded-2xl bg-surface-2/60 p-3.5 text-sm text-ink-2">
+            {t("householdProfiles.empty")}
+          </p>
+        )}
+
+        <Button variant="secondary" block icon={<AddMark size={18} />} onClick={() => setDraft(toDraft())}>
+          {t("householdProfiles.add")}
+        </Button>
+      </Card>
 
       <Sheet
         open={draft !== null}

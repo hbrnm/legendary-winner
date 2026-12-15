@@ -12,6 +12,7 @@ import { BasketIcon, ChevronLeft, ChevronRight, Copy, Heart, Search, Trash2 } fr
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
 import { Card, PageHeader, Spinner } from "@/components/ui/misc";
@@ -42,6 +43,17 @@ import type { MealPlanItem, MealSlot } from "@/lib/domain/types";
 const SLOTS: MealSlot[] = ["mic_dejun", "pranz", "cina", "gustare"];
 
 function PlanScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const slotLabel = (slot: MealSlot) => {
+    if (locale !== "en") return SLOT_LABELS[slot];
+    switch (slot) {
+      case "mic_dejun": return "Breakfast";
+      case "pranz": return "Lunch";
+      case "cina": return "Dinner";
+      case "gustare": return "Snack";
+    }
+  };
   const { ctx, mode } = useApp();
   const router = useRouter();
   const toast = useToast();
@@ -146,13 +158,18 @@ function PlanScreen() {
 
   async function generate() {
     const res = await run(async (ctx) => {
-      const listId = genList || (await createList(ctx, { name: `Săptămâna ${formatShortDate(week)}` }));
+      const listId = genList || (await createList(ctx, { name: tr(`Săptămâna ${formatShortDate(week)}`, `Week ${formatShortDate(week)}`) }));
       const r = await generateListFromPlan(ctx, { from: genFromToday && today > week ? today : week, to: addDays(week, 6), listId, subtractPantry: genPantry });
       return { ...r, listId };
     });
     if (res) {
       setGenerating(false);
-      toast(`Lista e gata: ${res.added} produse noi${res.updated ? `, ${res.updated} cantități mărite` : ""}${res.covered ? `, ${res.covered} le ai deja în cămară` : ""}.`);
+      toast(
+        tr(
+          `Lista e gata: ${res.added} produse noi${res.updated ? `, ${res.updated} cantități mărite` : ""}${res.covered ? `, ${res.covered} le ai deja în cămară` : ""}.`,
+          `List ready: ${res.added} new items${res.updated ? `, ${res.updated} quantities increased` : ""}${res.covered ? `, ${res.covered} already in pantry` : ""}.`,
+        ),
+      );
       router.push(`/cumparaturi/lista/?id=${res.listId}`);
     }
   }
@@ -160,19 +177,19 @@ function PlanScreen() {
   return (
     <>
       <PageHeader
-        title="Planul meselor"
+        title={tr("Planul meselor", "Meal plan")}
         subtitle={
           <span>
-            Săptămâna <span className="text-sm">{formatShortDate(week)} – {formatShortDate(addDays(week, 6))}</span>
+            {tr("Săptămâna", "Week")} <span className="text-sm">{formatShortDate(week)} – {formatShortDate(addDays(week, 6))}</span>
             {/* Aceeași regulă ca la rețete: suma doar peste 80% din ingrediente cu preț (decizia proprietarului, 18 oct. 2026). */}
             {data.weekPriced > 0 &&
               (costAmount(data.weekCost, data.weekPriced, data.weekCostable) ? (
                 <>
                   {" "}
-                  · cost estimat <span className="text-sm">{costAmount(data.weekCost, data.weekPriced, data.weekCostable)}</span>
+                  · {tr("cost estimat", "est. cost")} <span className="text-sm">{costAmount(data.weekCost, data.weekPriced, data.weekCostable)}</span>
                 </>
               ) : (
-                ` · ${partialCostLabel(data.weekPriced, data.weekCostable)}`
+                ` · ${partialCostLabel(data.weekPriced, data.weekCostable, locale)}`
               ))}
           </span>
         }
@@ -180,23 +197,23 @@ function PlanScreen() {
       <RecipeNavigation active="plan" />
 
       <div className="mb-4 flex items-center gap-2">
-        <IconButton label="Săptămâna trecută" onClick={() => setWeek(addDays(week, -7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
+        <IconButton label={tr("Săptămâna trecută", "Previous week")} onClick={() => setWeek(addDays(week, -7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
           <ChevronLeft size={20} />
         </IconButton>
         <Button variant="secondary" size="sm" onClick={() => setWeek(startOfWeek(today))} disabled={week === startOfWeek(today)} className="transition-transform active:scale-[0.98]">
-          Săptămâna asta
+          {tr("Săptămâna asta", "This week")}
         </Button>
-        <IconButton label="Săptămâna viitoare" onClick={() => setWeek(addDays(week, 7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
+        <IconButton label={tr("Săptămâna viitoare", "Next week")} onClick={() => setWeek(addDays(week, 7))} className="border border-outline-variant bg-surface-container-low shadow-card transition-transform hover:bg-surface-container active:scale-[0.94]">
           <ChevronRight size={20} />
         </IconButton>
         <div className="flex-1" />
         <IconButton
-          label="Copiază mesele în săptămâna următoare"
+          label={tr("Copiază mesele în săptămâna următoare", "Copy meals to next week")}
           disabled={data.meals.length === 0}
           onClick={async () => {
             const n = await run((ctx) => copyWeek(ctx, week));
             if (n) {
-              toast(`Am copiat ${n} mese în săptămâna următoare.`);
+              toast(tr(`Am copiat ${n} mese în săptămâna următoare.`, `Copied ${n} meals to next week.`));
               setWeek(addDays(week, 7));
             }
           }}
@@ -206,7 +223,7 @@ function PlanScreen() {
         </IconButton>
       </div>
 
-      <div className="app-card mb-4 grid grid-cols-7 gap-1 p-1.5" role="group" aria-label="Zilele săptămânii">
+      <div className="app-card mb-4 grid grid-cols-7 gap-1 p-1.5" role="group" aria-label={tr("Zilele săptămânii", "Days of the week")}>
         {days.map((d) => {
           const hasMeals = data.meals.some((m) => m.date === d);
           const selected = activeDay === d || (activeDay < week || activeDay > addDays(week, 6)) && d === week;
@@ -230,10 +247,10 @@ function PlanScreen() {
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button block size="md" icon={<BasketIcon size={18} />} disabled={data.meals.length === 0} onClick={() => setGenerating(true)} className="px-5 transition-transform active:scale-[0.99] sm:px-8">
-          Generează lista de cumpărături
+          {tr("Generează lista de cumpărături", "Generate shopping list")}
         </Button>
         <Button block size="md" variant="secondary" onClick={() => setMenuOpen(true)} className="transition-transform active:scale-[0.99]">
-          Propune meniu 7 zile
+          {tr("Propune meniu 7 zile", "Suggest 7-day menu")}
         </Button>
       </div>
 
@@ -248,13 +265,13 @@ function PlanScreen() {
         return (
           <Card className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-info-soft! p-3.5">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Protocol 0 · {plantTotal}/30 plante săptămâna asta</p>
+              <p className="text-sm font-semibold text-ink">Protocol 0 · {plantTotal}/30 {tr("plante săptămâna asta", "plants this week")}</p>
               <Link href="/sanatate/" className="text-xs font-medium text-brand hover:underline">
-                Deschide 30 plante & rutină →
+                {tr("Deschide 30 plante & rutină →", "Open 30 plants & routine →")}
               </Link>
             </div>
             <Button size="sm" variant="outlined" onClick={() => setFmdOpen(true)}>
-              Listă FMD
+              {tr("Listă FMD", "FMD list")}
             </Button>
           </Card>
         );
@@ -266,7 +283,7 @@ function PlanScreen() {
             <h2 className="mb-2.5 flex items-baseline gap-2 px-1">
               <span className="text-section-title font-semibold capitalize text-on-surface">{formatWeekdayShort(d)}</span>
               <span className="text-xs text-ink-2 tabular">{formatShortDate(d)}</span>
-              {d === today && <span className="text-xs font-semibold uppercase tracking-wider text-brand">azi</span>}
+              {d === today && <span className="text-xs font-semibold uppercase tracking-wider text-brand">{tr("azi", "today")}</span>}
             </h2>
             <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
               {SLOTS.map((slot) => {
@@ -274,9 +291,9 @@ function PlanScreen() {
                 return (
                   <div key={slot} className="flex min-h-16 flex-col gap-1.5 rounded-2xl bg-surface-container/70 p-2.5 sm:p-3">
                     <div className="flex items-center justify-between pl-1">
-                      <span className="text-xs font-medium text-ink-2">{SLOT_LABELS[slot]}</span>
+                      <span className="text-xs font-medium text-ink-2">{slotLabel(slot)}</span>
                       <AddButton
-                        aria-label={`Adaugă la ${SLOT_LABELS[slot]}, ${formatShortDate(d)}`}
+                        aria-label={tr(`Adaugă la ${slotLabel(slot)}, ${formatShortDate(d)}`, `Add to ${slotLabel(slot)}, ${formatShortDate(d)}`)}
                         onClick={() => {
                           setPicker({ date: d, slot });
                           setPickQuery("");
@@ -299,15 +316,15 @@ function PlanScreen() {
                           className="flex min-h-12 flex-col items-stretch gap-1.5 rounded-xl bg-surface-container-low px-3 py-2 text-left text-sm leading-tight shadow-card transition-all duration-150 ease-out hover:bg-surface-2/50 active:scale-[0.98]"
                         >
                           <span className="flex items-start gap-1.5">
-                            <span className="min-w-0 flex-1 font-sans text-sm font-semibold text-ink">{r?.name ?? "Rețetă ștearsă"}</span>
-                            <span className="shrink-0 text-xs text-ink-2 tabular">{m.servings} p.</span>
+                            <span className="min-w-0 flex-1 font-sans text-sm font-semibold text-ink">{r?.name ?? tr("Rețetă ștearsă", "Deleted recipe")}</span>
+                            <span className="shrink-0 text-xs text-ink-2 tabular">{m.servings} {tr("p.", "s.")}</span>
                           </span>
                           {(r || coverage) && (
                             <span className="flex flex-wrap items-center gap-1.5 text-xs text-ink-2">
                               {r && <span className="tabular-nums">{totalMinutes(r)} min</span>}
                               {coverage && (
                                 <span className={`rounded-full px-2 py-0.5 font-medium tabular-nums ${coverage.have === coverage.total ? "bg-info-soft text-info" : "bg-surface-2 text-ink-2"}`}>
-                                  {coverage.have}/{coverage.total} în cămară
+                                  {coverage.have}/{coverage.total} {tr("în cămară", "in pantry")}
                                 </span>
                               )}
                             </span>
@@ -323,10 +340,10 @@ function PlanScreen() {
         ))}
       </div>
 
-      <Sheet open={Boolean(picker)} onClose={() => setPicker(null)} title={picker ? `${SLOT_LABELS[picker.slot]}, ${formatShortDate(picker.date)}` : ""}>
+      <Sheet open={Boolean(picker)} onClose={() => setPicker(null)} title={picker ? `${slotLabel(picker.slot)}, ${formatShortDate(picker.date)}` : ""}>
         <div className="mb-3 flex items-center gap-2 rounded-full border border-transparent bg-surface-container-high px-4 transition-colors duration-150 ease-out focus-within:border-brand focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
           <Search size={16} className="text-ink-3" aria-hidden="true" />
-          <input value={pickQuery} onChange={(e) => setPickQuery(e.target.value)} placeholder="Caută rețeta" aria-label="Caută rețeta" className="h-12 min-w-0 flex-1 bg-transparent focus:outline-none" autoFocus />
+          <input value={pickQuery} onChange={(e) => setPickQuery(e.target.value)} placeholder={tr("Caută rețeta", "Search recipe")} aria-label={tr("Caută rețeta", "Search recipe")} className="h-12 min-w-0 flex-1 bg-transparent focus:outline-none" autoFocus />
         </div>
         <ul className="flex flex-col">
           {pickResults.map((r) => (
@@ -343,10 +360,10 @@ function PlanScreen() {
                 <RecipeImage recipe={r} size="sm" avatar />
                 <span className="flex-1 text-base font-medium leading-snug">
                   {r.name}
-                  {data.favs.has(r.id) && <Heart size={14} className="ml-1.5 inline fill-accent text-accent align-middle" aria-label="Favorită" />}
+                  {data.favs.has(r.id) && <Heart size={14} className="ml-1.5 inline fill-accent text-accent align-middle" aria-label={tr("Favorită", "Favorite")} />}
                 </span>
                 <span className="shrink-0 text-xs text-ink-2">
-                  <span>{r.servings}</span> {r.servings === 1 ? "porție" : "porții"}
+                  <span>{r.servings}</span> {r.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}
                 </span>
               </button>
             </li>
@@ -354,11 +371,11 @@ function PlanScreen() {
         </ul>
       </Sheet>
 
-      <Sheet open={Boolean(editing)} onClose={() => setEditing(null)} title={editing ? (data.recipeMap.get(editing.recipe_id)?.name ?? "Masă") : ""}>
+      <Sheet open={Boolean(editing)} onClose={() => setEditing(null)} title={editing ? (data.recipeMap.get(editing.recipe_id)?.name ?? tr("Masă", "Meal")) : ""}>
         {editing && (
           <div className="flex flex-col gap-4">
             <LabeledInput
-              label="Porții"
+              label={tr("Porții", "Servings")}
               type="number"
               min={1}
               max={50}
@@ -369,11 +386,11 @@ function PlanScreen() {
               }}
             />
             <div className="grid grid-cols-2 gap-3">
-              <LabeledInput label="Ziua" type="date" value={moveDate} onChange={(e) => setMoveDate(e.target.value)} />
-              <LabeledSelect label="Masa" value={moveSlot} onChange={(e) => setMoveSlot(e.target.value as MealSlot)}>
+              <LabeledInput label={tr("Ziua", "Day")} type="date" value={moveDate} onChange={(e) => setMoveDate(e.target.value)} />
+              <LabeledSelect label={tr("Masa", "Meal")} value={moveSlot} onChange={(e) => setMoveSlot(e.target.value as MealSlot)}>
                 {SLOTS.map((s) => (
                   <option key={s} value={s}>
-                    {SLOT_LABELS[s]}
+                    {slotLabel(s)}
                   </option>
                 ))}
               </LabeledSelect>
@@ -382,7 +399,7 @@ function PlanScreen() {
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  const ok = await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), "Am mutat masa.");
+                  const ok = await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), tr("Am mutat masa.", "Meal moved."));
                   if (!ok) return;
                   setEditing(null);
                   if (/^\d{4}-\d{2}-\d{2}$/.test(moveDate) && (moveDate < week || moveDate > addDays(week, 6))) {
@@ -390,21 +407,21 @@ function PlanScreen() {
                   }
                 }}
               >
-                Mută aici
+                {tr("Mută aici", "Move here")}
               </Button>
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  const ok = await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), "Am copiat masa.");
+                  const ok = await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), tr("Am copiat masa.", "Meal copied."));
                   if (ok) setEditing(null);
                 }}
               >
-                Copiază aici
+                {tr("Copiază aici", "Copy here")}
               </Button>
             </div>
             <div className="flex gap-2">
               <Link href={`/retete/reteta/?id=${editing.recipe_id}`} className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-secondary-container font-medium text-on-secondary-container transition duration-150 ease-out hover:brightness-95">
-                Vezi rețeta
+                {tr("Vezi rețeta", "View recipe")}
               </Link>
               <Button
                 variant="danger"
@@ -414,31 +431,31 @@ function PlanScreen() {
                   if (ok) setEditing(null);
                 }}
               >
-                Scoate din plan
+                {tr("Scoate din plan", "Remove from plan")}
               </Button>
             </div>
           </div>
         )}
       </Sheet>
 
-      <Sheet open={generating} onClose={() => setGenerating(false)} title="Lista pentru săptămână" footer={<Button block onClick={generate} disabled={busy}>Generează lista</Button>}>
+      <Sheet open={generating} onClose={() => setGenerating(false)} title={tr("Lista pentru săptămână", "Weekly shopping list")} footer={<Button block onClick={generate} disabled={busy}>{tr("Generează lista", "Generate list")}</Button>}>
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-ink-2">Adunăm ingredientele tuturor meselor (cele comune se adună: 500 g + 300 g = 800 g) și le punem în listă fără dubluri.</p>
-          <LabeledSelect label="În lista" value={genList} onChange={(e) => setGenList(e.target.value)}>
-            <option value="">O listă nouă pentru săptămâna aceasta</option>
+          <p className="text-sm text-ink-2">{tr("Adunăm ingredientele tuturor meselor (cele comune se adună: 500 g + 300 g = 800 g) și le punem în listă fără dubluri.", "We combine ingredients from all meals (shared ones add up: 500 g + 300 g = 800 g) and add them without duplicates.")}</p>
+          <LabeledSelect label={tr("În lista", "Into list")} value={genList} onChange={(e) => setGenList(e.target.value)}>
+            <option value="">{tr("O listă nouă pentru săptămâna aceasta", "A new list for this week")}</option>
             {data.lists.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
               </option>
             ))}
           </LabeledSelect>
-          <Toggle checked={genPantry} onChange={setGenPantry} label="Scade ce am în cămară" description="Nu cumperi ce ai deja acasă." />
-          {today > week && today <= addDays(week, 6) && <Toggle checked={genFromToday} onChange={setGenFromToday} label="Doar de azi încolo" description={`De la ${formatShortDate(today)}, nu și zilele trecute.`} />}
-          <p className="text-xs text-ink-2">{data.meals.length} mese planificate în această săptămână.</p>
+          <Toggle checked={genPantry} onChange={setGenPantry} label={tr("Scade ce am în cămară", "Subtract what I have in pantry")} description={tr("Nu cumperi ce ai deja acasă.", "Don't buy what you already have at home.")} />
+          {today > week && today <= addDays(week, 6) && <Toggle checked={genFromToday} onChange={setGenFromToday} label={tr("Doar de azi încolo", "From today onward only")} description={tr(`De la ${formatShortDate(today)}, nu și zilele trecute.`, `From ${formatShortDate(today)}, excluding past days.`)} />}
+          <p className="text-xs text-ink-2">{tr(`${data.meals.length} mese planificate în această săptămână.`, `${data.meals.length} meals planned this week.`)}</p>
         </div>
       </Sheet>
 
-      <Sheet open={menuOpen} onClose={() => { setMenuOpen(false); setAiMenu(null); setAiError(null); }} title="Propunere meniu 7 zile">
+      <Sheet open={menuOpen} onClose={() => { setMenuOpen(false); setAiMenu(null); setAiError(null); }} title={tr("Propunere meniu 7 zile", "7-day menu proposal")}>
         {menuOpen && (() => {
           const localProposal = generateWeeklyMenuProposal({
             days,
@@ -481,7 +498,7 @@ function PlanScreen() {
                 preferences: profiles.flatMap((p) => p.preferences),
                 servings,
               });
-              if (!res.ok) throw new Error("Serviciul AI nu a putut genera meniul acum.");
+              if (!res.ok) throw new Error(tr("Serviciul AI nu a putut genera meniul acum.", "The AI service could not generate the menu right now."));
               const raw = (await res.json()) as {
                 summary: string;
                 confidence: "ridicata" | "medie" | "scazuta";
@@ -496,27 +513,27 @@ function PlanScreen() {
                   recipe_id: i.recipe_id,
                   recipe_name: safeMap.get(i.recipe_id)!.name,
                   servings,
-                  reason: i.reason || "Propunere AI",
+                  reason: i.reason || tr("Propunere AI", "AI suggestion"),
                   estimated_cost: null,
                   allergen_status: "compatibil",
                 }));
-              if (mapped.length === 0) throw new Error("AI nu a returnat mese valide; păstrăm propunerea locală.");
+              if (mapped.length === 0) throw new Error(tr("AI nu a returnat mese valide; păstrăm propunerea locală.", "AI did not return valid meals; keeping the local proposal."));
               setAiMenu(
                 createAiProposal({
-                  title: "Propunere meniu 7 zile (AI)",
+                  title: tr("Propunere meniu 7 zile (AI)", "7-day menu proposal (AI)"),
                   summary: raw.summary,
                   sources: [
-                    `${safeRecipes.length} rețete verificate fără alergeni ai familiei`,
-                    `Cămară & expirări (${priorities.size} prioritare)`,
+                    tr(`${safeRecipes.length} rețete verificate fără alergeni ai familiei`, `${safeRecipes.length} recipes checked against family allergens`),
+                    tr(`Cămară & expirări (${priorities.size} prioritare)`, `Pantry & expirations (${priorities.size} priority)`),
                   ],
                   confidence: raw.confidence,
-                  uncertainty_note: "Propunere AI bazată exclusiv pe rețetele sigure; verifică ingredientele înainte de aplicare.",
-                  possible_errors: ["Ordinea meselor și porțiile pot fi ajustate după preferințele zilnice."],
+                  uncertainty_note: tr("Propunere AI bazată exclusiv pe rețetele sigure; verifică ingredientele înainte de aplicare.", "AI proposal based exclusively on safe recipes; verify ingredients before applying."),
+                  possible_errors: [tr("Ordinea meselor și porțiile pot fi ajustate după preferințele zilnice.", "Meal order and servings can be adjusted to daily preferences.")],
                   data: mapped,
                 }),
               );
             } catch (e) {
-              setAiError(e instanceof Error ? e.message : "Nu am putut folosi AI acum; rămâne propunerea locală.");
+              setAiError(e instanceof Error ? e.message : tr("Nu am putut folosi AI acum; rămâne propunerea locală.", "Could not use AI right now; keeping the local proposal."));
             } finally {
               setAiBusy(false);
             }
@@ -527,11 +544,11 @@ function PlanScreen() {
               {mode === "cloud" && (
                 <div className="flex items-center justify-between gap-2">
                   <Button variant="secondary" size="sm" disabled={aiBusy || busy} onClick={() => void refineWithAi()}>
-                    {aiBusy ? "Generez cu AI…" : aiMenu ? "Regenerează cu AI" : "Propune cu AI (Gemini)"}
+                    {aiBusy ? tr("Generez cu AI…", "Generating with AI…") : aiMenu ? tr("Regenerează cu AI", "Regenerate with AI") : tr("Propune cu AI (Gemini)", "Suggest with AI (Gemini)")}
                   </Button>
                   {aiMenu && (
                     <Button variant="ghost" size="sm" onClick={() => setAiMenu(null)}>
-                      Revino la local
+                      {tr("Revino la local", "Back to local")}
                     </Button>
                   )}
                 </div>
@@ -539,7 +556,7 @@ function PlanScreen() {
               {aiError && <p className="text-xs text-warn">{aiError}</p>}
               <AIProposalCard
                 proposal={proposal}
-                confirmLabel={`Aplică ${proposal.data.length} mese în plan`}
+                confirmLabel={tr(`Aplică ${proposal.data.length} mese în plan`, `Apply ${proposal.data.length} meals to plan`)}
                 busy={busy}
                 onCancel={() => { setMenuOpen(false); setAiMenu(null); setAiError(null); }}
                 onConfirm={async () => {
@@ -551,7 +568,7 @@ function PlanScreen() {
                   if (added) {
                     setMenuOpen(false);
                     setAiMenu(null);
-                    toast(`Am adăugat ${added} mese în planul săptămânii.`);
+                    toast(tr(`Am adăugat ${added} mese în planul săptămânii.`, `Added ${added} meals to this week's plan.`));
                   }
                 }}
               >
@@ -560,7 +577,7 @@ function PlanScreen() {
                     {proposal.data.map((m) => (
                       <li key={`${m.date}:${m.slot}`} className="py-2 text-xs">
                         <p className="font-semibold text-ink">
-                          {formatWeekdayShort(m.date)} · {SLOT_LABELS[m.slot]}: {m.recipe_name}
+                          {formatWeekdayShort(m.date)} · {slotLabel(m.slot)}: {m.recipe_name}
                         </p>
                         <p className="text-ink-2">{m.reason}</p>
                       </li>

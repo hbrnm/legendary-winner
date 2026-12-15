@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Field, LabeledInput, LabeledSelect, TextArea } from "@/components/ui/fields";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { useActiveShoppingList } from "./active-list-provider";
 import { productSearchIndex } from "@/lib/services/catalog";
 import { owned } from "@/lib/services/queries";
@@ -35,6 +36,8 @@ export function parseImportedListLines(raw: string): QuickAdd[] {
 }
 
 export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const router = useRouter();
   const pathname = usePathname();
   const { run, busy } = useAction();
@@ -43,7 +46,7 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
   const submitting = useRef(false);
 
   const [selectedListId, setSelectedListId] = useState<string>("");
-  const [newListName, setNewListName] = useState(() => `Cumpărături ${formatShortDate(toISODate(now()))}`);
+  const [newListName, setNewListName] = useState(() => `${tr("Cumpărături", "Shopping")} ${formatShortDate(toISODate(now()))}`);
   const [rawText, setRawText] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -83,13 +86,13 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
   async function handleSubmit() {
     if (submitting.current) return;
     if (parsedItems.length === 0) {
-      setError("Scrie sau lipește cel puțin un produs.");
+      setError(tr("Scrie sau lipește cel puțin un produs.", "Type or paste at least one item."));
       return;
     }
     const creatingNew = effectiveTarget === "nou";
     const trimmedName = newListName.trim();
     if (creatingNew && !trimmedName) {
-      setError("Scrie numele listei noi.");
+      setError(tr("Scrie numele listei noi.", "Enter the new list name."));
       return;
     }
 
@@ -110,13 +113,13 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
           });
         }
         return listId;
-      }, `Am adăugat ${count(parsedItems.length, "produs", "produse")} pe listă.`);
+      }, locale === "en" ? `Added ${parsedItems.length} ${parsedItems.length === 1 ? "item" : "items"} to list.` : `Am adăugat ${count(parsedItems.length, "produs", "produse")} pe listă.`);
 
       if (targetId) {
         selectList(targetId);
         setRawText("");
         setSelectedListId("");
-        setNewListName(`Cumpărături ${formatShortDate(toISODate(now()))}`);
+        setNewListName(`${tr("Cumpărături", "Shopping")} ${formatShortDate(toISODate(now()))}`);
         onClose();
         router.push(`/cumparaturi/lista/?id=${targetId}`);
       }
@@ -129,19 +132,19 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
     <Sheet
       open={open}
       onClose={handleClose}
-      title="Importă listă"
+      title={tr("Importă listă", "Import list")}
       footer={
         <Button block disabled={busy || parsedItems.length === 0} onClick={() => void handleSubmit()}>
-          {busy ? "Se adaugă…" : parsedItems.length > 0 ? `Adaugă ${count(parsedItems.length, "produs", "produse")}` : "Adaugă pe listă"}
+          {busy ? tr("Se adaugă…", "Adding…") : parsedItems.length > 0 ? (locale === "en" ? `Add ${parsedItems.length} ${parsedItems.length === 1 ? "item" : "items"}` : `Adaugă ${count(parsedItems.length, "produs", "produse")}`) : tr("Adaugă pe listă", "Add to list")}
         </Button>
       }
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-ink-2">
-          Lipește o listă din mesaje sau notițe (câte un produs pe rând ori despărțite prin virgulă). Poți include și cantități, de exemplu „2 kg cartofi”.
+          {tr("Lipește o listă din mesaje sau notițe (câte un produs pe rând ori despărțite prin virgulă). Poți include și cantități, de exemplu „2 kg cartofi”.", "Paste a list from messages or notes (one item per line or comma-separated). You can include quantities, e.g. “2 kg potatoes”.")}
         </p>
         <LabeledSelect
-          label="Unde adaug produsele"
+          label={tr("Unde adaug produsele", "Where to add items")}
           value={effectiveTarget}
           onChange={(e) => {
             setSelectedListId(e.target.value);
@@ -150,15 +153,15 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
         >
           {activeLists.map((l) => (
             <option key={l.id} value={l.id}>
-              Pe lista „{l.name}”
+              {tr(`Pe lista „${l.name}”`, `On list “${l.name}”`)}
             </option>
           ))}
-          <option value="nou">+ Listă nouă</option>
+          <option value="nou">{tr("+ Listă nouă", "+ New list")}</option>
         </LabeledSelect>
 
         {effectiveTarget === "nou" && (
           <LabeledInput
-            label="Numele noii liste"
+            label={tr("Numele noii liste", "New list name")}
             value={newListName}
             onChange={(e) => {
               setNewListName(e.target.value);
@@ -169,16 +172,16 @@ export function ListImportSheet({ open, onClose }: { open: boolean; onClose: () 
         )}
 
         <Field
-          label="Produse de importat"
+          label={tr("Produse de importat", "Items to import")}
           htmlFor={textId}
-          hint={parsedItems.length > 0 ? `Am recunoscut ${count(parsedItems.length, "produs", "produse")}.` : undefined}
+          hint={parsedItems.length > 0 ? (locale === "en" ? `Recognized ${parsedItems.length} ${parsedItems.length === 1 ? "item" : "items"}.` : `Am recunoscut ${count(parsedItems.length, "produs", "produse")}.`) : undefined}
           error={error}
         >
           <TextArea
             id={textId}
             autoFocus
             rows={7}
-            placeholder={"2 kg cartofi\nlapte 2 l\n10 ouă\npâine"}
+            placeholder={tr("2 kg cartofi\nlapte 2 l\n10 ouă\npâine", "2 kg potatoes\nmilk 2 l\n10 eggs\nbread")}
             value={rawText}
             onChange={(e) => {
               setRawText(e.target.value);

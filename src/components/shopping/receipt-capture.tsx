@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, ImageIcon, Mic, Search } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { ProductSearch } from "@/components/shopping/product-search";
 import { Button } from "@/components/ui/button";
 import { Badge, Spinner, PageHeader } from "@/components/ui/misc";
@@ -18,7 +19,7 @@ import { parseTypedPurchases } from "@/lib/domain/typed-purchases";
 import { FULL_CROP, type Crop } from "@/lib/domain/receipt-crop";
 import { loadImage, proposeCrop, readReceipt, readWithFallback, receiptJpeg, serverReceiptReader, type ReadProgress } from "@/lib/ocr/read-receipt";
 import { callReadReceipt } from "@/lib/supabase/client";
-import { formatRon, parseMoney, roundMoney, sumMoney } from "@/lib/domain/money";
+import { currencyUnitLabel, formatRon, parseMoney, roundMoney, sumMoney } from "@/lib/domain/money";
 import { formatQuantity } from "@/lib/domain/units";
 import { toISODate } from "@/lib/domain/dates";
 import { now } from "@/lib/clock";
@@ -57,6 +58,9 @@ const money = (n: number | null) => (n == null ? "" : n.toFixed(2).replace(".", 
 
 /** Dreptunghiul de încadrare peste fotografie, cu colțuri trase cu degetul. */
 function CropBox({ url, aspect, crop, onChange }: { url: string; aspect: number; crop: Crop; onChange: (c: Crop) => void }) {
+  const { locale, currency } = useLanguage();
+  const unit = currencyUnitLabel(currency, locale);
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ corner: "tl" | "br"; start: Crop } | null>(null);
 
@@ -102,20 +106,23 @@ function CropBox({ url, aspect, crop, onChange }: { url: string; aspect: number;
     <div ref={ref} className="relative mx-auto w-full select-none" style={{ maxWidth: `min(28rem, calc(70dvh * ${aspect}))` }}>
       <div className="relative overflow-hidden rounded-xl">
         {/* eslint-disable-next-line @next/next/no-img-element -- fotografia locală, din telefon */}
-        <img src={url} alt="Fotografia bonului" className="block w-full" draggable={false} />
+        <img src={url} alt={tr("Fotografia bonului", "Receipt photo")} className="block w-full" draggable={false} />
         <div
           className="pointer-events-none absolute border-2 border-brand"
           style={{ left: `${crop.x * 100}%`, top: `${crop.y * 100}%`, width: `${crop.width * 100}%`, height: `${crop.height * 100}%`, boxShadow: "0 0 0 9999px color-mix(in srgb, var(--bg) 70%, transparent)" }}
         />
       </div>
-      {handle("tl", "Colțul de sus al bonului", { left: `${crop.x * 100}%`, top: `${crop.y * 100}%` })}
-      {handle("br", "Colțul de jos al bonului", { left: `${(crop.x + crop.width) * 100}%`, top: `${(crop.y + crop.height) * 100}%` })}
+      {handle("tl", tr("Colțul de sus al bonului", "Top-left receipt corner"), { left: `${crop.x * 100}%`, top: `${crop.y * 100}%` })}
+      {handle("br", tr("Colțul de jos al bonului", "Bottom-right receipt corner"), { left: `${(crop.x + crop.width) * 100}%`, top: `${(crop.y + crop.height) * 100}%` })}
     </div>
     </div>
   );
 }
 
 export function ReceiptCapture({ initialListId, onSaved, embedded = false, initialFile, autoRead = false }: { initialListId?: string; onSaved?: (listId: string | null) => void; embedded?: boolean; initialFile?: File; autoRead?: boolean }) {
+  const { locale, currency } = useLanguage();
+  const unit = currencyUnitLabel(currency, locale);
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const router = useRouter();
   const { mode } = useApp();
   // Cu cont, bonul decupat se citește pe server (Gemini); fără cont sau fără internet, pe telefon.
@@ -178,7 +185,7 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       const crop=proposeCrop(bitmap);
       if(autoRead)void read(bitmap,crop);
       else setStep({kind:'incadreaza',image:bitmap,url:URL.createObjectURL(initialFile),crop});
-    }).catch(()=>{if(!cancelled){setStep({kind:'alege'});setError('Nu am putut deschide fotografia. Încearcă alta.');}});
+    }).catch(()=>{if(!cancelled){setStep({kind:'alege'});setError(tr('Nu am putut deschide fotografia. Încearcă alta.', 'Could not open the photo. Try another one.'));}});
     return ()=>{cancelled=true;};
     // Consume a file once when query data first becomes available; read uses that ready snapshot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -199,7 +206,7 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       const image = await loadImage(file);
       setStep({ kind: "incadreaza", image, url: URL.createObjectURL(file), crop: proposeCrop(image) });
     } catch {
-      setError("Nu am putut deschide fotografia. Încearcă alta.");
+      setError(tr("Nu am putut deschide fotografia. Încearcă alta.", "Could not open the photo. Try another one."));
     }
   }
 
@@ -226,7 +233,7 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       reading.current=null;
       if(!mounted.current)return;
       setStep({ kind: "alege" });
-      setError("Nu am putut citi bonul. Verifică internetul (prima dată se descarcă cititorul) și încearcă din nou.");
+      setError(tr("Nu am putut citi bonul. Verifică internetul (prima dată se descarcă cititorul) și încearcă din nou.", "Could not read the receipt. Check your internet connection (the reader downloads on first use) and try again."));
       return;
     }
     image.close();
@@ -279,10 +286,10 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
     const typed = step.kind === "verifica" && step.typed != null;
     const kept = lines.filter((l) => l.keep);
     const bad = kept.find((l) => parseMoney(l.amount) == null);
-    if (kept.length === 0) return setError(typed ? "Păstrează cel puțin un produs." : "Păstrează cel puțin un produs de pe bon.");
-    if (bad) return setError(`Scrie suma pentru „${bad.product?.name ?? bad.receipt_text}”, de exemplu 12,50.`);
+    if (kept.length === 0) return setError(typed ? tr("Păstrează cel puțin un produs.", "Keep at least one item.") : tr("Păstrează cel puțin un produs de pe bon.", "Keep at least one item from the receipt."));
+    if (bad) return setError(tr(`Scrie suma pentru „${bad.product?.name ?? bad.receipt_text}”, de exemplu 12,50.`, `Enter the amount for “${bad.product?.name ?? bad.receipt_text}”, e.g. 12.50.`));
     const nameless = kept.find((l) => !l.product && !l.name.trim());
-    if (nameless) return setError(typed ? "Un produs nu are nume. Alege-l din catalog sau scoate-l." : "Un produs nu are nume. Alege-l din catalog sau scoate-l de pe bon.");
+    if (nameless) return setError(typed ? tr("Un produs nu are nume. Alege-l din catalog sau scoate-l.", "An item has no name. Pick it from the catalog or remove it.") : tr("Un produs nu are nume. Alege-l din catalog sau scoate-l de pe bon.", "An item has no name. Pick it from the catalog or remove it from the receipt."));
 
     // Confirmare explicită bon → cămară: dacă nu e listă și cămara e activată,
     // arată pasul de confirmare înainte de salvare.
@@ -310,10 +317,17 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
           lines: kept.map((l) => ({ product_id: l.product?.id ?? null, name: l.product?.name ?? l.name.trim(), receipt_text: l.receipt_text, receipt_name: typed ? null : l.receipt_text.trim() || null, category_id: l.product ? null : l.category_id, quantity: pantryConfirmKeys.has(l.key) ? l.quantity : null, unit: pantryConfirmKeys.has(l.key) ? l.unit : null, amount: parseMoney(l.amount)! })),
         }, {submissionId}),
       (res) => {
-        const done = typed ? "Am pus cumpărăturile." : "Am pus bonul.";
-        const pantry = res.added_to_pantry ? ` ${res.added_to_pantry === 1 ? "Un produs a intrat" : `${res.added_to_pantry} produse au intrat`} în cămară.` : "";
-        if (res.created === 0) return done + pantry + (res.pending_pantry ? ` ${res.pending_pantry} produse au nevoie de cantitate și unitate înainte de intrarea în cămară.` : "");
-        return `${done} Am adăugat ${res.created === 1 ? "un produs nou" : `${res.created} produse noi`} în catalog.${pantry}${res.pending_pantry ? ` ${res.pending_pantry} produse au nevoie de cantitate și unitate pentru cămară.` : ""}`;
+        const done = typed ? tr("Am pus cumpărăturile.", "Saved purchases.") : tr("Am pus bonul.", "Saved receipt.");
+        const pantry = res.added_to_pantry
+          ? ` ${locale === "en" ? `${res.added_to_pantry} ${res.added_to_pantry === 1 ? "item" : "items"} added to pantry.` : `${res.added_to_pantry === 1 ? "Un produs a intrat" : `${res.added_to_pantry} produse au intrat`} în cămară.`}`
+          : "";
+        const pendingPantry = res.pending_pantry
+          ? ` ${locale === "en" ? `${res.pending_pantry} items need quantity and unit before entering pantry.` : `${res.pending_pantry} produse au nevoie de cantitate și unitate înainte de intrarea în cămară.`}`
+          : "";
+        if (res.created === 0) return done + pantry + pendingPantry;
+        return locale === "en"
+          ? `${done} Added ${res.created === 1 ? "1 new product" : `${res.created} new products`} to catalog.${pantry}${pendingPantry}`
+          : `${done} Am adăugat ${res.created === 1 ? "un produs nou" : `${res.created} produse noi`} în catalog.${pantry}${res.pending_pantry ? ` ${res.pending_pantry} produse au nevoie de cantitate și unitate pentru cămară.` : ""}`;
       },
     );
     saving.current = false;
@@ -327,23 +341,23 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   }
 
   const header = embedded ? null : (
-    <PageHeader variant="compact" back={{ href: "/cumparaturi/", label: "Înapoi la cumpărături" }} title={step.kind === "verifica" ? (step.typed != null ? "Verifică produsele" : "Verifică bonul") : step.kind === "scrie" ? "Scrie cumpărăturile" : "Adaugă bon"} />
+    <PageHeader variant="compact" back={{ href: "/cumparaturi/", label: tr("Înapoi la cumpărături", "Back to shopping") }} title={step.kind === "verifica" ? (step.typed != null ? tr("Verifică produsele", "Review items") : tr("Verifică bonul", "Review receipt")) : step.kind === "scrie" ? tr("Scrie cumpărăturile", "Type purchases") : tr("Adaugă bon", "Add receipt")} />
   );
 
   if (step.kind === "alege") {
     return (
       <>
         {header}
-        <p className="mb-4 text-[15px] text-ink-2">Fotografiază bonul drept, pe o masă închisă la culoare, cu tot textul în cadru. Bonul se citește pe telefon; fotografia nu se păstrează.</p>
+        <p className="mb-4 text-[15px] text-ink-2">{tr("Fotografiază bonul drept, pe o masă închisă la culoare, cu tot textul în cadru. Bonul se citește pe telefon; fotografia nu se păstrează.", "Photograph the receipt flat on a dark surface with all text in frame. It is read on your device; the photo is not stored.")}</p>
         <div className="flex flex-col gap-2">
           <Button block icon={<Camera size={18} />} onClick={() => camera.current?.click()}>
-            Fotografiază bonul
+            {tr("Fotografiază bonul", "Take receipt photo")}
           </Button>
           <Button block variant="secondary" icon={<ImageIcon size={18} />} onClick={() => gallery.current?.click()}>
-            Alege din galerie
+            {tr("Alege din galerie", "Choose from gallery")}
           </Button>
           <Button block variant="secondary" icon={<Mic size={18} />} onClick={() => setStep({ kind: "scrie", text: "" })}>
-            Scrie sau dictează
+            {tr("Scrie sau dictează", "Type or dictate")}
           </Button>
         </div>
         <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" tabIndex={-1} aria-hidden="true" data-testid="bon-camera" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void pick(f); }} />
@@ -360,15 +374,15 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   if (step.kind === "scrie") {
     const go = () => {
       const receipt = parseTypedPurchases(step.text);
-      if (receipt.lines.length === 0) return setError("Scrie cel puțin un produs, de exemplu „pâine 5,50”.");
+      if (receipt.lines.length === 0) return setError(tr("Scrie cel puțin un produs, de exemplu „pâine 5,50”.", "Enter at least one item, e.g. “bread 5.50”."));
       setError(null);
       void review(receipt, false, step.text);
     };
     return (
       <>
         {header}
-        <p className="mb-3 text-[15px] text-ink-2">Scrie ce ai cumpărat, sau apasă microfonul de pe tastatură și spune. Câte un produs pe rând sau despărțite prin virgulă: produsul, cât ai luat (dacă vrei) și suma.</p>
-        <TextArea autoFocus rows={8} aria-label="Scrie cumpărăturile" placeholder={"lapte 2 buc 13,98\npâine 5,50\nroșii 1,2 kg 14,30"} value={step.text} onChange={(e) => setStep({ kind: "scrie", text: e.target.value })} />
+        <p className="mb-3 text-[15px] text-ink-2">{tr("Scrie ce ai cumpărat, sau apasă microfonul de pe tastatură și spune. Câte un produs pe rând sau despărțite prin virgulă: produsul, cât ai luat (dacă vrei) și suma.", "Type what you bought, or tap your keyboard microphone to dictate. One item per line or comma-separated: item, optional quantity, and amount.")}</p>
+        <TextArea autoFocus rows={8} aria-label={tr("Scrie cumpărăturile", "Type purchases")} placeholder={tr("lapte 2 buc 13,98\npâine 5,50\nroșii 1,2 kg 14,30", "milk 2 pcs 13.98\nbread 5.50\ntomatoes 1.2 kg 14.30")} value={step.text} onChange={(e) => setStep({ kind: "scrie", text: e.target.value })} />
         {error && (
           <p role="alert" className="mt-4 text-sm text-accent">
             {error}
@@ -376,10 +390,10 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
         )}
         <div className="mt-4 flex gap-2">
           <Button variant="ghost" onClick={() => (setError(null), setStep({ kind: "alege" }))}>
-            Înapoi
+            {tr("Înapoi", "Back")}
           </Button>
           <Button className="flex-1" onClick={go} disabled={busy}>
-            Continuă
+            {tr("Continuă", "Continue")}
           </Button>
         </div>
       </>
@@ -390,18 +404,18 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
     return (
       <>
         {header}
-        <p className="mb-3 text-[15px] text-ink-2">Trage colțurile ca dreptunghiul să cuprindă doar bonul.</p>
+        <p className="mb-3 text-[15px] text-ink-2">{tr("Trage colțurile ca dreptunghiul să cuprindă doar bonul.", "Drag the corners so the box covers only the receipt.")}</p>
         <CropBox url={step.url} aspect={step.image.width / step.image.height} crop={step.crop} onChange={(crop) => setStep({ ...step, crop })} />
         {/* Lipite deasupra meniului de jos: pe telefoanele înalte, poza le-ar împinge sub el. */}
         <div className="sticky bottom-[var(--app-nav-bottom)] z-30 -mx-4 mt-4 flex gap-2 rounded-3xl bg-surface px-4 py-3 shadow-elevated">
           <Button variant="ghost" onClick={() => setStep({ ...step, crop: FULL_CROP })}>
-            Toată poza
+            {tr("Toată poza", "Full photo")}
           </Button>
           <Button className="flex-1" onClick={() => void read(step.image, step.crop)}>
-            Citește bonul
+            {tr("Citește bonul", "Read receipt")}
           </Button>
         </div>
-        {serverWorks && <p className="mt-3 text-sm text-ink-2">Cu internet, bonul decupat se citește pe server și nu se păstrează. Fără internet, îl citesc pe telefon.</p>}
+        {serverWorks && <p className="mt-3 text-sm text-ink-2">{tr("Cu internet, bonul decupat se citește pe server și nu se păstrează. Fără internet, îl citesc pe telefon.", "When online, the cropped receipt is read on the server and not stored. Offline, it is read on your device.")}</p>}
       </>
     );
   }
@@ -415,13 +429,13 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
           <Spinner />
           {p?.stage === "server" ? (
             <>
-              <p className="text-[15px]">Mă uit pe bon…</p>
-              <p className="text-sm text-ink-2">Câteva secunde.</p>
+              <p className="text-[15px]">{tr("Mă uit pe bon…", "Reading receipt…")}</p>
+              <p className="text-sm text-ink-2">{tr("Câteva secunde.", "A few seconds.")}</p>
             </>
           ) : (
             <>
-              <p className="text-[15px]">{p?.stage === "citire" ? `Mă uit pe bon… ${Math.round(p.progress * 100)}%` : "Pregătesc cititorul…"}</p>
-              <p className="text-sm text-ink-2">Prima dată durează mai mult: se descarcă cititorul de bonuri.</p>
+              <p className="text-[15px]">{p?.stage === "citire" ? `${tr("Mă uit pe bon…", "Reading receipt…")} ${Math.round(p.progress * 100)}%` : tr("Pregătesc cititorul…", "Preparing reader…")}</p>
+              <p className="text-sm text-ink-2">{tr("Prima dată durează mai mult: se descarcă cititorul de bonuri.", "First time takes longer while the receipt reader downloads.")}</p>
             </>
           )}
         </div>
@@ -452,34 +466,36 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
   return (
     <>
       {header}
-      {step.fallback && <p role="note" className="mb-3 rounded-md border border-dashed border-accent bg-surface px-3.5 py-2.5 text-sm text-ink">Nu am putut citi bonul pe server, așa că l-am citit pe telefon. Verifică liniile cu atenție.</p>}
+      {step.fallback && <p role="note" className="mb-3 rounded-md border border-dashed border-accent bg-surface px-3.5 py-2.5 text-sm text-ink">{tr("Nu am putut citi bonul pe server, așa că l-am citit pe telefon. Verifică liniile cu atenție.", "Could not read the receipt on the server, so it was read on your device. Please review each line carefully.")}</p>}
       <p className="mb-4 text-[15px] text-ink-2">
-        {typed ? "Am găsit" : "Am citit"} {lines.length === 1 ? "un produs" : `${lines.length} produse`}. Verifică fiecare linie: produsul, suma.{typed ? "" : " Cele marcate „de verificat” pot fi citite greșit."}
+        {locale === "en"
+          ? `${typed ? "Found" : "Read"} ${lines.length} ${lines.length === 1 ? "item" : "items"}. Check each line: product and amount.${typed ? "" : " Items marked “to check” may need correction."}`
+          : `${typed ? "Am găsit" : "Am citit"} ${lines.length === 1 ? "un produs" : `${lines.length} produse`}. Verifică fiecare linie: produsul, suma.${typed ? "" : " Cele marcate „de verificat” pot fi citite greșit."}`}
       </p>
 
-      {initialFile && !typed && <Button variant="secondary" className="mb-3" onClick={()=>void pick(initialFile)}>Reîncadrează bonul</Button>}
+      {initialFile && !typed && <Button variant="secondary" className="mb-3" onClick={()=>void pick(initialFile)}>{tr("Reîncadrează bonul", "Re-crop receipt")}</Button>}
       <div className="mb-4 grid grid-cols-2 gap-2">
-        <LabeledSelect label="Magazinul" value={retailerId} onChange={(e) => setRetailerId(e.target.value)}>
-          <option value="">Nu știu</option>
+        <LabeledSelect label={tr("Magazinul", "Store")} value={retailerId} onChange={(e) => setRetailerId(e.target.value)}>
+          <option value="">{tr("Nu știu", "Unknown")}</option>
           {data.retailers.map((r) => (
             <option key={r.id} value={r.id}>
               {r.name}
             </option>
           ))}
         </LabeledSelect>
-        <LabeledInput label="Data" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <LabeledInput label={tr("Data", "Date")} type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
-      <LabeledSelect label="Unde pun produsele" value={listId} onChange={(e) => setListId(e.target.value)} hint={listId ? "Le bifez pe listă, cu prețul de pe bon. Apoi apeși „Am plătit” pentru finalizare." : "Intră direct în istoric și în buget, cu prețurile plătite."}>
-        <option value="">Fără listă (doar cumpărătura)</option>
+      <LabeledSelect label={tr("Unde pun produsele", "Where to put items")} value={listId} onChange={(e) => setListId(e.target.value)} hint={listId ? tr("Le bifez pe listă, cu prețul de pe bon. Apoi apeși „Am plătit” pentru finalizare.", "Checks them off on the list with receipt prices. Then tap “I paid” to finish.") : tr("Intră direct în istoric și în buget, cu prețurile plătite.", "Goes directly to history and budget with the paid prices.")}>
+        <option value="">{tr("Fără listă (doar cumpărătura)", "No list (purchase only)")}</option>
         {data.lists.map((l) => (
           <option key={l.id} value={l.id}>
-            Pe lista „{l.name}”
+            {tr(`Pe lista „${l.name}”`, `On list “${l.name}”`)}
           </option>
         ))}
       </LabeledSelect>
       {!listId && data.pantrySetting === "intreaba" && (
         <div className="mt-3">
-          <Toggle checked={addToPantry} onChange={setAddToPantry} label="Pune alimentele în cămară" description="Le poți scădea apoi când gătești. Fără bifă, bonul rămâne doar în istoric și în buget." />
+          <Toggle checked={addToPantry} onChange={setAddToPantry} label={tr("Pune alimentele în cămară", "Add food items to pantry")} description={tr("Le poți scădea apoi când gătești. Fără bifă, bonul rămâne doar în istoric și în buget.", "You can subtract them later when cooking. Unchecked, the receipt only stays in history and budget.")} />
         </div>
       )}
 
@@ -488,18 +504,18 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
           <li key={l.key} className={`flex flex-col gap-2 px-4 py-3 ${l.keep ? "" : "opacity-60"}`}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium">{l.product?.name ?? (l.name || l.receipt_text || "Produs necitit")}</p>
+                <p className="text-[15px] font-medium">{l.product?.name ?? (l.name || l.receipt_text || tr("Produs necitit", "Unread item"))}</p>
                 <p className="truncate text-xs text-ink-2">
-                  {typed ? "ai scris" : "pe bon"}: {l.receipt_text || "—"}
+                  {typed ? tr("ai scris", "typed") : tr("pe bon", "on receipt")}: {l.receipt_text || "—"}
                   {l.quantity != null && l.unit ? ` · ${formatQuantity(l.quantity, l.unit)}` : ""}
                 </p>
               </div>
-              {l.keep && !l.product ? <Badge tone="info">produs nou</Badge> : l.keep && l.unsure && <Badge tone="warn">de verificat</Badge>}
+              {l.keep && !l.product ? <Badge tone="info">{tr("produs nou", "new product")}</Badge> : l.keep && l.unsure && <Badge tone="warn">{tr("de verificat", "to check")}</Badge>}
             </div>
             {l.keep && !l.product && (
               <>
-                <LabeledInput label="Numele în catalog" value={l.name} onChange={(e) => update(l.key, { name: e.target.value })} />
-                <LabeledSelect label="Categoria" value={l.category_id} onChange={(e) => update(l.key, { category_id: e.target.value })}>
+                <LabeledInput label={tr("Numele în catalog", "Catalog name")} value={l.name} onChange={(e) => update(l.key, { name: e.target.value })} />
+                <LabeledSelect label={tr("Categoria", "Category")} value={l.category_id} onChange={(e) => update(l.key, { category_id: e.target.value })}>
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -511,15 +527,15 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
             {l.keep && (
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="secondary" icon={<Search size={16} />} onClick={() => setPicking(l.key)}>
-                  {l.product ? "Alt produs" : "Alege produsul"}
+                  {l.product ? tr("Alt produs", "Change product") : tr("Alege produsul", "Choose product")}
                 </Button>
-                <Input inputMode="decimal" value={l.amount} onChange={(e) => update(l.key, { amount: e.target.value, unsure: false })} placeholder="0,00" className="w-24 text-right tabular" aria-label={`Suma pentru ${l.product?.name ?? l.name}`} />
-                <span className="text-sm text-ink-2">lei</span>
+                <Input inputMode="decimal" value={l.amount} onChange={(e) => update(l.key, { amount: e.target.value, unsure: false })} placeholder="0,00" className="w-24 text-right tabular" aria-label={tr(`Suma pentru ${l.product?.name ?? l.name}`, `Amount for ${l.product?.name ?? l.name}`)} />
+                <span className="text-sm text-ink-2">{unit}</span>
               </div>
             )}
             <label className="flex min-h-12 items-center gap-2 text-sm text-ink-2 cursor-pointer select-none">
               <input type="checkbox" className="h-5 w-5 rounded border-line text-brand focus:ring-brand" checked={l.keep} onChange={(e) => update(l.key, { keep: e.target.checked })} />
-              <span>{l.keep ? "Păstrează pe bon" : (typed ? "Exclus (nu e un produs)" : "Exclus (reducere, garanție sau citit greșit)")}</span>
+              <span>{l.keep ? tr("Păstrează pe bon", "Keep on receipt") : (typed ? tr("Exclus (nu e un produs)", "Excluded (not a product)") : tr("Exclus (reducere, garanție sau citit greșit)", "Excluded (discount, deposit, or misread)"))}</span>
             </label>
           </li>
         ))}
@@ -527,28 +543,28 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
 
       <div className="app-card mt-4 px-5 py-4 text-[15px]">
         <p className="flex justify-between">
-          <span>Suma produselor</span>
+          <span>{tr("Suma produselor", "Items sum")}</span>
           <span className="font-medium tabular">{formatRon(sum)}</span>
         </p>
         {total != null && (
           <p className="flex justify-between text-ink-2">
-            <span>Totalul de pe bon</span>
+            <span>{tr("Totalul de pe bon", "Receipt total")}</span>
             <span className="tabular">{formatRon(total)}</span>
           </p>
         )}
-        {total != null && Math.abs(total - sum) >= 0.005 && <p className="mt-1 text-sm text-warn">Ceva nu bate cu totalul de pe bon. Uită-te la rândurile marcate.</p>}
+        {total != null && Math.abs(total - sum) >= 0.005 && <p className="mt-1 text-sm text-warn">{tr("Ceva nu bate cu totalul de pe bon. Uită-te la rândurile marcate.", "Does not match the receipt total. Check the flagged lines.")}</p>}
       </div>
 
       {reconciliation && (
-        <div className="app-card mt-3 space-y-1.5 px-5 py-4 text-sm" aria-label="Reconciliere bon și listă">
-          <p className="font-semibold text-ink">Reconciliere cu lista</p>
+        <div className="app-card mt-3 space-y-1.5 px-5 py-4 text-sm" aria-label={tr("Reconciliere bon și listă", "Receipt and list reconciliation")}>
+          <p className="font-semibold text-ink">{tr("Reconciliere cu lista", "List reconciliation")}</p>
           <p className="text-ink-2 tabular">
-            Potrivite: <strong>{reconciliation.matched.length}</strong>
-            {" · "}Suplimentare: <strong>{reconciliation.extra.length}</strong>
-            {" · "}Lipsă: <strong>{reconciliation.missing.length}</strong>
+            {tr("Potrivite:", "Matched:")} <strong>{reconciliation.matched.length}</strong>
+            {" · "}{tr("Suplimentare:", "Extra:")} <strong>{reconciliation.extra.length}</strong>
+            {" · "}{tr("Lipsă:", "Missing:")} <strong>{reconciliation.missing.length}</strong>
             {reconciliation.total_price_diff !== 0 && (
               <>
-                {" · "}Diferență preț:{" "}
+                {" · "}{tr("Diferență preț:", "Price diff:")}{" "}
                 <strong className={reconciliation.total_price_diff > 0 ? "text-warn" : "text-info"}>
                   {reconciliation.total_price_diff > 0 ? `+${formatRon(reconciliation.total_price_diff)}` : formatRon(reconciliation.total_price_diff)}
                 </strong>
@@ -557,12 +573,12 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
           </p>
           {reconciliation.replacements.length > 0 && (
             <p className="text-xs text-ink-2">
-              Posibile înlocuiri: {reconciliation.replacements.map((r) => `${r.missingItem.name} → ${r.extraLine.name}`).join(", ")}
+              {tr("Posibile înlocuiri:", "Possible replacements:")} {reconciliation.replacements.map((r) => `${r.missingItem.name} → ${r.extraLine.name}`).join(", ")}
             </p>
           )}
           {reconciliation.missing.length > 0 && (
             <p className="text-xs text-ink-2">
-              Lipsă de pe bon: {reconciliation.missing.map((m) => m.name).join(", ")}
+              {tr("Lipsă de pe bon:", "Missing from receipt:")} {reconciliation.missing.map((m) => m.name).join(", ")}
             </p>
           )}
         </div>
@@ -575,18 +591,18 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       )}
       <div className="mt-4 flex gap-2">
         <Button variant="ghost" onClick={() => setStep(step.typed != null ? { kind: "scrie", text: step.typed } : { kind: "alege" })}>
-          {typed ? "Înapoi" : "Alt bon"}
+          {typed ? tr("Înapoi", "Back") : tr("Alt bon", "Other receipt")}
         </Button>
         <Button className="flex-1" onClick={save} disabled={busy}>
-          {typed ? "Salvează" : "Salvează bonul"}
+          {typed ? tr("Salvează", "Save") : tr("Salvează bonul", "Save receipt")}
         </Button>
       </div>
 
-      <Sheet open={picking !== null} onClose={() => setPicking(null)} title="Alege produsul">
+      <Sheet open={picking !== null} onClose={() => setPicking(null)} title={tr("Alege produsul", "Choose product")}>
         <ProductSearch
           autoFocus
           inline
-          placeholder="Caută produsul (ex. lapte)"
+          placeholder={tr("Caută produsul (ex. lapte)", "Search product (e.g. milk)")}
           onPick={({ product, parsed }) => {
             // „Ca produs nou”: rândul devine produs nou, cu numele scris; intră în catalog la salvare.
             if (picking !== null) update(picking, product ? { product, learned: false } : { product: null, name: parsed.text, learned: false });
@@ -599,11 +615,11 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
       <Sheet
         open={showPantryConfirm}
         onClose={() => setShowPantryConfirm(false)}
-        title="Confirmează cămară"
-        description="Alege ce din bon să intre în cămară. Produsele dezbifate rămân în istoric, dar nu în stoc."
+        title={tr("Confirmează cămară", "Confirm pantry")}
+        description={tr("Alege ce din bon să intre în cămară. Produsele dezbifate rămân în istoric, dar nu în stoc.", "Choose which receipt items go into the pantry. Unchecked items stay in history but not in stock.")}
       >
         <p className="mb-4 text-sm text-ink-2">
-          Marcează produsele pe care vrei să le ai în cămară. Fără cantitate și unitate, un produs nu poate intra în stoc.
+          {tr("Marcează produsele pe care vrei să le ai în cămară. Fără cantitate și unitate, un produs nu poate intra în stoc.", "Check the items you want in your pantry. Without a quantity and unit, an item cannot enter stock.")}
         </p>
         <ul className="divide-y divide-line overflow-hidden max-h-[40vh] overflow-y-auto">
           {kept
@@ -641,10 +657,10 @@ export function ReceiptCapture({ initialListId, onSaved, embedded = false, initi
         </ul>
         <div className="mt-4 flex gap-2">
           <Button variant="ghost" onClick={() => setShowPantryConfirm(false)}>
-            Renunță
+            {tr("Renunță", "Cancel")}
           </Button>
           <Button className="flex-1" onClick={confirmPantry} disabled={busy}>
-            Confirmă cămară
+            {tr("Confirmă cămară", "Confirm pantry")}
           </Button>
         </div>
       </Sheet>

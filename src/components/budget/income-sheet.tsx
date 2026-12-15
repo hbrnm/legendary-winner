@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { Trash2 } from "@/components/ui/icons";
 import { useAction } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { LabeledInput } from "@/components/ui/fields";
 import { Sheet } from "@/components/ui/sheet";
@@ -40,6 +41,8 @@ function IncomeForm({
   budget: Budget | undefined;
   initialAdd: boolean;
 }) {
+  const { locale, currency } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const formId = useId();
   const submitting = useRef(false);
@@ -63,12 +66,12 @@ function IncomeForm({
     if (submitting.current) return;
     const parsed = incomeSourcesSchema.safeParse(sources.map((source) => ({ name: source.name, amount: parseMoney(source.amount) })));
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Verifică numele și suma fiecărui venit.");
+      setError(parsed.error.issues[0]?.message ?? tr("Verifică numele și suma fiecărui venit.", "Check the name and amount for each income source."));
       return;
     }
     const amount = parseMoney(allocation);
     if (amount == null || amount <= 0 || amount > 9_999_999) {
-      setError("Scrie bugetul pentru cheltuieli, între 0,01 și 9.999.999 lei.");
+      setError(tr("Scrie bugetul pentru cheltuieli, între 0,01 și 9.999.999 lei.", "Enter an expense budget between 0.01 and 9,999,999 RON."));
       return;
     }
     submitting.current = true;
@@ -76,9 +79,9 @@ function IncomeForm({
       const ok = await run(async (ctx) => {
         const input = { income_sources: parsed.data, amount, scope: { kind: "familie" as const }, period: "lunar" as const };
         if (budget) await updateBudget(ctx, budget.id, input);
-        else await createBudget(ctx, { ...input, name: "Bugetul lunii" });
+        else await createBudget(ctx, { ...input, name: tr("Bugetul lunii", "Monthly budget") });
         return true;
-      }, "Am salvat veniturile și bugetul pentru cheltuieli.");
+      }, tr("Am salvat veniturile și bugetul pentru cheltuieli.", "Saved income sources and expense budget."));
       if (ok) onClose();
     } finally {
       submitting.current = false;
@@ -91,10 +94,10 @@ function IncomeForm({
       onClose={() => {
         if (!busy) onClose();
       }}
-      title="Venituri și alocare"
+      title={tr("Venituri și alocare", "Income and allocation")}
       footer={
         <Button block type="submit" form={formId} disabled={busy} aria-busy={busy}>
-          {busy ? "Se salvează…" : "Salvează veniturile"}
+          {busy ? tr("Se salvează…", "Saving…") : tr("Salvează veniturile", "Save income")}
         </Button>
       }
     >
@@ -106,26 +109,26 @@ function IncomeForm({
         }}
         className="space-y-4"
       >
-        <p className="text-sm text-ink-2">Sume lunare recurente. Totalul veniturilor și plafonul de cheltuieli se aleg separat.</p>
+        <p className="text-sm text-ink-2">{tr("Sume lunare recurente. Totalul veniturilor și plafonul de cheltuieli se aleg separat.", "Recurring monthly amounts. Total income and spending limit are set separately.")}</p>
         {sources.map((source, index) => (
           <fieldset key={source.key} className="space-y-3 rounded-2xl bg-surface-container p-3">
-            <legend className="text-sm font-medium">Venit {index + 1}</legend>
+            <legend className="text-sm font-medium">{tr(`Venit ${index + 1}`, `Income ${index + 1}`)}</legend>
             <div className="flex justify-end">
-              <IconButton label={`Elimină venitul ${index + 1}`} onClick={() => setSources((previous) => previous.filter((item) => item.key !== source.key))}>
+              <IconButton label={tr(`Elimină venitul ${index + 1}`, `Remove income ${index + 1}`)} onClick={() => setSources((previous) => previous.filter((item) => item.key !== source.key))}>
                 <Trash2 size={17} />
               </IconButton>
             </div>
             <LabeledInput
-              label={`Numele venitului ${index + 1}`}
+              label={tr(`Numele venitului ${index + 1}`, `Income ${index + 1} name`)}
               maxLength={60}
-              placeholder="ex. Salariu soț"
+              placeholder={tr("ex. Salariu soț", "e.g. Salary")}
               value={source.name}
               onChange={(event) => update(source.key, { name: event.target.value })}
             />
             <LabeledInput
-              label={`Venitul ${index + 1} (RON)`}
+              label={tr(`Venitul ${index + 1} (${currency})`, `Income ${index + 1} (${currency})`)}
               inputMode="decimal"
-              placeholder="ex. 3000"
+              placeholder={tr("ex. 3000", "e.g. 3000")}
               value={source.amount}
               onChange={(event) => update(source.key, { amount: event.target.value })}
             />
@@ -138,13 +141,13 @@ function IncomeForm({
           disabled={sources.length >= 30}
           onClick={() => setSources((previous) => [...previous, { key: serial.current++, name: "", amount: "" }])}
         >
-          Adaugă o sursă
+          {tr("Adaugă o sursă", "Add source")}
         </Button>
-        <p className="font-semibold tabular-nums">Total venituri: {formatRon(draft.total)}</p>
+        <p className="font-semibold tabular-nums">{tr("Total venituri:", "Total income:")} {formatRon(draft.total)}</p>
         <LabeledInput
-          label="Buget pentru cheltuieli (RON)"
+          label={tr(`Buget pentru cheltuieli (${currency})`, `Expense budget (${currency})`)}
           inputMode="decimal"
-          placeholder="ex. 4000"
+          placeholder={tr("ex. 4000", "e.g. 4000")}
           value={allocation}
           onChange={(event) => {
             setAllocation(event.target.value);
@@ -152,7 +155,9 @@ function IncomeForm({
           }}
         />
         <p className={`text-sm tabular-nums ${draft.unallocated < 0 ? "text-accent" : "text-info"}`}>
-          {formatRon(Math.abs(draft.unallocated))} {draft.unallocated < 0 ? "peste venituri — poți salva dacă acoperi diferența din alte fonduri." : "nealocați din venituri"}
+          {formatRon(Math.abs(draft.unallocated))} {draft.unallocated < 0
+            ? tr("peste venituri — poți salva dacă acoperi diferența din alte fonduri.", "over income — you can save if you cover the difference from other funds.")
+            : tr("nealocați din venituri", "unallocated from income")}
         </p>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}
       </form>

@@ -8,7 +8,7 @@ import { useAction, useData } from "@/components/app/hooks";
 import { useApp } from "@/components/app/app-provider";
 import { useLanguage } from "@/components/app/language-provider";
 import { AddButton, Button, IconButton } from "@/components/ui/button";
-import { Badge, Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
+import { Badge, Chip, ChipGroup, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
 import { AIProposalCard } from "@/components/ui/ai-proposal-card";
 import { evaluateProductAllergens } from "@/lib/domain/allergens";
@@ -286,10 +286,10 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               )}
             </div>
             {!selectionMode && revealed === i.id && <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2/90 p-2.5">
-              <Button variant="secondary" disabled={busy} onClick={async () => { const result = await run((ctx) => finishPantryToList(ctx, i.id)); if (result) { setRevealed(null); toast(`„${i.name}” s-a terminat. L-am pus pe lista de cumpărături.`); } }}>S-a terminat → Pe listă</Button>
-              <Button variant="ghost" onClick={() => { setRevealed(null); startEdit(i); }}>Editează sau mută</Button>
-              <Button variant="ghost" disabled={busy} onClick={() => void toShoppingList(i)}>Pune pe listă</Button>
-              <Button variant="danger" aria-label={`Scoate ${i.name} din cămară`} disabled={busy} onClick={() => void removeItem(i)}>Scoate</Button>
+              <Button variant="secondary" disabled={busy} onClick={async () => { const result = await run((ctx) => finishPantryToList(ctx, i.id)); if (result) { setRevealed(null); toast(tr(`„${i.name}” s-a terminat. L-am pus pe lista de cumpărături.`, `“${i.name}” ran out. Added to your shopping list.`)); } }}>{tr("S-a terminat → Pe listă", "Finished → To list")}</Button>
+              <Button variant="ghost" onClick={() => { setRevealed(null); startEdit(i); }}>{tr("Editează sau mută", "Edit or move")}</Button>
+              <Button variant="ghost" disabled={busy} onClick={() => void toShoppingList(i)}>{tr("Pune pe listă", "Add to list")}</Button>
+              <Button variant="danger" aria-label={tr(`Scoate ${i.name} din cămară`, `Remove ${i.name} from pantry`)} disabled={busy} onClick={() => void removeItem(i)}>{tr("Scoate", "Remove")}</Button>
             </div>}
           </li>
           );
@@ -376,21 +376,21 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder={tr("Caută în cămară...", "Search pantry...")} aria-label={tr("Caută în cămară", "Search pantry")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         {(data.movements?.length ?? 0) > 0 && (
           <Button variant="ghost" size="sm" className="-mr-2 border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setHistoryOpen(true)}>
-            Istoric
+            {tr("Istoric", "History")}
           </Button>
         )}
       </div>
 
       {data.items.length > 0 && (
-        <div role="group" aria-label={tr("Filtre pentru stoc", "Pantry filters")} className="mb-3 flex flex-wrap items-center gap-2">
+        <ChipGroup role="group" aria-label={tr("Filtre pentru stoc", "Pantry filters")} className="mb-3">
           {(data.soon.length > 0 || expiryOnly) && (
             <Chip active={expiryOnly} onClick={() => setExpiryOnly(!expiryOnly)}>
               <Clock size={15} className={expiryOnly ? "text-brand-ink" : "text-warn"} aria-hidden />
-              Expiră curând ({data.soon.length})
+              {tr(`Expiră curând (${data.soon.length})`, `Expiring soon (${data.soon.length})`)}
             </Chip>
           )}
           <Chip active={!expiryOnly && !locationFilter} onClick={() => { setExpiryOnly(false); setLocationFilter(null); }}>
-            Toate
+            {tr("Toate", "All")}
           </Chip>
           {isCloudConfigured && data.soon.length > 0 && (
             <Button
@@ -436,14 +436,17 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 }
               }}
             >
-              Idei cu AI
+              {tr("Idei cu AI", "AI ideas")}
             </Button>
           )}
-          {data.locations.filter((loc) => data.items.some((i) => (showEmpty || i.quantity > 0) && i.location_id === loc.id)).map((loc) => (
-            <Chip key={loc.id} active={locationFilter === loc.id} onClick={() => setLocationFilter(locationFilter === loc.id ? null : loc.id)}>
-              {loc.name}
-            </Chip>
-          ))}
+          {data.locations.filter((loc) => data.items.some((i) => (showEmpty || i.quantity > 0) && i.location_id === loc.id)).map((loc) => {
+            const locLabel = locale === "en" ? ({ frigider: "Fridge", congelator: "Freezer", camara: "Pantry" }[loc.id] ?? loc.name) : loc.name;
+            return (
+              <Chip key={loc.id} active={locationFilter === loc.id} onClick={() => setLocationFilter(locationFilter === loc.id ? null : loc.id)}>
+                {locLabel}
+              </Chip>
+            );
+          })}
           {emptyCount > 0 && !expiryOnly && (
             <Chip active={showEmpty} onClick={() => setShowEmpty(!showEmpty)}>
               {showEmpty ? tr("Ascunde produsele terminate", "Hide empty items") : tr(`Arată produsele terminate (${emptyCount})`, `Show empty items (${emptyCount})`)}
@@ -461,7 +464,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           >
             {selectionMode ? tr("Gata", "Done") : tr("Selectează", "Select")}
           </Button>
-        </div>
+        </ChipGroup>
       )}
       {expiryOnly && data.useSoon.length > 0 && (
         <details open className="app-card mb-3 px-4">
@@ -477,16 +480,16 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           </ul>
           <div className="border-t border-line pb-3 pt-2">
             <Link href="/retete/?pantry=1" className="inline-flex min-h-11 items-center text-xs font-semibold text-brand hover:underline">
-              Vezi toate rețetele din cămară →
+              {tr("Vezi toate rețetele din cămară →", "See all pantry recipes →")}
             </Link>
           </div>
         </details>
       )}
 
-      <p role="status" className="sr-only">{filtered.length} produse afișate</p>
+      <p role="status" className="sr-only">{filtered.length} {tr("produse afișate", "items shown")}</p>
       {data.items.length === 0 ? (
         <EmptyState icon={<JarIcon size={32} />} title={tr("Cămara e goală", "Your pantry is empty")}>
-          Folosește butonul + pentru a adăuga ce ai acasă.
+          {tr("Folosește butonul + pentru a adăuga ce ai acasă.", "Use the + button to add what you have at home.")}
         </EmptyState>
       ) : filtered.length === 0 ? (
         <EmptyState title={query.trim() ? tr("Niciun produs găsit", "No items found") : expiryOnly ? tr("Niciun produs cu termen apropiat", "No items nearing expiry") : tr("Nu mai ai produse în stoc", "No items left in stock")} />
@@ -496,13 +499,14 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <div aria-label={tr("Stoc pe locuri", "Stock by location")} className="space-y-2">
           {groups.map(({ id, name, items }) => {
             const urgent = items.filter((item) => urgentIds.has(item.id)).length;
+            const locName = locale === "en" ? ({ frigider: "Fridge", congelator: "Freezer", camara: "Pantry" }[id] ?? name) : name;
             return (
               <details key={id} name="pantry-locations" className="group/location overflow-hidden app-card">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
-                  <span className="min-w-0 flex-1 font-semibold text-ink">{name}</span>
+                  <span className="min-w-0 flex-1 font-semibold text-ink">{locName}</span>
                   <span className="flex flex-wrap items-center justify-end gap-1.5 text-right text-xs text-ink-2">
                     <span>{items.length} {items.length === 1 ? tr("produs", "item") : tr("produse", "items")}</span>
-                    {urgent > 0 && <Badge tone="warn">{urgent} cu termen apropiat</Badge>}
+                    {urgent > 0 && <Badge tone="warn">{urgent} {tr("cu termen apropiat", "expiring soon")}</Badge>}
                   </span>
                   <ChevronDown size={18} className="shrink-0 text-ink-2 transition-transform duration-200 ease-out group-open/location:rotate-180" />
                 </summary>
@@ -527,7 +531,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               });
             }}
           >
-            Curăță produsele terminate ({emptyCount})
+            {tr(`Curăță produsele terminate (${emptyCount})`, `Clear empty items (${emptyCount})`)}
           </Button>
         </div>
       )}
@@ -535,7 +539,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <Sheet
         open={draft !== null}
         onClose={() => setDraft(null)}
-        title={draft?.id ? draft.name : "Adaugă în cămară"}
+        title={draft?.id ? draft.name : tr("Adaugă în cămară", "Add to pantry")}
         footer={
           <div className="flex flex-wrap gap-2">
             {draft?.id && (

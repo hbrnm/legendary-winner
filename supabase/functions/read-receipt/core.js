@@ -207,9 +207,6 @@ function noThinking(model) {
   return /^gemini-[12]\./.test(model) ? { thinkingBudget: 0 } : { thinkingLevel: "low" };
 }
 
-// src/lib/domain/money.ts
-var RON = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
-
 // src/data/categories.ts
 var CATEGORY_SEEDS = [
   { id: "fructe", name: "Fructe", icon: "apple", is_food: true },

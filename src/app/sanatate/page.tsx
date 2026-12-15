@@ -9,7 +9,7 @@ import { useData } from "@/components/app/hooks";
 import { calorieDatabase } from "@/lib/db/calorie-database";
 import { owned, visible } from "@/lib/services/queries";
 import { Button } from "@/components/ui/button";
-import { Card, Chip, EmptyState, PageHeader } from "@/components/ui/misc";
+import { Card, Chip, ChipGroup, EmptyState, PageHeader } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { Download, Heart } from "@/components/ui/icons";
 import { FmdShoppingSheet } from "@/components/protocol-zero/fmd-sheet";
@@ -210,13 +210,13 @@ export default function SanatatePage() {
         </EmptyState>
       ) : (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={tr("Secțiuni Protocol 0", "Protocol 0 sections")}>
+          <ChipGroup role="tablist" aria-label={tr("Secțiuni Protocol 0", "Protocol 0 sections")}>
             <Chip active={tab === "azi"} onClick={() => setTab("azi")}>{tr("Azi", "Today")} ({summary.completedToday}/4)</Chip>
             <Chip active={tab === "plante"} onClick={() => setTab("plante")}>{tr("30 Plante", "30 plants")} ({selectedPlants.size}/30)</Chip>
             <Chip active={tab === "fmd"} onClick={() => setTab("fmd")}>{tr("FMD", "FMD")} ({completedFmd.size}/6)</Chip>
             <Chip active={tab === "antrenament"} onClick={() => setTab("antrenament")}>{tr("Antrenament", "Training")}</Chip>
             <Chip active={tab === "analize"} onClick={() => setTab("analize")}>{tr("Analize & Suplimente", "Labs & Supplements")}</Chip>
-          </div>
+          </ChipGroup>
 
           {tab === "azi" && (
             <div className="space-y-4">
@@ -300,13 +300,13 @@ export default function SanatatePage() {
               {CATEGORIES.map((cat) => (
                 <Card key={cat} className="p-4">
                   <h3 className="mb-2.5 text-sm font-semibold text-ink">{locale === "en" ? plantCategoryEn[cat] : PLANT_CATEGORY_LABELS[cat]}</h3>
-                  <div className="flex flex-wrap gap-2">
+                  <ChipGroup>
                     {PLANT_FOODS.filter((p) => p.category === cat).map((plant) => (
                       <Chip key={plant.id} active={selectedPlants.has(plant.id)} onClick={() => void togglePlant(plant.id)}>
                         {locale === "en" ? plantNameEn[plant.id] ?? plant.name : plant.name}
                       </Chip>
                     ))}
-                  </div>
+                  </ChipGroup>
                 </Card>
               ))}
 

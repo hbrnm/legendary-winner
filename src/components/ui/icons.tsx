@@ -29,6 +29,7 @@ import {
   ForkKnife as PhForkKnife,
   Funnel as PhFunnel,
   GearSix as PhGearSix,
+  Globe as PhGlobe,
   Heart as PhHeart,
   House as PhHouse,
   Image as PhImage,
@@ -124,6 +125,7 @@ export const Copy = phosphorIcon(PhCopy);
 export const Crown = phosphorIcon(PhCrown);
 export const Download = phosphorIcon(PhDownloadSimple, "regular");
 export const FileText = phosphorIcon(PhFileText);
+export const Globe = phosphorIcon(PhGlobe);
 export const Heart = phosphorIcon(PhHeart);
 export const ImageIcon = phosphorIcon(PhImage);
 export const ListFilter = phosphorIcon(PhFunnel);

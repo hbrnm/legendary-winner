@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { Trash2 } from "@/components/ui/icons";
 import { useAction } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect, Segmented } from "@/components/ui/fields";
 import { Sheet } from "@/components/ui/sheet";
 import { createBudget, deleteBudget, updateBudget } from "@/lib/services/money";
-import { parseMoney } from "@/lib/domain/money";
+import { currencyUnitLabel, parseMoney } from "@/lib/domain/money";
 import { EXPENSE_CATEGORIES, type ExpenseCategoryId } from "@/lib/domain/expense-categories";
 import type { Budget, BudgetPeriod, BudgetScope, ProductCategory, PurchaseSource, Retailer } from "@/lib/domain/types";
 
@@ -58,8 +59,11 @@ function BudgetEditorForm({
   initialName,
   onOpenIncome,
 }: BudgetEditorSheetProps & { editing: Budget | "nou" }) {
+  const { locale, currency } = useLanguage();
+  const unit = currencyUnitLabel(currency, locale);
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
-  const [fName, setFName] = useState(() => (editing === "nou" ? (initialName ?? (isFirstBudget ? "Bugetul lunii" : "")) : editing.name));
+  const [fName, setFName] = useState(() => (editing === "nou" ? (initialName ?? (isFirstBudget ? tr("Bugetul lunii", "Monthly budget") : "")) : editing.name));
   const [fAmount, setFAmount] = useState(() => (editing === "nou" ? "" : editing.amount.toFixed(2).replace(".", ",")));
   const [fPeriod, setFPeriod] = useState<BudgetPeriod>(() => (editing === "nou" ? "lunar" : editing.period));
   const seedScope = editing === "nou" ? initialScope : editing.scope;
@@ -84,17 +88,17 @@ function BudgetEditorForm({
 
   async function save() {
     const amount = parseMoney(fAmount);
-    if (amount == null || amount <= 0) return setFormError("Scrie suma bugetului, de exemplu 2500.");
+    if (amount == null || amount <= 0) return setFormError(tr("Scrie suma bugetului, de exemplu 2500.", "Enter the budget amount, e.g. 2500."));
     let scope: BudgetScope;
     if (fKind === "sursa") scope = { kind: "sursa", source: (fValue || "piata") as PurchaseSource };
     else if (fKind === "categorie") {
-      if (!fValue) return setFormError("Alege categoria.");
+      if (!fValue) return setFormError(tr("Alege categoria.", "Choose a category."));
       scope = { kind: "categorie", category_id: fValue };
     } else if (fKind === "cheltuiala") {
-      if (!fValue || !EXPENSE_CATEGORIES.some((category) => category.id === fValue)) return setFormError("Alege categoria.");
+      if (!fValue || !EXPENSE_CATEGORIES.some((category) => category.id === fValue)) return setFormError(tr("Alege categoria.", "Choose a category."));
       scope = { kind: "cheltuiala", category_id: fValue as ExpenseCategoryId };
     } else if (fKind === "magazin") {
-      if (!fValue) return setFormError("Alege magazinul.");
+      if (!fValue) return setFormError(tr("Alege magazinul.", "Choose a store."));
       scope = { kind: "magazin", retailer_id: fValue };
     } else scope = { kind: fKind };
     const input = { name: fName || scopeLabel(scope, names), period: fPeriod, scope, amount };
@@ -102,7 +106,7 @@ function BudgetEditorForm({
       if (editing === "nou") await createBudget(ctx, input);
       else await updateBudget(ctx, (editing as Budget).id, input);
       return true;
-    }, "Am salvat bugetul.");
+    }, tr("Am salvat bugetul.", "Budget saved."));
     if (ok) onClose();
   }
 
@@ -110,7 +114,7 @@ function BudgetEditorForm({
     <Sheet
       open={true}
       onClose={onClose}
-      title={editing === "nou" ? "Buget nou" : "Modifică bugetul"}
+      title={editing === "nou" ? tr("Buget nou", "New budget") : tr("Modifică bugetul", "Edit budget")}
       footer={
         <div className="flex gap-2">
           {editing !== "nou" && (
@@ -119,68 +123,68 @@ function BudgetEditorForm({
               icon={<Trash2 size={18} />}
               disabled={busy}
               onClick={async () => {
-                const ok = await run((ctx) => deleteBudget(ctx, (editing as Budget).id), "Am șters bugetul.");
+                const ok = await run((ctx) => deleteBudget(ctx, (editing as Budget).id), tr("Am șters bugetul.", "Budget deleted."));
                 if (ok) onClose();
               }}
             >
-              Șterge
+              {tr("Șterge", "Delete")}
             </Button>
           )}
           <Button className="min-w-0 flex-1 px-3" onClick={save} disabled={busy}>
-            Salvează
+            {tr("Salvează", "Save")}
           </Button>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
         <LabeledInput
-          label="Suma (lei)"
+          label={tr(`Suma (${unit})`, `Amount (${currency})`)}
           inputMode="decimal"
           value={fAmount}
           onChange={(e) => {
             setFAmount(e.target.value);
             setFormError(null);
           }}
-          placeholder="ex. 2500"
+          placeholder={tr("ex. 2500", "e.g. 2500")}
           autoFocus
           error={formError}
         />
         <Segmented<BudgetPeriod>
-          label="Perioada"
+          label={tr("Perioada", "Period")}
           value={fPeriod}
           onChange={setFPeriod}
           options={[
-            { value: "lunar", label: "Pe lună" },
-            { value: "saptamanal", label: "Pe săptămână" },
+            { value: "lunar", label: tr("Pe lună", "Monthly") },
+            { value: "saptamanal", label: tr("Pe săptămână", "Weekly") },
           ]}
         />
         <LabeledSelect
-          label="Pentru"
+          label={tr("Pentru", "For")}
           value={fKind}
           onChange={(e) => {
             setFKind(e.target.value as ScopeKind);
             setFValue("");
           }}
         >
-          <option value="familie">Toate cheltuielile familiei</option>
-          <option value="cheltuiala">O categorie de cheltuieli</option>
-          <option value="total">Toate cumpărăturile</option>
-          <option value="alimente">Doar alimente</option>
-          <option value="nealimentare">Casă și igienă (nealimentare)</option>
-          <option value="sursa">Supermarket sau piață</option>
-          <option value="categorie">O categorie</option>
-          <option value="magazin">Un magazin</option>
+          <option value="familie">{tr("Toate cheltuielile familiei", "All family expenses")}</option>
+          <option value="cheltuiala">{tr("O categorie de cheltuieli", "An expense category")}</option>
+          <option value="total">{tr("Toate cumpărăturile", "All shopping")}</option>
+          <option value="alimente">{tr("Doar alimente", "Food only")}</option>
+          <option value="nealimentare">{tr("Casă și igienă (nealimentare)", "Home & hygiene (non-food)")}</option>
+          <option value="sursa">{tr("Supermarket sau piață", "Supermarket or market")}</option>
+          <option value="categorie">{tr("O categorie", "A category")}</option>
+          <option value="magazin">{tr("Un magazin", "A store")}</option>
         </LabeledSelect>
         {fKind === "sursa" && (
-          <LabeledSelect label="Sursa" value={fValue || "piata"} onChange={(e) => setFValue(e.target.value)}>
+          <LabeledSelect label={tr("Sursa", "Source")} value={fValue || "piata"} onChange={(e) => setFValue(e.target.value)}>
             <option value="supermarket">Supermarket</option>
-            <option value="piata">Piață și producători locali</option>
-            <option value="alta">Altă sursă</option>
+            <option value="piata">{tr("Piață și producători locali", "Market & local producers")}</option>
+            <option value="alta">{tr("Altă sursă", "Other source")}</option>
           </LabeledSelect>
         )}
         {fKind === "cheltuiala" && (
-          <LabeledSelect label="Categoria" value={fValue} onChange={(event) => setFValue(event.target.value)}>
-            <option value="">Alege…</option>
+          <LabeledSelect label={tr("Categoria", "Category")} value={fValue} onChange={(event) => setFValue(event.target.value)}>
+            <option value="">{tr("Alege…", "Choose…")}</option>
             {EXPENSE_CATEGORIES.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -189,8 +193,8 @@ function BudgetEditorForm({
           </LabeledSelect>
         )}
         {fKind === "categorie" && (
-          <LabeledSelect label="Categoria" value={fValue} onChange={(e) => setFValue(e.target.value)}>
-            <option value="">Alege…</option>
+          <LabeledSelect label={tr("Categoria", "Category")} value={fValue} onChange={(e) => setFValue(e.target.value)}>
+            <option value="">{tr("Alege…", "Choose…")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -199,8 +203,8 @@ function BudgetEditorForm({
           </LabeledSelect>
         )}
         {fKind === "magazin" && (
-          <LabeledSelect label="Magazinul" value={fValue} onChange={(e) => setFValue(e.target.value)}>
-            <option value="">Alege…</option>
+          <LabeledSelect label={tr("Magazinul", "Store")} value={fValue} onChange={(e) => setFValue(e.target.value)}>
+            <option value="">{tr("Alege…", "Choose…")}</option>
             {retailers.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
@@ -209,11 +213,11 @@ function BudgetEditorForm({
           </LabeledSelect>
         )}
         <LabeledInput
-          label="Nume (opțional)"
+          label={tr("Nume (opțional)", "Name (optional)")}
           value={fName}
           onChange={(e) => setFName(e.target.value)}
           maxLength={60}
-          placeholder="ex. Piața din weekend"
+          placeholder={tr("ex. Piața din weekend", "e.g. Weekend market")}
         />
         {fKind === "familie" && onOpenIncome && (
           <div className="pt-1">
@@ -226,12 +230,12 @@ function BudgetEditorForm({
                 onOpenIncome();
               }}
             >
-              Configurează veniturile lunare
+              {tr("Configurează veniturile lunare", "Configure monthly income")}
             </Button>
           </div>
         )}
         <p className="text-xs text-ink-2">
-          Bugetul e suma planificată. Cheltuiala reală include plățile manuale și produsele bifate la cumpărături, potrivit categoriei alese.
+          {tr("Bugetul e suma planificată. Cheltuiala reală include plățile manuale și produsele bifate la cumpărături, potrivit categoriei alese.", "The budget is your planned limit. Actual spending includes manual payments and checked shopping items for the chosen category.")}
         </p>
       </div>
     </Sheet>

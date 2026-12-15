@@ -11,6 +11,7 @@ import { LabeledInput, Segmented } from "@/components/ui/fields";
 import { Card, Spinner, PageTitle } from "@/components/ui/misc";
 import { isCloudConfigured, supabase } from "@/lib/supabase/client";
 import { useLanguage } from "@/components/app/language-provider";
+import { CURRENCIES, type CurrencyCode } from "@/lib/domain/money";
 
 type Mode = "intrare" | "cont" | "resetare" | "parola-noua";
 
@@ -27,7 +28,7 @@ function authMessage(message: string, t: (key: import("@/lib/i18n/messages").Mes
 
 function AuthScreen() {
   const app = useApp();
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   const router = useRouter();
   const params = useSearchParams();
   // Doar o pagină a aplicației: nu „//alt-site.ro” sau „/\alt-site.ro”, pe care browserul le-ar deschide ca alt site.
@@ -66,7 +67,30 @@ function AuthScreen() {
           <Link href="/" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             {t("auth.openApp")}
           </Link>
-        </Card>
+          <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-ink-2">{t("language.label")}</p>
+            <Segmented
+              label={t("language.label")}
+              value={locale}
+              onChange={setLocale}
+              options={[
+                { value: "ro", label: t("language.ro") },
+                { value: "en", label: t("language.en") },
+              ]}
+            />
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-ink-2">{t("settings.currency")}</p>
+            <Segmented<CurrencyCode>
+              label={t("settings.currency")}
+              value={currency}
+              onChange={setCurrency}
+              options={CURRENCIES.map((code) => ({ value: code, label: code }))}
+            />
+          </div>
+        </div>
+      </Card>
       </StandalonePage>
     );
   }
@@ -211,6 +235,29 @@ function AuthScreen() {
             {t("auth.termsShort")}
           </Link>
         </footer>
+        <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-ink-2">{t("language.label")}</p>
+            <Segmented
+              label={t("language.label")}
+              value={locale}
+              onChange={setLocale}
+              options={[
+                { value: "ro", label: t("language.ro") },
+                { value: "en", label: t("language.en") },
+              ]}
+            />
+          </div>
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-ink-2">{t("settings.currency")}</p>
+            <Segmented<CurrencyCode>
+              label={t("settings.currency")}
+              value={currency}
+              onChange={setCurrency}
+              options={CURRENCIES.map((code) => ({ value: code, label: code }))}
+            />
+          </div>
+        </div>
       </Card>
     </StandalonePage>
   );

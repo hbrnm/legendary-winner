@@ -4,8 +4,106 @@ import Link from "next/link";
 import { ArrowLeft, FileText } from "@/components/ui/icons";
 import { Card, PageTitle } from "@/components/ui/misc";
 import { StandalonePage } from "@/components/ui/standalone-page";
+import { useLanguage } from "@/components/app/language-provider";
 
 export default function TermeniPage() {
+  const { locale } = useLanguage();
+  if (locale === "en") {
+    return (
+      <StandalonePage wide>
+        <div className="mb-6">
+          <Link
+            href="/"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <ArrowLeft size={16} /> Back to app
+          </Link>
+        </div>
+
+        <header className="mb-8">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+            <FileText size={14} /> Terms of use
+          </div>
+          <PageTitle>Terms and Conditions</PageTitle>
+          <p className="mt-2 text-sm text-ink-2">
+            Last updated: November 1, 2026 · Working draft for launch
+          </p>
+        </header>
+
+        <Card className="flex flex-col gap-6 p-6 leading-relaxed">
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">1. Acceptance of Terms</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              By accessing or using the <strong>Cămara</strong> app (available as a progressive web app at <code>appcamara.vercel.app</code> or associated domains), you confirm that you have read, understood, and agree to these Terms and Conditions, as well as the{" "}
+              <Link href="/confidentialitate" className="text-brand underline underline-offset-2">
+                Privacy Policy
+              </Link>
+              .
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">2. Description of the Service</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              Cămara is a household organization tool designed to help household members track shopping lists, pantry inventory, meal plans, and budget estimates.
+            </p>
+            <p className="mt-2 text-[15px] text-ink-2">
+              The service can be used in demo mode without an account (local device storage) or with a user account for collaboration among members of the same household.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">3. Accounts, Households, and Collaboration</h2>
+            <ul className="mt-2 list-disc pl-5 text-[15px] text-ink-2 space-y-2">
+              <li>
+                <strong>Account security:</strong> You are responsible for keeping your password confidential and for all activities carried out through your account.
+              </li>
+              <li>
+                <strong>Household roles:</strong> Households are managed by an Owner and Admins. The Owner decides household membership and can transfer ownership.
+              </li>
+              <li>
+                <strong>Account and household deletion:</strong> Any member can delete their account at any time from settings. If the Owner is the only household member, the household is deleted in full. If other members exist, the Owner must designate another owner before leaving/deleting the account.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">4. User Content and Copyright</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              The data you enter (lists, products, notes, photos of cooked recipes) belongs entirely to you. When using the web recipe import feature, you must respect the copyright of source websites and use imported materials strictly for personal household use.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">5. Availability and Limitations of Liability</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              The Cămara app is provided “as-is”. While we make every effort to ensure security and sync integrity, we recommend periodically downloading a local backup (JSON format) from the Household menu.
+            </p>
+            <p className="mt-2 text-[15px] text-ink-2">
+              Budget estimates, ingredient densities, and indicative expiration dates are for informational purposes only and do not replace actual product verification by the user.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">6. Changes and Contact</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              We reserve the right to update these terms as the app evolves. For questions or assistance, you can contact us at: <strong>[TO BE COMPLETED: contact@appcamara.ro]</strong>.
+            </p>
+          </section>
+        </Card>
+
+        <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 text-xs text-ink-2">
+          <Link href="/confidentialitate" className="inline-flex min-h-12 items-center rounded-full px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand">
+            Privacy Policy
+          </Link>
+          <span>·</span>
+          <Link href="/" className="inline-flex min-h-12 items-center rounded-full px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand">
+            Cămara App
+          </Link>
+        </footer>
+      </StandalonePage>
+    );
+  }
   return (
     <StandalonePage wide>
       <div className="mb-6">

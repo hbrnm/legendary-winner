@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "@/components/ui/icons";
 import { useAction } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { LabeledInput, Segmented } from "@/components/ui/fields";
 import { BudgetBar, Card, SectionTitle } from "@/components/ui/misc";
@@ -33,6 +34,8 @@ export function SavingsSection({
   today,
   actualPromoSavings = 0,
 }: SavingsSectionProps) {
+  const { locale, currency } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const summary = householdSavingsSummary(goals, contributions, period);
 
@@ -84,8 +87,8 @@ export function SavingsSection({
       deadline: goalDeadline.trim() || null,
     };
     const ok = editingGoal
-      ? await run((ctx) => updateSavingsGoal(ctx, editingGoal.id, payload), "Obiectiv actualizat.")
-      : await run((ctx) => createSavingsGoal(ctx, payload), "Obiectiv de economisire adăugat.");
+      ? await run((ctx) => updateSavingsGoal(ctx, editingGoal.id, payload), tr("Obiectiv actualizat.", "Goal updated."))
+      : await run((ctx) => createSavingsGoal(ctx, payload), tr("Obiectiv de economisire adăugat.", "Savings goal added."));
     if (ok) setGoalSheetOpen(false);
   }
 
@@ -100,26 +103,29 @@ export function SavingsSection({
           contributed_on: today,
           note: contribNote.trim() || null,
         }),
-      contribKind === "depunere" ? "Depunere înregistrată." : "Retragere înregistrată.",
+      contribKind === "depunere" ? tr("Depunere înregistrată.", "Deposit recorded.") : tr("Retragere înregistrată.", "Withdrawal recorded."),
     );
     if (ok) setContribGoal(null);
   }
 
   return (
-    <section aria-label="Obiective de economisire" className="mt-6">
+    <section aria-label={tr("Obiective de economisire", "Savings goals")} className="mt-6">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <SectionTitle className="mt-0 mb-0">Obiective de economisire</SectionTitle>
+        <SectionTitle className="mt-0 mb-0">{tr("Obiective de economisire", "Savings goals")}</SectionTitle>
         <Button size="sm" variant="secondary" icon={<AddMark size={16} />} onClick={openNewGoal}>
-          Obiectiv nou
+          {tr("Obiectiv nou", "New goal")}
         </Button>
       </div>
       <p className="mb-3 text-xs text-ink-2">
-        Separate strict de cheltuielile lunare — banii puși deoparte nu încarcă bugetul.
+        {tr(
+          "Separate strict de cheltuielile lunare — banii puși deoparte nu încarcă bugetul.",
+          "Strictly separate from monthly expenses — money set aside does not count against your budget.",
+        )}
       </p>
 
       {actualPromoSavings > 0 && (
         <Card className="mb-3 bg-sprout-soft p-3.5 text-sm text-ink">
-          <span className="font-semibold">Economii reale din promoții în lună:</span>{" "}
+          <span className="font-semibold">{tr("Economii reale din promoții în lună:", "Actual promo savings this month:")}</span>{" "}
           <span className="font-bold tabular">{formatRon(actualPromoSavings)}</span>
         </Card>
       )}
@@ -127,7 +133,10 @@ export function SavingsSection({
       {summary.active_count === 0 ? (
         <Card className="p-4">
           <p className="text-sm text-ink-2">
-            Niciun obiectiv activ încă. Poți urmări aici fondul de urgență, vacanța sau alte ținte ale familiei.
+            {tr(
+              "Niciun obiectiv activ încă. Poți urmări aici fondul de urgență, vacanța sau alte ținte ale familiei.",
+              "No active goals yet. Track your emergency fund, vacation, or other household targets here.",
+            )}
           </p>
         </Card>
       ) : (
@@ -135,14 +144,14 @@ export function SavingsSection({
           <Card className="p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <p className="text-xs font-medium text-ink-2">Total economisit</p>
+                <p className="text-xs font-medium text-ink-2">{tr("Total economisit", "Total saved")}</p>
                 <p className="text-2xl font-bold tabular text-ink">{formatRon(summary.total_saved)}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-ink-2">Țintă cumulată: {formatRon(summary.total_target)}</p>
+                <p className="text-xs text-ink-2">{tr("Țintă cumulată:", "Combined target:")} {formatRon(summary.total_target)}</p>
                 {summary.period_net !== 0 && (
                   <p className={`text-xs font-medium tabular ${summary.period_net > 0 ? "text-info" : "text-warn"}`}>
-                    {summary.period_net > 0 ? `+${formatRon(summary.period_net)}` : formatRon(summary.period_net)} în lună
+                    {summary.period_net > 0 ? `+${formatRon(summary.period_net)}` : formatRon(summary.period_net)} {tr("în lună", "this month")}
                   </p>
                 )}
               </div>
@@ -159,43 +168,43 @@ export function SavingsSection({
                       <h3 className="text-[15px] font-semibold text-ink">{goal.name}</h3>
                       {completed && (
                         <span className="rounded-full bg-sprout-soft px-2 py-0.5 text-[11px] font-semibold text-on-primary-container">
-                          Atins
+                          {tr("Atins", "Reached")}
                         </span>
                       )}
                       {overdue && (
                         <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-semibold text-warn">
-                          Termen depășit
+                          {tr("Termen depășit", "Past deadline")}
                         </span>
                       )}
                     </div>
                     <p className="mt-0.5 text-xs text-ink-2 tabular">
-                      {formatRon(saved)} din {formatRon(goal.target_amount)} ({pct}%)
-                      {!completed && ` · mai lipsesc ${formatRon(remaining)}`}
+                      {formatRon(saved)} {tr("din", "of")} {formatRon(goal.target_amount)} ({pct}%)
+                      {!completed && ` · ${tr("mai lipsesc", "remaining")} ${formatRon(remaining)}`}
                     </p>
                     {goal.deadline && (
-                      <p className="text-xs text-ink-2">Termen: {formatShortDate(goal.deadline)}</p>
+                      <p className="text-xs text-ink-2">{tr("Termen:", "Deadline:")} {formatShortDate(goal.deadline)}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <IconButton label={`Editează ${goal.name}`} onClick={() => openEditGoal(goal)}>
+                    <IconButton label={tr(`Editează ${goal.name}`, `Edit ${goal.name}`)} onClick={() => openEditGoal(goal)}>
                       <Pencil size={16} />
                     </IconButton>
-                    <IconButton label={`Șterge ${goal.name}`} onClick={() => setConfirmDelete(goal)}>
+                    <IconButton label={tr(`Șterge ${goal.name}`, `Delete ${goal.name}`)} onClick={() => setConfirmDelete(goal)}>
                       <Trash2 size={16} />
                     </IconButton>
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <BudgetBar pct={pct} label={`${goal.name}: ${pct}% economisit`} />
+                  <BudgetBar pct={pct} label={tr(`${goal.name}: ${pct}% economisit`, `${goal.name}: ${pct}% saved`)} />
                 </div>
 
                 <div className="mt-3 flex gap-2">
                   <Button variant="secondary" className="min-h-11 px-3 text-sm" onClick={() => openContribution(goal, "depunere")}>
-                    + Depune
+                    {tr("+ Depune", "+ Deposit")}
                   </Button>
                   <Button variant="ghost" className="min-h-11 px-3 text-sm" onClick={() => openContribution(goal, "retragere")} disabled={saved <= 0}>
-                    − Retrage
+                    {tr("− Retrage", "− Withdraw")}
                   </Button>
                 </div>
               </Card>
@@ -207,31 +216,31 @@ export function SavingsSection({
       <Sheet
         open={goalSheetOpen}
         onClose={() => setGoalSheetOpen(false)}
-        title={editingGoal ? "Editează obiectivul" : "Obiectiv nou de economisire"}
+        title={editingGoal ? tr("Editează obiectivul", "Edit goal") : tr("Obiectiv nou de economisire", "New savings goal")}
         footer={
           <Button block disabled={!goalValid || busy} onClick={saveGoal}>
-            Salvează
+            {tr("Salvează", "Save")}
           </Button>
         }
       >
         <div className="space-y-4">
           <LabeledInput
-            label="Nume obiectiv"
+            label={tr("Nume obiectiv", "Goal name")}
             value={goalName}
             onChange={(e) => setGoalName(e.target.value)}
-            placeholder="ex. Fond de urgență, Vacanță"
+            placeholder={tr("ex. Fond de urgență, Vacanță", "e.g. Emergency fund, Vacation")}
             maxLength={80}
             autoFocus
           />
           <LabeledInput
-            label="Sumă țintă (RON)"
+            label={tr(`Sumă țintă (${currency})`, `Target amount (${currency})`)}
             inputMode="decimal"
             value={goalTarget}
             onChange={(e) => setGoalTarget(e.target.value)}
-            placeholder="ex. 3000"
+            placeholder={tr("ex. 3000", "e.g. 3000")}
           />
           <LabeledInput
-            label="Termen (opțional)"
+            label={tr("Termen (opțional)", "Deadline (optional)")}
             type="date"
             value={goalDeadline}
             onChange={(e) => setGoalDeadline(e.target.value)}
@@ -242,36 +251,36 @@ export function SavingsSection({
       <Sheet
         open={contribGoal !== null}
         onClose={() => setContribGoal(null)}
-        title={contribGoal ? `${contribGoal.name} · ${contribKind === "depunere" ? "Depunere" : "Retragere"}` : "Mișcare economii"}
+        title={contribGoal ? `${contribGoal.name} · ${contribKind === "depunere" ? tr("Depunere", "Deposit") : tr("Retragere", "Withdrawal")}` : tr("Mișcare economii", "Savings transaction")}
         footer={
           <Button block disabled={!contribValid || busy} onClick={saveContribution}>
-            Confirmă
+            {tr("Confirmă", "Confirm")}
           </Button>
         }
       >
         <div className="space-y-4">
           <Segmented
-            label="Tip mișcare"
+            label={tr("Tip mișcare", "Transaction type")}
             value={contribKind}
             onChange={setContribKind}
             options={[
-              { value: "depunere", label: "Depunere" },
-              { value: "retragere", label: "Retragere" },
+              { value: "depunere", label: tr("Depunere", "Deposit") },
+              { value: "retragere", label: tr("Retragere", "Withdrawal") },
             ]}
           />
           <LabeledInput
-            label="Sumă (RON)"
+            label={tr(`Sumă (${currency})`, `Amount (${currency})`)}
             inputMode="decimal"
             value={contribAmount}
             onChange={(e) => setContribAmount(e.target.value)}
-            placeholder="ex. 250"
+            placeholder={tr("ex. 250", "e.g. 250")}
             autoFocus
           />
           <LabeledInput
-            label="Notă (opțional)"
+            label={tr("Notă (opțional)", "Note (optional)")}
             value={contribNote}
             onChange={(e) => setContribNote(e.target.value)}
-            placeholder="ex. Din salariu / economii lunare"
+            placeholder={tr("ex. Din salariu / economii lunare", "e.g. From salary / monthly savings")}
             maxLength={200}
           />
         </div>
@@ -280,12 +289,18 @@ export function SavingsSection({
       <ConfirmSheet
         open={confirmDelete !== null}
         onClose={() => setConfirmDelete(null)}
-        title="Ștergi obiectivul?"
-        message={<>Obiectivul „{confirmDelete?.name}” va fi șters din această gospodărie.</>}
-        confirmLabel="Șterge"
+        title={tr("Ștergi obiectivul?", "Delete goal?")}
+        message={
+          locale === "en" ? (
+            <>The goal “{confirmDelete?.name}” will be removed from this household.</>
+          ) : (
+            <>Obiectivul „{confirmDelete?.name}” va fi șters din această gospodărie.</>
+          )
+        }
+        confirmLabel={tr("Șterge", "Delete")}
         onConfirm={async () => {
           if (!confirmDelete) return;
-          const ok = await run((ctx) => deleteSavingsGoal(ctx, confirmDelete.id), "Obiectiv șters.");
+          const ok = await run((ctx) => deleteSavingsGoal(ctx, confirmDelete.id), tr("Obiectiv șters.", "Goal deleted."));
           if (ok) setConfirmDelete(null);
         }}
       />

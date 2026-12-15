@@ -2,6 +2,12 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { translate, type Locale, type MessageKey } from "@/lib/i18n/messages";
+import {
+  CURRENCY_CHANGE_EVENT,
+  getActiveCurrency,
+  setActiveCurrency,
+  type CurrencyCode,
+} from "@/lib/domain/money";
 
 const STORAGE_KEY = "camara-language-v1";
 const LANGUAGE_CHANGE_EVENT = "camara-language-change";
@@ -10,6 +16,8 @@ interface LanguageContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
   t: (key: MessageKey) => string;
+  currency: CurrencyCode;
+  setCurrency: (currency: CurrencyCode) => void;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -35,8 +43,22 @@ function subscribeToLocaleChanges(onChange: () => void): () => void {
   };
 }
 
+function readServerCurrency(): CurrencyCode {
+  return "RON";
+}
+
+function subscribeToCurrencyChanges(onChange: () => void): () => void {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(CURRENCY_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(CURRENCY_CHANGE_EVENT, onChange);
+  };
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const locale = useSyncExternalStore(subscribeToLocaleChanges, readLocale, readServerLocale);
+  const currency = useSyncExternalStore(subscribeToCurrencyChanges, getActiveCurrency, readServerCurrency);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -51,14 +73,27 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   }, []);
 
+  const setCurrency = useCallback((next: CurrencyCode) => {
+    setActiveCurrency(next);
+  }, []);
+
   const t = useCallback((key: MessageKey) => translate(locale, key), [locale]);
-  const value = useMemo(() => ({ locale, setLocale, t }), [locale, setLocale, t]);
+  const value = useMemo(
+    () => ({ locale, setLocale, t, currency, setCurrency }),
+    [locale, setLocale, t, currency, setCurrency],
+  );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
+const DEFAULT_LANGUAGE_CONTEXT: LanguageContextValue = {
+  locale: "ro",
+  setLocale: () => {},
+  t: (key) => translate("ro", key),
+  currency: "RON",
+  setCurrency: () => {},
+};
+
 export function useLanguage(): LanguageContextValue {
-  const context = useContext(LanguageContext);
-  if (!context) throw new Error("useLanguage trebuie folosit în LanguageProvider");
-  return context;
+  return useContext(LanguageContext) ?? DEFAULT_LANGUAGE_CONTEXT;
 }

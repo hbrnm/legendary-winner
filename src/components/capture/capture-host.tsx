@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { BasketIcon, Camera, Check, ChevronDown, Copy, PurseIcon, ReceiptIcon } from "@/components/ui/icons";
 import { useAction, useData } from "@/components/app/hooks";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { AddButton, Button } from "@/components/ui/button";
 import { Input, LabeledInput, LabeledSelect } from "@/components/ui/fields";
 import { Sheet } from "@/components/ui/sheet";
@@ -66,6 +67,8 @@ function QuickAction({ icon, title, description, onClick, primary = false }: {
 /** One capture host per visible application shell; every entry point uses it. */
 export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | null } = {}) {
   const { familyBudgetEnabled, ctx } = useApp();
+  const { locale, currency } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const router = useRouter();
   const pathname = usePathname();
@@ -140,8 +143,8 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
     creatingList.current = true;
     setMenu(false);
     try {
-      const datedName = `Cumpărături ${formatShortDate(toISODate(now()))}`;
-      const newId = await run((ctx) => createList(ctx, { name: datedName }), "Am creat lista.");
+      const datedName = `${tr("Cumpărături", "Shopping")} ${formatShortDate(toISODate(now()))}`;
+      const newId = await run((ctx) => createList(ctx, { name: datedName }), tr("Am creat lista.", "List created."));
       if (newId) {
         selectList(newId);
         router.push(`/cumparaturi/lista/?id=${newId}`);
@@ -184,12 +187,12 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
       const ok = await run(async ctx => {
         await createExpense(ctx, { amount: value, description, spent_on: date, category_id: category, place_name: place.trim() || null, retailer_id: retailerId, source, note: note.trim() || null });
         return true;
-      }, "Am salvat cheltuiala.");
+      }, tr("Am salvat cheltuiala.", "Expense saved."));
       if (ok) {setRequest(null);setCameraFile(null);setError(null);}
     } finally { saving.current = false; }
   }
-  const fabLabel = context === 'recipes' ? 'Acțiuni rețete' : context === 'pantry' ? 'Adaugă în cămară' : context === 'budget' ? 'Acțiuni buget' : context === 'shopping' ? 'Acțiuni cumpărături' : 'Adaugă rapid';
-  const menuTitle = context === 'recipes' ? 'Rețete' : context === 'budget' ? 'Buget' : context === 'shopping' ? 'Cumpărături' : 'Adaugă rapid';
+  const fabLabel = context === 'recipes' ? tr('Acțiuni rețete', 'Recipe actions') : context === 'pantry' ? tr('Adaugă în cămară', 'Add to pantry') : context === 'budget' ? tr('Acțiuni buget', 'Budget actions') : context === 'shopping' ? tr('Acțiuni cumpărături', 'Shopping actions') : tr('Adaugă rapid', 'Quick add');
+  const menuTitle = context === 'recipes' ? tr('Rețete', 'Recipes') : context === 'budget' ? tr('Buget', 'Budget') : context === 'shopping' ? tr('Cumpărături', 'Shopping') : tr('Adaugă rapid', 'Quick add');
   const trigger = context && !request && !menu && !pantryOpen && !copyOpen && !importOpen && (
     <AddButton
       ref={fabRef}
@@ -212,29 +215,29 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
       open={menu}
       onClose={() => setMenu(false)}
       title={menuTitle}
-      description={context === "home" ? "Alege ce vrei să adaugi în Cămara." : "Alege acțiunea pe care vrei să o faci."}
+      description={context === "home" ? tr("Alege ce vrei să adaugi în Cămara.", "Choose what you want to add to Cămara.") : tr("Alege acțiunea pe care vrei să o faci.", "Choose the action you want to take.")}
       variant="quick-actions"
     >
       <div className="flex flex-col gap-3 pb-2">
         {context === "recipes" ? <>
-          <QuickAction icon={<ReceiptIcon size={22} />} title="Adaugă rețetă nouă" description="Creează o rețetă proprie" onClick={() => { setMenu(false); router.push("/retete/editare/"); }} primary />
-          <QuickAction icon={<Copy size={22} />} title="Importă rețetă" description="Adaugă o rețetă dintr-o sursă existentă" onClick={() => { setMenu(false); router.push("/retete/import/"); }} />
+          <QuickAction icon={<ReceiptIcon size={22} />} title={tr("Adaugă rețetă nouă", "Add new recipe")} description={tr("Creează o rețetă proprie", "Create your own recipe")} onClick={() => { setMenu(false); router.push("/retete/editare/"); }} primary />
+          <QuickAction icon={<Copy size={22} />} title={tr("Importă rețetă", "Import recipe")} description={tr("Adaugă o rețetă dintr-o sursă existentă", "Add a recipe from an existing source")} onClick={() => { setMenu(false); router.push("/retete/import/"); }} />
         </> : context === "shopping" ? <>
           {pathname.startsWith("/cumparaturi/lista") && (
-            <QuickAction icon={<BasketIcon size={22} />} title="Adaugă pe listă" description="Caută și adaugă produse" onClick={() => dispatchCapture({mode:"shopping",listId:new URLSearchParams(window.location.search).get("id")??undefined})} primary />
+            <QuickAction icon={<BasketIcon size={22} />} title={tr("Adaugă pe listă", "Add to list")} description={tr("Caută și adaugă produse", "Search and add items")} onClick={() => dispatchCapture({mode:"shopping",listId:new URLSearchParams(window.location.search).get("id")??undefined})} primary />
           )}
-          <QuickAction icon={<BasketIcon size={22} />} title="Listă nouă" description="Începe o listă de cumpărături" onClick={createDatedList} primary={!pathname.startsWith("/cumparaturi/lista")} />
-          <QuickAction icon={<Copy size={22} />} title="Copiază o listă mai veche" description="Pornește de la cumpărături anterioare" onClick={() => { setMenu(false); setCopyOpen(true); }} />
-          <QuickAction icon={<ReceiptIcon size={22} />} title="Importă listă" description="Încarcă o listă existentă" onClick={() => { setMenu(false); setImportOpen(true); }} />
+          <QuickAction icon={<BasketIcon size={22} />} title={tr("Listă nouă", "New list")} description={tr("Începe o listă de cumpărături", "Start a shopping list")} onClick={createDatedList} primary={!pathname.startsWith("/cumparaturi/lista")} />
+          <QuickAction icon={<Copy size={22} />} title={tr("Copiază o listă mai veche", "Copy an older list")} description={tr("Pornește de la cumpărături anterioare", "Start from previous shopping")} onClick={() => { setMenu(false); setCopyOpen(true); }} />
+          <QuickAction icon={<ReceiptIcon size={22} />} title={tr("Importă listă", "Import list")} description={tr("Încarcă o listă existentă", "Load an existing list")} onClick={() => { setMenu(false); setImportOpen(true); }} />
         </> : <>
           {context !== "budget" && (
-            <QuickAction icon={<BasketIcon size={22} />} title="Adaugă pe listă" description="Adaugă produse de cumpărat" onClick={() => dispatchCapture({mode:"shopping",listId:pathname.startsWith("/cumparaturi/lista") ? new URLSearchParams(window.location.search).get("id")??undefined : undefined})} />
+            <QuickAction icon={<BasketIcon size={22} />} title={tr("Adaugă pe listă", "Add to list")} description={tr("Adaugă produse de cumpărat", "Add items to buy")} onClick={() => dispatchCapture({mode:"shopping",listId:pathname.startsWith("/cumparaturi/lista") ? new URLSearchParams(window.location.search).get("id")??undefined : undefined})} />
           )}
-          <QuickAction icon={<PurseIcon size={22} />} title="Adaugă cheltuială" description="Înregistrează o cumpărătură" onClick={() => dispatchCapture({mode:"manual"})} primary />
+          <QuickAction icon={<PurseIcon size={22} />} title={tr("Adaugă cheltuială", "Add expense")} description={tr("Înregistrează o cumpărătură", "Record a purchase")} onClick={() => dispatchCapture({mode:"manual"})} primary />
           {context === "budget" ? (
-            <QuickAction icon={<ReceiptIcon size={22} />} title="Adaugă venit" description="Înregistrează un venit nou" onClick={() => { setMenu(false); window.dispatchEvent(new Event("camara:income")); }} />
+            <QuickAction icon={<ReceiptIcon size={22} />} title={tr("Adaugă venit", "Add income")} description={tr("Înregistrează un venit nou", "Record new income")} onClick={() => { setMenu(false); window.dispatchEvent(new Event("camara:income")); }} />
           ) : context === "home" ? (
-            <QuickAction icon={<Camera size={22} />} title="Scanează bon" description="Extrage automat produsele și totalul" onClick={() => { cameraInput.current?.click(); setMenu(false); }} />
+            <QuickAction icon={<Camera size={22} />} title={tr("Scanează bon", "Scan receipt")} description={tr("Extrage automat produsele și totalul", "Automatically extract items and total")} onClick={() => { cameraInput.current?.click(); setMenu(false); }} />
           ) : null}
         </>}
       </div>
@@ -242,25 +245,25 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
     <Sheet
       open={request !== null}
       onClose={close}
-      title={request?.mode === "shopping" ? "Adaugă pe listă" : "Cheltuială"}
+      title={request?.mode === "shopping" ? tr("Adaugă pe listă", "Add to list") : tr("Cheltuială", "Expense")}
       compact={request?.mode === "manual"}
       footer={
         request?.mode === "manual" ? (
           <Button block type="submit" form={expenseFormId} disabled={busy || !familyBudgetEnabled}>
-            Salvează
+            {tr("Salvează", "Save")}
           </Button>
         ) : undefined
       }
     >
-      {request?.mode === "scan" && <div className="mb-4 flex rounded-full bg-surface-2 p-1" role="group" aria-label="Metoda de înregistrare">
-        <button type="button" aria-pressed={false} className={`${chip} min-h-12 flex-1 justify-center px-4 text-ink-2`} disabled={busy} onClick={() => {setCameraFile(null);if(request.listId) dispatchCapture({mode:"manual",listId:request.listId}); else setRequest({...request,mode:"manual"});}}>Introducere manuală</button>
-        <button type="button" aria-pressed={true} className={`${chip} min-h-12 flex-1 justify-center bg-brand px-4 text-brand-ink`} disabled={busy}><ReceiptIcon size={17} className="mr-1" /> Scanează bon</button>
+      {request?.mode === "scan" && <div className="mb-4 flex rounded-full bg-surface-2 p-1" role="group" aria-label={tr("Metoda de înregistrare", "Entry method")}>
+        <button type="button" aria-pressed={false} className={`${chip} min-h-12 flex-1 justify-center px-4 text-ink-2`} disabled={busy} onClick={() => {setCameraFile(null);if(request.listId) dispatchCapture({mode:"manual",listId:request.listId}); else setRequest({...request,mode:"manual"});}}>{tr("Introducere manuală", "Manual entry")}</button>
+        <button type="button" aria-pressed={true} className={`${chip} min-h-12 flex-1 justify-center bg-brand px-4 text-brand-ink`} disabled={busy}><ReceiptIcon size={17} className="mr-1" /> {tr("Scanează bon", "Scan receipt")}</button>
       </div>}
       {request?.mode === "manual" && <form id={expenseFormId} noValidate onSubmit={e => {e.preventDefault(); void saveExpense();}} className="flex flex-col gap-2 sm:gap-3">
-        {!familyBudgetEnabled && <p role="status" className="text-sm text-ink-2">Cheltuielile familiei vor fi disponibile după actualizarea și sincronizarea gospodăriei.</p>}
+        {!familyBudgetEnabled && <p role="status" className="text-sm text-ink-2">{tr("Cheltuielile familiei vor fi disponibile după actualizarea și sincronizarea gospodăriei.", "Family expenses will be available after updating and syncing the household.")}</p>}
         <div className="grid items-start gap-2 min-[350px]:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)]">
           <div className="min-w-0 flex flex-col gap-1.5">
-            <label htmlFor={`${expenseFormId}-amount`} className="text-sm font-medium text-ink-2">Sumă (RON)</label>
+            <label htmlFor={`${expenseFormId}-amount`} className="text-sm font-medium text-ink-2">{tr(`Sumă (${currency})`, `Amount (${currency})`)}</label>
             <Input ref={amountInput} id={`${expenseFormId}-amount`} autoFocus inputMode="decimal" enterKeyHint="next" value={amount}
               onChange={e => { setAmount(e.target.value); if (error === "amount") setError(null); }}
               onKeyDown={e => {
@@ -270,9 +273,9 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
               }}
               placeholder="0,00" className="h-12! text-[32px] font-semibold leading-tight tabular-nums sm:h-14!" aria-invalid={error === "amount" || undefined}
               aria-describedby={error === "amount" ? `${expenseFormId}-amount-error` : undefined} />
-            {error === "amount" && <p id={`${expenseFormId}-amount-error`} role="alert" className="text-sm text-accent">Scrie o sumă mai mare decât zero, cu cel mult două zecimale.</p>}
+            {error === "amount" && <p id={`${expenseFormId}-amount-error`} role="alert" className="text-sm text-accent">{tr("Scrie o sumă mai mare decât zero, cu cel mult două zecimale.", "Enter an amount greater than zero, with up to two decimals.")}</p>}
           </div>
-          <LabeledInput id={`${expenseFormId}-description`} label="Pe ce ai cheltuit?" placeholder="Ex. pâine și lapte" maxLength={120}
+          <LabeledInput id={`${expenseFormId}-description`} label={tr("Pe ce ai cheltuit?", "What did you spend on?")} placeholder={tr("Ex. pâine și lapte", "e.g. bread and milk")} maxLength={120}
             value={note} onChange={e => setNote(e.target.value)} className="h-12! min-w-0 sm:h-14!" enterKeyHint="next"
             onKeyDown={e => {
               if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
@@ -281,8 +284,8 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
           }} />
         </div>
         <div className="space-y-1">
-          <p className="text-sm font-medium text-ink-2">Categorii rapide</p>
-          <div className="flex gap-1.5 overflow-x-auto py-0.5" role="group" aria-label="Categorii rapide">
+          <p className="text-sm font-medium text-ink-2">{tr("Categorii rapide", "Quick categories")}</p>
+          <div className="flex gap-1.5 overflow-x-auto py-0.5" role="group" aria-label={tr("Categorii rapide", "Quick categories")}>
             {SHORTCUTS.map((item) => {
               const selected = category === shortcutCategory(item.id) && (category !== "alimentatie" || shortcut === item.id);
               return (
@@ -298,32 +301,32 @@ export function CaptureHost({ inlineTarget }: { inlineTarget?: HTMLElement | nul
                   }}
                 >
                   {selected && <Check size={14} className="shrink-0" aria-hidden />}
-                  {item.name}
+                  {locale === "en" ? ({ supermarket: "Supermarket", piata: "Market", locuinta: "Home & Utilities", altele: "Other" } as const)[item.id] : item.name}
                 </button>
               );
             })}
           </div>
-          <LabeledSelect id={`${expenseFormId}-category`} label="Toate categoriile" className="min-h-11! py-2!" value={category} onChange={e => {setCategory(e.target.value as ExpenseCategoryId);setShortcut(null);}}>{EXPENSE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</LabeledSelect>
+          <LabeledSelect id={`${expenseFormId}-category`} label={tr("Toate categoriile", "All categories")} className="min-h-11! py-2!" value={category} onChange={e => {setCategory(e.target.value as ExpenseCategoryId);setShortcut(null);}}>{EXPENSE_CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</LabeledSelect>
         </div>
         <div className="flex flex-wrap items-center gap-x-2">
-          <Button size="auto" variant="secondary" aria-label={`Schimbă data plății (${date === today ? "Azi" : date ? formatShortDate(date) : "fără dată"})`} aria-expanded={showDate} onClick={() => setShowDate(!showDate)}>
-            {date === today ? "Azi" : date ? formatShortDate(date) : "Alege data"}<ChevronDown size={16} aria-hidden />
+          <Button size="auto" variant="secondary" aria-label={`${tr("Schimbă data plății", "Change payment date")} (${date === today ? tr("Azi", "Today") : date ? formatShortDate(date) : tr("fără dată", "no date")})`} aria-expanded={showDate} onClick={() => setShowDate(!showDate)}>
+            {date === today ? tr("Azi", "Today") : date ? formatShortDate(date) : tr("Alege data", "Choose date")}<ChevronDown size={16} aria-hidden />
           </Button>
-          <Button size="auto" variant="ghost" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}>Mai multe detalii <ChevronDown size={16} className={showDetails ? "rotate-180" : undefined} aria-hidden /></Button>
+          <Button size="auto" variant="ghost" aria-expanded={showDetails} onClick={() => setShowDetails(!showDetails)}>{tr("Mai multe detalii", "More details")} <ChevronDown size={16} className={showDetails ? "rotate-180" : undefined} aria-hidden /></Button>
         </div>
-        {showDate && <LabeledInput id={`${expenseFormId}-date`} label="Data plății" type="date" autoFocus max={today} value={date} className="h-11! min-w-0" onChange={e => {setDate(e.target.value); if (error === "date") setError(null);}} error={error === "date" ? "Alege data plății, până astăzi." : undefined} />}
+        {showDate && <LabeledInput id={`${expenseFormId}-date`} label={tr("Data plății", "Payment date")} type="date" autoFocus max={today} value={date} className="h-11! min-w-0" onChange={e => {setDate(e.target.value); if (error === "date") setError(null);}} error={error === "date" ? tr("Alege data plății, până astăzi.", "Choose a payment date up to today.") : undefined} />}
         {showDetails && <div className="space-y-2">
-          <div><p className="text-sm font-medium text-ink-2">Magazin / Loc</p><div className="flex gap-1.5 overflow-x-auto py-1">
+          <div><p className="text-sm font-medium text-ink-2">{tr("Magazin / Loc", "Store / Place")}</p><div className="flex gap-1.5 overflow-x-auto py-1">
             {safeData?.places.map(p => <button type="button" key={p.key} aria-pressed={place === p.name} className={`${compactChip} ${place === p.name ? "bg-brand text-brand-ink" : "bg-surface-2 text-ink"}`} onClick={() => {setPlace(p.name);setRetailerId(p.retailerId);setSource(p.source);setFreePlace(false);}}>{p.name}</button>)}
-            <button type="button" className={`${compactChip} bg-surface-2 text-ink`} onClick={() => {setFreePlace(true);setRetailerId(null);setPlace("");}}>+ Alt loc</button>
-          </div>{freePlace && <LabeledInput label="Numele locului" value={place} onChange={e => setPlace(e.target.value)} maxLength={120} className="h-11!" autoFocus />}</div>
-          <Button size="auto" variant="ghost" icon={<ReceiptIcon size={17} />} disabled={busy} onClick={() => setRequest({...request,mode:"scan"})}>Scanează bon</Button>
+            <button type="button" className={`${compactChip} bg-surface-2 text-ink`} onClick={() => {setFreePlace(true);setRetailerId(null);setPlace("");}}>{tr("+ Alt loc", "+ Other place")}</button>
+          </div>{freePlace && <LabeledInput label={tr("Numele locului", "Place name")} value={place} onChange={e => setPlace(e.target.value)} maxLength={120} className="h-11!" autoFocus />}</div>
+          <Button size="auto" variant="ghost" icon={<ReceiptIcon size={17} />} disabled={busy} onClick={() => setRequest({...request,mode:"scan"})}>{tr("Scanează bon", "Scan receipt")}</Button>
         </div>}
       </form>}
       {request?.mode === "scan" && <Suspense fallback={<Spinner />}><ReceiptCapture key={captureVersion} embedded initialFile={cameraFile??undefined} autoRead={!!cameraFile} initialListId={request.listId} onSaved={savedListId => {setRequest(null); setCameraFile(null); if(savedListId) router.push(`/cumparaturi/lista/?id=${savedListId}`);}} /></Suspense>}
       {request?.mode === "shopping" && <div className="space-y-4">
-        <LabeledSelect disabled={!ready || !safeData} label="Lista de cumpărături" value={listId || (activeListId ?? safeData?.lists[0]?.id) || ""} onChange={e => {setListId(e.target.value);selectList(e.target.value);}}>{safeData?.lists.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}<option value="nou">+ Listă nouă</option></LabeledSelect>
-        {ready && safeData ? <ProductSearch autoFocus inline placeholder="Adaugă pe listă: ex. lapte" onPick={picked => { if (saving.current) return; saving.current = true; void run(async ctx => {const chosen = listId === "nou" ? null : listId || (activeListId ?? safeData?.lists[0]?.id); const id = chosen || await createList(ctx,{name:"Cumpărături"}); await addItem(ctx,id,{product_id:picked.product?.id ?? null,name:picked.product ? undefined : picked.parsed.text,quantity:picked.parsed.quantity,unit:picked.parsed.unit as UnitCode | null}); return id;},"Am adăugat produsul pe listă.").then(id => {if(id) {setRequest(null);router.push(`/cumparaturi/lista/?id=${id}`);}}).finally(() => {saving.current=false;});}} /> : <Spinner />}
+        <LabeledSelect disabled={!ready || !safeData} label={tr("Lista de cumpărături", "Shopping list")} value={listId || (activeListId ?? safeData?.lists[0]?.id) || ""} onChange={e => {setListId(e.target.value);selectList(e.target.value);}}>{safeData?.lists.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}<option value="nou">{tr("+ Listă nouă", "+ New list")}</option></LabeledSelect>
+        {ready && safeData ? <ProductSearch autoFocus inline placeholder={tr("Adaugă pe listă: ex. lapte", "Add to list: e.g. milk")} onPick={picked => { if (saving.current) return; saving.current = true; void run(async ctx => {const chosen = listId === "nou" ? null : listId || (activeListId ?? safeData?.lists[0]?.id); const id = chosen || await createList(ctx,{name:tr("Cumpărături", "Shopping")}); await addItem(ctx,id,{product_id:picked.product?.id ?? null,name:picked.product ? undefined : picked.parsed.text,quantity:picked.parsed.quantity,unit:picked.parsed.unit as UnitCode | null}); return id;},tr("Am adăugat produsul pe listă.", "Added item to list.")).then(id => {if(id) {setRequest(null);router.push(`/cumparaturi/lista/?id=${id}`);}}).finally(() => {saving.current=false;});}} /> : <Spinner />}
       </div>}
     </Sheet>
   </>;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, BasketIcon, ChefHat, Clock, Heart, JarIcon, PurseIcon, WarmBowlIcon } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { ProductSearch } from "@/components/shopping/product-search";
 import { Spinner } from "@/components/ui/misc";
@@ -33,6 +34,9 @@ import { useMealTime } from "./use-meal-time";
 import { COOKING_STORAGE_PREFIX, cookingProgressKey, listCookingProgress, writeCookingProgress } from "@/lib/cooking-progress";
 import { isAvailableRecipe } from "@/data/recipes/visibility";
 export function HomeScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
+  const slotLabel = (s: MealSlot) => locale === "en" ? ({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" } as const)[s] : SLOT_LABELS[s];
   const { run, busy } = useAction();
   const { ctx, displayName } = useApp();
   const { activeListId, selectList, ready } = useActiveShoppingList();
@@ -181,10 +185,10 @@ export function HomeScreen() {
     focusListAfterAdd.current = true;
     try {
       const id = await run(async (ctx) => {
-        const id = data!.next?.list.id ?? (await createList(ctx, { name: "Cumpărături" }));
+        const id = data!.next?.list.id ?? (await createList(ctx, { name: tr("Cumpărături", "Shopping") }));
         await addItem(ctx, id, { product_id: productId, name: productId ? undefined : text, quantity, unit: unit as UnitCode | null });
         return id;
-      }, "Am adăugat produsul pe listă.");
+      }, tr("Am adăugat produsul pe listă.", "Added item to list."));
       if (id) selectList(id);
       else focusListAfterAdd.current = false;
     } finally {
@@ -216,10 +220,10 @@ export function HomeScreen() {
         },
         (res) =>
           action.kind === "plan"
-            ? "Am planificat masa pentru azi."
+            ? tr("Am planificat masa pentru azi.", "Planned meal for today.")
             : res.shortfall.length
-              ? "Am actualizat cămara. Unele ingrediente nu aveau stoc suficient sau cantități compatibile."
-              : "Am scăzut ingredientele din cămară."
+              ? tr("Am actualizat cămara. Unele ingrediente nu aveau stoc suficient sau cantități compatibile.", "Pantry updated. Some ingredients didn't have enough stock or compatible units.")
+              : tr("Am scăzut ingredientele din cămară.", "Deducted ingredients from pantry.")
       );
       if (ok) {
         if (action.kind === "cook" && ctx) {
@@ -235,7 +239,7 @@ export function HomeScreen() {
 
   const currentDate = now();
   const hour = currentDate.getHours();
-  const greeting = hour >= 5 && hour < 12 ? "Bună dimineața" : hour >= 12 && hour < 18 ? "Bună ziua" : "Bună seara";
+  const greeting = hour >= 5 && hour < 12 ? tr("Bună dimineața", "Good morning") : hour >= 12 && hour < 18 ? tr("Bună ziua", "Good afternoon") : tr("Bună seara", "Good evening");
   const firstName = displayName?.trim().split(/\s+/)[0] || null;
 
   return (
@@ -254,8 +258,8 @@ export function HomeScreen() {
         >
           <ChefHat size={22} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
-            <span className="block text-base font-semibold">Reia gătitul · {data.cooking.recipe.name}</span>
-            <span className="block text-sm opacity-90">{data.cooking.step ? "Pasul " + data.cooking.step + " din " + data.cooking.total : "Ingrediente"}</span>
+            <span className="block text-base font-semibold">{tr("Reia gătitul", "Resume cooking")} · {data.cooking.recipe.name}</span>
+            <span className="block text-sm opacity-90">{data.cooking.step ? tr(`Pasul ${data.cooking.step} din ${data.cooking.total}`, `Step ${data.cooking.step} of ${data.cooking.total}`) : tr("Ingrediente", "Ingredients")}</span>
           </span>
           <ArrowRight size={18} className="shrink-0" aria-hidden />
         </Link>
@@ -264,7 +268,7 @@ export function HomeScreen() {
           <Link href="/camara/" className="flex min-w-0 flex-1 items-center gap-2.5 font-medium hover:underline focus-visible:outline-2 focus-visible:outline-brand">
             <Clock size={17} className="shrink-0" aria-hidden />
             <span className="min-w-0 truncate">
-              Expiră curând: {data.urgentPreview.map((item) => item.name).join(", ")}
+              {tr("Expiră curând:", "Expiring soon:")} {data.urgentPreview.map((item) => item.name).join(", ")}
             </span>
           </Link>
           {data.urgentRecipes[0] && (
@@ -273,7 +277,7 @@ export function HomeScreen() {
               className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-brand-soft px-3 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
             >
               <ChefHat size={13} aria-hidden />
-              Gătește cu ele
+              {tr("Gătește cu ele", "Cook with them")}
             </Link>
           )}
         </div>
@@ -286,10 +290,10 @@ export function HomeScreen() {
               <div className="flex items-center justify-between gap-2 px-5 pt-4 sm:px-6 sm:pt-5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
                   <span className="size-1.5 rounded-full bg-brand" aria-hidden />
-                  Planul de azi
+                  {tr("Planul de azi", "Today's plan")}
                 </span>
                 <Link href="/plan/" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-xs font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand">
-                  Planul săptămânii <ArrowRight size={14} aria-hidden />
+                  {tr("Planul săptămânii", "Weekly plan")} <ArrowRight size={14} aria-hidden />
                 </Link>
               </div>
               {selectedMeal ? (
@@ -299,10 +303,10 @@ export function HomeScreen() {
                   </div>
                   <div className="flex items-center justify-between gap-4 px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-                      <h2 id="today-meal-title" className="text-section-title font-bold text-ink">Azi la masă</h2>
+                      <h2 id="today-meal-title" className="text-section-title font-bold text-ink">{tr("Azi la masă", "Today's meal")}</h2>
                       <Link href={"/retete/reteta/?id=" + selectedMeal.recipe.id} className="w-full rounded-md focus-visible:outline-2 focus-visible:outline-brand hover:text-brand">
                         <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${mealBadgeClasses(selectedMeal.slot)}`}>
-                          {SLOT_LABELS[selectedMeal.slot]} · {selectedMeal.servings} {selectedMeal.servings === 1 ? "porție" : "porții"}
+                          {slotLabel(selectedMeal.slot)} · {selectedMeal.servings} {selectedMeal.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}
                         </span>
                         <span className="kitchen-meal-title mt-2 block break-words">{selectedMeal.recipe.name}</span>
                         <span className="mt-2 flex items-center gap-1.5 text-sm text-ink-2">
@@ -314,7 +318,7 @@ export function HomeScreen() {
                         variant={data.cooking ? "secondary" : "primary"}
                         onClick={() => openMeal(selectedMeal.planned ? "cook" : "plan", selectedMeal.recipe, selectedMeal.servings)}
                       >
-                        {selectedMeal.planned ? "Am gătit" : "Adaugă în plan"}
+                        {selectedMeal.planned ? tr("Am gătit", "Cooked") : tr("Adaugă în plan", "Add to plan")}
                       </Button>
                     </div>
                     <span aria-hidden="true" className="hidden size-20 shrink-0 items-center justify-center rounded-full bg-surface text-brand shadow-card min-[400px]:flex group-has-[.kitchen-meal-photo_img]/meal:hidden">
@@ -329,7 +333,7 @@ export function HomeScreen() {
                         {others.map(({ meal, recipe }) => (
                           <li key={meal.id}>
                             <Link href={"/retete/reteta/?id=" + recipe!.id} className="flex items-baseline gap-2.5 text-sm hover:text-brand focus-visible:outline-2 focus-visible:outline-brand">
-                              <span className="shrink-0 text-xs font-semibold text-ink-2">{SLOT_LABELS[meal.slot]}</span>
+                              <span className="shrink-0 text-xs font-semibold text-ink-2">{slotLabel(meal.slot)}</span>
                               <span className="min-w-0 truncate font-medium text-ink">{recipe!.name}</span>
                             </Link>
                           </li>
@@ -340,8 +344,8 @@ export function HomeScreen() {
                 </>
               ) : (
                 <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
-                  <h2 id="today-meal-title" className="text-section-title font-bold text-ink">Azi la masă</h2>
-                  <p className="mt-2 text-base text-ink-2">Nu ai nicio masă planificată pentru restul zilei.</p>
+                  <h2 id="today-meal-title" className="text-section-title font-bold text-ink">{tr("Azi la masă", "Today's meal")}</h2>
+                  <p className="mt-2 text-base text-ink-2">{tr("Nu ai nicio masă planificată pentru restul zilei.", "No meals planned for the rest of the day.")}</p>
                 </div>
               )}
             </div>
@@ -351,13 +355,13 @@ export function HomeScreen() {
             <Link
               href={"/retete/reteta/?id=" + encodeURIComponent(data.readyRecipe.id) + "&gatit=incepe"}
               className="flex min-h-12 items-center gap-3 rounded-2xl border border-line/80 bg-info-soft px-4 py-2.5 text-on-surface transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              aria-label={"Gata de gătit. Începe să gătești " + data.readyRecipe.name + ", " + totalMinutes(data.readyRecipe) + " minute" + (data.readyReason ? ". " + data.readyReason : "")}
+              aria-label={tr(`Gata de gătit. Începe să gătești ${data.readyRecipe.name}, ${totalMinutes(data.readyRecipe)} minute`, `Ready to cook. Start cooking ${data.readyRecipe.name}, ${totalMinutes(data.readyRecipe)} minutes`) + (data.readyReason ? ". " + data.readyReason : "")}
             >
               <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-info shadow-card" aria-hidden>
                 <ChefHat size={17} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-medium text-ink-2">Gata de gătit · {totalMinutes(data.readyRecipe)} min</span>
+                <span className="block text-xs font-medium text-ink-2">{tr("Gata de gătit", "Ready to cook")} · {totalMinutes(data.readyRecipe)} min</span>
                 <span className="block break-words text-sm font-semibold">{data.readyRecipe.name}</span>
                 {data.readyReason && <span className="block break-words text-sm text-ink-2">{data.readyReason}</span>}
               </span>
@@ -368,20 +372,20 @@ export function HomeScreen() {
 
         <section aria-labelledby="active-list-title" data-testid="home-shopping-pantry">
           <div className="mb-2 flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <h2 id="active-list-title" className="text-section-title font-semibold text-ink">Lista ta activă</h2>
+            <h2 id="active-list-title" className="text-section-title font-semibold text-ink">{tr("Lista ta activă", "Your active list")}</h2>
             {data.next && data.next.remaining > 0 ? (
               <Link
                 ref={focusList}
                 href={"/cumparaturi/lista/?id=" + data.next.list.id}
                 className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-1 text-sm font-semibold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand"
               >
-                <span>Deschide lista</span>
-                <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs tabular-nums text-brand">{data.next.remaining} de luat</span>
+                <span>{tr("Deschide lista", "Open list")}</span>
+                <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs tabular-nums text-brand">{data.next.remaining} {tr("de luat", "to buy")}</span>
                 <ArrowRight size={15} aria-hidden />
               </Link>
             ) : data.next ? (
               <Link href={"/cumparaturi/lista/?id=" + data.next.list.id} className="inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-medium text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand">
-                Vezi lista <ArrowRight size={15} aria-hidden />
+                {tr("Vezi lista", "View list")} <ArrowRight size={15} aria-hidden />
               </Link>
             ) : null}
           </div>
@@ -397,7 +401,7 @@ export function HomeScreen() {
                   </span>
                   <span className="min-w-0 flex-1 truncate font-semibold">{data.next.list.name}</span>
                   <span className="shrink-0 text-xs font-semibold tabular-nums opacity-85">
-                    {data.next.checkedCount} din {data.next.itemCount}
+                    {data.next.checkedCount} {tr("din", "of")} {data.next.itemCount}
                   </span>
                 </Link>
                 <div className="p-4 pt-3 space-y-2.5">
@@ -405,7 +409,7 @@ export function HomeScreen() {
                     <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(data.next.checkedCount / Math.max(1, data.next.itemCount)) * 100}%` }} />
                   </div>
                   {data.next.preview.length > 0 && (
-                    <ul className="flex flex-wrap gap-1.5" aria-label="Produse de cumpărat">
+                    <ul className="flex flex-wrap gap-1.5" aria-label={tr("Produse de cumpărat", "Items to buy")}>
                       {data.next.preview.map((item) => (
                         <li key={item.id} className="inline-flex max-w-full items-center gap-1 rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink">
                           <span className="truncate font-medium">{item.name}</span>
@@ -421,18 +425,18 @@ export function HomeScreen() {
                   )}
                 </div>
                 <div className="border-t border-line/70 px-4 pb-4 pt-3">
-                  <p className="mb-1.5 text-xs font-medium text-ink-2">Adaugă rapid pe listă</p>
+                  <p className="mb-1.5 text-xs font-medium text-ink-2">{tr("Adaugă rapid pe listă", "Quick add to list")}</p>
                   <ProductSearch
-                    placeholder="De ex. 2 kg roșii"
+                    placeholder={tr("De ex. 2 kg roșii", "e.g. 2 kg tomatoes")}
                     onPick={({ product, parsed }) => void quickAdd(product?.id ?? null, parsed.text, parsed.quantity, parsed.unit)}
                   />
                 </div>
               </>
             ) : (
               <div className="p-4">
-                <p className="mb-2 text-sm font-semibold text-ink">Adaugă pe listă</p>
+                <p className="mb-2 text-sm font-semibold text-ink">{tr("Adaugă pe listă", "Add to list")}</p>
                 <ProductSearch
-                  placeholder="De ex. 2 kg roșii"
+                  placeholder={tr("De ex. 2 kg roșii", "e.g. 2 kg tomatoes")}
                   onPick={({ product, parsed }) => void quickAdd(product?.id ?? null, parsed.text, parsed.quantity, parsed.unit)}
                 />
               </div>
@@ -444,18 +448,18 @@ export function HomeScreen() {
       <BentoGrid cols={2} desktopCols={2}>
         <div data-testid="home-budget">
           <StatTile
-            label={data.budget?.over ? "Peste buget" : "Buget rămas"}
-            value={data.budget ? formatRon(Math.abs(data.budget.remaining)) : "Nesetat"}
-            hint={data.budget ? `din ${formatRon(data.budget.budget.amount)}` : "Setează plafonul"}
+            label={data.budget?.over ? tr("Peste buget", "Over budget") : tr("Buget rămas", "Remaining budget")}
+            value={data.budget ? formatRon(Math.abs(data.budget.remaining)) : tr("Nesetat", "Not set")}
+            hint={data.budget ? `${tr("din", "of")} ${formatRon(data.budget.budget.amount)}` : tr("Setează plafonul", "Set limit")}
             icon={<PurseIcon size={17} />}
             tone={data.budget?.over ? "accent" : "info"}
             href="/buget/"
           />
         </div>
         <StatTile
-          label="În cămară"
+          label={tr("În cămară", "In pantry")}
           value={`${data.stockCount}`}
-          hint={data.expiringCount > 0 ? `${data.expiringCount} expiră curând` : "Stoc actualizat"}
+          hint={data.expiringCount > 0 ? `${data.expiringCount} ${tr("expiră curând", "expiring soon")}` : tr("Stoc actualizat", "Stock up to date")}
           icon={<JarIcon size={17} />}
           tone={data.expiringCount > 0 ? "warn" : "neutral"}
           href="/camara/"
@@ -468,7 +472,7 @@ export function HomeScreen() {
       >
         <span className="inline-flex items-center gap-2.5 font-semibold">
           <Heart size={16} className="shrink-0 text-accent" aria-hidden />
-          Sănătate și jurnal calorii
+          {tr("Sănătate și jurnal calorii", "Health & calorie journal")}
         </span>
         <ArrowRight size={15} className="shrink-0" aria-hidden />
       </Link>
@@ -479,30 +483,30 @@ export function HomeScreen() {
         onClose={() => {
           if (!busy) setMealAction(null);
         }}
-        title={mealAction?.kind === "cook" ? "Am gătit" : "Alege masa de azi"}
+        title={mealAction?.kind === "cook" ? tr("Am gătit", "Cooked") : tr("Alege masa de azi", "Choose today's meal")}
         footer={
           <Button
             block
             disabled={busy || !Number.isInteger(servings) || servings < 1 || servings > 50}
             onClick={confirmMeal}
           >
-            {mealAction?.kind === "cook" ? "Scade ingredientele" : "Programează azi"}
+            {mealAction?.kind === "cook" ? tr("Scade ingredientele", "Deduct ingredients") : tr("Programează azi", "Plan today")}
           </Button>
         }
       >
         <p className="mb-4 font-medium">{mealAction?.recipe.name}</p>
         <div className="space-y-4">
           {mealAction?.kind === "plan" && (
-            <LabeledSelect label="Masa" value={slot} onChange={(e) => setSlot(e.target.value as MealSlot)}>
+            <LabeledSelect label={tr("Masa", "Meal")} value={slot} onChange={(e) => setSlot(e.target.value as MealSlot)}>
               {SLOT_ORDER.map((value) => (
                 <option key={value} value={value}>
-                  {SLOT_LABELS[value]}
+                  {slotLabel(value)}
                 </option>
               ))}
             </LabeledSelect>
           )}
           <LabeledInput
-            label="Porții"
+            label={tr("Porții", "Servings")}
             type="number"
             min={1}
             max={50}
@@ -511,7 +515,7 @@ export function HomeScreen() {
           />
           {mealAction?.kind === "cook" && (
             <p className="text-sm text-ink-2">
-              Scădem ingredientele disponibile din cămară pentru aceste porții. Confirmă o singură dată pentru fiecare preparare.
+              {tr("Scădem ingredientele disponibile din cămară pentru aceste porții. Confirmă o singură dată pentru fiecare preparare.", "We'll deduct available ingredients from your pantry for these servings. Confirm once per cook.")}
             </p>
           )}
         </div>

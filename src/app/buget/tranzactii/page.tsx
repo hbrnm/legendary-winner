@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app/shell";
+import { useLanguage } from "@/components/app/language-provider";
 import { useData } from "@/components/app/hooks";
 import { Spinner, PageHeader } from "@/components/ui/misc";
 import { TransactionFeed } from "@/components/budget/transaction-feed";
@@ -20,6 +21,8 @@ import type { PurchaseSource } from "@/lib/domain/types";
 // aceasta să rămână scurtă (decizia proprietarului, 23 nov. 2026).
 
 function TransactionsScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const today = toISODate(now());
   const router = useRouter();
   const params = useSearchParams();
@@ -58,14 +61,14 @@ function TransactionsScreen() {
 
   return (
     <>
-      <PageHeader back={{ href: budgetViewHref("/buget/", month, scope, { split }), label: "Înapoi la buget" }} title="Tranzacții"
-        subtitle={budget ? scopeLabel(budget.scope, names) : "Toate cheltuielile gospodăriei"} />
+      <PageHeader back={{ href: budgetViewHref("/buget/", month, scope, { split }), label: tr("Înapoi la buget", "Back to budget") }} title={tr("Tranzacții", "Transactions")}
+        subtitle={budget ? scopeLabel(budget.scope, names) : tr("Toate cheltuielile gospodăriei", "All household expenses")} />
       <BudgetNavigation active="tranzactii" summaryHref={budgetViewHref("/buget/", month, scope, { split })} transactionsHref={budgetViewHref("/buget/tranzactii/", month, scope, { split })} />
 
       <BudgetMonthPicker month={month} currentMonth={startOfMonth(today)} onChange={next => router.replace(budgetViewHref("/buget/tranzactii/", next, scope, category ?? { split }), { scroll: false })} />
       {categoryLabel && <div className="app-card mb-3 flex flex-wrap items-center justify-between gap-x-4 px-4 text-sm">
         <p className="py-2 font-semibold">{categoryLabel}</p>
-        <Link className="inline-flex min-h-11 items-center font-medium text-brand" href={budgetViewHref("/buget/tranzactii/", month, scope, { split })}>Elimină filtrul</Link>
+        <Link className="inline-flex min-h-11 items-center font-medium text-brand" href={budgetViewHref("/buget/tranzactii/", month, scope, { split })}>{tr("Elimină filtrul", "Clear filter")}</Link>
       </div>}
       <TransactionFeed month={month} records={records} transactions={data.transactions} expenses={data.expenses} retailers={data.retailers}
         scoped={Boolean(category || (budget && budget.scope.kind !== "familie" && budget.scope.kind !== "total"))} />

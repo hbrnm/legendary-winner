@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Trash2 } from "@/components/ui/icons";
 import { useAction } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
 import { Card } from "@/components/ui/misc";
@@ -25,6 +26,8 @@ export function LoyaltyCardsSheet({
   retailers,
   activeRetailerId,
 }: LoyaltyCardsSheetProps) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { run, busy } = useAction();
   const [adding, setAdding] = useState(false);
   const [retailerId, setRetailerId] = useState<string>(activeRetailerId ?? "");
@@ -71,28 +74,28 @@ export function LoyaltyCardsSheet({
           card_code: cardCode.trim() || null,
           note: note.trim() || null,
         }),
-      "Card de fidelitate salvat.",
+      tr("Card de fidelitate salvat.", "Loyalty card saved."),
     );
     if (ok) setAdding(false);
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Carduri de fidelitate">
+    <Sheet open={open} onClose={onClose} title={tr("Carduri de fidelitate", "Loyalty cards")}>
       <div className="space-y-3">
         <p className="text-xs text-ink-2">
-          Stochează doar numele și codul cardului pentru casă. Nu salva parole sau date de autentificare.
+          {tr("Stochează doar numele și codul cardului pentru casă. Nu salva parole sau date de autentificare.", "Store only the card name and code for checkout. Never save passwords or login credentials.")}
         </p>
 
         {!adding && (
           <Button variant="secondary" icon={<AddMark size={16} />} onClick={startAdd}>
-            Adaugă card
+            {tr("Adaugă card", "Add card")}
           </Button>
         )}
 
         {adding && (
           <Card className="space-y-3 p-3.5">
-            <LabeledSelect label="Magazin din listă (opțional)" value={retailerId} onChange={(e) => handleRetailerChange(e.target.value)}>
-              <option value="">Alt magazin</option>
+            <LabeledSelect label={tr("Magazin din listă (opțional)", "Store from list (optional)")} value={retailerId} onChange={(e) => handleRetailerChange(e.target.value)}>
+              <option value="">{tr("Alt magazin", "Other store")}</option>
               {retailers.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.name}
@@ -100,46 +103,46 @@ export function LoyaltyCardsSheet({
               ))}
             </LabeledSelect>
             <LabeledInput
-              label="Magazin"
+              label={tr("Magazin", "Store")}
               value={storeName}
               onChange={(e) => setStoreName(e.target.value)}
-              placeholder="ex. Kaufland, Lidl, Mega Image"
+              placeholder={tr("ex. Kaufland, Lidl, Mega Image", "e.g. Kaufland, Lidl, Mega Image")}
               maxLength={80}
             />
             <LabeledInput
-              label="Nume card"
+              label={tr("Nume card", "Card name")}
               value={cardName}
               onChange={(e) => setCardName(e.target.value)}
-              placeholder="ex. Kaufland Card"
+              placeholder={tr("ex. Kaufland Card", "e.g. Kaufland Card")}
               maxLength={80}
             />
             <LabeledInput
-              label="Cod / număr card (opțional)"
+              label={tr("Cod / număr card (opțional)", "Card code / number (optional)")}
               value={cardCode}
               onChange={(e) => setCardCode(e.target.value)}
-              placeholder="ex. 294000123456"
+              placeholder={tr("ex. 294000123456", "e.g. 294000123456")}
               maxLength={80}
             />
             <LabeledInput
-              label="Notă (opțional)"
+              label={tr("Notă (opțional)", "Note (optional)")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="ex. Reducere 10% joi"
+              placeholder={tr("ex. Reducere 10% joi", "e.g. 10% off Thursdays")}
               maxLength={200}
             />
             <div className="flex gap-2">
               <Button block disabled={!valid || busy} onClick={saveCard}>
-                Salvează
+                {tr("Salvează", "Save")}
               </Button>
               <Button variant="ghost" onClick={() => setAdding(false)}>
-                Anulează
+                {tr("Anulează", "Cancel")}
               </Button>
             </div>
           </Card>
         )}
 
         {sorted.length === 0 && !adding ? (
-          <p className="text-sm text-ink-2">Niciun card de fidelitate adăugat încă.</p>
+          <p className="text-sm text-ink-2">{tr("Niciun card de fidelitate adăugat încă.", "No loyalty cards added yet.")}</p>
         ) : (
           <div className="space-y-2">
             {sorted.map((card) => (
@@ -155,8 +158,8 @@ export function LoyaltyCardsSheet({
                   {card.note && <p className="mt-1 text-xs text-ink-2">{card.note}</p>}
                 </div>
                 <IconButton
-                  label={`Șterge ${card.card_name}`}
-                  onClick={() => void run((ctx) => deleteLoyaltyCard(ctx, card.id), "Card șters.")}
+                  label={tr(`Șterge ${card.card_name}`, `Delete ${card.card_name}`)}
+                  onClick={() => void run((ctx) => deleteLoyaltyCard(ctx, card.id), tr("Card șters.", "Card deleted."))}
                 >
                   <Trash2 size={16} />
                 </IconButton>

@@ -74,12 +74,31 @@ export function localDateOf(iso: string): ISODate {
   return toISODate(new Date(iso));
 }
 
-const LONG = new Intl.DateTimeFormat("ro-RO", { weekday: "long", day: "numeric", month: "long" });
-const SHORT = new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "short" });
-const MONTH = new Intl.DateTimeFormat("ro-RO", { month: "long", year: "numeric" });
-const WEEKDAY_SHORT = new Intl.DateTimeFormat("ro-RO", { weekday: "short" });
+function dateLocale(): "ro-RO" | "en-GB" {
+  if (typeof window === "undefined") return "ro-RO";
+  try {
+    return window.localStorage.getItem("camara-language-v1") === "en" ? "en-GB" : "ro-RO";
+  } catch {
+    return "ro-RO";
+  }
+}
 
-export const formatLongDate = (d: ISODate) => LONG.format(parseISODate(d));
-export const formatShortDate = (d: ISODate) => SHORT.format(parseISODate(d));
-export const formatMonth = (d: ISODate) => MONTH.format(parseISODate(d));
-export const formatWeekdayShort = (d: ISODate) => WEEKDAY_SHORT.format(parseISODate(d));
+const FORMATTERS = {
+  "ro-RO": {
+    long: new Intl.DateTimeFormat("ro-RO", { weekday: "long", day: "numeric", month: "long" }),
+    short: new Intl.DateTimeFormat("ro-RO", { day: "numeric", month: "short" }),
+    month: new Intl.DateTimeFormat("ro-RO", { month: "long", year: "numeric" }),
+    weekday: new Intl.DateTimeFormat("ro-RO", { weekday: "short" }),
+  },
+  "en-GB": {
+    long: new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }),
+    short: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }),
+    month: new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }),
+    weekday: new Intl.DateTimeFormat("en-GB", { weekday: "short" }),
+  },
+} as const;
+
+export const formatLongDate = (d: ISODate) => FORMATTERS[dateLocale()].long.format(parseISODate(d));
+export const formatShortDate = (d: ISODate) => FORMATTERS[dateLocale()].short.format(parseISODate(d));
+export const formatMonth = (d: ISODate) => FORMATTERS[dateLocale()].month.format(parseISODate(d));
+export const formatWeekdayShort = (d: ISODate) => FORMATTERS[dateLocale()].weekday.format(parseISODate(d));

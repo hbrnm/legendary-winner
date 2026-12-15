@@ -170,7 +170,7 @@ export function Segmented<T extends string>({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`min-h-12 min-w-0 flex-1 break-words rounded-3xl py-2 font-medium leading-tight transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2 ${options.length > 4 ? "px-1 text-xs" : "px-1.5 text-sm"} ${isSelected ? "bg-pill-active text-pill-active-ink shadow-card" : "text-ink-2 hover:text-ink"}`}
+            className={`min-h-12 min-w-0 flex-1 break-words rounded-3xl py-2 font-medium leading-tight transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand focus-visible:-outline-offset-2 ${options.length > 4 ? "px-1 text-sm" : "px-2 text-sm"} ${isSelected ? "bg-pill-active text-pill-active-ink shadow-card" : "text-ink-2 hover:text-ink"}`}
           >
             {o.label}
           </button>
@@ -189,8 +189,8 @@ export function Toggle({ checked, onChange, label, description }: { checked: boo
       </span>
       <span className="relative inline-flex">
         <input type="checkbox" role="switch" className="peer absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-8 w-14 rounded-full border-2 border-outline bg-surface-container-high transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 pointer-events-none" />
-        <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-full bg-surface shadow-card transition-transform peer-checked:translate-x-6 pointer-events-none" />
+        <span className="h-8 w-14 rounded-full border-2 border-outline bg-surface-container-high transition-colors peer-checked:border-brand peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40 pointer-events-none" />
+        <span className="absolute left-1.5 top-1.5 h-5 w-5 rounded-full bg-ink-2 shadow-card transition-transform peer-checked:translate-x-6 peer-checked:bg-brand-ink pointer-events-none" />
       </span>
     </label>
   );

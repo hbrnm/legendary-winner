@@ -6,6 +6,7 @@ import { Search, Trash2, Upload } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
 import { VariantPicker } from "@/components/shopping/variant-picker";
 import { Badge, Card, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
@@ -39,6 +40,8 @@ interface ProductDraft {
 }
 
 function AdminScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const { isAppAdmin, mode, variantsEnabled } = useApp();
   const { run, busy } = useAction();
   const toast = useToast();
@@ -80,7 +83,7 @@ function AdminScreen() {
     return data.products.filter((p) => !q || normalize(`${p.name} ${(data.aliasMap.get(p.id) ?? []).join(" ")}`).includes(q)).slice(0, 100);
   }, [data, query]);
 
-  if (!isAppAdmin) return <EmptyState title="Doar pentru administratori">Administrarea catalogului comun e disponibilă doar conturilor de administrator.</EmptyState>;
+  if (!isAppAdmin) return <EmptyState title={tr("Doar pentru administratori", "Admins only")}>{tr("Administrarea catalogului comun e disponibilă doar conturilor de administrator.", "Shared catalog management is only available to admin accounts.")}</EmptyState>;
   if (!data) return <Spinner />;
   const catName = new Map(data.categories.map((c) => [c.id, c.name]));
 
@@ -125,7 +128,7 @@ function AdminScreen() {
         await createProduct(ctx, input, { global: true, id: slug || undefined });
       }
       return true;
-    }, "Am salvat produsul.");
+    }, tr("Am salvat produsul.", "Product saved."));
     if (ok) setDraft(null);
   }
 
@@ -139,25 +142,25 @@ function AdminScreen() {
         n++;
       }
     });
-    toast(`Am importat ${n} produse.`);
+    toast(tr(`Am importat ${n} produse.`, `Imported ${n} products.`));
     setPreview(null);
     setImportText("");
   }
 
   return (
     <>
-      <PageHeader title="Administrare catalog" subtitle={mode === "demo" ? "Mod demonstrativ: modificările rămân pe acest dispozitiv." : "Modificările ajung la toți utilizatorii."} />
+      <PageHeader title={tr("Administrare catalog", "Catalog admin")} subtitle={mode === "demo" ? tr("Mod demonstrativ: modificările rămân pe acest dispozitiv.", "Demo mode: changes stay on this device.") : tr("Modificările ajung la toți utilizatorii.", "Changes reach all users.")} />
       <div className="-mx-4 overflow-x-auto px-4">
         <div className="min-w-[32rem]">
           <Segmented<Tab>
-            label="Secțiune"
+            label={tr("Secțiune", "Section")}
             value={tab}
             onChange={setTab}
             options={[
-              { value: "produse", label: `Produse (${data.products.length})` },
-              { value: "categorii", label: "Categorii" },
-              { value: "retete", label: "Rețete" },
-              { value: "magazine", label: "Magazine" },
+              { value: "produse", label: tr(`Produse (${data.products.length})`, `Products (${data.products.length})`) },
+              { value: "categorii", label: tr("Categorii", "Categories") },
+              { value: "retete", label: tr("Rețete", "Recipes") },
+              { value: "magazine", label: tr("Magazine", "Stores") },
               { value: "import", label: "Import" },
             ]}
           />
@@ -169,10 +172,10 @@ function AdminScreen() {
           <div className="flex gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
               <Search size={18} className="shrink-0 text-ink-3" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Caută după nume sau sinonim" aria-label="Caută produse" className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Caută după nume sau sinonim", "Search by name or alias")} aria-label={tr("Caută produse", "Search products")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
             </div>
             <Button icon={<AddMark size={18} />} onClick={() => editProduct(null)}>
-              Produs
+              {tr("Produs", "Product")}
             </Button>
           </div>
           <ul className="app-card mt-3 divide-y divide-line overflow-hidden">
@@ -186,19 +189,19 @@ function AdminScreen() {
                       {(data.aliasMap.get(p.id) ?? []).length > 0 && ` · ${(data.aliasMap.get(p.id) ?? []).join(", ")}`}
                     </span>
                   </span>
-                  {p.is_market_typical && <Badge tone="brand">piață</Badge>}
+                  {p.is_market_typical && <Badge tone="brand">{tr("piață", "market")}</Badge>}
                 </button>
               </li>
             ))}
           </ul>
-          {products.length === 100 && <p className="mt-2 text-xs text-ink-2">Se arată primele 100. Caută ca să restrângi.</p>}
+          {products.length === 100 && <p className="mt-2 text-xs text-ink-2">{tr("Se arată primele 100. Caută ca să restrângi.", "Showing first 100. Search to narrow down.")}</p>}
         </div>
       )}
 
       {tab === "categorii" && (
         <div className="mt-4">
           <Button icon={<AddMark size={18} />} onClick={() => setCat({ name: "", icon: "tag", is_food: true, sort_order: (data.categories.length + 1) * 10 })}>
-            Categorie
+            {tr("Categorie", "Category")}
           </Button>
           <ul className="app-card mt-3 divide-y divide-line overflow-hidden">
             {data.categories.map((c) => (
@@ -206,7 +209,7 @@ function AdminScreen() {
                 <button type="button" onClick={() => setCat(c)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-surface-2">
                   <span className="w-8 text-xs text-ink-2 tabular">{c.sort_order}</span>
                   <span className="flex-1 text-[15px] font-medium text-ink">{c.name}</span>
-                  {!c.is_food && <Badge>nealimentar</Badge>}
+                  {!c.is_food && <Badge>{tr("nealimentar", "non-food")}</Badge>}
                 </button>
               </li>
             ))}
@@ -217,7 +220,7 @@ function AdminScreen() {
       {tab === "retete" && (
         <div className="mt-4">
           <Link href="/retete/editare/?global=1" className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-medium text-on-primary transition-colors hover:bg-brand-strong">
-            <AddMark size={18} /> Rețetă în catalogul comun
+            <AddMark size={18} /> {tr("Rețetă în catalogul comun", "Recipe in shared catalog")}
           </Link>
           <ul className="app-card mt-3 divide-y divide-line overflow-hidden">
             {data.recipes.map((r) => (
@@ -234,7 +237,7 @@ function AdminScreen() {
       {tab === "magazine" && (
         <div className="mt-4">
           <Button icon={<AddMark size={18} />} onClick={() => setRet({ name: "", kind: "supermarket" })}>
-            Magazin
+            {tr("Magazin", "Store")}
           </Button>
           <ul className="app-card mt-3 divide-y divide-line overflow-hidden">
             {data.retailers.map((r) => (
@@ -252,42 +255,49 @@ function AdminScreen() {
       {tab === "import" && (
         <Card className="mt-4 flex flex-col gap-3 p-4">
           <p className="text-sm text-ink-2">
-            Import controlat de produse în catalogul comun, din CSV. Coloane: <code>nume;categorie;unitate;sinonime;ean;piata</code>. Sinonimele se separă cu „|”, piața e „da” sau „nu”. Vezi întâi
-            previzualizarea; produsele existente nu se dublează. Prețurile nu se importă.
+            {tr(
+              "Import controlat de produse în catalogul comun, din CSV. Coloane: ",
+              "Controlled CSV import of products into the shared catalog. Columns: ",
+            )}
+            <code>nume;categorie;unitate;sinonime;ean;piata</code>.{" "}
+            {tr(
+              "Sinonimele se separă cu „|”, piața e „da” sau „nu”. Vezi întâi previzualizarea; produsele existente nu se dublează. Prețurile nu se importă.",
+              "Separate aliases with “|”, market is “da” or “nu”. Check the preview first; existing products are skipped. Prices are not imported.",
+            )}
           </p>
           <input
             type="file"
             accept=".csv,text/csv"
-            aria-label="Alege fișierul CSV"
+            aria-label={tr("Alege fișierul CSV", "Choose CSV file")}
             onChange={async (e) => {
               const f = e.target.files?.[0];
               if (f) setImportText(await f.text());
             }}
             className="text-sm"
           />
-          <Field label="sau lipește conținutul">
+          <Field label={tr("sau lipește conținutul", "or paste contents")}>
             <textarea value={importText} onChange={(e) => setImportText(e.target.value)} className="min-h-32 rounded-2xl border-0 bg-surface-container-high p-4 text-xs shadow-card focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand" />
           </Field>
           <Button variant="secondary" icon={<Upload size={18} />} disabled={!importText.trim()} onClick={() => setPreview(parseProductImport(importText, data.categories, data.products.map((p) => p.name)))}>
-            Previzualizează
+            {tr("Previzualizează", "Preview")}
           </Button>
           {preview && (
             <div className="flex flex-col gap-2 text-sm">
               <p>
-                <strong>{preview.rows.length}</strong> produse noi · {preview.duplicates.length} existente (se sar) · {preview.errors.length} rânduri cu erori
+                <strong>{preview.rows.length}</strong> {tr("produse noi", "new products")} · {preview.duplicates.length} {tr("existente (se sar)", "existing (skipped)")} · {preview.errors.length} {tr("rânduri cu erori", "error rows")}
               </p>
               {preview.errors.length > 0 && (
                 <ul className="rounded-2xl bg-accent-soft p-3 text-accent">
                   {preview.errors.slice(0, 20).map((e) => (
                     <li key={e.line}>
-                      Rândul {e.line}: {e.message}
+                      {tr("Rândul", "Row")} {e.line}: {e.message}
                     </li>
                   ))}
                 </ul>
               )}
               {preview.rows.length > 0 && (
                 <Button onClick={runImport} disabled={busy}>
-                  Importă {preview.rows.length} produse
+                  {tr(`Importă ${preview.rows.length} produse`, `Import ${preview.rows.length} products`)}
                 </Button>
               )}
             </div>
@@ -295,36 +305,36 @@ function AdminScreen() {
         </Card>
       )}
 
-      <Sheet open={draft !== null} onClose={() => setDraft(null)} title={draft?.id ? "Modifică produsul" : "Produs nou"} footer={
+      <Sheet open={draft !== null} onClose={() => setDraft(null)} title={draft?.id ? tr("Modifică produsul", "Edit product") : tr("Produs nou", "New product")} footer={
         <div className="flex gap-2">
           {draft?.id && (
             <Button
               variant="danger"
               onClick={async () => {
-                await run((ctx) => deleteProduct(ctx, draft.id!), "Am scos produsul din catalog.");
+                await run((ctx) => deleteProduct(ctx, draft.id!), tr("Am scos produsul din catalog.", "Product removed from catalog."));
                 setDraft(null);
               }}
             >
-              Scoate
+              {tr("Scoate", "Remove")}
             </Button>
           )}
           <Button block onClick={saveProduct} disabled={busy}>
-            Salvează
+            {tr("Salvează", "Save")}
           </Button>
         </div>
       }>
         {draft && (
           <div className="flex flex-col gap-4">
-            <LabeledInput label="Numele produsului" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={120} />
+            <LabeledInput label={tr("Numele produsului", "Product name")} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} maxLength={120} />
             <div className="grid grid-cols-2 gap-2">
-              <LabeledSelect label="Categorie" value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: e.target.value })}>
+              <LabeledSelect label={tr("Categorie", "Category")} value={draft.category_id} onChange={(e) => setDraft({ ...draft, category_id: e.target.value })}>
                 {data.categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
               </LabeledSelect>
-              <LabeledSelect label="Unitate" value={draft.default_unit} onChange={(e) => setDraft({ ...draft, default_unit: e.target.value as UnitCode })}>
+              <LabeledSelect label={tr("Unitate", "Unit")} value={draft.default_unit} onChange={(e) => setDraft({ ...draft, default_unit: e.target.value as UnitCode })}>
                 {UNIT_CODES.map((u) => (
                   <option key={u} value={u}>
                     {unitLabel(u, 2)}
@@ -332,16 +342,16 @@ function AdminScreen() {
                 ))}
               </LabeledSelect>
             </div>
-            <LabeledInput label="Subcategorie" value={draft.subcategory} onChange={(e) => setDraft({ ...draft, subcategory: e.target.value })} maxLength={60} />
-            <LabeledInput label="Sinonime (separate prin virgulă)" value={draft.aliases} onChange={(e) => setDraft({ ...draft, aliases: e.target.value })} />
-            <LabeledInput label="Cod EAN/GTIN" inputMode="numeric" value={draft.ean} onChange={(e) => setDraft({ ...draft, ean: e.target.value })} />
+            <LabeledInput label={tr("Subcategorie", "Subcategory")} value={draft.subcategory} onChange={(e) => setDraft({ ...draft, subcategory: e.target.value })} maxLength={60} />
+            <LabeledInput label={tr("Sinonime (separate prin virgulă)", "Aliases (comma-separated)")} value={draft.aliases} onChange={(e) => setDraft({ ...draft, aliases: e.target.value })} />
+            <LabeledInput label={tr("Cod EAN/GTIN", "EAN/GTIN code")} inputMode="numeric" value={draft.ean} onChange={(e) => setDraft({ ...draft, ean: e.target.value })} />
             {variantsEnabled && draft.id && (
-              <Field label="Variante în catalogul comun">
+              <Field label={tr("Variante în catalogul comun", "Variants in shared catalog")}>
                 <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line empty:hidden">
                   {variantsOf(data.variants, draft.id).map((v) => (
                     <li key={v.id} className="flex items-center gap-2 py-1 pl-3 pr-1 text-sm">
                       <span className="min-w-0 flex-1">{variantLabel(v, v.brand_id ? data.brands.get(v.brand_id) : null)}</span>
-                      <IconButton label="Scoate varianta" onClick={() => run((ctx) => deleteVariant(ctx, v.id))}>
+                      <IconButton label={tr("Scoate varianta", "Remove variant")} onClick={() => run((ctx) => deleteVariant(ctx, v.id))}>
                         <Trash2 size={16} />
                       </IconButton>
                     </li>
@@ -353,13 +363,13 @@ function AdminScreen() {
                   brands={data.brands}
                   value={null}
                   onChange={() => {}}
-                  onCreate={async (input) => (await run((ctx) => createVariant(ctx, { ...input, product_id: draft.id! }, { global: true }), "Am adăugat varianta.")) ?? null}
+                  onCreate={async (input) => (await run((ctx) => createVariant(ctx, { ...input, product_id: draft.id! }, { global: true }), tr("Am adăugat varianta.", "Variant added."))) ?? null}
                 />
               </Field>
             )}
-            <Toggle checked={draft.is_market_typical} onChange={(v) => setDraft({ ...draft, is_market_typical: v })} label="Se cumpără des la piață" />
-            <Toggle checked={draft.is_traditional} onChange={(v) => setDraft({ ...draft, is_traditional: v })} label="Produs tradițional" />
-            <Field label="Luni de sezon">
+            <Toggle checked={draft.is_market_typical} onChange={(v) => setDraft({ ...draft, is_market_typical: v })} label={tr("Se cumpără des la piață", "Often bought at farmers' market")} />
+            <Toggle checked={draft.is_traditional} onChange={(v) => setDraft({ ...draft, is_traditional: v })} label={tr("Produs tradițional", "Traditional product")} />
+            <Field label={tr("Luni de sezon", "Seasonal months")}>
               <div className="flex flex-wrap gap-1.5">
                 {MONTHS.map((m, k) => {
                   const on = draft.season_months.includes(k + 1);
@@ -371,7 +381,7 @@ function AdminScreen() {
                 })}
               </div>
             </Field>
-            <Field label="Alergeni">
+            <Field label={tr("Alergeni", "Allergens")}>
               <div className="flex flex-wrap gap-1.5">
                 {(Object.keys(ALLERGEN_LABELS) as Allergen[]).map((a) => {
                   const on = draft.allergens.includes(a);
@@ -387,7 +397,7 @@ function AdminScreen() {
         )}
       </Sheet>
 
-      <Sheet open={cat !== null} onClose={() => setCat(null)} title={cat?.id ? "Modifică categoria" : "Categorie nouă"} footer={
+      <Sheet open={cat !== null} onClose={() => setCat(null)} title={cat?.id ? tr("Modifică categoria", "Edit category") : tr("Categorie nouă", "New category")} footer={
         <Button
           block
           onClick={async () => {
@@ -401,19 +411,19 @@ function AdminScreen() {
             if (ok) setCat(null);
           }}
         >
-          Salvează
+          {tr("Salvează", "Save")}
         </Button>
       }>
         {cat && (
           <div className="flex flex-col gap-4">
-            <LabeledInput label="Nume" value={cat.name ?? ""} onChange={(e) => setCat({ ...cat, name: e.target.value })} maxLength={60} />
-            <LabeledInput label="Ordinea în listă (raionul)" inputMode="numeric" value={String(cat.sort_order ?? "")} onChange={(e) => setCat({ ...cat, sort_order: Number(e.target.value) })} />
-            <Toggle checked={cat.is_food ?? true} onChange={(v) => setCat({ ...cat, is_food: v })} label="Alimente" description="Dezactivează pentru curățenie, igienă etc. (contează la bugetul de alimente)." />
+            <LabeledInput label={tr("Nume", "Name")} value={cat.name ?? ""} onChange={(e) => setCat({ ...cat, name: e.target.value })} maxLength={60} />
+            <LabeledInput label={tr("Ordinea în listă (raionul)", "List order (aisle)")} inputMode="numeric" value={String(cat.sort_order ?? "")} onChange={(e) => setCat({ ...cat, sort_order: Number(e.target.value) })} />
+            <Toggle checked={cat.is_food ?? true} onChange={(v) => setCat({ ...cat, is_food: v })} label={tr("Alimente", "Food")} description={tr("Dezactivează pentru curățenie, igienă etc. (contează la bugetul de alimente).", "Disable for cleaning, hygiene, etc. (counts toward food budget).")} />
           </div>
         )}
       </Sheet>
 
-      <Sheet open={ret !== null} onClose={() => setRet(null)} title={ret?.id ? "Modifică magazinul" : "Magazin nou"} footer={
+      <Sheet open={ret !== null} onClose={() => setRet(null)} title={ret?.id ? tr("Modifică magazinul", "Edit store") : tr("Magazin nou", "New store")} footer={
         <Button
           block
           onClick={async () => {
@@ -427,19 +437,19 @@ function AdminScreen() {
             if (ok) setRet(null);
           }}
         >
-          Salvează
+          {tr("Salvează", "Save")}
         </Button>
       }>
         {ret && (
           <div className="flex flex-col gap-4">
-            <LabeledInput label="Nume" value={ret.name ?? ""} onChange={(e) => setRet({ ...ret, name: e.target.value })} maxLength={80} />
-            <LabeledSelect label="Tip" value={ret.kind ?? "supermarket"} onChange={(e) => setRet({ ...ret, kind: e.target.value as RetailerKind })}>
+            <LabeledInput label={tr("Nume", "Name")} value={ret.name ?? ""} onChange={(e) => setRet({ ...ret, name: e.target.value })} maxLength={80} />
+            <LabeledSelect label={tr("Tip", "Type")} value={ret.kind ?? "supermarket"} onChange={(e) => setRet({ ...ret, kind: e.target.value as RetailerKind })}>
               <option value="supermarket">Supermarket</option>
-              <option value="hipermarket">Hipermarket</option>
+              <option value="hipermarket">{tr("Hipermarket", "Hypermarket")}</option>
               <option value="discount">Discount</option>
-              <option value="proximitate">Magazin de proximitate</option>
+              <option value="proximitate">{tr("Magazin de proximitate", "Convenience store")}</option>
               <option value="cash_carry">Cash & carry</option>
-              <option value="alta">Altul</option>
+              <option value="alta">{tr("Altul", "Other")}</option>
             </LabeledSelect>
           </div>
         )}

@@ -9,7 +9,7 @@ import { AppShell } from "@/components/app/shell";
 import { useLanguage } from "@/components/app/language-provider";
 import { useAction, useData } from "@/components/app/hooks";
 import { Button } from "@/components/ui/button";
-import { Chip, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
+import { Chip, ChipGroup, EmptyState, PageHeader, Spinner } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
 import { evaluateRecipeAllergens } from "@/lib/domain/allergens";
 import { RECIPE_CATEGORY_LABELS, RecipeMealBadge } from "@/components/recipes/recipe-visual";
@@ -327,10 +327,10 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Caută rețete", "Search recipes")} aria-label={tr("Caută rețete", "Search recipes")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(!filtersOpen)} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand ${filtersOpen || activeFilters > 0 ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant hover:bg-surface-container"}`}>
-          <SlidersHorizontal size={18} /> Filtre{activeFilters > 0 && ` (${activeFilters})`}
+          <SlidersHorizontal size={18} /> {tr("Filtre", "Filters")}{activeFilters > 0 && ` (${activeFilters})`}
         </button>
       </div>
-      <div role="group" aria-label={tr("Scurtături pentru colecție", "Collection shortcuts")} className="mt-3 flex flex-wrap gap-2">
+      <ChipGroup role="group" aria-label={tr("Scurtături pentru colecție", "Collection shortcuts")} className="mt-1.5">
         <Chip active={showAll && !hasFilters} onClick={() => {
           clearFilters();
           setShowAll(!showAll || hasFilters);
@@ -339,21 +339,21 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> {tr("Favorite", "Favorites")}</Chip>
         <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
         <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> {tr("Ce gătim din cămară", "What can we cook from the pantry?")}</Chip>
-      </div>
+      </ChipGroup>
       {filtersOpen && (
-        <div id="recipe-filters" className="mt-2 app-card p-3">
-          <div className="flex flex-wrap gap-2">
+        <div id="recipe-filters" className="mt-2 app-card px-3 py-2">
+          <ChipGroup>
             <Chip active={pantryOnly} onClick={() => setPantryOnly(!pantryOnly)}>{tr("Ce pot găti", "What can I cook?")}</Chip>
-          </div>
-          <p className="mb-2 mt-3 text-xs font-medium text-ink-2">{tr("Timp", "Time")}</p>
-          <div className="flex flex-wrap gap-2">
+          </ChipGroup>
+          <p className="mb-0.5 mt-2 text-xs font-medium text-ink-2">{tr("Timp", "Time")}</p>
+          <ChipGroup>
             {([{ id: "30", label: tr("Sub 30 min", "Under 30 min") }, { id: "60", label: tr("Sub 60 min", "Under 60 min") }, { id: "meal_prep", label: tr("Din timp", "Meal prep") }] as const).map((t) => <Chip key={t.id} active={time === t.id} onClick={() => setTime(time === t.id ? null : t.id)}>{t.label}</Chip>)}
-          </div>
-          <p className="mb-2 mt-3 text-xs font-medium text-ink-2">{tr("Stil", "Style")}</p>
-          <div className="flex flex-wrap gap-2">
+          </ChipGroup>
+          <p className="mb-0.5 mt-2 text-xs font-medium text-ink-2">{tr("Stil", "Style")}</p>
+          <ChipGroup>
             {STYLES.map((s) => <Chip key={s} active={style === s} onClick={() => setStyle(style === s ? null : s)}>{categoryLabel(s)}</Chip>)}
-          </div>
-          <div className="mt-3">
+          </ChipGroup>
+          <div className="mt-2">
             <LabeledSelect label={tr("Sortează", "Sort by")} value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
               <option value="name">{tr("Alfabetic", "Alphabetical")}</option>
               <option value="pantry">{tr("Potrivire cu cămara", "Pantry match")}</option>

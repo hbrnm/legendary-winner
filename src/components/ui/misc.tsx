@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "@/components/ui/icons";
 
@@ -46,16 +46,37 @@ export function Badge({ children, tone = "neutral", className = "" }: { children
   return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${TONES[tone]} ${className}`}>{children}</span>;
 }
 
+/**
+ * Pastilă de filtrare compactă: zona de atins rămâne de 44 px, dar pastila
+ * vizuală e mai joasă (36 px), ca rândurile de filtre să ocupe puțin spațiu.
+ */
 export function Chip({ active, children, onClick }: { active?: boolean; children: ReactNode; onClick?: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition duration-150 ease-out active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "border-brand/25 bg-secondary-container font-semibold text-on-secondary-container" : "border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container"}`}
+      className="group inline-flex h-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none"
     >
-      {children}
+      <span
+        className={`inline-flex h-9 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-medium leading-none transition duration-150 ease-out group-active:scale-[0.97] group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-brand ${
+          active
+            ? "border-brand bg-brand text-brand-ink shadow-card"
+            : "border-line bg-surface text-ink-2 group-hover:border-brand/35 group-hover:text-ink"
+        }`}
+      >
+        {children}
+      </span>
     </button>
+  );
+}
+
+/** Rând de filtre rapide: pastilele se așază pe mai multe rânduri, fără scroll ascuns. */
+export function ChipGroup({ children, className = "", ...rest }: { children: ReactNode; className?: string } & HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={`flex flex-wrap items-center gap-x-2 gap-y-0 ${className}`} {...rest}>
+      {children}
+    </div>
   );
 }
 

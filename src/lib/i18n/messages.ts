@@ -4,6 +4,7 @@ export type Locale = (typeof locales)[number];
 export type MessageKey = keyof typeof ro;
 
 const ro = {
+  "language.label": "Limbă",
   "language.name": "Română",
   "language.english": "Engleză",
   "language.ro": "Română",
@@ -247,6 +248,11 @@ const ro = {
   "settings.stallExample": "ex. taraba 12, sâmbăta dimineața",
   "settings.save": "Salvează",
   "settings.appearance": "Aspect",
+  "settings.currency": "Valută",
+  "settings.sectionDisplay": "Afișare și preferințe",
+  "settings.sectionWorkflow": "Cumpărături și notificări",
+  "settings.sectionModules": "Module opționale",
+  "settings.adminSection": "Administrare",
   "settings.theme": "Tema",
   "settings.automatic": "Automat",
   "settings.light": "Luminos",
@@ -307,6 +313,7 @@ const ro = {
 } as const;
 
 const en: Record<keyof typeof ro, string> = {
+  "language.label": "Language",
   "language.name": "English",
   "language.english": "English",
   "language.ro": "Romanian",
@@ -550,6 +557,11 @@ const en: Record<keyof typeof ro, string> = {
   "settings.stallExample": "e.g. stall 12, Saturday morning",
   "settings.save": "Save",
   "settings.appearance": "Appearance",
+  "settings.currency": "Currency",
+  "settings.sectionDisplay": "Display & preferences",
+  "settings.sectionWorkflow": "Shopping & notifications",
+  "settings.sectionModules": "Optional modules",
+  "settings.adminSection": "Administration",
   "settings.theme": "Theme",
   "settings.automatic": "System",
   "settings.light": "Light",

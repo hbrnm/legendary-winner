@@ -6,6 +6,7 @@ import { StandalonePage } from "@/components/ui/standalone-page";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Users } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
+import { useLanguage } from "@/components/app/language-provider";
 import { Button } from "@/components/ui/button";
 import { Card, Spinner, PageTitle } from "@/components/ui/misc";
 import { acceptInvitation, previewInvitation } from "@/lib/services/household";
@@ -13,6 +14,8 @@ import { UserError } from "@/lib/services/context";
 import { isCloudConfigured } from "@/lib/supabase/client";
 
 function InvitationScreen() {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const token = useSearchParams().get("token") ?? "";
   const app = useApp();
   const router = useRouter();
@@ -25,35 +28,37 @@ function InvitationScreen() {
     if (app.mode !== "cloud" || !signedIn || !token) return;
     previewInvitation(token)
       .then((res) => setPreview(res ?? null))
-      .catch((e) => setError(e instanceof UserError ? e.message : "Nu am putut verifica invitația."));
-  }, [app.mode, signedIn, token]);
+      .catch((e) => setError(e instanceof UserError ? e.message : tr("Nu am putut verifica invitația.", "Could not verify the invitation.")));
+  }, [app.mode, signedIn, token, locale]);
 
   if (!isCloudConfigured || app.mode === "demo") return (
-    <Centered title="Invitațiile cer un cont">
-      Aplicația rulează în mod demonstrativ, fără conturi.
+    <Centered title={tr("Invitațiile cer un cont", "Invitations require an account")}>
+      {tr("Aplicația rulează în mod demonstrativ, fără conturi.", "The app is running in demo mode without accounts.")}
       {isCloudConfigured && (
-        <a href={`/autentificare/?demo=0&inapoi=${encodeURIComponent(`/invitatie/?token=${token}`)}`} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Intră în cont</a>
+        <a href={`/autentificare/?demo=0&inapoi=${encodeURIComponent(`/invitatie/?token=${token}`)}`} className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">{tr("Intră în cont", "Sign in")}</a>
       )}
     </Centered>
   );
   if (app.status === "loading") return <Spinner />;
   if (!signedIn) {
     return (
-      <Centered title="Ai fost invitat într-o gospodărie">
-        Intră în cont sau fă-ți unul, apoi acceptă invitația.
+      <Centered title={tr("Ai fost invitat într-o gospodărie", "You've been invited to a household")}>
+        {tr("Intră în cont sau fă-ți unul, apoi acceptă invitația.", "Sign in or create an account, then accept the invitation.")}
         <Link href={`/autentificare/?inapoi=${encodeURIComponent(`/invitatie/?token=${token}`)}`} className="mt-6 inline-flex h-12 items-center rounded-full bg-brand px-5 font-medium text-brand-ink">
-          Continuă
+          {tr("Continuă", "Continue")}
         </Link>
       </Centered>
     );
   }
-  if (error) return <Centered title="Invitația nu poate fi folosită">{error}</Centered>;
-  if (!token || preview === null) return <Centered title="Invitația nu mai este valabilă">A expirat, a fost anulată sau a fost deja folosită. Cere o invitație nouă.</Centered>;
+  if (error) return <Centered title={tr("Invitația nu poate fi folosită", "Invitation cannot be used")}>{error}</Centered>;
+  if (!token || preview === null) return <Centered title={tr("Invitația nu mai este valabilă", "Invitation is no longer valid")}>{tr("A expirat, a fost anulată sau a fost deja folosită. Cere o invitație nouă.", "It has expired, been canceled, or already been used. Ask for a new invitation.")}</Centered>;
   if (preview === undefined) return <Spinner />;
 
   return (
-    <Centered title={`Intră în „${preview.household_name}”`}>
-      {preview.invited_by} te-a invitat ca {preview.role === "admin" ? "administrator" : "membru"}. Vei vedea și vei modifica împreună listele, planul, cămara și bugetul gospodăriei.
+    <Centered title={tr(`Intră în „${preview.household_name}”`, `Join “${preview.household_name}”`)}>
+      {locale === "en"
+        ? `${preview.invited_by} invited you as ${preview.role === "admin" ? "an admin" : "a member"}. You will view and edit the household's lists, meal plan, pantry, and budget together.`
+        : `${preview.invited_by} te-a invitat ca ${preview.role === "admin" ? "administrator" : "membru"}. Vei vedea și vei modifica împreună listele, planul, cămara și bugetul gospodăriei.`}
       <Button
         className="mt-6"
         size="lg"
@@ -66,13 +71,13 @@ function InvitationScreen() {
             await app.switchHousehold(id);
             router.replace("/");
           } catch (e) {
-            setError(e instanceof UserError ? e.message : "Nu am putut accepta invitația.");
+            setError(e instanceof UserError ? e.message : tr("Nu am putut accepta invitația.", "Could not accept the invitation."));
           } finally {
             setBusy(false);
           }
         }}
       >
-        Accept invitația
+        {tr("Accept invitația", "Accept invitation")}
       </Button>
     </Centered>
   );

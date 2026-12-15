@@ -13,7 +13,7 @@ import { ProductSearch, type PickedProduct } from "@/components/shopping/product
 import { ItemSheet } from "@/components/shopping/item-sheet";
 import { LoyaltyCardsSheet } from "@/components/shopping/loyalty-cards-sheet";
 import { AddMark, Button, IconButton } from "@/components/ui/button";
-import { Badge, Chip, EmptyState, Spinner, PageTitle } from "@/components/ui/misc";
+import { Badge, Chip, ChipGroup, EmptyState, Spinner, PageTitle } from "@/components/ui/misc";
 import { AllergenStatusBadge } from "@/components/ui/allergen-badge";
 import { evaluateProductAllergens } from "@/lib/domain/allergens";
 import { ConfirmSheet, Sheet } from "@/components/ui/sheet";
@@ -370,12 +370,12 @@ function ListScreen() {
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold tabular-nums">
               {totals.checked_count} {tr("din", "of")} {totals.item_count} {tr("în coș", "in basket")}
-              {list.is_recurring && <span className="font-normal text-ink-2"> · se reia</span>}
+              {list.is_recurring && <span className="font-normal text-ink-2"> · {tr("se reia", "recurring")}</span>}
               {list.archived_at && <span className="font-normal text-ink-2"> · {tr("pusă deoparte", "archived")}</span>}
             </p>
             <p className="shrink-0 text-xs font-medium text-ink-2 tabular-nums">
               {totals.projected_total > 0 ? (
-                <>Estimare <strong className="text-sm font-bold text-ink">~{formatRon(totals.projected_total)}</strong></>
+                <>{tr("Estimare", "Estimate")} <strong className="text-sm font-bold text-ink">~{formatRon(totals.projected_total)}</strong></>
               ) : totals.unknown_price_count > 0 ? (
                 `${totals.unknown_price_count} ${tr("fără preț", "without a price")}`
               ) : null}
@@ -451,11 +451,11 @@ function ListScreen() {
 
       {data.items.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div role="group" aria-label={tr("Locul cumpărăturilor — filtre", "Shopping location filters")} className="flex flex-wrap items-center gap-1.5">
+          <ChipGroup role="group" aria-label={tr("Locul cumpărăturilor — filtre", "Shopping location filters")}>
             <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>{tr("Toate", "All")}</Chip>
             <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>{tr("Supermarket", "Supermarket")}</Chip>
             {selectedPlace && <Chip active onClick={() => setPlaceFilter(null)}>{selectedPlace.name}</Chip>}
-          </div>
+          </ChipGroup>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -467,10 +467,10 @@ function ListScreen() {
               <span>{groupBy === "raioane" ? tr("Raioane", "Aisles") : tr("Magazine", "Stores")}</span>
             </button>
             <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setCardsOpen(true)}>
-              Carduri
+              {tr("Carduri", "Cards")}
             </Button>
             <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" icon={<SlidersHorizontal size={16} />} onClick={() => setDetails(true)}>
-              Filtre
+              {tr("Filtre", "Filters")}
             </Button>
           </div>
         </div>
@@ -754,11 +754,11 @@ function ListScreen() {
             ]}
           />
           {secondaryPlaces.length > 0 && (
-            <div role="group" aria-label={tr("Magazine și alte locuri", "Stores and other places")} className="flex flex-wrap gap-1.5">
+            <ChipGroup role="group" aria-label={tr("Magazine și alte locuri", "Stores and other places")}>
               {secondaryPlaces.map(({ id, name }) => (
                 <Chip key={id} active={placeFilter === id} onClick={() => setPlaceFilter(placeFilter === id ? null : id)}>{name}</Chip>
               ))}
-            </div>
+            </ChipGroup>
           )}
         </div>
         <LabeledSelect label={tr("Locul obișnuit", "Default shopping location")} value={list.default_retailer_id ?? ""} onChange={(e) => void run((ctx) => shop.updateList(ctx, id, { default_retailer_id: e.target.value || null }))}>
@@ -802,9 +802,9 @@ function ListScreen() {
             <LabeledInput label={tr("Total plătit (lei)", "Total paid (RON)")} inputMode="decimal" value={totalPaid} onChange={(e) => setTotalPaid(e.target.value)} placeholder={tr("Opțional, ex. 125,50", "Optional, e.g. 125.50")} autoFocus hint={tr("Prețurile individuale se păstrează.", "Individual prices are kept.")} />
             {Boolean(totalPaid.trim()) && parseMoney(totalPaid) == null && <p role="alert" className="text-sm text-warn">{tr("Scrie un total valid, de exemplu 25,50.", "Enter a valid total, for example 25.50.")}</p>}
             <Button variant="secondary" icon={<ReceiptIcon size={18} />} onClick={() => { setFinishing(false); dispatchCapture({ mode: "scan", listId: id }); }}>{tr("Scanează bonul", "Scan receipt")}</Button>
-            <div role="group" aria-label={tr("Locuri salvate", "Saved locations")} className="flex gap-2 overflow-x-auto pb-1">
+            <ChipGroup role="group" aria-label={tr("Locuri salvate", "Saved locations")}>
               {checkoutPlaces.map((r) => <Chip key={r.id} active={(paymentRetailer ?? list.default_retailer_id) === r.id} onClick={() => setPaymentRetailer(r.id)}>{r.name}</Chip>)}
-            </div>
+            </ChipGroup>
             <LabeledSelect label={tr("Locul cumpărăturilor", "Shopping location")} value={paymentRetailer ?? list.default_retailer_id ?? ""} onChange={(e) => setPaymentRetailer(e.target.value)}>
               <option value="">{tr("De oriunde", "Anywhere")}</option>
               {data.retailers.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}

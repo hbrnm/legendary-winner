@@ -23,6 +23,7 @@ export function costAmount(amount: number, priced: number, costable: number): st
 }
 
 /** „preț pentru 3 din 7 ingrediente” (cu acordul: „din 20 de ingrediente”). */
-export function partialCostLabel(priced: number, costable: number): string {
+export function partialCostLabel(priced: number, costable: number, locale: "ro" | "en" = "ro"): string {
+  if (locale === "en") return `prices for ${priced} of ${costable} ${costable === 1 ? "ingredient" : "ingredients"}`;
   return `preț pentru ${priced} din ${count(costable, "ingredient", "ingrediente")}`;
 }

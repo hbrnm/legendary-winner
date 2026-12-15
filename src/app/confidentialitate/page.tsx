@@ -4,8 +4,124 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "@/components/ui/icons";
 import { Card, PageTitle } from "@/components/ui/misc";
 import { StandalonePage } from "@/components/ui/standalone-page";
+import { useLanguage } from "@/components/app/language-provider";
 
 export default function ConfidentialitatePage() {
+  const { locale } = useLanguage();
+  if (locale === "en") {
+    return (
+      <StandalonePage wide>
+        <div className="mb-6">
+          <Link
+            href="/"
+            className="inline-flex min-h-12 items-center gap-1.5 rounded-full px-2 text-sm font-medium text-ink-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            <ArrowLeft size={16} /> Back to app
+          </Link>
+        </div>
+
+        <header className="mb-8">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+            <ShieldCheck size={14} /> Privacy
+          </div>
+          <PageTitle>Privacy Policy</PageTitle>
+          <p className="mt-2 text-sm text-ink-2">
+            Last updated: November 1, 2026 · Working draft for launch
+          </p>
+        </header>
+
+        <Card className="flex flex-col gap-6 p-6 leading-relaxed">
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">1. Who We Are (Data Controller)</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              The <strong>Cămara</strong> app is a service dedicated to organizing shopping, recipes, pantry food items, and household budgets.
+            </p>
+            <div className="mt-3 rounded-2xl bg-surface-2 p-3 text-sm text-ink-2">
+              <p className="font-medium text-ink">Controller details [TO BE COMPLETED]:</p>
+              <p>Name: [TO BE COMPLETED: Operator Name / Individual / Legal Entity]</p>
+              <p>Address / Registered office: [TO BE COMPLETED: Full address, Romania]</p>
+              <p>Data protection contact email: [TO BE COMPLETED: contact@appcamara.ro]</p>
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">2. Local-First Principle and Data Collected</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              Cămara is designed on a <em>local-first</em> architecture. This means your data is stored and processed primarily directly on your device in a local database (IndexedDB).
+            </p>
+            <ul className="mt-2 list-disc pl-5 text-[15px] text-ink-2 space-y-1">
+              <li>
+                <strong>Demo mode (no account):</strong> All lists, recipes, pantry items, and expenses remain exclusively on your device. No personal data is sent to servers.
+              </li>
+              <li>
+                <strong>Account mode (Cloud sync):</strong> We only collect your email address and an encrypted password via Supabase Auth, plus the display name you choose for your household. Household data is synced so it can be accessed across devices by household members.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">3. Where Data Lives and How It Is Protected</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              For signed-in users, synced data is hosted via secure Supabase infrastructure in the European Union (Frankfurt, Germany region — <code>eu-central-1</code>).
+            </p>
+            <p className="mt-2 text-[15px] text-ink-2">
+              All tables are protected by strict Row Level Security (RLS) policies. A user can only read or modify data belonging to households they are officially part of. Recipe photos are stored in a private bucket accessible only to household members.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">4. External Services and Assisted Processing</h2>
+            <ul className="mt-2 list-disc pl-5 text-[15px] text-ink-2 space-y-2">
+              <li>
+                <strong>Receipt scanning (OCR):</strong> Receipt text recognition runs locally on your phone (Tesseract.js) or optionally via AI assistant (Gemini). The cropped receipt image is sent solely to extract product lines and is not stored on the server.
+              </li>
+              <li>
+                <strong>Web recipe import:</strong> When you provide a recipe web address (URL), the server fetches only the public content of that page to extract ingredients and preparation steps.
+              </li>
+              <li>
+                <strong>Recipe translation:</strong> Recipe text may be translated using dedicated external services (Gemini / MyMemory). Only ingredient names and cooking instructions are sent, without personally identifiable data.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">5. Your Rights under GDPR (Art. 15–22)</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              Under the General Data Protection Regulation (GDPR), you have full rights over your data:
+            </p>
+            <ul className="mt-2 list-disc pl-5 text-[15px] text-ink-2 space-y-2">
+              <li>
+                <strong>Right of access and portability (Art. 15, 20):</strong> You can download a complete copy of your household data in JSON format at any time from <em>Household → Download a copy</em>.
+              </li>
+              <li>
+                <strong>Right to erasure / “Right to be forgotten” (Art. 17):</strong> You can permanently delete your account at any time directly in the app from <em>Household → Your account → Delete account</em>. If you are the sole member of the household, the entire household and associated photos are permanently and irreversibly deleted from the database and storage.
+              </li>
+              <li>
+                <strong>Right to rectification (Art. 16):</strong> You can update your profile name and account details at any time.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-section-title font-semibold tracking-tight text-on-surface">6. Contact</h2>
+            <p className="mt-2 text-[15px] text-ink-2">
+              For any questions or requests regarding the privacy of your data, you can contact us at: <strong>[TO BE COMPLETED: contact@appcamara.ro]</strong>.
+            </p>
+          </section>
+        </Card>
+
+        <footer className="mt-8 flex flex-wrap items-center justify-center gap-x-4 text-xs text-ink-2">
+          <Link href="/termeni" className="inline-flex min-h-12 items-center rounded-full px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand">
+            Terms and Conditions
+          </Link>
+          <span>·</span>
+          <Link href="/" className="inline-flex min-h-12 items-center rounded-full px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand">
+            Cămara App
+          </Link>
+        </footer>
+      </StandalonePage>
+    );
+  }
   return (
     <StandalonePage wide>
       <div className="mb-6">

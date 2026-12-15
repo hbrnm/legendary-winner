@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LabeledInput } from "@/components/ui/fields";
 import { Spinner } from "@/components/ui/misc";
 import { useAction, useData } from "@/components/app/hooks";
+import { useLanguage } from "@/components/app/language-provider";
 import { useActiveShoppingList } from "./active-list-provider";
 import { copyShoppingSource, type ShoppingSource } from "@/lib/services/shopping";
 import { owned, visible } from "@/lib/services/queries";
@@ -27,6 +28,8 @@ interface SourceChoice {
 }
 
 export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const router = useRouter();
   const { run, busy } = useAction();
   const { selectList } = useActiveShoppingList();
@@ -62,7 +65,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
         .map((l) => ({
           source: { kind: "list", id: l.id },
           title: l.name,
-          subtitle: l.archived_at ? "Pusă deoparte" : l.is_recurring ? "Se reia" : "Listă de cumpărături",
+          subtitle: l.archived_at ? tr("Pusă deoparte", "Archived") : l.is_recurring ? tr("Se reia", "Recurring") : tr("Listă de cumpărături", "Shopping list"),
         }));
 
       const txSources: SourceChoice[] = transactions
@@ -74,7 +77,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
           const date = capitalizeFirst(formatLongDate(localDateOf(t.completed_at ?? t.started_at)));
           return {
             source: { kind: "transaction", id: t.id },
-            title: place ? `Cumpărături ${place}` : "Cumpărături",
+            title: place ? tr(`Cumpărături ${place}`, `Shopping ${place}`) : tr("Cumpărături", "Shopping"),
             subtitle: `${date}${t.declared_total != null ? ` · ${formatRon(t.declared_total)}` : ""}`,
           };
         });
@@ -86,7 +89,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
 
   function pickSource(choice: SourceChoice) {
     setSelected(choice);
-    setName(`${choice.title} (copie)`.slice(0, 80));
+    setName(`${choice.title} (${tr("copie", "copy")})`.slice(0, 80));
     setError(null);
   }
 
@@ -94,13 +97,13 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
     if (!selected) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Scrie numele listei.");
+      setError(tr("Scrie numele listei.", "Enter the list name."));
       return;
     }
 
     const newId = await run(
       (ctx) => copyShoppingSource(ctx, selected.source, trimmed),
-      "Am creat copia listei."
+      tr("Am creat copia listei.", "List copy created.")
     );
 
     if (newId) {
@@ -115,15 +118,15 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
     <Sheet
       open={open}
       onClose={handleClose}
-      title="Copiază o listă mai veche"
+      title={tr("Copiază o listă mai veche", "Copy an older list")}
       footer={
         selected ? (
           <div className="flex flex-col gap-2 w-full">
             <Button block disabled={busy} onClick={handleCopy}>
-              {busy ? "Se creează…" : "Creează copia"}
+              {busy ? tr("Se creează…", "Creating…") : tr("Creează copia", "Create copy")}
             </Button>
             <Button variant="ghost" block disabled={busy} onClick={() => setSelected(null)}>
-              Alege altă sursă
+              {tr("Alege altă sursă", "Choose another source")}
             </Button>
           </div>
         ) : undefined
@@ -138,7 +141,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
             <p className="text-xs text-ink-2">{selected.subtitle}</p>
           </div>
           <LabeledInput
-            label="Numele noii liste"
+            label={tr("Numele noii liste", "New list name")}
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -152,13 +155,13 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
       ) : (
         <div className="space-y-5">
           <p className="text-sm text-ink-2">
-            Alege o listă sau o cumpărătură anterioară pentru a începe o listă nouă cu aceleași produse, fără bife și fără prețuri plătite.
+            {tr("Alege o listă sau o cumpărătură anterioară pentru a începe o listă nouă cu aceleași produse, fără bife și fără prețuri plătite.", "Choose a previous list or trip to start a new list with the same items, unchecked and without paid prices.")}
           </p>
 
           {(data.listSources?.length ?? 0) > 0 && (
             <div>
               <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
-                <ListFilter size={14} /> Liste
+                <ListFilter size={14} /> {tr("Liste", "Lists")}
               </h3>
               <ul className="divide-y divide-line overflow-hidden rounded-[20px] bg-surface-2">
                 {data.listSources.map((choice) => (
@@ -183,7 +186,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
           {(data.txSources?.length ?? 0) > 0 && (
             <div>
               <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink-2">
-                <NotebookIcon size={14} /> Din istoric
+                <NotebookIcon size={14} /> {tr("Din istoric", "From history")}
               </h3>
               <ul className="divide-y divide-line overflow-hidden rounded-[20px] bg-surface-2">
                 {data.txSources.map((choice) => (
@@ -206,7 +209,7 @@ export function ListActionsSheet({ open, onClose }: ListActionsSheetProps) {
           )}
 
           {(data.listSources?.length ?? 0) === 0 && (data.txSources?.length ?? 0) === 0 && (
-            <p className="text-center text-sm text-ink-2 py-4">Nu există încă liste sau cumpărături anterioare de copiat.</p>
+            <p className="text-center text-sm text-ink-2 py-4">{tr("Nu există încă liste sau cumpărături anterioare de copiat.", "No previous lists or trips to copy yet.")}</p>
           )}
         </div>
       )}

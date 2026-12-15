@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
+import { AlertTriangle, ArrowLeft, BasketIcon, Check, Cloud, CloudOff, Globe, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings, ShieldCheck } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { DEMO_MODE_KEY } from "@/lib/app-mode";
 import { useApp } from "./app-provider";
 import { createBudget } from "@/lib/services/money";
 import { createSavingsGoal } from "@/lib/services/savings";
-import { parseMoney } from "@/lib/domain/money";
+import { CURRENCIES, parseMoney, type CurrencyCode } from "@/lib/domain/money";
+import { Segmented } from "@/components/ui/fields";
 import { Spinner } from "@/components/ui/misc";
 import { useData } from "./hooks";
 import { owned } from "@/lib/services/queries";
@@ -48,7 +49,7 @@ let sweptFor: string | null = null;
 function ConsumedSweeper() {
   const { ctx, mode, sync } = useApp();
   const toast = useToast();
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   const synced = mode === "demo" || (sync?.last_synced_at != null && sync.last_synced_at >= OPENED_AT);
   useEffect(() => {
     if (!ctx || !synced) return;
@@ -76,7 +77,7 @@ const NAV = [
 
 function SyncIndicator() {
   const { mode, sync, syncNow } = useApp();
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   if (mode === "demo") return null;
   const state = sync?.state ?? "inactiv";
   const pending = sync?.pending ?? 0;
@@ -109,7 +110,7 @@ function SyncIndicator() {
 
 function RejectedNotice() {
   const { sync } = useApp();
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   if (!sync?.rejected) return null;
   const others = sync.rejected - sync.rejected_photos;
   return (
@@ -138,7 +139,7 @@ function shouldShowOnboarding(): boolean {
 /** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
 function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   const app = useApp();
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   const [step, setStep] = useState<"mode" | "setup">("mode");
   const [displayName, setDisplayName] = useState("");
   const [householdName, setHouseholdName] = useState(() => t("onboarding.defaultHouseholdName"));
@@ -201,67 +202,141 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg/95 px-4 py-8">
-      <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="my-auto w-full max-w-xl rounded-[28px] border border-line bg-surface p-5 shadow-elevated sm:p-7">
-        <div className="mb-5 flex items-center gap-3">
-          <BrandMark size={48} />
+    <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-bg/95 px-4 py-6 sm:py-8">
+      <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="my-auto w-full max-w-2xl rounded-[28px] border border-line bg-surface p-5 shadow-elevated sm:p-7">
+        <div className="mb-5 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <BrandMark size={48} />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
+              <h1 id="onboarding-title" className="text-xl font-semibold tracking-tight sm:text-2xl">{t("onboarding.title")}</h1>
+            </div>
+          </div>
+          {step === "setup" && (
+            <button
+              type="button"
+              onClick={() => { setStep("mode"); setError(null); }}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-brand"
+            >
+              <ArrowLeft size={16} />
+              <span>{locale === "en" ? "Back" : "Înapoi"}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="mb-5 grid gap-3 rounded-2xl border border-line/70 bg-surface-2/50 p-3 sm:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
-            <h1 id="onboarding-title" className="text-2xl font-semibold tracking-tight">{t("onboarding.title")}</h1>
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-2">
+              <Globe size={14} />
+              <span>{t("language.label")}</span>
+            </p>
+            <Segmented
+              label={t("language.label")}
+              value={locale}
+              onChange={setLocale}
+              options={[
+                { value: "ro", label: t("language.ro") },
+                { value: "en", label: t("language.en") },
+              ]}
+            />
+          </div>
+          <div>
+            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-2">
+              <PurseIcon size={14} />
+              <span>{t("settings.currency")}</span>
+            </p>
+            <Segmented<CurrencyCode>
+              label={t("settings.currency")}
+              value={currency}
+              onChange={setCurrency}
+              options={CURRENCIES.map((code) => ({ value: code, label: code }))}
+            />
           </div>
         </div>
+
         {step === "setup" ? (
           <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); void finishLocalSetup(); }}>
             <div>
-              <h2 className="text-xl font-semibold">{t("onboarding.setupTitle")}</h2>
+              <h2 className="text-lg font-semibold tracking-tight sm:text-xl">{t("onboarding.setupTitle")}</h2>
               <p className="mt-1 text-sm text-ink-2">{t("onboarding.setupDescription")}</p>
             </div>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.yourName")}
-              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("onboarding.yourNamePlaceholder")} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.householdName")}
-              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
-            </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.monthlyBudget")}
-              <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder={t("onboarding.exampleBudget")} />
-            </label>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.savingsGoal")}
-                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("onboarding.exampleSavingsGoal")} />
+            <div className="grid gap-3 rounded-2xl border border-line/70 bg-surface-2/35 p-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.yourName")}
+                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("onboarding.yourNamePlaceholder")} />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.targetAmount")}
-                <input className="min-h-11 rounded-xl border border-line bg-surface px-3 text-base" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder={t("onboarding.exampleTarget")} />
+              <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.householdName")}
+                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
               </label>
             </div>
-            {error && <p role="alert" className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <div className="flex flex-col gap-3 rounded-2xl border border-line/70 bg-surface-2/35 p-4">
+              <label className="flex flex-col gap-1.5 text-sm font-medium">
+                {locale === "en" ? `Monthly shopping budget (${currency}, optional)` : `Buget lunar pentru cumpărături (${currency}, opțional)`}
+                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base tabular focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder={t("onboarding.exampleBudget")} />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.savingsGoal")}
+                  <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("onboarding.exampleSavingsGoal")} />
+                </label>
+                <label className="flex flex-col gap-1.5 text-sm font-medium">
+                  {locale === "en" ? `Target amount (${currency})` : `Sumă țintă (${currency})`}
+                  <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base tabular focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder={t("onboarding.exampleTarget")} />
+                </label>
+              </div>
+            </div>
+            {error && <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-sm text-accent">{error}</p>}
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
               <Button type="button" variant="ghost" disabled={saving} onClick={() => void finishLocalSetup(true)}>{t("onboarding.skip")}</Button>
               <Button type="submit" block disabled={saving}>{saving ? t("onboarding.saving") : t("onboarding.saveContinue")}</Button>
             </div>
           </form>
         ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <article className="rounded-2xl border border-brand/40 bg-brand-soft/40 p-4">
-            <h2 className="text-lg font-semibold">{t("onboarding.local")}</h2>
-            <ul className="mt-3 space-y-2 text-sm text-ink-2">
-              <li>{t("onboarding.localRecipes")}</li>
-              <li>{t("onboarding.shoppingLists")}</li>
-              <li>{t("onboarding.mealPlanning")}</li>
-              <li>{t("onboarding.budgetFeature")}</li>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <article className="flex flex-col rounded-2xl border border-brand/45 bg-brand-soft/30 p-4 sm:p-5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+                <ShieldCheck size={18} />
+              </span>
+              <h2 className="text-lg font-semibold tracking-tight">{t("onboarding.local")}</h2>
+            </div>
+            <ul className="mt-4 flex-1 space-y-2.5 text-sm text-ink-2">
+              {[
+                t("onboarding.localRecipes"),
+                t("onboarding.shoppingLists"),
+                t("onboarding.mealPlanning"),
+                t("onboarding.budgetFeature"),
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check size={15} className="mt-0.5 shrink-0 text-brand" />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-2">{t("onboarding.localPrivacy")}</p>
+            <p className="mt-4 border-t border-brand/15 pt-3 text-xs leading-relaxed text-ink-2">{t("onboarding.localPrivacy")}</p>
             <Button block className="mt-4" onClick={() => choose("local")}>{t("onboarding.continueLocal")}</Button>
           </article>
-          <article className="rounded-2xl border border-line bg-surface-2/50 p-4">
-            <h2 className="text-lg font-semibold">{t("onboarding.cloud")}</h2>
-            <ul className="mt-3 space-y-2 text-sm text-ink-2">
-              <li>{t("onboarding.allLocalFeatures")}</li>
-              <li>{t("onboarding.cloudRecipes")}</li>
-              <li>{t("onboarding.deviceSync")}</li>
-              <li>{t("onboarding.sharedHousehold")}</li>
-              <li>{t("onboarding.aiFeatures")}</li>
+
+          <article className="flex flex-col rounded-2xl border border-line bg-surface-2/45 p-4 sm:p-5">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info" aria-hidden>
+                <Cloud size={18} />
+              </span>
+              <h2 className="text-lg font-semibold tracking-tight">{t("onboarding.cloud")}</h2>
+            </div>
+            <ul className="mt-4 flex-1 space-y-2.5 text-sm text-ink-2">
+              {[
+                t("onboarding.allLocalFeatures"),
+                t("onboarding.cloudRecipes"),
+                t("onboarding.deviceSync"),
+                t("onboarding.sharedHousehold"),
+                t("onboarding.aiFeatures"),
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check size={15} className="mt-0.5 shrink-0 text-info" />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-2">{t("onboarding.cloudRequirement")}</p>
+            <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-2">{t("onboarding.cloudRequirement")}</p>
             <Button block variant="secondary" className="mt-4" disabled={!isCloudConfigured} onClick={() => choose("cloud")}>
               {isCloudConfigured ? t("onboarding.chooseCloud") : t("onboarding.cloudUnavailable")}
             </Button>
@@ -287,6 +362,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
   const lastScrollY = useRef(0);
 
   useEffect(() => {
+    lastScrollY.current = window.scrollY;
     const onScroll = () => {
       const currentScrollY = window.scrollY;
       if (currentScrollY > lastScrollY.current && currentScrollY > 80) {
@@ -334,7 +410,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
         {NAV.map((n) => (
           <Link key={n.href} href={n.href} aria-current={n.match(pathname) ? "page" : undefined}
             className="app-sidebar-link transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-            <n.icon size={24} strokeWidth={n.match(pathname) ? 2 : 1.75} aria-hidden="true" />
+            <n.icon size={24} weight={n.match(pathname) ? "bold" : "regular"} aria-hidden="true" />
             <span>{t(n.label)}</span>
           </Link>
         ))}
@@ -392,7 +468,20 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
           aria-label={t("shell.primaryNavigation")}
           className={`app-mobile-nav fixed z-40 ${navHidden ? "nav-hidden" : ""}`}
         >
-          <div className="flex w-full items-center">
+          <div className="relative flex w-full items-center">
+            {(() => {
+              const activeIndex = NAV.findIndex((n) => n.match(pathname));
+              return (
+                <span
+                  aria-hidden="true"
+                  className={`app-mobile-glass-pill ${activeIndex < 0 ? "opacity-0" : "opacity-100"}`}
+                  style={{
+                    width: `${100 / NAV.length}%`,
+                    transform: `translateX(${Math.max(0, activeIndex) * 100}%)`,
+                  }}
+                />
+              );
+            })()}
             {NAV.map((n) => {
               const active = n.match(pathname);
               return (
@@ -402,9 +491,11 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                   aria-current={active ? "page" : undefined}
                   aria-label={t(n.label)}
                   title={t(n.label)}
-                  className={`app-mobile-item relative flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "font-semibold" : ""}`}
+                  className={`app-mobile-item relative z-10 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${active ? "font-semibold" : ""}`}
                 >
-                  <span className="app-mobile-indicator" aria-hidden="true"><n.icon size={24} strokeWidth={active ? 2.2 : 1.75} /></span>
+                  <span className="app-mobile-indicator" aria-hidden="true">
+                    <n.icon size={24} weight={active ? "bold" : "regular"} />
+                  </span>
                 </Link>
               );
             })}

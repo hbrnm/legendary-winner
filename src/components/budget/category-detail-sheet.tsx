@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useLanguage } from "@/components/app/language-provider";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { ColumnChart } from "./charts";
@@ -38,6 +39,8 @@ export function CategoryDetailSheet({
   retailers: Map<string, Retailer>;
   onSetBudget?: () => void;
 }) {
+  const { locale } = useLanguage();
+  const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const view = useMemo(() => {
     const all = spendForCategoryKey(spend, categoryKey, split, categories);
     const period = monthPeriod(month);
@@ -66,26 +69,26 @@ export function CategoryDetailSheet({
       title={label}
       footer={onSetBudget ? (
         <Button block variant="secondary" onClick={onSetBudget}>
-          Setează limită pentru această categorie
+          {tr("Setează limită pentru această categorie", "Set limit for this category")}
         </Button>
       ) : undefined}
     >
       <p className="text-xs text-ink-2">
-        {capitalizeFirst(formatMonth(month))} · {count(view.items.length, "linie", "linii")}
+        {capitalizeFirst(formatMonth(month))} · {locale === "en" ? `${view.items.length} ${view.items.length === 1 ? "item" : "items"}` : count(view.items.length, "linie", "linii")}
         {view.deltaPct != null && (
           <span className={`ml-2 font-semibold ${view.deltaPct > 0 ? "text-accent" : "text-info"}`}>
-            {view.deltaPct > 0 ? `+${view.deltaPct}%` : `${view.deltaPct}%`} față de luna trecută
+            {view.deltaPct > 0 ? `+${view.deltaPct}%` : `${view.deltaPct}%`} {tr("față de luna trecută", "vs. last month")}
           </span>
         )}
       </p>
       <p className="mt-1 text-3xl font-bold leading-none tracking-tight tabular text-ink">{formatRon(view.total)}</p>
 
       <div className="mt-4">
-        <ColumnChart bars={view.months} title={`Cheltuieli pe lună: ${label}`} />
+        <ColumnChart bars={view.months} title={`${tr("Cheltuieli pe lună:", "Monthly spending:")} ${label}`} />
       </div>
 
       {view.items.length === 0 ? (
-        <p className="mt-4 text-sm text-ink-2">Nicio cheltuială în {formatMonth(month)}.</p>
+        <p className="mt-4 text-sm text-ink-2">{tr("Nicio cheltuială în", "No expenses in")} {formatMonth(month)}.</p>
       ) : (
         <ul className="mt-4 divide-y divide-line">
           {view.items.map((i) => (
@@ -96,10 +99,10 @@ export function CategoryDetailSheet({
                   {formatShortDate(localDateOf(i.purchased_at))}
                   {i.quantity != null && i.unit ? ` · ${formatQuantity(i.quantity, i.unit as UnitCode)}` : ""}
                   {" · "}
-                  {i.manual_expense_id ? "Cheltuială manuală" : i.retailer_id ? retailers.get(i.retailer_id)?.name ?? SOURCE_LABELS[i.source] : SOURCE_LABELS[i.source]}
+                  {i.manual_expense_id ? tr("Cheltuială manuală", "Manual expense") : i.retailer_id ? retailers.get(i.retailer_id)?.name ?? SOURCE_LABELS[i.source] : SOURCE_LABELS[i.source]}
                 </p>
               </div>
-              <span className="shrink-0 text-sm tabular text-ink">{i.amount == null ? "Sumă necunoscută" : formatRon(i.amount)}</span>
+              <span className="shrink-0 text-sm tabular text-ink">{i.amount == null ? tr("Sumă necunoscută", "Unknown amount") : formatRon(i.amount)}</span>
             </li>
           ))}
         </ul>

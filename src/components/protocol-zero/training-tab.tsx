@@ -5,7 +5,7 @@ import { useLanguage } from "@/components/app/language-provider";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Button } from "@/components/ui/button";
 import { LabeledInput, LabeledSelect } from "@/components/ui/fields";
-import { Card, Chip } from "@/components/ui/misc";
+import { Card, Chip, ChipGroup } from "@/components/ui/misc";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
 import { Clock, Plus, Trash2 } from "@/components/ui/icons";
@@ -142,7 +142,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
             </div>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <ChipGroup>
           {PROTOCOL_TIMERS.map((t) => (
             <Chip
               key={t.id}
@@ -155,7 +155,7 @@ export function TrainingTab({ userId, today }: { userId: string; today: string }
               {locale === "en" ? timerLabels[t.id] ?? t.label : t.label}
             </Chip>
           ))}
-        </div>
+        </ChipGroup>
       </Card>
 
       <div className="flex flex-wrap gap-2">

@@ -6,7 +6,33 @@ import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { calorieDatabase } from "@/lib/db/calorie-database";
 import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
-import { Check, Copy, Crown, Download, FileText, LogOut, MapPin, Share2, Shield, Trash2, Upload, UserMinus, Users } from "@/components/ui/icons";
+import {
+  BasketIcon,
+  Bell,
+  Check,
+  Copy,
+  Crown,
+  Download,
+  FileText,
+  Globe,
+  Heart,
+  HouseIcon,
+  JarIcon,
+  LogOut,
+  MapPin,
+  MealEveningIcon,
+  PurseIcon,
+  Scale,
+  Settings as SettingsIcon,
+  Share2,
+  Shield,
+  ShieldCheck,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  UserMinus,
+  Users,
+} from "@/components/ui/icons";
 import { InstallApp } from "@/components/app/install-app";
 import { FamilyProfilesSection } from "@/components/household/family-profiles-section";
 import { AppShell } from "@/components/app/shell";
@@ -20,7 +46,7 @@ import { useToast } from "@/components/ui/toast";
 import * as hh from "@/lib/services/household";
 import { createBudget } from "@/lib/services/money";
 import { createSavingsGoal } from "@/lib/services/savings";
-import { parseMoney } from "@/lib/domain/money";
+import { CURRENCIES, parseMoney, type CurrencyCode } from "@/lib/domain/money";
 import { UserError } from "@/lib/services/context";
 import { createRetailer, deleteRetailer, updateRetailer } from "@/lib/services/catalog";
 import { setPantryOnPurchase } from "@/lib/services/kitchen";
@@ -347,9 +373,9 @@ function Places() {
   if (!places) return null;
   const KIND = { piata: t("settings.market"), producator: t("settings.localProducer"), alta: t("settings.otherPlace") } as Record<string, string>;
   return (
-    <>
+    <div className="flex flex-col gap-3">
       {places.length > 0 && (
-        <ul className="app-card mb-3 divide-y divide-line overflow-hidden">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl bg-surface-2/60">
           {places.map((p) => (
             <li key={p.id}>
               <button
@@ -360,7 +386,7 @@ function Places() {
                   setKind(p.kind);
                   setDetails(p.details ?? "");
                 }}
-                className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-2/60"
+                className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-2"
               >
                 <MapPin size={18} className="text-ink-2" />
                 <span className="flex-1">
@@ -426,12 +452,12 @@ function Places() {
           <LabeledInput label={t("settings.detailsOptional")} value={details} onChange={(e) => setDetails(e.target.value)} maxLength={300} placeholder={t("settings.stallExample")} />
         </div>
       </Sheet>
-    </>
+    </div>
   );
 }
 
 function Settings() {
-  const { t } = useLanguage();
+  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
   const app = useApp();
   const { run } = useAction();
   const toast = useToast();
@@ -448,92 +474,166 @@ function Settings() {
     [app.ctx?.userId],
   );
   return (
-    <Card className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-3">
       <InstallApp />
-      <div>
-        <p className="mb-2 text-sm text-ink-2">{t("settings.appearance")}</p>
-        <Segmented<Theme>
-          label={t("settings.theme")}
-          value={theme}
-          onChange={(t) => {
-            setTheme(t);
-            setThemeState(t);
-          }}
-          options={[
-            { value: "sistem", label: t("settings.automatic") },
-            { value: "luminos", label: t("settings.light") },
-            { value: "intunecat", label: t("settings.dark") },
-          ]}
-        />
-      </div>
-      <div>
-        <p className="mb-2 text-sm text-ink-2">{t("settings.pantryAfterShopping")}</p>
-        <Segmented<PantryOnPurchase>
-          label={t("settings.pantryAfterShoppingLabel")}
-          value={settings?.pantry_on_purchase ?? "intreaba"}
-          onChange={(v) => void run((ctx) => setPantryOnPurchase(ctx, v))}
-          options={[
-            { value: "intreaba", label: t("settings.askMe") },
-            { value: "mereu", label: t("settings.always") },
-            { value: "niciodata", label: t("settings.never") },
-          ]}
-        />
-      </div>
-      <Toggle
-        checked={notify}
-        onChange={async (v) => {
-          if (v) {
-            const ok = await enableExpiryNotifications();
-            setNotify(ok);
-            if (!ok) toast(t("settings.expiryBlocked"), { tone: "error" });
-          } else {
-            disableExpiryNotifications();
-            setNotify(false);
-          }
-        }}
-        label={t("settings.expiryNotice")}
-        description={t("settings.expiryDescription")}
-      />
-      {app.ctx && (
-        <div className="space-y-4 border-t border-line/70 pt-3">
-          <Toggle
-            checked={Boolean(calPref)}
-            onChange={async (enabled) => {
-              if (!app.ctx) return;
-              const calDb = calorieDatabase();
-              if (enabled) {
-                await calDb.preferences.put({ user_id: app.ctx.userId });
-                toast(t("settings.calorieEnabled"));
-              } else {
-                await calDb.preferences.delete(app.ctx.userId);
-                toast(t("settings.calorieHidden"));
-              }
+      <Card className="flex flex-col gap-4 p-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <SlidersHorizontal size={16} />
+          </span>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{t("settings.sectionDisplay")}</h3>
+        </div>
+        <div>
+          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
+            <MealEveningIcon size={16} className="text-ink-2" />
+            <span>{t("settings.appearance")}</span>
+          </p>
+          <Segmented<Theme>
+            label={t("settings.appearance")}
+            value={theme}
+            onChange={(t) => {
+              setTheme(t);
+              setThemeState(t);
             }}
-            label={t("settings.calorieLabel")}
-            description={t("settings.calorieDescription")}
+            options={[
+              { value: "sistem", label: t("settings.automatic") },
+              { value: "luminos", label: t("settings.light") },
+              { value: "intunecat", label: t("settings.dark") },
+            ]}
           />
-          <div>
-            <Toggle
-              checked={Boolean(p0Pref?.enabled)}
-              onChange={async (enabled) => {
-                if (!app.ctx) return;
-                await protocolZeroDatabase().preferences.put({
-                  user_id: app.ctx.userId,
-                  enabled,
-                  updated_at: new Date().toISOString(),
-                });
-                toast(enabled ? t("settings.protocolEnabled") : t("settings.protocolDisabled"));
-              }}
-              label={t("settings.protocolLabel")}
-              description={t("settings.protocolDescription")}
-            />
-            {p0Pref?.enabled && (
-              <Link href="/sanatate/" className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-brand hover:underline">{t("settings.openProtocol")}</Link>
-            )}
+        </div>
+        <div>
+          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
+            <Globe size={16} className="text-ink-2" />
+            <span>{t("language.label")}</span>
+          </p>
+          <Segmented
+            label={t("language.label")}
+            value={locale}
+            onChange={setLocale}
+            options={[
+              { value: "ro", label: t("language.ro") },
+              { value: "en", label: t("language.en") },
+            ]}
+          />
+        </div>
+        <div>
+          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
+            <PurseIcon size={16} className="text-ink-2" />
+            <span>{t("settings.currency")}</span>
+          </p>
+          <Segmented<CurrencyCode>
+            label={t("settings.currency")}
+            value={currency}
+            onChange={setCurrency}
+            options={CURRENCIES.map((code) => ({ value: code, label: code }))}
+          />
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-4 p-4">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info" aria-hidden>
+            <BasketIcon size={16} />
+          </span>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{t("settings.sectionWorkflow")}</h3>
+        </div>
+        <div>
+          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
+            <JarIcon size={16} className="text-ink-2" />
+            <span>{t("settings.pantryAfterShopping")}</span>
+          </p>
+          <Segmented<PantryOnPurchase>
+            label={t("settings.pantryAfterShoppingLabel")}
+            value={settings?.pantry_on_purchase ?? "intreaba"}
+            onChange={(v) => void run((ctx) => setPantryOnPurchase(ctx, v))}
+            options={[
+              { value: "intreaba", label: t("settings.askMe") },
+              { value: "mereu", label: t("settings.always") },
+              { value: "niciodata", label: t("settings.never") },
+            ]}
+          />
+        </div>
+        <div className="border-t border-line pt-4">
+          <div className="flex items-start gap-2.5">
+            <Bell size={18} className="mt-1 shrink-0 text-ink-2" />
+            <div className="min-w-0 flex-1">
+              <Toggle
+                checked={notify}
+                onChange={async (v) => {
+                  if (v) {
+                    const ok = await enableExpiryNotifications();
+                    setNotify(ok);
+                    if (!ok) toast(t("settings.expiryBlocked"), { tone: "error" });
+                  } else {
+                    disableExpiryNotifications();
+                    setNotify(false);
+                  }
+                }}
+                label={t("settings.expiryNotice")}
+                description={t("settings.expiryDescription")}
+              />
+            </div>
           </div>
         </div>
+      </Card>
+
+      {app.ctx && (
+        <Card className="flex flex-col gap-4 p-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sprout-soft text-sprout-ink" aria-hidden>
+              <Heart size={16} />
+            </span>
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{t("settings.sectionModules")}</h3>
+          </div>
+          <div className="flex items-start gap-2.5">
+            <Scale size={18} className="mt-1 shrink-0 text-ink-2" />
+            <div className="min-w-0 flex-1">
+              <Toggle
+                checked={Boolean(calPref)}
+                onChange={async (enabled) => {
+                  if (!app.ctx) return;
+                  const calDb = calorieDatabase();
+                  if (enabled) {
+                    await calDb.preferences.put({ user_id: app.ctx.userId });
+                    toast(t("settings.calorieEnabled"));
+                  } else {
+                    await calDb.preferences.delete(app.ctx.userId);
+                    toast(t("settings.calorieHidden"));
+                  }
+                }}
+                label={t("settings.calorieLabel")}
+                description={t("settings.calorieDescription")}
+              />
+            </div>
+          </div>
+          <div className="border-t border-line pt-4">
+            <div className="flex items-start gap-2.5">
+              <Heart size={18} className="mt-1 shrink-0 text-ink-2" />
+              <div className="min-w-0 flex-1">
+                <Toggle
+                  checked={Boolean(p0Pref?.enabled)}
+                  onChange={async (enabled) => {
+                    if (!app.ctx) return;
+                    await protocolZeroDatabase().preferences.put({
+                      user_id: app.ctx.userId,
+                      enabled,
+                      updated_at: new Date().toISOString(),
+                    });
+                    toast(enabled ? t("settings.protocolEnabled") : t("settings.protocolDisabled"));
+                  }}
+                  label={t("settings.protocolLabel")}
+                  description={t("settings.protocolDescription")}
+                />
+                {p0Pref?.enabled && (
+                  <Link href="/sanatate/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{t("settings.openProtocol")}</Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -706,7 +806,14 @@ function HouseholdScreen() {
     <>
       <PageHeader title={t("settings.householdAndSettings")} subtitle={app.email ?? undefined} />
 
-      <SectionTitle>{t("settings.household")}</SectionTitle>
+      <SectionTitle className="mt-2">
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <HouseIcon size={16} />
+          </span>
+          <span>{t("settings.household")}</span>
+        </span>
+      </SectionTitle>
       <Card className="p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -741,21 +848,48 @@ function HouseholdScreen() {
       </Card>
 
       <SectionTitle>
-        <span className="inline-flex items-center gap-1.5">
-          <Users size={14} />{t("settings.members")}</span>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <Users size={16} />
+          </span>
+          <span>{t("settings.members")}</span>
+        </span>
       </SectionTitle>
-      {cloud ? <Members /> : <p className="text-sm text-ink-2">{t("settings.demoMembers")}</p>}
+      {cloud ? <Members /> : <Card className="p-4 text-sm text-ink-2">{t("settings.demoMembers")}</Card>}
 
       <FamilyProfilesSection />
 
-      <SectionTitle>{t("settings.marketsAndProducers")}</SectionTitle>
-      <p className="mb-2 text-sm text-ink-2">{t("settings.placesDescription")}</p>
-      <Places />
+      <SectionTitle>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <MapPin size={16} />
+          </span>
+          <span>{t("settings.marketsAndProducers")}</span>
+        </span>
+      </SectionTitle>
+      <Card className="flex flex-col gap-3 p-4">
+        <p className="text-sm text-ink-2">{t("settings.placesDescription")}</p>
+        <Places />
+      </Card>
 
-      <SectionTitle>{t("navigation.settings")}</SectionTitle>
+      <SectionTitle>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <SettingsIcon size={16} />
+          </span>
+          <span>{t("navigation.settings")}</span>
+        </span>
+      </SectionTitle>
       <Settings />
 
-      <SectionTitle>{t("settings.guide")}</SectionTitle>
+      <SectionTitle>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <FileText size={16} />
+          </span>
+          <span>{t("settings.guide")}</span>
+        </span>
+      </SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
         <p className="text-sm text-ink-2">{t("settings.guideDescription")}</p>
         <Link
@@ -765,7 +899,14 @@ function HouseholdScreen() {
           <FileText size={18} />{t("settings.usePantry")}</Link>
       </Card>
 
-      <SectionTitle>{t("settings.yourData")}</SectionTitle>
+      <SectionTitle>
+        <span className="inline-flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+            <ShieldCheck size={16} />
+          </span>
+          <span>{t("settings.yourData")}</span>
+        </span>
+      </SectionTitle>
       <Card className="flex flex-col gap-3 p-4">
         <p className="text-sm text-ink-2">{t("settings.backupDescription")}</p>
         <Button variant="secondary" icon={<Download size={18} />} onClick={download}>{t("settings.downloadData")}</Button>
@@ -781,15 +922,35 @@ function HouseholdScreen() {
           />
         </label>
         <p className="text-xs text-ink-2">{t("settings.backupContents")}</p>
-        {app.isAppAdmin && (
-          <Link href="/admin/" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95">
-            <Shield size={18} />{t("settings.adminCatalog")}</Link>
-        )}
       </Card>
+      {app.isAppAdmin && (
+        <>
+          <SectionTitle>
+            <span className="inline-flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+                <Shield size={16} />
+              </span>
+              <span>{t("settings.adminSection")}</span>
+            </span>
+          </SectionTitle>
+          <Card className="p-4">
+            <Link href="/admin/" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95">
+              <Shield size={18} />{t("settings.adminCatalog")}
+            </Link>
+          </Card>
+        </>
+      )}
 
       {cloud && (
         <>
-          <SectionTitle>{t("settings.yourAccount")}</SectionTitle>
+          <SectionTitle>
+            <span className="inline-flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+                <Users size={16} />
+              </span>
+              <span>{t("settings.yourAccount")}</span>
+            </span>
+          </SectionTitle>
           <Card className="flex flex-col gap-3 p-4">
             <LabeledInput label={t("settings.displayName")} value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={60} />
             <Button
