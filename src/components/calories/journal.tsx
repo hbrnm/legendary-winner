@@ -27,7 +27,6 @@ import {
   entryNutrition,
   foodNutrition,
   foodUnitsFor,
-  formatDailyMacros,
   formatFoodQuantity,
   formatMacros,
   goalProgress,
@@ -132,6 +131,7 @@ function GoalCalculatorForm({
   onCancel: () => void;
 }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [goalType, setGoalType] = useState<CalorieGoalType>(initialProfile?.goal_type ?? "slabit");
   const [sex, setSex] = useState<CalorieSex>(initialProfile?.sex ?? "f");
   const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "30");
@@ -537,6 +537,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   onDone: () => void;
 }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
   const [addedCount, setAddedCount] = useState(0);
