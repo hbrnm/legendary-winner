@@ -196,7 +196,7 @@ function GoalCalculatorForm({
       </div>
       <LabeledSelect label={tr("Nivel de activitate", "Activity level")} value={activity} onChange={(e) => setActivity(e.target.value as CalorieActivityLevel)}>
         {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
+          <option key={opt.value} value={opt.value}>{tr(opt.value === "sedentary" ? "Sedentar (birou, puțină mișcare)" : opt.value === "light" ? "Ușor activ (1–3 zile / săpt.)" : opt.value === "moderate" ? "Moderat activ (3–5 zile / săpt.)" : opt.value === "active" ? "Activ (6–7 zile / săpt.)" : "Foarte activ (sport intens / muncă fizică)", opt.value === "sedentary" ? "Sedentary (desk job, little movement)" : opt.value === "light" ? "Lightly active (1–3 days/week)" : opt.value === "moderate" ? "Moderately active (3–5 days/week)" : opt.value === "active" ? "Active (6–7 days/week)" : "Very active (intense exercise / physical work)")}</option>
         ))}
       </LabeledSelect>
       {estimate && estimate.goal.kcal != null && (
