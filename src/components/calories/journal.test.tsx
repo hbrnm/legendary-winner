@@ -74,6 +74,7 @@ vi.mock("@/lib/db/calorie-database", () => ({
 }));
 
 beforeEach(() => {
+  window.localStorage.setItem("camara-language-v1", "ro");
   HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
   HTMLDialogElement.prototype.close ??= function () { this.open = false; };
   state.active = null;
@@ -245,4 +246,16 @@ describe("jurnalul de calorii de pe Acasă", () => {
       },
     }));
   }, 15_000);
+  it("afișează formularul obiectivului în engleză când limba aplicației este EN", () => {
+    window.localStorage.setItem("camara-language-v1", "en");
+    renderWithLanguage(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add to journal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set daily goal" }));
+    expect(screen.getByLabelText("Age (years)")).toBeTruthy();
+    expect(screen.getByLabelText("Weight (kg)")).toBeTruthy();
+    expect(screen.getByLabelText("Height (cm)")).toBeTruthy();
+    expect(screen.getByLabelText("Activity level")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Male" })).toBeTruthy();
+  });
+
 });

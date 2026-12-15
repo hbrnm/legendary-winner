@@ -27,7 +27,6 @@ import {
   entryNutrition,
   foodNutrition,
   foodUnitsFor,
-  formatDailyMacros,
   formatFoodQuantity,
   formatMacros,
   goalProgress,
@@ -50,11 +49,31 @@ import { now } from "@/lib/clock";
 import { BarcodeLookup } from "./barcode-lookup";
 import { MealPhotoEstimator } from "./meal-photo-estimator";
 
-const UNIT_LABELS: Record<FoodUnit, string> = {
-  g: "grame (g)",
-  ml: "mililitri (ml)",
-  buc: "bucăți (buc)",
-};
+function unitLabel(unit: FoodUnit, locale: "ro" | "en") {
+  const labels: Record<FoodUnit, { ro: string; en: string }> = {
+    g: { ro: "grame (g)", en: "grams (g)" },
+    ml: { ro: "mililitri (ml)", en: "millilitres (ml)" },
+    buc: { ro: "bucăți (buc)", en: "pieces (pcs)" },
+  };
+  return labels[unit][locale];
+}
+
+function formatDailyMacrosForLocale(values: { protein_g: number; carbs_g: number; fat_g: number }, locale: "ro" | "en") {
+  const format = (value: number) => macroFormat.format(value);
+  return locale === "en"
+    ? `Protein ${format(values.protein_g)} g · Carbs ${format(values.carbs_g)} g · Fat ${format(values.fat_g)} g`
+    : `Proteine ${format(values.protein_g)} g · Carbohidrați ${format(values.carbs_g)} g · Grăsimi ${format(values.fat_g)} g`;
+}
+
+function mealLabel(slot: MealSlot, locale: "ro" | "en") {
+  const labels: Record<MealSlot, { ro: string; en: string }> = {
+    mic_dejun: { ro: "Mic dejun", en: "Breakfast" },
+    pranz: { ro: "Prânz", en: "Lunch" },
+    cina: { ro: "Cină", en: "Dinner" },
+    gustare: { ro: "Gustări", en: "Snacks" },
+  };
+  return labels[slot][locale];
+}
 
 function useTr() {
   const { locale } = useLanguage();
@@ -82,10 +101,11 @@ function ProgressBar({ pct, over, value, max, label }: { pct: number; over: bool
 
 function MealSelect({ value, onChange }: { value: MealSlot; onChange: (meal: MealSlot) => void }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   return (
     <LabeledSelect label={tr("Masă", "Meal")} value={value} onChange={(e) => onChange(e.target.value as MealSlot)}>
       {MEAL_SLOTS.map((m) => (
-        <option key={m.slot} value={m.slot}>{m.label}</option>
+        <option key={m.slot} value={m.slot}>{mealLabel(m.slot, locale)}</option>
       ))}
     </LabeledSelect>
   );
@@ -111,6 +131,7 @@ function GoalCalculatorForm({
   onCancel: () => void;
 }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [goalType, setGoalType] = useState<CalorieGoalType>(initialProfile?.goal_type ?? "slabit");
   const [sex, setSex] = useState<CalorieSex>(initialProfile?.sex ?? "f");
   const [age, setAge] = useState(initialProfile ? String(initialProfile.age) : "30");
@@ -134,7 +155,7 @@ function GoalCalculatorForm({
     event.preventDefault();
     if (busy) return;
     if (!estimate) {
-      setError("Completează vârsta (14–100 ani), greutatea (30–300 kg) și înălțimea (120–240 cm) cu valori valide.");
+      setError(tr("Completează vârsta (14–100 ani), greutatea (30–300 kg) și înălțimea (120–240 cm) cu valori valide.", "Enter valid values for age (14–100 years), weight (30–300 kg), and height (120–240 cm)."));
       return;
     }
     setError("");
@@ -156,7 +177,7 @@ function GoalCalculatorForm({
         onChange={setGoalType}
         options={GOAL_TYPE_OPTIONS.map((g) => ({
           value: g.value,
-          label: g.value === "crestere" ? "Creștere" : g.label,
+          label: tr(g.value === "slabit" ? "Slăbire" : g.value === "mentinere" ? "Menținere" : "Creștere în greutate", g.value === "slabit" ? "Weight loss" : g.value === "mentinere" ? "Maintenance" : "Weight gain"),
         }))}
       />
       <Segmented
@@ -164,8 +185,8 @@ function GoalCalculatorForm({
         value={sex}
         onChange={setSex}
         options={[
-          { value: "f" as const, label: "Feminin" },
-          { value: "m" as const, label: "Masculin" },
+          { value: "f" as const, label: tr("Feminin", "Female") },
+          { value: "m" as const, label: tr("Masculin", "Male") },
         ]}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -175,25 +196,25 @@ function GoalCalculatorForm({
       </div>
       <LabeledSelect label={tr("Nivel de activitate", "Activity level")} value={activity} onChange={(e) => setActivity(e.target.value as CalorieActivityLevel)}>
         {ACTIVITY_LEVEL_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
+          <option key={opt.value} value={opt.value}>{tr(opt.value === "sedentary" ? "Sedentar (birou, puțină mișcare)" : opt.value === "light" ? "Ușor activ (1–3 zile / săpt.)" : opt.value === "moderate" ? "Moderat activ (3–5 zile / săpt.)" : opt.value === "active" ? "Activ (6–7 zile / săpt.)" : "Foarte activ (sport intens / muncă fizică)", opt.value === "sedentary" ? "Sedentary (desk job, little movement)" : opt.value === "light" ? "Lightly active (1–3 days/week)" : opt.value === "moderate" ? "Moderately active (3–5 days/week)" : opt.value === "active" ? "Active (6–7 days/week)" : "Very active (intense exercise / physical work)")}</option>
         ))}
       </LabeledSelect>
       {estimate && estimate.goal.kcal != null && (
         <div className="space-y-1 rounded-2xl bg-surface-container-low p-3" aria-live="polite">
           <p className="text-sm font-semibold text-ink tabular">
-            Estimare zilnică: ~{kcalFormat.format(estimate.goal.kcal)} kcal / zi
+            {tr("Estimare zilnică", "Daily estimate")}: ~{kcalFormat.format(estimate.goal.kcal)} kcal / {tr("zi", "day")}
           </p>
           {estimate.goal.protein_g != null && estimate.goal.carbs_g != null && estimate.goal.fat_g != null && (
             <p className="text-xs text-ink-2 tabular">
-              {formatDailyMacros({
+              {formatDailyMacrosForLocale({
                 protein_g: estimate.goal.protein_g,
                 carbs_g: estimate.goal.carbs_g,
                 fat_g: estimate.goal.fat_g,
-              })}
+              }, locale)}
             </p>
           )}
           <p className="text-xs text-ink-2">
-            Estimare orientativă (Mifflin-St Jeor). O poți ajusta oricând din „Obiectiv zilnic”.
+            {tr("Estimare orientativă (Mifflin-St Jeor). O poți ajusta oricând din „Obiectiv zilnic”.", "Guideline estimate (Mifflin–St Jeor). You can adjust it anytime under “Daily goal”.")}
           </p>
         </div>
       )}
@@ -215,8 +236,8 @@ function Activation({
   if (onboarding) {
     return (
       <GoalCalculatorForm
-        submitLabel="Activează și salvează obiectivul"
-        cancelLabel="Înapoi"
+        submitLabel={tr("Activează și salvează obiectivul", "Enable and save goal")}
+        cancelLabel={tr("Înapoi", "Back")}
         onCancel={() => setOnboarding(false)}
         onSubmit={(goal, profile) => onActivate({ goal, profile })}
       />
@@ -225,10 +246,10 @@ function Activation({
 
   return (
     <div className="space-y-4">
-      <p>Jurnalul este personal. Intrările se păstrează în acest browser, pe acest dispozitiv, și sunt disponibile offline. Dacă ștergi datele aplicației din browser, jurnalul se pierde.</p>
+      <p>{tr("Jurnalul este personal. Intrările se păstrează în acest browser, pe acest dispozitiv, și sunt disponibile offline. Dacă ștergi datele aplicației din browser, jurnalul se pierde.", "Your journal is private. Entries are stored in this browser on this device and are available offline. If you clear the app data in your browser, the journal will be lost.")}</p>
       <div className="space-y-2">
-        <Button block onClick={() => setOnboarding(true)}>Configurează obiectivul zilnic</Button>
-        <Button block variant="secondary" onClick={() => void onActivate()}>Activează jurnalul</Button>
+        <Button block onClick={() => setOnboarding(true)}>{tr("Configurează obiectivul zilnic", "Set daily goal")}</Button>
+        <Button block variant="secondary" onClick={() => void onActivate()}>{tr("Activează jurnalul", "Enable journal")}</Button>
       </div>
     </div>
   );
@@ -261,8 +282,8 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
     return (
       <GoalCalculatorForm
         initialProfile={profile}
-        submitLabel="Aplică obiectivul calculat"
-        cancelLabel="Înapoi la editare manuală"
+        submitLabel={tr("Aplică obiectivul calculat", "Apply calculated goal")}
+        cancelLabel={tr("Înapoi la editare manuală", "Back to manual editing")}
         onCancel={() => setCalculating(false)}
         onSubmit={(nextGoal, nextProfile) => onSave(nextGoal, nextProfile)}
       />
@@ -277,7 +298,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
     const c = parseOptionalGoalNumber(carbs, true);
     const f = parseOptionalGoalNumber(fat, true);
     if (k === "invalid" || p === "invalid" || c === "invalid" || f === "invalid") {
-      setError("Introdu valori numerice valide (mai mari decât 0 pentru calorii).");
+      setError(tr("Introdu valori numerice valide (mai mari decât 0 pentru calorii).", "Enter valid numbers (calories must be greater than 0)."));
       return;
     }
     setError("");
@@ -297,7 +318,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
   return (
     <form onSubmit={save} className="space-y-4">
       <Button type="button" variant="tonal" block onClick={() => setCalculating(true)}>
-        Calculează după scop
+        {tr("Calculează după scop", "Calculate from goal")}
       </Button>
       <LabeledInput label={tr("Calorii (kcal / zi)", "Calories (kcal / day)")} inputMode="decimal" placeholder={tr("ex. 2000", "e.g. 2000")} value={kcal} onChange={(e) => setKcal(e.target.value)} />
       <LabeledInput label={tr("Proteine (g / zi, opțional)", "Protein (g / day, optional)")} inputMode="decimal" placeholder={tr("ex. 120", "e.g. 120")} value={protein} onChange={(e) => setProtein(e.target.value)} />
@@ -318,13 +339,13 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
               try {
                 await onSave(null, profile ?? null);
               } catch {
-                setError("Nu am putut șterge obiectivul. Încearcă din nou.");
+                setError(tr("Nu am putut șterge obiectivul. Încearcă din nou.", "Could not delete the goal. Please try again."));
               } finally {
                 setBusy(false);
               }
             }}
           >
-            Șterge obiectivul
+            {tr("Șterge obiectivul", "Delete goal")}
           </Button>
         )}
       </div>
@@ -334,6 +355,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
 
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [label, setLabel] = useState(entry.label ?? "");
@@ -361,7 +383,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
     if (!date || date > todayDate() || (entry.recipe && (!Number.isFinite(portions) || portions <= 0))
         || (manual != null && (!Number.isFinite(manual) || manual < 0)) || (!entry.recipe && manual == null)
         || (preview != null && !Number.isFinite(preview))) {
-      setError("Verifică data, numărul de porții și caloriile.");
+      setError(tr("Verifică data, numărul de porții și caloriile.", "Check the date, number of servings, and calories."));
       return;
     }
     setError("");
@@ -369,7 +391,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
     try {
       await onSave(next);
     } catch {
-      setError("Intrarea nu a putut fi salvată pe dispozitiv.");
+      setError(tr("Intrarea nu a putut fi salvată pe dispozitiv.", "The entry could not be saved on this device."));
     } finally {
       setBusy(false);
     }
@@ -387,7 +409,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
       )}
       {entry.recipe && (
         <>
-          <div className="grid grid-cols-4 gap-1" aria-label="Porții rapide" role="group">
+          <div className="grid grid-cols-4 gap-1" aria-label={tr("Porții rapide", "Quick servings")} role="group">
             {([[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]] as const).map(([value, text]) => (
               <Button key={value} type="button" variant={portions === value ? "tonal" : "outlined"} aria-pressed={portions === value} onClick={() => setServings(String(value))}>{text}</Button>
             ))}
@@ -396,11 +418,11 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
         </>
       )}
       {(!entry.recipe?.per_serving || entry.manual_kcal != null) && (
-        <LabeledInput label={entry.recipe ? "Calorii pentru intrare (opțional)" : "Calorii (kcal)"} inputMode="decimal" required={!entry.recipe} value={energy} onChange={(e) => setEnergy(e.target.value)} />
+        <LabeledInput label={entry.recipe ? tr("Calorii pentru intrare (opțional)", "Entry calories (optional)") : tr("Calorii (kcal)", "Calories (kcal)")} inputMode="decimal" required={!entry.recipe} value={energy} onChange={(e) => setEnergy(e.target.value)} />
       )}
       {entry.recipe && (
         <div aria-live="polite" className="space-y-0.5 text-sm text-ink-2">
-          <p>{preview == null || !Number.isFinite(preview) ? "Calorii necunoscute" : energySummary([next])}</p>
+          <p>{preview == null || !Number.isFinite(preview) ? tr("Calorii necunoscute", "Calories unavailable") : energySummary([next])}</p>
           {previewMacros && <p className="tabular">{formatMacros(previewMacros)}</p>}
         </div>
       )}
@@ -412,6 +434,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
 
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [quantity, setQuantity] = useState(String(food.quantity));
@@ -446,7 +469,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
     if (!date || date > todayDate() || !Number.isFinite(parsedQty) || parsedQty <= 0
         || (manual != null && (!Number.isFinite(manual) || manual < 0))
         || (preview != null && !Number.isFinite(preview))) {
-      setError("Verifică data, cantitatea și caloriile.");
+      setError(tr("Verifică data, cantitatea și caloriile.", "Check the date, quantity, and calories."));
       return;
     }
     setError("");
@@ -454,7 +477,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
     try {
       await onSave(next);
     } catch {
-      setError("Intrarea nu a putut fi salvată pe dispozitiv.");
+      setError(tr("Intrarea nu a putut fi salvată pe dispozitiv.", "The entry could not be saved on this device."));
     } finally {
       setBusy(false);
     }
@@ -466,7 +489,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         <p className="font-semibold">{food.name}</p>
         {food.open_food_facts_code && (
           <a className="text-xs text-brand underline" href={`https://world.openfoodfacts.org/product/${food.open_food_facts_code}`} target="_blank" rel="noreferrer">
-            Sursă Open Food Facts · ODbL
+            {tr("Sursă Open Food Facts", "Open Food Facts source")} · ODbL
           </a>
         )}
       </div>
@@ -474,7 +497,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         <LabeledInput label={tr("Data", "Date")} type="date" max={todayDate()} required value={date} onChange={(e) => setDate(e.target.value)} />
         <MealSelect value={meal} onChange={setMeal} />
       </div>
-      <div className="grid grid-cols-4 gap-1" aria-label="Cantități rapide" role="group">
+      <div className="grid grid-cols-4 gap-1" aria-label={tr("Cantități rapide", "Quick quantities")} role="group">
         {quickAmounts.map(([value, text]) => (
           <Button key={value} type="button" variant={parsedQty === value ? "tonal" : "outlined"} aria-pressed={parsedQty === value} onClick={() => setQuantity(String(value))}>{text}</Button>
         ))}
@@ -483,16 +506,16 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         <LabeledInput label={tr("Cantitate", "Quantity")} inputMode="decimal" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         <LabeledSelect label={tr("Unitate", "Unit")} value={unit} onChange={(e) => setUnit(e.target.value as FoodUnit)}>
           {unitOptions.map((u) => (
-            <option key={u} value={u}>{UNIT_LABELS[u]}</option>
+            <option key={u} value={u}>{unitLabel(u, locale)}</option>
           ))}
         </LabeledSelect>
       </div>
       {(!food.per_100 || entry.manual_kcal != null) && (
         <>
           {!food.per_100 && (
-            <p className="text-sm text-ink-2">Nu avem valorile pentru acest produs. Introdu caloriile sau valorile de pe etichetă.</p>
+            <p className="text-sm text-ink-2">{tr("Nu avem valorile pentru acest produs. Introdu caloriile sau valorile de pe etichetă.", "Nutrition data is unavailable for this product. Enter the calories or values from the label.")}</p>
           )}
-          <LabeledInput label="Calorii pentru intrare (opțional)" inputMode="decimal" value={energy} onChange={(e) => setEnergy(e.target.value)} />
+          <LabeledInput label={tr("Calorii pentru intrare (opțional)", "Entry calories (optional)")} inputMode="decimal" value={energy} onChange={(e) => setEnergy(e.target.value)} />
         </>
       )}
       <div aria-live="polite" className="space-y-0.5 text-sm text-ink-2">
@@ -514,6 +537,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
   onDone: () => void;
 }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const { mode } = useApp();
   const [meal, setMeal] = useState<MealSlot>(initialMeal);
   const [addedCount, setAddedCount] = useState(0);
@@ -571,8 +595,8 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-ink-2" aria-live="polite">
           {addedCount > 0
-            ? `${addedCount} ${addedCount === 1 ? "intrare adăugată" : "intrări adăugate"}`
-            : "Alege alimente pentru masă"}
+            ? `${addedCount} ${addedCount === 1 ? tr("intrare adăugată", "entry added") : tr("intrări adăugate", "entries added")}`
+            : tr("Alege alimente pentru masă", "Choose foods for this meal")}
         </p>
         <Button type="button" variant="tonal" size="auto" onClick={onDone}>{tr("Gata", "Done")}</Button>
       </div>
@@ -582,15 +606,15 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             label={tr("Masă țintă", "Target meal")}
             value={meal}
             onChange={(nextMeal) => setMeal(nextMeal)}
-            options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: m.label }))}
+            options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: mealLabel(m.slot, locale) }))}
           />
           <Segmented
             label={tr("Mod de adăugare", "Add method")}
             value={addMode}
             onChange={(nextMode) => setAddMode(nextMode)}
             options={[
-              { value: "search", label: "Caută" },
-              { value: "manual", label: "Scrie manual" },
+              { value: "search", label: tr("Caută", "Search") },
+              { value: "manual", label: tr("Scrie manual", "Enter manually") },
             ]}
           />
         </>
@@ -624,7 +648,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             />
           ) : scanOpen ? (
             <div className="rounded-xl border border-line p-3">
-              <Button type="button" size="auto" variant="ghost" onClick={() => setScanOpen(false)}>Înapoi la căutare</Button>
+              <Button type="button" size="auto" variant="ghost" onClick={() => setScanOpen(false)}>{tr("Înapoi la căutare", "Back to search")}</Button>
               <BarcodeLookup
                 startWithCamera
                 initialCode={isGtin(query.trim()) ? query.trim() : ""}
@@ -671,13 +695,13 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             recents.length > 0 ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-ink-2">{tr("Adăugate recent", "Recently added")}</p>
-                <ul aria-label="Adăugate recent" className="divide-y divide-line">
+                <ul aria-label={tr("Adăugate recent", "Recently added")} className="divide-y divide-line">
                   {recents.map((item) => {
                     const name = item.recipe?.name ?? item.food?.name ?? item.label ?? "";
                     const detail = item.food
                       ? formatFoodQuantity(item.food)
                       : item.recipe
-                        ? `${kcalFormat.format(item.servings)} ${item.servings === 1 ? "porție" : "porții"}`
+                        ? `${kcalFormat.format(item.servings)} ${item.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}`
                         : null;
                     const nextEntry: CalorieEntry = {
                       ...item,
@@ -705,7 +729,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                           variant="tonal"
                           size="auto"
                           disabled={quickBusyId !== null}
-                          aria-label={`Adaugă rapid ${name}`}
+                          aria-label={tr(`Adaugă rapid ${name}`, `Quick-add ${name}`)}
                           onClick={() => void handleQuickAdd(item.id, nextEntry)}
                         >
                           +
@@ -721,16 +745,16 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
           ) : hits.length === 0 ? (
             <p className="text-sm text-ink-2">{tr("Niciun rezultat în catalog. Poți căuta după codul de bare sau alege «Scrie manual».", "No catalog results. You can search by barcode or choose “Enter manually”.")}</p>
           ) : (
-            <ul aria-label="Rezultate alimente și rețete" className="divide-y divide-line">
+            <ul aria-label={tr("Rezultate alimente și rețete", "Food and recipe results")} className="divide-y divide-line">
               {hits.map((item) => {
                 const badge = item.kind === "recipe"
                   ? item.snapshot.per_serving
-                    ? `${kcalFormat.format(item.snapshot.per_serving.kcal)} kcal / porție`
+                    ? `${kcalFormat.format(item.snapshot.per_serving.kcal)} kcal / ${tr("porție", "serving")}`
                     : "Calorii necunoscute"
                   : item.per_100
                     ? `${kcalFormat.format(item.per_100.kcal)} kcal / 100 ${item.basis}`
-                    : "Fără valori";
-                const subtitle = item.kind === "recipe" ? "Rețetă" : item.source ?? "Produs din catalog";
+                    : tr("Fără valori", "No nutrition data");
+                const subtitle = item.kind === "recipe" ? tr("Rețetă", "Recipe") : item.source ?? tr("Produs din catalog", "Catalog product");
                 const nextEntry: CalorieEntry = item.kind === "recipe"
                   ? { id: crypto.randomUUID(), user_id: userId, date, meal, recipe: item.snapshot, servings: 1, manual_kcal: null }
                   : { id: crypto.randomUUID(), user_id: userId, date, meal, recipe: null, food: defaultFoodFromItem(item), servings: 1, manual_kcal: null };
@@ -752,7 +776,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                       variant="tonal"
                       size="auto"
                       disabled={quickBusyId !== null}
-                      aria-label={`Adaugă rapid ${item.name}`}
+                      aria-label={tr(`Adaugă rapid ${item.name}`, `Quick-add ${item.name}`)}
                       onClick={() => void handleQuickAdd(item.id, nextEntry)}
                     >
                       +
@@ -777,7 +801,7 @@ function EntryRow({ entry, onEdit, onDelete }: { entry: CalorieEntry; onEdit: ()
     <li className="space-y-1 py-3">
       <p className="break-words font-semibold">{entry.recipe?.name ?? entry.food?.name ?? (entry.label || "Calorii introduse manual")}</p>
       <p className="text-sm text-ink-2">
-        {entry.recipe && `${kcalFormat.format(entry.servings)} ${entry.servings === 1 ? "porție" : "porții"} · `}
+        {entry.recipe && `${kcalFormat.format(entry.servings)} ${entry.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")} · `}
         {entry.food && `${formatFoodQuantity(entry.food)} · `}
         {energySummary([entry])}
         {entry.recipe && entry.manual_kcal == null && ` · ${entry.recipe.source === "declared" ? "Declarate" : "Estimate"}`}
@@ -829,12 +853,12 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
   return (
     <>
       <Button variant="outlined" onClick={() => setEntry({ id: crypto.randomUUID(), user_id: userId, date: todayDate(), meal: defaultMealForDate(now()), recipe, servings: 1, manual_kcal: null })}>{tr("Adaugă în jurnal", "Add to journal")}</Button>
-      <Sheet open={entry != null} title="Adaugă în jurnal" onClose={() => setEntry(null)}>
+      <Sheet open={entry != null} title={tr("Adaugă în jurnal", "Add to journal")} onClose={() => setEntry(null)}>
         {entry && (active ? (
           <EntryForm key={entry.id} entry={entry} onSave={async (value) => {
             await db.entries.add(value);
             setEntry(null);
-            toast("Intrare salvată în jurnal.");
+            toast(tr("Intrare salvată în jurnal.", "Entry saved to journal."));
           }} />
         ) : <Activation onActivate={(pref) => activateJournalPreferences(db, userId, pref, toast)} />)}
       </Sheet>
@@ -844,6 +868,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
 
 export function HomeCalories({ today }: { today: string }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const { ctx } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -891,26 +916,26 @@ export function HomeCalories({ today }: { today: string }) {
         food: entry.food ?? null,
         label: entry.label ?? null,
       });
-      if (updated === 0) throw new Error("Intrarea a fost ștearsă.");
+      if (updated === 0) throw new Error(tr("Intrarea a fost ștearsă.", "Entry was deleted."));
     } else {
       await db.entries.add(entry);
     }
     setSelectedDate(entry.date);
     if (options?.keepOpen) {
-      toast("Intrare adăugată în jurnal.");
+      toast(tr("Intrare adăugată în jurnal.", "Entry added to journal."));
     } else {
       setEditing(null);
     }
   }
 
   const macroTargets = [
-    { label: "Proteine", consumed: dayTotals?.macros?.protein_g ?? 0, target: goal?.protein_g },
-    { label: "Carbohidrați", consumed: dayTotals?.macros?.carbs_g ?? 0, target: goal?.carbs_g },
-    { label: "Grăsimi", consumed: dayTotals?.macros?.fat_g ?? 0, target: goal?.fat_g },
+    { label: tr("Proteine", "Protein"), consumed: dayTotals?.macros?.protein_g ?? 0, target: goal?.protein_g },
+    { label: tr("Carbohidrați", "Carbs"), consumed: dayTotals?.macros?.carbs_g ?? 0, target: goal?.carbs_g },
+    { label: tr("Grăsimi", "Fat"), consumed: dayTotals?.macros?.fat_g ?? 0, target: goal?.fat_g },
   ].flatMap((m) => (m.target != null ? [{ label: m.label, consumed: m.consumed, target: m.target }] : []));
 
   const mealGroups = rows
-    ? MEAL_SLOTS.map((m) => ({ ...m, entries: rows.filter((r) => r.meal === m.slot) }))
+    ? MEAL_SLOTS.map((m) => ({ ...m, label: mealLabel(m.slot, locale), entries: rows.filter((r) => r.meal === m.slot) }))
     : [];
   const unassignedRows = rows ? rows.filter((r) => !r.meal) : [];
 
@@ -920,7 +945,7 @@ export function HomeCalories({ today }: { today: string }) {
         variant="ghost"
         size="auto"
         block
-        aria-label={!active ? "Jurnal calorii" : undefined}
+        aria-label={!active ? tr("Jurnal calorii", "Calorie journal") : undefined}
         className="bento-card !rounded-[22px] px-4 py-3.5 text-left font-normal text-ink hover:border-brand/40 hover:bg-surface-container-low"
         onClick={() => { setSelectedDate(null); setOpen(true); }}
       >
@@ -955,7 +980,7 @@ export function HomeCalories({ today }: { today: string }) {
       <Sheet
         open={open}
         compact={editing != null && !editing.existing}
-        title={deleting ? "Ștergi intrarea?" : goalOpen ? "Obiectiv zilnic" : editing ? (editing.existing ? "Editează intrarea" : "Adaugă mâncare") : "Jurnal calorii"}
+        title={deleting ? tr("Ștergi intrarea?", "Delete entry?") : goalOpen ? tr("Obiectiv zilnic", "Daily goal") : editing ? (editing.existing ? tr("Editează intrarea", "Edit entry") : tr("Adaugă mâncare", "Add food")) : tr("Jurnal calorii", "Calorie journal")}
         onClose={() => { setOpen(false); setEditing(null); setDeleting(null); setGoalOpen(false); }}
       >
         {open && (deleting ? (
@@ -968,7 +993,7 @@ export function HomeCalories({ today }: { today: string }) {
                   await db.entries.delete(deleting.id);
                   setDeleting(null);
                 } catch {
-                  toast("Intrarea nu a putut fi ștearsă.");
+                  toast(tr("Intrarea nu a putut fi ștearsă.", "The entry could not be deleted."));
                 }
               }}>{tr("Șterge", "Delete")}</Button>
             </div>
@@ -985,7 +1010,7 @@ export function HomeCalories({ today }: { today: string }) {
                 ...(nextProfile ? { profile: nextProfile } : {}),
               });
               setGoalOpen(false);
-              toast(nextGoal ? "Obiectivul zilnic a fost salvat." : "Obiectivul zilnic a fost șters.");
+              toast(nextGoal ? tr("Obiectivul zilnic a fost salvat.", "Daily goal saved.") : tr("Obiectivul zilnic a fost șters.", "Daily goal deleted."));
             }}
           />
         ) : editing ? (
@@ -1012,7 +1037,7 @@ export function HomeCalories({ today }: { today: string }) {
                 <LabeledInput label={tr("Ziua jurnalului", "Journal date")} type="date" max={today} value={date} onChange={(e) => { if (e.target.value) setSelectedDate(e.target.value); }} className="w-full min-w-0" />
               </div>
               <Button type="button" variant="secondary" size="auto" className="shrink-0 self-start sm:self-auto" onClick={() => setGoalOpen(true)}>
-                {goal?.kcal ? "Obiectiv zilnic" : "Setează obiectiv"}
+                {goal?.kcal ? tr("Obiectiv zilnic", "Daily goal") : tr("Setează obiectiv", "Set goal")}
               </Button>
             </div>
             {rows && dayTotals && (
@@ -1022,14 +1047,14 @@ export function HomeCalories({ today }: { today: string }) {
                   <div className="space-y-1">
                     <p className={`text-sm tabular ${dayGoalProgress.over ? "font-medium text-accent" : "text-ink-2"}`}>
                       {dayGoalProgress.over
-                        ? `Depășit cu ${kcalFormat.format(Math.abs(dayGoalProgress.remaining))} kcal`
-                        : `Rămase: ${kcalFormat.format(dayGoalProgress.remaining)} kcal`}
-                      {" "}din {kcalFormat.format(goal.kcal)} kcal
+                        ? `${tr("Depășit cu", "Over by")} ${kcalFormat.format(Math.abs(dayGoalProgress.remaining))} kcal`
+                        : `${tr("Rămase", "Remaining")}: ${kcalFormat.format(dayGoalProgress.remaining)} kcal`}
+                      {" "}{tr("din", "of")} {kcalFormat.format(goal.kcal)} kcal
                     </p>
-                    <ProgressBar pct={dayGoalProgress.pct} over={dayGoalProgress.over} value={dayTotals.kcal ?? 0} max={goal.kcal} label="Progres calorii zilnice" />
+                    <ProgressBar pct={dayGoalProgress.pct} over={dayGoalProgress.over} value={dayTotals.kcal ?? 0} max={goal.kcal} label={tr("Progres calorii zilnice", "Daily calorie progress")} />
                   </div>
                 )}
-                {dayTotals.macros && <p className="text-sm text-ink-2 tabular">{formatDailyMacros(dayTotals.macros)}</p>}
+                {dayTotals.macros && <p className="text-sm text-ink-2 tabular">{formatDailyMacrosForLocale(dayTotals.macros, locale)}</p>}
                 {macroTargets.length > 0 && (
                   <div className="grid gap-2 pt-1 sm:grid-cols-3">
                     {macroTargets.map(({ label, consumed, target }) => {
@@ -1040,7 +1065,7 @@ export function HomeCalories({ today }: { today: string }) {
                             <span>{label}</span>
                             <span>{macroFormat.format(consumed)} / {macroFormat.format(target)} g</span>
                           </div>
-                          <ProgressBar pct={p.pct} over={p.over} value={consumed} max={target} label={`Progres ${label.toLowerCase()}`} />
+                          <ProgressBar pct={p.pct} over={p.over} value={consumed} max={target} label={tr(`Progres ${label.toLowerCase()}`, `${label} progress`)} />
                         </div>
                       );
                     })}
@@ -1051,7 +1076,7 @@ export function HomeCalories({ today }: { today: string }) {
             {p0Pref?.enabled && (
               <div className="space-y-2">
                 <p className="rounded-xl bg-brand-soft/60 px-3 py-2 text-xs font-medium text-ink">
-                  Protocol 0: mănâncă în ordinea Fibre → Proteine/Grăsimi → Carbohidrați.
+                  {tr("Protocol 0: mănâncă în ordinea Fibre → Proteine/Grăsimi → Carbohidrați.", "Protocol 0: eat in this order: Fibre → Protein/Fat → Carbs.")}
                 </p>
                 <WalkTimerCard compact />
               </div>
@@ -1070,13 +1095,13 @@ export function HomeCalories({ today }: { today: string }) {
                     type="button"
                     variant="ghost"
                     size="auto"
-                    aria-label={`Adaugă la ${group.label}`}
+                    aria-label={tr(`Adaugă la ${group.label}`, `Add to ${group.label}`)}
                     onClick={() => setEditing({
                       entry: { id: crypto.randomUUID(), user_id: userId, date, meal: group.slot, recipe: null, food: null, label: null, servings: 1, manual_kcal: null },
                       existing: false,
                     })}
                   >
-                    + Adaugă
+                    + {tr("Adaugă", "Add")}
                   </Button>
                 </div>
                 {group.entries.length > 0 && (
