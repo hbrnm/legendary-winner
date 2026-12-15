@@ -202,7 +202,7 @@ export default function SanatatePage() {
             icon={<Heart size={32} />}
             title={tr("Modul Protocol 0 este oprit", "Protocol 0 is turned off")}
             action={
-              <Link href="/gospodarie/#module-settings" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-strong">
+              <Link href="/gospodarie/#module-settings" className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-5 text-sm font-semibold text-on-brand hover:bg-brand-strong">
                 {tr("Activează din Setări", "Enable in Settings")}
               </Link>
             }
