@@ -50,11 +50,21 @@ import { now } from "@/lib/clock";
 import { BarcodeLookup } from "./barcode-lookup";
 import { MealPhotoEstimator } from "./meal-photo-estimator";
 
-const UNIT_LABELS: Record<FoodUnit, string> = {
-  g: "grame (g)",
-  ml: "mililitri (ml)",
-  buc: "bucăți (buc)",
-};
+function unitLabel(unit: FoodUnit, locale: "ro" | "en") {
+  const labels: Record<FoodUnit, { ro: string; en: string }> = {
+    g: { ro: "grame (g)", en: "grams (g)" },
+    ml: { ro: "mililitri (ml)", en: "millilitres (ml)" },
+    buc: { ro: "bucăți (buc)", en: "pieces (pcs)" },
+  };
+  return labels[unit][locale];
+}
+
+function formatDailyMacrosForLocale(values: { protein_g: number; carbs_g: number; fat_g: number }, locale: "ro" | "en") {
+  const format = (value: number) => macroFormat.format(value);
+  return locale === "en"
+    ? `Protein ${format(values.protein_g)} g · Carbs ${format(values.carbs_g)} g · Fat ${format(values.fat_g)} g`
+    : `Proteine ${format(values.protein_g)} g · Carbohidrați ${format(values.carbs_g)} g · Grăsimi ${format(values.fat_g)} g`;
+}
 
 function mealLabel(slot: MealSlot, locale: "ro" | "en") {
   const labels: Record<MealSlot, { ro: string; en: string }> = {
@@ -175,8 +185,8 @@ function GoalCalculatorForm({
         value={sex}
         onChange={setSex}
         options={[
-          { value: "f" as const, label: "Feminin" },
-          { value: "m" as const, label: "Masculin" },
+          { value: "f" as const, label: tr("Feminin", "Female") },
+          { value: "m" as const, label: tr("Masculin", "Male") },
         ]}
       />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -196,11 +206,11 @@ function GoalCalculatorForm({
           </p>
           {estimate.goal.protein_g != null && estimate.goal.carbs_g != null && estimate.goal.fat_g != null && (
             <p className="text-xs text-ink-2 tabular">
-              {formatDailyMacros({
+              {formatDailyMacrosForLocale({
                 protein_g: estimate.goal.protein_g,
                 carbs_g: estimate.goal.carbs_g,
                 fat_g: estimate.goal.fat_g,
-              })}
+              }, locale)}
             </p>
           )}
           <p className="text-xs text-ink-2">
@@ -345,6 +355,7 @@ function GoalForm({ goal, profile, onSave, onCancel }: {
 
 function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [label, setLabel] = useState(entry.label ?? "");
@@ -411,7 +422,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
       )}
       {entry.recipe && (
         <div aria-live="polite" className="space-y-0.5 text-sm text-ink-2">
-          <p>{preview == null || !Number.isFinite(preview) ? "Calorii necunoscute" : energySummary([next])}</p>
+          <p>{preview == null || !Number.isFinite(preview) ? tr("Calorii necunoscute", "Calories unavailable") : energySummary([next])}</p>
           {previewMacros && <p className="tabular">{formatMacros(previewMacros)}</p>}
         </div>
       )}
@@ -423,6 +434,7 @@ function EntryForm({ entry, onSave }: { entry: CalorieEntry; onSave: (entry: Cal
 
 function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: FoodCalorieSnapshot; onSave: (entry: CalorieEntry) => Promise<void> }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const [date, setDate] = useState(entry.date);
   const [meal, setMeal] = useState<MealSlot>(entry.meal ?? defaultMealForDate(now()));
   const [quantity, setQuantity] = useState(String(food.quantity));
@@ -494,7 +506,7 @@ function FoodEntryForm({ entry, food, onSave }: { entry: CalorieEntry; food: Foo
         <LabeledInput label={tr("Cantitate", "Quantity")} inputMode="decimal" required value={quantity} onChange={(e) => setQuantity(e.target.value)} />
         <LabeledSelect label={tr("Unitate", "Unit")} value={unit} onChange={(e) => setUnit(e.target.value as FoodUnit)}>
           {unitOptions.map((u) => (
-            <option key={u} value={u}>{UNIT_LABELS[u]}</option>
+            <option key={u} value={u}>{unitLabel(u, locale)}</option>
           ))}
         </LabeledSelect>
       </div>
@@ -593,7 +605,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             label={tr("Masă țintă", "Target meal")}
             value={meal}
             onChange={(nextMeal) => setMeal(nextMeal)}
-            options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: m.label }))}
+            options={MEAL_SLOTS.map((m) => ({ value: m.slot, label: mealLabel(m.slot, locale) }))}
           />
           <Segmented
             label={tr("Mod de adăugare", "Add method")}
@@ -601,7 +613,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
             onChange={(nextMode) => setAddMode(nextMode)}
             options={[
               { value: "search", label: tr("Caută", "Search") },
-              { value: "manual", label: "Scrie manual" },
+              { value: "manual", label: tr("Scrie manual", "Enter manually") },
             ]}
           />
         </>
@@ -716,7 +728,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                           variant="tonal"
                           size="auto"
                           disabled={quickBusyId !== null}
-                          aria-label={`Adaugă rapid ${name}`}
+                          aria-label={tr(`Adaugă rapid ${name}`, `Quick-add ${name}`)}
                           onClick={() => void handleQuickAdd(item.id, nextEntry)}
                         >
                           +
@@ -763,7 +775,7 @@ function AddFoodPicker({ userId, date, initialMeal, recentEntries, onSave, onDon
                       variant="tonal"
                       size="auto"
                       disabled={quickBusyId !== null}
-                      aria-label={`Adaugă rapid ${item.name}`}
+                      aria-label={tr(`Adaugă rapid ${item.name}`, `Quick-add ${item.name}`)}
                       onClick={() => void handleQuickAdd(item.id, nextEntry)}
                     >
                       +
@@ -824,7 +836,7 @@ async function activateJournalPreferences(
       ...(pref?.profile !== undefined ? { profile: pref.profile } : {}),
     });
   } catch {
-    toast(tr("Jurnalul nu a putut fi activat.", "Could not enable the journal."));
+    toast("Jurnalul nu a putut fi activat.");
   }
 }
 
@@ -855,6 +867,7 @@ export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
 
 export function HomeCalories({ today }: { today: string }) {
   const tr = useTr();
+  const { locale } = useLanguage();
   const { ctx } = useApp();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -915,7 +928,7 @@ export function HomeCalories({ today }: { today: string }) {
   }
 
   const macroTargets = [
-    { label: "Proteine", consumed: dayTotals?.macros?.protein_g ?? 0, target: goal?.protein_g },
+    { label: tr("Proteine", "Protein"), consumed: dayTotals?.macros?.protein_g ?? 0, target: goal?.protein_g },
     { label: tr("Carbohidrați", "Carbs"), consumed: dayTotals?.macros?.carbs_g ?? 0, target: goal?.carbs_g },
     { label: tr("Grăsimi", "Fat"), consumed: dayTotals?.macros?.fat_g ?? 0, target: goal?.fat_g },
   ].flatMap((m) => (m.target != null ? [{ label: m.label, consumed: m.consumed, target: m.target }] : []));
@@ -931,7 +944,7 @@ export function HomeCalories({ today }: { today: string }) {
         variant="ghost"
         size="auto"
         block
-        aria-label={!active ? "Jurnal calorii" : undefined}
+        aria-label={!active ? tr("Jurnal calorii", "Calorie journal") : undefined}
         className="bento-card !rounded-[22px] px-4 py-3.5 text-left font-normal text-ink hover:border-brand/40 hover:bg-surface-container-low"
         onClick={() => { setSelectedDate(null); setOpen(true); }}
       >
@@ -1035,12 +1048,12 @@ export function HomeCalories({ today }: { today: string }) {
                       {dayGoalProgress.over
                         ? `${tr("Depășit cu", "Over by")} ${kcalFormat.format(Math.abs(dayGoalProgress.remaining))} kcal`
                         : `${tr("Rămase", "Remaining")}: ${kcalFormat.format(dayGoalProgress.remaining)} kcal`}
-                      {" "}din {kcalFormat.format(goal.kcal)} kcal
+                      {" "}{tr("din", "of")} {kcalFormat.format(goal.kcal)} kcal
                     </p>
-                    <ProgressBar pct={dayGoalProgress.pct} over={dayGoalProgress.over} value={dayTotals.kcal ?? 0} max={goal.kcal} label="Progres calorii zilnice" />
+                    <ProgressBar pct={dayGoalProgress.pct} over={dayGoalProgress.over} value={dayTotals.kcal ?? 0} max={goal.kcal} label={tr("Progres calorii zilnice", "Daily calorie progress")} />
                   </div>
                 )}
-                {dayTotals.macros && <p className="text-sm text-ink-2 tabular">{formatDailyMacros(dayTotals.macros)}</p>}
+                {dayTotals.macros && <p className="text-sm text-ink-2 tabular">{formatDailyMacrosForLocale(dayTotals.macros, locale)}</p>}
                 {macroTargets.length > 0 && (
                   <div className="grid gap-2 pt-1 sm:grid-cols-3">
                     {macroTargets.map(({ label, consumed, target }) => {
@@ -1051,7 +1064,7 @@ export function HomeCalories({ today }: { today: string }) {
                             <span>{label}</span>
                             <span>{macroFormat.format(consumed)} / {macroFormat.format(target)} g</span>
                           </div>
-                          <ProgressBar pct={p.pct} over={p.over} value={consumed} max={target} label={`Progres ${label.toLowerCase()}`} />
+                          <ProgressBar pct={p.pct} over={p.over} value={consumed} max={target} label={tr(`Progres ${label.toLowerCase()}`, `${label} progress`)} />
                         </div>
                       );
                     })}
@@ -1081,7 +1094,7 @@ export function HomeCalories({ today }: { today: string }) {
                     type="button"
                     variant="ghost"
                     size="auto"
-                    aria-label={`Adaugă la ${group.label}`}
+                    aria-label={tr(`Adaugă la ${group.label}`, `Add to ${group.label}`)}
                     onClick={() => setEditing({
                       entry: { id: crypto.randomUUID(), user_id: userId, date, meal: group.slot, recipe: null, food: null, label: null, servings: 1, manual_kcal: null },
                       existing: false,
