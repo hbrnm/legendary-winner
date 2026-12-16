@@ -196,7 +196,7 @@ export default function SanatatePage() {
         back={{ href: "/gospodarie/", label: tr("Setări", "Settings") }}
       />
 
-      {pref && !pref.enabled ? (
+      {!pref?.enabled ? (
         <>
           <EmptyState
             icon={<Heart size={32} />}
