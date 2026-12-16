@@ -138,6 +138,7 @@ export function isPublicAddress(ip: string): boolean {
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
       (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+      (a === 192 && b === 88 && c === 99) ||
       (a === 198 && (b === 18 || b === 19)) ||
       (a === 198 && b === 51 && c === 100) ||
       (a === 203 && b === 0 && c === 113)
@@ -148,7 +149,15 @@ export function isPublicAddress(ip: string): boolean {
   const [g0, g1] = v6;
   if (g0 < 0x2000 || g0 > 0x3fff) return false;
   if (g0 === 0x2002) return false;
-  if (g0 === 0x2001 && (g1 === 0 || g1 === 0x0db8)) return false;
+  if (g0 === 0x2001 && (
+    g1 === 0 ||
+    g1 === 0x0db8 ||
+    (g1 & 0xfff0) === 0x0010 ||
+    (g1 & 0xfff0) === 0x0020 ||
+    (g1 === 0x0002 && v6[2] === 0)
+  )) return false;
+  // 3fff::/20 is reserved for IPv6 documentation (RFC 9637).
+  if (g0 === 0x3fff && (g1 & 0xf000) === 0) return false;
   return true;
 }
 
