@@ -127,7 +127,7 @@ describe("createPinnedFetch", () => {
     expect(diagnostic).toHaveBeenCalledWith({
       host: "example.com",
       stage: "dns",
-      error: "Error: DNS resolution failed",
+      error: "TypeError: DNS resolution failed",
     });
   });
 
