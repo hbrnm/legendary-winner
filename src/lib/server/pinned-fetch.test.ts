@@ -115,4 +115,20 @@ describe("createPinnedFetch", () => {
     })).rejects.toThrow("Aborted");
     expect(connect).not.toHaveBeenCalled();
   });
+  it("reports the failed transport stage without changing the fetch result", async () => {
+    const diagnostic = vi.fn();
+    const runtime: PinnedRuntime = {
+      resolveDns: vi.fn(async () => { throw new Error("DNS unavailable"); }),
+      connect: vi.fn(),
+      startTls: vi.fn(),
+    };
+    await expect(createPinnedFetch(runtime, isPublicAddress, diagnostic)("https://example.com/recipe", { redirect: "manual" }))
+      .rejects.toThrow("DNS resolution failed");
+    expect(diagnostic).toHaveBeenCalledWith({
+      host: "example.com",
+      stage: "dns",
+      error: "TypeError: DNS resolution failed",
+    });
+  });
+
 });

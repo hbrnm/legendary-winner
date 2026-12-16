@@ -31,7 +31,10 @@ const pinnedFetch = createPinnedFetch({
   resolveDns: (host, type) => Deno.resolveDns(host, type),
   connect: (options) => Deno.connect(options),
   startTls: (connection, options) => Deno.startTls(connection, options),
-}, isPublicAddress);
+}, isPublicAddress, (event) => {
+  // Log only the upstream hostname and transport stage; never log URL paths, query strings, or recipe content.
+  console.warn("[import-recipe] upstream transport failure", event);
+});
 
 Deno.serve((req) => handleImportRequest(req, {
   fetch: pinnedFetch,
