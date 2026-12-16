@@ -40,13 +40,14 @@ function recipeHeadingKind(value: string): "ingredients" | "steps" | null {
 
 
 function attribute(tag: string, name: string): string {
-  const match = new RegExp("(?:^|\\\\s)" + name + "\\\\s*=\\\\s*(?:\\\"([^\\\"]*)\\\"|'([^']*)'|([^\\\\s>]+))", "i").exec(tag);
+  const pattern = new RegExp("(?:^|\\s)" + name + "\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", "i");
+  const match = pattern.exec(tag);
   return match?.[1] ?? match?.[2] ?? match?.[3] ?? "";
 }
 
 /** Imaginea principală a paginii: Open Graph, apoi Twitter Cards și itemprop. */
 function recipeImageFromMetadata(html: string): string | null {
-  const tags = [...html.matchAll(/<meta\\b[^>]*>/gi)].map((match) => match[0]);
+  const tags = [...html.matchAll(/<meta\b[^>]*>/gi)].map((match) => match[0]);
   const priorities = [
     (tag: string) => attribute(tag, "property").toLowerCase() === "og:image",
     (tag: string) => attribute(tag, "property").toLowerCase() === "og:image:secure_url",
@@ -62,6 +63,7 @@ function recipeImageFromMetadata(html: string): string | null {
   }
   return null;
 }
+
 
 type RecipeBlock = { index: number; end: number; level: number };
 
