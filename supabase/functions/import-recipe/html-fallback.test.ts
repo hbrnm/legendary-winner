@@ -37,6 +37,16 @@ describe("fallback HTML pentru rețete", () => {
     });
   });
 
+  it("preia fotografia principală din Open Graph și acceptă adresa relativă", () => {
+    const html = '<meta content="/wp-content/uploads/reteta.webp" property="og:image">' + cosoriHtml;
+    expect(recipeFrom(html)).toMatchObject({ image: "/wp-content/uploads/reteta.webp" });
+  });
+
+  it("folosește Twitter image dacă pagina nu are og:image", () => {
+    const html = '<meta name="twitter:image" content="https://cdn.example.com/reteta.jpg">' + cosoriHtml;
+    expect(recipeFrom(html)).toMatchObject({ image: "https://cdn.example.com/reteta.jpg" });
+  });
+
   it("recunoaște liste imbricate și subtitluri de preparare (Savori Urbane)", () => {
     const recipe = recipeFrom(savoriHtml);
     expect(recipe).not.toBeNull();
