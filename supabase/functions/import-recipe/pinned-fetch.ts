@@ -177,7 +177,9 @@ function parseResponse(raw: Uint8Array): Response {
   headers.delete("content-encoding");
   headers.set("content-length", String(body.length));
   if (body.length > MAX_RESPONSE_BYTES) headers.set("content-length", String(body.length));
-  return new Response(status === 204 || status === 304 ? null : body, { status, headers });
+  const responseBody = new ArrayBuffer(body.length);
+  new Uint8Array(responseBody).set(body);
+  return new Response(status === 204 || status === 304 ? null : responseBody, { status, headers });
 }
 
 async function readHttpResponse(
