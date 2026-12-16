@@ -477,7 +477,7 @@ export function AppShell({ children, wide = false, hideMobileNav = false, captur
                   className={`app-mobile-glass-pill ${activeIndex < 0 ? "opacity-0" : "opacity-100"}`}
                   style={{
                     width: `${100 / NAV.length}%`,
-                    transform: `translateX(${Math.max(0, activeIndex) * 100}%)`,
+                    transform: `translate3d(${Math.max(0, activeIndex) * 100}%, 0, 0)`,
                   }}
                 />
               );

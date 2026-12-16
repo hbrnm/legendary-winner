@@ -483,7 +483,7 @@ dialog[open]::backdrop {
   border-radius: 999px;
   color: var(--ink-2);
   background: transparent;
-  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: color 260ms ease, background-color 180ms ease, transform 180ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -499,7 +499,8 @@ dialog[open]::backdrop {
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+  will-change: transform;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .app-mobile-glass-pill::before {
