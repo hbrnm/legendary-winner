@@ -494,7 +494,8 @@ async function fetchResource(start, deps, limits, kind) {
         signal: controller.signal,
         headers: {
           accept: kind === "page" ? "text/html,application/xhtml+xml" : "image/avif,image/webp,image/png,image/jpeg,image/gif",
-          "user-agent": "CamaraApp/0.1 (import retete)"
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "accept-language": "ro-RO,ro;q=0.9,en;q=0.8"
         }
       }).catch((e) => {
         throw new ImportError(controller.signal.aborted || e instanceof Error && e.name === "AbortError" ? "timeout" : "fetch_failed");
