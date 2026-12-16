@@ -3,6 +3,7 @@
 // TLS cu hostname-ul original; nu există fallback la fetch direct.
 // @ts-expect-error Deno requires an explicit .ts extension; the app tsconfig intentionally disallows TS-extension imports.
 import { createPinnedFetch } from "./pinned-fetch.ts";
+// @ts-expect-error Deno requires an explicit .ts extension; the app tsconfig intentionally disallows TS-extension imports.
 import { withHtmlRecipeFallback } from "./html-fallback.ts";
 import { isPublicAddress, handleImportRequest, quotaViaRest } from "./core.js";
 type RuntimeConnection = {
