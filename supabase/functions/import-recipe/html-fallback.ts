@@ -34,7 +34,7 @@ function normalizedHeading(value: string): string {
 function recipeHeadingKind(value: string): "ingredients" | "steps" | null {
   const heading = normalizedHeading(value);
   if (/^(ingrediente(le)?|lista de ingrediente|ingredients?)(?:\s*[-:–].*)?$/.test(heading)) return "ingredients";
-  if (/^(modul?\s+de\s+preparare|preparare(a)?|instructiuni(le)?|pasi(i)?|instructions?|method|directions?|steps?)(?:\s+.*)?$/.test(heading)) return "steps";
+  if (/^(mod(ul)?\s+de\s+preparare|preparare(a)?|instructiuni(le)?|pasi(i)?|instructions?|method|directions?|steps?)(?:\s+.*)?$/.test(heading)) return "steps";
   return null;
 }
 
