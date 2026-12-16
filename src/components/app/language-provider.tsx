@@ -12,6 +12,9 @@ import {
 const STORAGE_KEY = "camara-language-v1";
 const LANGUAGE_CHANGE_EVENT = "camara-language-change";
 
+// English stays hidden until every user-facing screen has complete coverage.
+const ENGLISH_ENABLED = false;
+
 interface LanguageContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
@@ -24,7 +27,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function readLocale(): Locale {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ro";
+    return ENGLISH_ENABLED && window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ro";
   } catch {
     return "ro";
   }
@@ -65,6 +68,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [locale]);
 
   const setLocale = useCallback((next: Locale) => {
+    if (!ENGLISH_ENABLED && next !== "ro") return;
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
