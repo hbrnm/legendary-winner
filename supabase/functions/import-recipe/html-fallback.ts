@@ -68,6 +68,14 @@ function recipeImageFromMetadata(html: string): string | null {
 type RecipeBlock = { index: number; end: number; level: number };
 
 function findRecipeBlock(html: string, kind: "ingredients" | "steps"): RecipeBlock | null {
+  // Savori Urbane renders its recipe-card heading as a div, not h1-h6/p.
+  if (kind === "ingredients") {
+    const cardHeading = /<div\b(?=[^>]*\bclass=["'][^"']*\bERSIngredientsHeader\b[^"']*["'])[^>]*>([\s\S]*?)<\/div\s*>/i.exec(html);
+    if (cardHeading && recipeHeadingKind(cardHeading[1]) === "ingredients") {
+      const index = cardHeading.index ?? 0;
+      return { index, end: index + cardHeading[0].length, level: 2 };
+    }
+  }
   const blocks = [...html.matchAll(/<(h([1-6])|p)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)];
   for (const match of blocks) {
     if (recipeHeadingKind(match[3]) !== kind) continue;
