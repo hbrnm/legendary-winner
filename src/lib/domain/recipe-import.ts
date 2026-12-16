@@ -212,14 +212,53 @@ export function draftFromJsonLd(node: Json, sourceUrl: string | null = null): Re
   };
 }
 
-/** Ciorna din pagina HTML a unui site; null dacă pagina nu are rețeta în format standard. */
+/**
+ * Unele site-uri afișează rețeta în liste HTML, fără Schema.org Recipe.
+ * Citim doar listele aflate imediat după titlurile „Ingrediente” și „Preparare”;
+ * nu încercăm să ghicim din textul întregii pagini.
+ */
+function htmlRecipeSection(html: string, kind: "ingrediente" | "pasi"): string[] {
+  const cleaned = html.replace(/<(script|style|noscript|svg|nav|footer)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ");
+  const headings = [...cleaned.matchAll(/<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h\\1\\s*>/gi)];
+  const headingIndex = headings.findIndex((match) => headerOf(plainText(match[2])) === kind);
+  if (headingIndex < 0) return [];
+  const heading = headings[headingIndex];
+  const start = (heading.index ?? 0) + heading[0].length;
+  const end = headings[headingIndex + 1]?.index ?? cleaned.length;
+  const section = cleaned.slice(start, end);
+  if (!/<(?:ul|ol)\\b/i.test(section)) return [];
+  return [...section.matchAll(/<li\\b[^>]*>([\\s\\S]*?)<\\/li\\s*>/gi)]
+    .map((match) => plainText(match[1]))
+    .filter((item) => item.length > 0 && item.length <= MAX_STEP);
+}
+
+function draftFromHtmlSections(html: string, sourceUrl: string | null): RecipeDraft | null {
+  const title = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1\\s*>/i)?.[1];
+  const name = plainText(title);
+  if (!name) return null;
+  const ingredients = htmlRecipeSection(html, "ingrediente").map((item) => clip(item, MAX_INGREDIENT));
+  const steps = htmlRecipeSection(html, "pasi").map((item) => clip(stripStepNumber(item), MAX_STEP));
+  if (ingredients.length === 0 || steps.length === 0) return null;
+  return {
+    name: clip(name, MAX_NAME),
+    description: "",
+    servings: null,
+    prep_minutes: null,
+    cook_minutes: null,
+    ingredients,
+    steps,
+    source_url: sourceUrl ? cleanSourceUrl(sourceUrl) : null,
+  };
+}
+
+/** Ciorna din pagina HTML a unui site; încearcă întâi JSON-LD, apoi listele HTML etichetate. */
 export function draftFromHtml(html: string, sourceUrl: string | null = null): RecipeDraft | null {
   for (const block of extractJsonLd(html)) {
     const node = findRecipeNode(block);
     const draft = node && draftFromJsonLd(node, sourceUrl);
     if (draft) return draft;
   }
-  return null;
+  return draftFromHtmlSections(html, sourceUrl);
 }
 
 // --- Textul lipit ---------------------------------------------------------------------
