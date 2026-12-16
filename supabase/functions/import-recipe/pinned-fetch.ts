@@ -117,12 +117,12 @@ function decodeChunked(input: Uint8Array): Uint8Array | null {
       if (input[offset] === 13 && input[offset + 1] === 10) return concat(output, total);
       return null;
     }
+    if (total + size > MAX_RESPONSE_BYTES) return new Uint8Array(MAX_RESPONSE_BYTES + 1);
     if (offset + size + 2 > input.length) return null;
     if (input[offset + size] !== 13 || input[offset + size + 1] !== 10) throw new TypeError("Invalid chunk terminator");
     const chunk = input.subarray(offset, offset + size);
     output.push(chunk);
     total += size;
-    if (total > MAX_RESPONSE_BYTES) return new Uint8Array(MAX_RESPONSE_BYTES + 1);
     offset += size + 2;
   }
   return null;
