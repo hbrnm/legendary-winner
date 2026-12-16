@@ -33,6 +33,9 @@ test("la 360 px, filtrele rapide se așază pe mai multe rânduri și rămân vi
   await page.getByText("Cumpărături săptămânale").click();
   await expectCompactGroup(page.getByRole("group", { name: "Locul cumpărăturilor — filtre" }), "Cumpărături", { wraps: false });
 
+  // Protocol 0 is opt-in; enable it explicitly for this layout coverage.
+  await page.goto("/gospodarie/");
+  await page.getByRole("switch", { name: /Protocol 0/ }).check();
   await page.goto("/sanatate/");
   await expectCompactGroup(page.getByRole("tablist", { name: "Secțiuni Protocol 0" }), "Protocol 0");
 });
