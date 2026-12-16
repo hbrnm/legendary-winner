@@ -15,6 +15,8 @@ export interface PinnedConnection {
   remoteAddr: { hostname: string; port: number };
 }
 
+export type PinnedFetchDiagnostic = { host: string; stage: "dns" | "connect" | "tls" | "peer" | "write" | "read"; ip?: string; error: string };
+
 export interface PinnedRuntime {
   resolveDns(host: string, type: "A" | "AAAA"): Promise<string[]>;
   connect(options: { hostname: string; port: number; transport: "tcp" }): Promise<PinnedConnection>;
@@ -227,6 +229,7 @@ async function readHttpResponse(
 export function createPinnedFetch(
   runtime: PinnedRuntime,
   isPublicAddress: (ip: string) => boolean,
+  onDiagnostic?: (event: PinnedFetchDiagnostic) => void,
 ): typeof fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const request = input instanceof Request ? input : new Request(input, init);
@@ -239,9 +242,16 @@ export function createPinnedFetch(
     const signal = init?.signal ?? request.signal;
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
-    const addresses = await resolvePublicAddresses(url.hostname, runtime, isPublicAddress, signal);
+    let addresses: string[];
+    try {
+      addresses = await resolvePublicAddresses(url.hostname, runtime, isPublicAddress, signal);
+    } catch (error) {
+      onDiagnostic?.({ host: url.hostname, stage: "dns", error: error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error" });
+      throw error;
+    }
     let lastError: unknown;
     for (const ip of addresses) {
+      let stage: PinnedFetchDiagnostic["stage"] = "connect";
       let connection: PinnedConnection | undefined;
       try {
         connection = await abortable(runtime.connect({
@@ -249,8 +259,10 @@ export function createPinnedFetch(
           port: 443,
           transport: "tcp",
         }), signal, (lateConnection) => lateConnection.close());
+        stage = "tls";
         const tls = await abortable(runtime.startTls(connection, { hostname: url.hostname }), signal, (lateTls) => lateTls.close());
         connection = tls;
+        stage = "peer";
         const remote = cleanHost(tls.remoteAddr.hostname);
         if (remote !== cleanHost(ip)) throw new TypeError("Connected peer does not match pinned IP");
 
@@ -262,11 +274,14 @@ export function createPinnedFetch(
         const path = url.pathname + url.search;
         const headerLines = [...headers.entries()].map(([name, value]) => name + ": " + value);
         const bytes = new TextEncoder().encode("GET " + path + " HTTP/1.1\r\n" + headerLines.join("\r\n") + "\r\n\r\n");
+        stage = "write";
         let offset = 0;
         while (offset < bytes.length) offset += await abortable(tls.write(bytes.subarray(offset)), signal);
+        stage = "read";
         return await readHttpResponse(tls, signal);
       } catch (error) {
         lastError = error;
+        onDiagnostic?.({ host: url.hostname, stage, ip, error: error instanceof Error ? `${error.name}: ${error.message}` : "Unknown error" });
         if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
       } finally {
         try { connection?.close(); } catch { /* already closed */ }
