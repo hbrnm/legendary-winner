@@ -3,8 +3,6 @@
 // TLS cu hostname-ul original; nu există fallback la fetch direct.
 import { createPinnedFetch } from "./pinned-fetch.ts";
 import { isPublicAddress, handleImportRequest, quotaViaRest } from "./core.js";
-
-type HttpClient = { close(): void };
 type RuntimeConnection = {
   rid: number;
   read(buffer: Uint8Array): Promise<number | null>;
