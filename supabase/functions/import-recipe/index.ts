@@ -1,6 +1,7 @@
 // Funcția Edge `import-recipe`: logica aplicației este generată în core.js.
 // Descărcările externe folosesc conexiuni TCP către IP-uri DNS verificate și
 // TLS cu hostname-ul original; nu există fallback la fetch direct.
+// @ts-expect-error Deno requires an explicit .ts extension; the app tsconfig intentionally disallows TS-extension imports.
 import { createPinnedFetch } from "./pinned-fetch.ts";
 import { isPublicAddress, handleImportRequest, quotaViaRest } from "./core.js";
 type RuntimeConnection = {
