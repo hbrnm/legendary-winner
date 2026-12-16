@@ -1,31 +1,52 @@
 import { describe, expect, it } from "vitest";
 import { addRecipeJsonLdFallback, withHtmlRecipeFallback } from "./html-fallback";
 
-describe("fallback HTML pentru rețete", () => {
-  const cosoriHtml = `
-    <html><body>
-      <h1>Pui în sos cremos de usturoi la airfryer</h1>
-      <h3>INGREDIENTE</h3>
-      <ul><li>4 piept de pui</li><li>1 lingură de unt nesărat</li><li>5 căței de usturoi, tocați</li></ul>
-      <h3>PREPARARE</h3>
-      <ol><li>1. Așezați suportul în coș.</li><li>2. Gătiți puiul la 200°C.</li></ol>
-    </body></html>`;
+function recipeFrom(html: string) {
+  const result = addRecipeJsonLdFallback(html);
+  const match = result.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  return match ? JSON.parse(match[1]) : null;
+}
 
-  it("adaugă Schema.org Recipe doar când găsește titlu, ingrediente și pași", () => {
-    const result = addRecipeJsonLdFallback(cosoriHtml);
-    expect(result).not.toBe(cosoriHtml);
-    const match = result.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    expect(match).toBeTruthy();
-    const recipe = JSON.parse(match![1]);
+describe("fallback HTML pentru rețete", () => {
+  const cosoriHtml = "<h1>Pui în sos cremos de usturoi la airfryer</h1>" +
+    "<h3>INGREDIENTE</h3><ul><li>4 piept de pui</li><li>1 lingură de unt nesărat</li></ul>" +
+    "<h3>PREPARARE</h3><p><strong>1. AȘEZAȚI</strong> suportul în coșul Cosori.</p>" +
+    "<p><strong>2. GĂTIȚI</strong> puiul la 200°C.</p><h3></h3>";
+
+  const savoriHtml = "<article><h1>Orez prăjit cu ou și legume în stil asiatic</h1>" +
+    "<p>Ingrediente - savoriurbane.com</p><p>Pentru omletă</p>" +
+    "<ul><li>6 ouă<li>sare<li>1 lingură ulei de floarea soarelui</ul>" +
+    "<p>Pentru orez</p><ul><li>200 g orez cu bob lung<li>1 l apă cu sare</ul>" +
+    "<h2>Mod de preparare orez cu ou și legume</h2><h3>Cum se fierbe orezul?</h3>" +
+    "<p>Orezul se fierbe în apă cu sare timp de 10 minute.</p>" +
+    "<p>Am clătit rapid orezul sub jet de apă rece pentru a opri fierberea.</p>" +
+    "<h3>Cum se face omleta?</h3><p>Am spart ouăle într-un castron și le-am bătut cu un tel.</p>" +
+    "<p>Am turnat ouăle în wok și am amestecat până am obținut o omletă pufoasă.</p>" +
+    "<h2>Servire orez cu ou</h2><p>Serviți imediat.</p></article>";
+
+  it("recunoaște ingrediente în listă și pași în paragrafe (Cosori)", () => {
+    const recipe = recipeFrom(cosoriHtml);
     expect(recipe).toMatchObject({
       "@type": "Recipe",
       name: "Pui în sos cremos de usturoi la airfryer",
-      recipeIngredient: ["4 piept de pui", "1 lingură de unt nesărat", "5 căței de usturoi, tocați"],
-      recipeInstructions: [{ text: "1. Așezați suportul în coș." }, { text: "2. Gătiți puiul la 200°C." }],
+      recipeIngredient: ["4 piept de pui", "1 lingură de unt nesărat"],
+      recipeInstructions: [
+        { text: "1. AȘEZAȚI suportul în coșul Cosori." },
+        { text: "2. GĂTIȚI puiul la 200°C." },
+      ],
     });
   });
 
-  it("nu modifică pagini fără ambele liste sau fără titlu", () => {
+  it("recunoaște liste imbricate și subtitluri de preparare (Savori Urbane)", () => {
+    const recipe = recipeFrom(savoriHtml);
+    expect(recipe).not.toBeNull();
+    expect(recipe.name).toBe("Orez prăjit cu ou și legume în stil asiatic");
+    expect(recipe.recipeIngredient).toContain("6 ouă");
+    expect(recipe.recipeIngredient).toContain("200 g orez cu bob lung");
+    expect(recipe.recipeInstructions.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("nu modifică pagini fără titlu, ingrediente sau pași", () => {
     expect(addRecipeJsonLdFallback("<h1>Despre noi</h1><p>Text obișnuit</p>")).toBe("<h1>Despre noi</h1><p>Text obișnuit</p>");
     expect(addRecipeJsonLdFallback("<h1>Test</h1><h2>Ingrediente</h2><ul><li>1 ou</li></ul>")).toContain("<h1>Test</h1>");
   });
@@ -39,7 +60,7 @@ describe("fallback HTML pentru rețete", () => {
     expect(await pageFetch("https://example.com/")).toBe(pageResponse);
   });
 
-  it("îmbogățește răspunsul HTML fără să păstreze un Content-Length invalid", async () => {
+  it("îmbogățește HTML-ul fără să păstreze un Content-Length invalid", async () => {
     const response = new Response(cosoriHtml, { headers: { "content-type": "text/html", "content-length": String(cosoriHtml.length) } });
     const fetcher = withHtmlRecipeFallback(async () => response);
     const enriched = await fetcher("https://cosori.ro/reteta");
