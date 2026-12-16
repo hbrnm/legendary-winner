@@ -1,6 +1,6 @@
 /**
- * Fallback pentru site-uri care afișează rețeta în liste HTML, fără Schema.org Recipe.
- * Nu extrage text generic din pagină: cere titlu H1 și secțiuni explicite de ingrediente și preparare.
+ * Fallback pentru site-uri fără Schema.org Recipe.
+ * Acceptă liste HTML și pași redați ca paragrafe, cu titluri românești/englezești.
  */
 function decodeHtmlText(value: string): string {
   return value
@@ -33,33 +33,67 @@ function normalizedHeading(value: string): string {
 
 function recipeHeadingKind(value: string): "ingredients" | "steps" | null {
   const heading = normalizedHeading(value);
-  if (/^(ingrediente(le)?|lista de ingrediente|ingredients?)$/.test(heading)) return "ingredients";
-  if (/^(modul de preparare|preparare(a)?|instructiuni(le)?|pasi(i)?|instructions?|method|directions?|steps?)$/.test(heading)) return "steps";
+  if (/^(ingrediente(le)?|lista de ingrediente|ingredients?)(?:\s*[-:–].*)?$/.test(heading)) return "ingredients";
+  if (/^(modul?\s+de\s+preparare|preparare(a)?|instructiuni(le)?|pasi(i)?|instructions?|method|directions?|steps?)(?:\s+.*)?$/.test(heading)) return "steps";
   return null;
 }
 
-function sectionListItems(html: string, kind: "ingredients" | "steps"): string[] {
-  const headings = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi)];
-  const index = headings.findIndex((heading) => recipeHeadingKind(heading[2]) === kind);
-  if (index < 0) return [];
-  const heading = headings[index];
-  const start = (heading.index ?? 0) + heading[0].length;
-  const end = headings[index + 1]?.index ?? html.length;
-  const section = html.slice(start, end);
-  if (!/<(?:ul|ol)\b/i.test(section)) return [];
-  return [...section.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li\s*>/gi)]
+type RecipeBlock = { index: number; end: number; level: number };
+
+function findRecipeBlock(html: string, kind: "ingredients" | "steps"): RecipeBlock | null {
+  const blocks = [...html.matchAll(/<(h([1-6])|p)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)];
+  for (const match of blocks) {
+    if (recipeHeadingKind(match[3]) !== kind) continue;
+    return {
+      index: match.index ?? 0,
+      end: (match.index ?? 0) + match[0].length,
+      level: match[2] ? Number(match[2]) : 2,
+    };
+  }
+  return null;
+}
+
+function sectionHtml(html: string, block: RecipeBlock, kind: "ingredients" | "steps"): string {
+  const blocks = [...html.matchAll(/<(h([1-6])|p)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)];
+  const next = blocks.find((match) => {
+    const index = match.index ?? 0;
+    if (index <= block.index) return false;
+    if (kind === "ingredients") return recipeHeadingKind(match[3]) === "steps";
+    const level = match[2] ? Number(match[2]) : 2;
+    return Boolean(match[2]) && level <= block.level;
+  });
+  return html.slice(block.end, next?.index ?? html.length);
+}
+
+function listItems(section: string): string[] {
+  return [...section.matchAll(/<li\b[^>]*>([\s\S]*?)(?=<li\b|<\/(?:ul|ol)\s*>)/gi)]
     .map((item) => decodeHtmlText(item[1]))
     .filter((item) => item.length > 0 && item.length <= 1500)
     .slice(0, 60);
 }
 
-/** Returnează HTML-ul original dacă nu poate identifica sigur o rețetă. */
+function paragraphSteps(section: string): string[] {
+  return [...section.matchAll(/<p\b[^>]*>([\s\S]*?)(?=<p\b|<h[1-6]\b|$)/gi)]
+    .map((item) => decodeHtmlText(item[1]))
+    .filter((item) => item.length >= 12 && item.length <= 1500)
+    .slice(0, 60);
+}
+
+function sectionItems(html: string, kind: "ingredients" | "steps"): string[] {
+  const block = findRecipeBlock(html, kind);
+  if (!block) return [];
+  const section = sectionHtml(html, block, kind);
+  const items = listItems(section);
+  if (items.length) return items;
+  return kind === "steps" ? paragraphSteps(section) : [];
+}
+
 export function addRecipeJsonLdFallback(html: string): string {
   const content = html.replace(/<(script|style|noscript|svg|nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
   const name = decodeHtmlText(content.match(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i)?.[1] ?? "");
   if (!name || name.length > 120) return html;
-  const ingredients = sectionListItems(content, "ingredients").map((item) => item.slice(0, 200));
-  const steps = sectionListItems(content, "steps");
+  const ingredients = sectionItems(content, "ingredients").map((item) => item.slice(0, 200));
+  const steps = sectionItems(content, "steps");
   if (ingredients.length === 0 || steps.length === 0) return html;
   const recipe = {
     "@context": "https://schema.org",
@@ -68,12 +102,10 @@ export function addRecipeJsonLdFallback(html: string): string {
     recipeIngredient: ingredients,
     recipeInstructions: steps.map((text) => ({ "@type": "HowToStep", text })),
   };
-  // Evită închiderea prematură a scriptului dacă textul paginii conține „</script>”.
   const json = JSON.stringify(recipe).replace(/</g, "\\u003c");
-  return `${html}\n<script type="application/ld+json">${json}</script>`;
+  return html + "\n<script type=\"application/ld+json\">" + json + "</script>";
 }
 
-/** Aplică fallback-ul doar paginilor HTML; imaginile și celelalte răspunsuri rămân nemodificate. */
 export function withHtmlRecipeFallback(fetcher: typeof fetch): typeof fetch {
   return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const response = await fetcher(input, init);
