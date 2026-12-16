@@ -38,6 +38,31 @@ function recipeHeadingKind(value: string): "ingredients" | "steps" | null {
   return null;
 }
 
+
+function attribute(tag: string, name: string): string {
+  const match = new RegExp("(?:^|\\\\s)" + name + "\\\\s*=\\\\s*(?:\\\"([^\\\"]*)\\\"|'([^']*)'|([^\\\\s>]+))", "i").exec(tag);
+  return match?.[1] ?? match?.[2] ?? match?.[3] ?? "";
+}
+
+/** Imaginea principală a paginii: Open Graph, apoi Twitter Cards și itemprop. */
+function recipeImageFromMetadata(html: string): string | null {
+  const tags = [...html.matchAll(/<meta\\b[^>]*>/gi)].map((match) => match[0]);
+  const priorities = [
+    (tag: string) => attribute(tag, "property").toLowerCase() === "og:image",
+    (tag: string) => attribute(tag, "property").toLowerCase() === "og:image:secure_url",
+    (tag: string) => ["twitter:image", "twitter:image:src"].includes(attribute(tag, "name").toLowerCase()),
+    (tag: string) => attribute(tag, "itemprop").toLowerCase() === "image",
+  ];
+  for (const matches of priorities) {
+    for (const tag of tags) {
+      if (!matches(tag)) continue;
+      const value = decodeHtmlText(attribute(tag, "content"));
+      if (value && value.length <= 500) return value;
+    }
+  }
+  return null;
+}
+
 type RecipeBlock = { index: number; end: number; level: number };
 
 function findRecipeBlock(html: string, kind: "ingredients" | "steps"): RecipeBlock | null {
@@ -99,6 +124,7 @@ export function addRecipeJsonLdFallback(html: string): string {
     "@context": "https://schema.org",
     "@type": "Recipe",
     name,
+    ...(recipeImageFromMetadata(html) ? { image: recipeImageFromMetadata(html) } : {}),
     recipeIngredient: ingredients,
     recipeInstructions: steps.map((text) => ({ "@type": "HowToStep", text })),
   };
