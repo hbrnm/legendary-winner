@@ -7,9 +7,11 @@
  * intentionally handled by import-recipe.ts, one hop at a time.
  */
 export interface PinnedConnection {
+  rid: number;
   read(buffer: Uint8Array): Promise<number | null>;
   write(buffer: Uint8Array): Promise<number>;
   close(): void;
+  localAddr: { hostname: string; port: number };
   remoteAddr: { hostname: string; port: number };
 }
 
@@ -31,20 +33,47 @@ function cleanHost(host: string): string {
   return host.replace(/^\[|\]$/g, "").toLowerCase();
 }
 
+function abortable<T>(promise: Promise<T>, signal: AbortSignal | null | undefined, onLate?: (value: T) => void): Promise<T> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => signal.removeEventListener("abort", onAbort);
+    const onAbort = () => {
+      settled = true;
+      cleanup();
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then((value) => {
+      if (settled) { onLate?.(value); return; }
+      settled = true;
+      cleanup();
+      resolve(value);
+    }, (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    });
+  });
+}
+
 async function resolvePublicAddresses(
   host: string,
   runtime: PinnedRuntime,
   isPublicAddress: (ip: string) => boolean,
+  signal?: AbortSignal | null,
 ): Promise<string[]> {
   const literal = cleanHost(host);
   if (isIpLiteral(host)) {
     if (!isPublicAddress(literal)) throw new TypeError("Blocked destination address");
     return [literal];
   }
-  const results = await Promise.allSettled([
+  const results = await abortable(Promise.allSettled([
     runtime.resolveDns(host, "A"),
     runtime.resolveDns(host, "AAAA"),
-  ]);
+  ]), signal);
   const addresses = results.flatMap((result) => result.status === "fulfilled" ? result.value : []);
   const unique = [...new Set(addresses.map(cleanHost))];
   if (!unique.length) throw new TypeError("DNS resolution failed");
@@ -148,7 +177,7 @@ function parseResponse(raw: Uint8Array): Response {
   headers.delete("content-encoding");
   headers.set("content-length", String(body.length));
   if (body.length > MAX_RESPONSE_BYTES) headers.set("content-length", String(body.length));
-  return new Response(body, { status, headers });
+  return new Response(status === 204 || status === 304 ? null : body, { status, headers });
 }
 
 async function readHttpResponse(
@@ -208,17 +237,17 @@ export function createPinnedFetch(
     const signal = init?.signal ?? request.signal;
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
 
-    const addresses = await resolvePublicAddresses(url.hostname, runtime, isPublicAddress);
+    const addresses = await resolvePublicAddresses(url.hostname, runtime, isPublicAddress, signal);
     let lastError: unknown;
     for (const ip of addresses) {
       let connection: PinnedConnection | undefined;
       try {
-        connection = await runtime.connect({
+        connection = await abortable(runtime.connect({
           hostname: ip,
           port: 443,
           transport: "tcp",
-        });
-        const tls = await runtime.startTls(connection, { hostname: url.hostname });
+        }), signal, (lateConnection) => lateConnection.close());
+        const tls = await abortable(runtime.startTls(connection, { hostname: url.hostname }), signal, (lateTls) => lateTls.close());
         connection = tls;
         const remote = cleanHost(tls.remoteAddr.hostname);
         if (remote !== cleanHost(ip)) throw new TypeError("Connected peer does not match pinned IP");
@@ -232,7 +261,7 @@ export function createPinnedFetch(
         const headerLines = [...headers.entries()].map(([name, value]) => name + ": " + value);
         const bytes = new TextEncoder().encode("GET " + path + " HTTP/1.1\r\n" + headerLines.join("\r\n") + "\r\n\r\n");
         let offset = 0;
-        while (offset < bytes.length) offset += await tls.write(bytes.subarray(offset));
+        while (offset < bytes.length) offset += await abortable(tls.write(bytes.subarray(offset)), signal);
         return await readHttpResponse(tls, signal);
       } catch (error) {
         lastError = error;
