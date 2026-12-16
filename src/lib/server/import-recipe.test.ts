@@ -15,6 +15,11 @@ function deps(pages: Record<string, Page> = {}, dns: Record<string, string[]> = 
     const page = pages[href];
     if (!page) throw new TypeError("network error");
     expect(init?.redirect).toBe("manual");
+    if (href.startsWith("https://exemplu.ro/")) {
+      const requestHeaders = new Headers(init?.headers);
+      expect(requestHeaders.get("user-agent")).toContain("Mozilla/5.0");
+      expect(requestHeaders.get("accept-language")).toBe("ro-RO,ro;q=0.9,en;q=0.8");
+    }
     const headers = new Headers({ "content-type": page.type ?? "text/html; charset=utf-8" });
     if (page.location) headers.set("location", page.location);
     if (page.length) headers.set("content-length", String(page.length));
