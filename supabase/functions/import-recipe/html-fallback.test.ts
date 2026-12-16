@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { addRecipeJsonLdFallback, withHtmlRecipeFallback } from "./html-fallback";
 
 describe("fallback HTML pentru rețete", () => {
-  const cosoriHtml = \`
+  const cosoriHtml = `
     <html><body>
       <h1>Pui în sos cremos de usturoi la airfryer</h1>
       <h3>INGREDIENTE</h3>
       <ul><li>4 piept de pui</li><li>1 lingură de unt nesărat</li><li>5 căței de usturoi, tocați</li></ul>
       <h3>PREPARARE</h3>
       <ol><li>1. Așezați suportul în coș.</li><li>2. Gătiți puiul la 200°C.</li></ol>
-    </body></html>\`;
+    </body></html>`;
 
   it("adaugă Schema.org Recipe doar când găsește titlu, ingrediente și pași", () => {
     const result = addRecipeJsonLdFallback(cosoriHtml);
