@@ -109,6 +109,32 @@ describe("JSON-LD", () => {
     expect(draftFromHtml("<html><body>Nimic</body></html>")).toBeNull();
   });
 
+  it("citește ingredientele și pașii din liste HTML când site-ul nu oferă JSON-LD", () => {
+    const html = `
+      <html><body>
+        <h1>Pui în sos cremos de usturoi la airfryer</h1>
+        <h3>INGREDIENTE</h3>
+        <ul><li>4 piept de pui</li><li>1 lingură de unt nesărat</li><li>5 căței de usturoi, tocați</li></ul>
+        <h3>PREPARARE</h3>
+        <ol><li>1. Așezați suportul în coș.</li><li>2. Gătiți puiul la 200°C.</li></ol>
+      </body></html>`;
+    expect(draftFromHtml(html, "https://cosori.ro/reteta")).toEqual({
+      name: "Pui în sos cremos de usturoi la airfryer",
+      description: "",
+      servings: null,
+      prep_minutes: null,
+      cook_minutes: null,
+      ingredients: ["4 piept de pui", "1 lingură de unt nesărat", "5 căței de usturoi, tocați"],
+      steps: ["Așezați suportul în coș.", "Gătiți puiul la 200°C."],
+      source_url: "https://cosori.ro/reteta",
+    });
+  });
+
+  it("nu confundă listele obișnuite ale paginii cu o rețetă", () => {
+    const html = `<h1>Despre noi</h1><h2>Ingrediente</h2><ul><li>Un exemplu</li></ul><h2>Preparare</h2><ol><li>Alt exemplu</li></ol>`;
+    expect(draftFromHtml(html)).toBeNull();
+  });
+
   it("acceptă @type cu adresa completă a schemei", () => {
     const html = `<script type="application/ld+json">{"@type":"https://schema.org/Recipe","name":"Mămăligă","recipeIngredient":["500 g mălai"]}</script>`;
     expect(draftFromHtml(html)?.name).toBe("Mămăligă");
