@@ -123,11 +123,11 @@ describe("createPinnedFetch", () => {
       startTls: vi.fn(),
     };
     await expect(createPinnedFetch(runtime, isPublicAddress, diagnostic)("https://example.com/recipe", { redirect: "manual" }))
-      .rejects.toThrow("DNS unavailable");
+      .rejects.toThrow("DNS resolution failed");
     expect(diagnostic).toHaveBeenCalledWith({
       host: "example.com",
       stage: "dns",
-      error: "Error: DNS unavailable",
+      error: "Error: DNS resolution failed",
     });
   });
 
