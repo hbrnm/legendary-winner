@@ -246,16 +246,16 @@ describe("jurnalul de calorii de pe Acasă", () => {
       },
     }));
   }, 15_000);
-  it("afișează formularul obiectivului în engleză când limba aplicației este EN", () => {
+  it("păstrează formularul în română cât timp traducerea completă nu este activată", () => {
     window.localStorage.setItem("camara-language-v1", "en");
     renderWithLanguage(<AddRecipeCalories recipe={{ name: "Omletă", per_serving: { kcal: 300, protein_g: 20, carbs_g: 2, fat_g: 22 }, source: "declared", incomplete: false }} />);
-    fireEvent.click(screen.getByRole("button", { name: "Add to journal" }));
-    fireEvent.click(screen.getByRole("button", { name: "Set daily goal" }));
-    expect(screen.getByLabelText("Age (years)")).toBeTruthy();
-    expect(screen.getByLabelText("Weight (kg)")).toBeTruthy();
-    expect(screen.getByLabelText("Height (cm)")).toBeTruthy();
-    expect(screen.getByLabelText("Activity level")).toBeTruthy();
-    expect(screen.getByRole("radio", { name: "Male" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Adaugă în jurnal" }));
+    fireEvent.click(screen.getByRole("button", { name: "Configurează obiectivul zilnic" }));
+    expect(screen.getByLabelText("Vârstă (ani)")).toBeTruthy();
+    expect(screen.getByLabelText("Greutate (kg)")).toBeTruthy();
+    expect(screen.getByLabelText("Înălțime (cm)")).toBeTruthy();
+    expect(screen.getByLabelText("Nivel de activitate")).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Masculin" })).toBeTruthy();
   });
 
 });
