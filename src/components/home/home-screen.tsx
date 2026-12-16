@@ -467,7 +467,7 @@ export function HomeScreen() {
       </BentoGrid>
 
       <Link
-        href="/sanatate/"
+        href="/gospodarie/#module-settings"
         className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-meal-evening px-4 py-2.5 text-sm text-meal-evening-ink transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-brand"
       >
         <span className="inline-flex items-center gap-2.5 font-semibold">
