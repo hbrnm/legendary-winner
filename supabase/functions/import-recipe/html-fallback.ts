@@ -70,7 +70,7 @@ export function addRecipeJsonLdFallback(html: string): string {
   };
   // Evită închiderea prematură a scriptului dacă textul paginii conține „</script>”.
   const json = JSON.stringify(recipe).replace(/</g, "\\u003c");
-  return \`\${html}\n<script type="application/ld+json">\${json}</script>\`;
+  return `${html}\n<script type="application/ld+json">${json}</script>`;
 }
 
 /** Aplică fallback-ul doar paginilor HTML; imaginile și celelalte răspunsuri rămân nemodificate. */
