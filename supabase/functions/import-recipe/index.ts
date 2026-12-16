@@ -6,9 +6,11 @@ import { isPublicAddress, handleImportRequest, quotaViaRest } from "./core.js";
 
 type HttpClient = { close(): void };
 type RuntimeConnection = {
+  rid: number;
   read(buffer: Uint8Array): Promise<number | null>;
   write(buffer: Uint8Array): Promise<number>;
   close(): void;
+  localAddr: { hostname: string; port: number };
   remoteAddr: { hostname: string; port: number };
 };
 
