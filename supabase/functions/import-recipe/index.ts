@@ -3,6 +3,7 @@
 // TLS cu hostname-ul original; nu există fallback la fetch direct.
 // @ts-expect-error Deno requires an explicit .ts extension; the app tsconfig intentionally disallows TS-extension imports.
 import { createPinnedFetch } from "./pinned-fetch.ts";
+import { withHtmlRecipeFallback } from "./html-fallback.ts";
 import { isPublicAddress, handleImportRequest, quotaViaRest } from "./core.js";
 type RuntimeConnection = {
   rid: number;
@@ -27,7 +28,7 @@ async function resolveHost(host: string): Promise<string[]> {
 }
 
 const takeQuota = quotaViaRest(fetch, Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "");
-const pinnedFetch = createPinnedFetch({
+const pinnedTransport = createPinnedFetch({
   resolveDns: (host, type) => Deno.resolveDns(host, type),
   connect: (options) => Deno.connect(options),
   startTls: (connection, options) => Deno.startTls(connection, options),
@@ -35,6 +36,8 @@ const pinnedFetch = createPinnedFetch({
   // Log only the upstream hostname and transport stage; never log URL paths, query strings, or recipe content.
   console.warn("[import-recipe] upstream transport failure", event);
 });
+
+const pinnedFetch = withHtmlRecipeFallback(pinnedTransport);
 
 Deno.serve((req) => handleImportRequest(req, {
   fetch: pinnedFetch,
