@@ -14,7 +14,6 @@ import {
   Crown,
   Download,
   FileText,
-  Globe,
   Heart,
   HouseIcon,
   JarIcon,
@@ -457,7 +456,7 @@ function Places() {
 }
 
 function Settings() {
-  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
+  const { currency, setCurrency, t } = useLanguage();
   const app = useApp();
   const { run } = useAction();
   const toast = useToast();
@@ -499,21 +498,6 @@ function Settings() {
               { value: "sistem", label: t("settings.automatic") },
               { value: "luminos", label: t("settings.light") },
               { value: "intunecat", label: t("settings.dark") },
-            ]}
-          />
-        </div>
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ink">
-            <Globe size={16} className="text-ink-2" />
-            <span>{t("language.label")}</span>
-          </p>
-          <Segmented
-            label={t("language.label")}
-            value={locale}
-            onChange={setLocale}
-            options={[
-              { value: "ro", label: t("language.ro") },
-              { value: "en", label: t("language.en") },
             ]}
           />
         </div>
