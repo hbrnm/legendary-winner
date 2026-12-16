@@ -49,7 +49,7 @@ let sweptFor: string | null = null;
 function ConsumedSweeper() {
   const { ctx, mode, sync } = useApp();
   const toast = useToast();
-  const { locale, setLocale, currency, setCurrency, t } = useLanguage();
+  const { locale, currency, setCurrency, t } = useLanguage();
   const synced = mode === "demo" || (sync?.last_synced_at != null && sync.last_synced_at >= OPENED_AT);
   useEffect(() => {
     if (!ctx || !synced) return;
@@ -224,22 +224,7 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
           )}
         </div>
 
-        <div className="mb-5 grid gap-3 rounded-2xl border border-line/70 bg-surface-2/50 p-3 sm:grid-cols-2">
-          <div>
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-2">
-              <Globe size={14} />
-              <span>{t("language.label")}</span>
-            </p>
-            <Segmented
-              label={t("language.label")}
-              value={locale}
-              onChange={setLocale}
-              options={[
-                { value: "ro", label: t("language.ro") },
-                { value: "en", label: t("language.en") },
-              ]}
-            />
-          </div>
+        <div className="mb-5 grid gap-3 rounded-2xl border border-line/70 bg-surface-2/50 p-3">
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-2">
               <PurseIcon size={14} />
