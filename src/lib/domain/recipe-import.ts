@@ -218,22 +218,22 @@ export function draftFromJsonLd(node: Json, sourceUrl: string | null = null): Re
  * nu încercăm să ghicim din textul întregii pagini.
  */
 function htmlRecipeSection(html: string, kind: "ingrediente" | "pasi"): string[] {
-  const cleaned = html.replace(/<(script|style|noscript|svg|nav|footer)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ");
-  const headings = [...cleaned.matchAll(/<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h\\1\\s*>/gi)];
+  const cleaned = html.replace(/<(script|style|noscript|svg|nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+  const headings = [...cleaned.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1\s*>/gi)];
   const headingIndex = headings.findIndex((match) => headerOf(plainText(match[2])) === kind);
   if (headingIndex < 0) return [];
   const heading = headings[headingIndex];
   const start = (heading.index ?? 0) + heading[0].length;
   const end = headings[headingIndex + 1]?.index ?? cleaned.length;
   const section = cleaned.slice(start, end);
-  if (!/<(?:ul|ol)\\b/i.test(section)) return [];
-  return [...section.matchAll(/<li\\b[^>]*>([\\s\\S]*?)<\\/li\\s*>/gi)]
+  if (!/<(?:ul|ol)\b/i.test(section)) return [];
+  return [...section.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li\s*>/gi)]
     .map((match) => plainText(match[1]))
     .filter((item) => item.length > 0 && item.length <= MAX_STEP);
 }
 
 function draftFromHtmlSections(html: string, sourceUrl: string | null): RecipeDraft | null {
-  const title = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1\\s*>/i)?.[1];
+  const title = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i)?.[1];
   const name = plainText(title);
   if (!name) return null;
   const ingredients = htmlRecipeSection(html, "ingrediente").map((item) => clip(item, MAX_INGREDIENT));
