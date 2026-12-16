@@ -14,10 +14,11 @@ describe("fallback HTML pentru rețete", () => {
     "<p><strong>2. GĂTIȚI</strong> puiul la 200°C.</p><h3></h3>";
 
   const savoriHtml = "<article><h1>Orez prăjit cu ou și legume în stil asiatic</h1>" +
-    "<p>Ingrediente - savoriurbane.com</p><p>Pentru omletă</p>" +
-    "<ul><li>6 ouă<li>sare<li>1 lingură ulei de floarea soarelui</ul>" +
-    "<p>Pentru orez</p><ul><li>200 g orez cu bob lung<li>1 l apă cu sare</ul>" +
-    "<h2>Mod de preparare orez cu ou și legume</h2><h3>Cum se fierbe orezul?</h3>" +
+    "<div class=\"ERSIngredientsHeader ERSHeading\">Ingrediente - savoriurbane.com</div>" +
+    "<div class=\"ERSSectionHead\">Pentru omletă</div>" +
+    "<ul><li class=\"ingredient\">6 ouă<li class=\"ingredient\">sare<li class=\"ingredient\">1 lingură ulei de floarea soarelui</ul>" +
+    "<div class=\"ERSSectionHead\">Pentru orez</div><ul><li class=\"ingredient\">200 g orez cu bob lung<li class=\"ingredient\">1 l apă cu sare</ul>" +
+    "<h2><strong>Mod de preparare orez cu ou și legume</strong></h2><h3>Cum se fierbe orezul?</h3>" +
     "<p>Orezul se fierbe în apă cu sare timp de 10 minute.</p>" +
     "<p>Am clătit rapid orezul sub jet de apă rece pentru a opri fierberea.</p>" +
     "<h3>Cum se face omleta?</h3><p>Am spart ouăle într-un castron și le-am bătut cu un tel.</p>" +
