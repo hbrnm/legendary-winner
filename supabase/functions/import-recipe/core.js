@@ -144,13 +144,34 @@ function draftFromJsonLd(node, sourceUrl = null) {
     ...image ? { image_url: image } : {}
   };
 }
+function htmlRecipeSection(html, kind) {
+  const cleaned = html.replace(/<(script|style|noscript|svg|nav|footer)\\b[^>]*>[\\s\\S]*?<\\/\\1\\s*>/gi, " ");
+  const headings = [...cleaned.matchAll(/<h([1-6])\\b[^>]*>([\\s\\S]*?)<\\/h\\1\\s*>/gi)];
+  const headingIndex = headings.findIndex((match) => headerOf(plainText(match[2])) === kind);
+  if (headingIndex < 0) return [];
+  const heading = headings[headingIndex];
+  const start = (heading.index ?? 0) + heading[0].length;
+  const end = headings[headingIndex + 1]?.index ?? cleaned.length;
+  const section = cleaned.slice(start, end);
+  if (!/<(?:ul|ol)\\b/i.test(section)) return [];
+  return [...section.matchAll(/<li\\b[^>]*>([\\s\\S]*?)<\\/li\\s*>/gi)].map((match) => plainText(match[1])).filter((item) => item.length > 0 && item.length <= MAX_STEP);
+}
+function draftFromHtmlSections(html, sourceUrl) {
+  const title = html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1\\s*>/i)?.[1];
+  const name = plainText(title);
+  if (!name) return null;
+  const ingredients = htmlRecipeSection(html, "ingrediente").map((item) => clip(item, MAX_INGREDIENT));
+  const steps = htmlRecipeSection(html, "pasi").map((item) => clip(stripStepNumber(item), MAX_STEP));
+  if (ingredients.length === 0 || steps.length === 0) return null;
+  return { name: clip(name, MAX_NAME), description: "", servings: null, prep_minutes: null, cook_minutes: null, ingredients, steps, source_url: sourceUrl ? cleanSourceUrl(sourceUrl) : null };
+}
 function draftFromHtml(html, sourceUrl = null) {
   for (const block of extractJsonLd(html)) {
     const node = findRecipeNode(block);
     const draft = node && draftFromJsonLd(node, sourceUrl);
     if (draft) return draft;
   }
-  return null;
+  return draftFromHtmlSections(html, sourceUrl);
 }
 function stripStepNumber(line) {
   return line.replace(/^(?:(?:pasul|pas|step)\s*\d+\s*[:.)\-–]?|\d{1,2}\s*[.)](?!\d)|\d{1,2}\s*[-–:]\s(?!\d))\s*/i, "").trim();
