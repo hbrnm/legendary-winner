@@ -68,6 +68,7 @@ for(const theme of ['luminos','intunecat'])test(`home prioritizes the meal card 
 
 test('ready-only excludes partial stock and reacts to stock changes offline',async({page,context})=>{
  await start(page,'/retete/');
+ await page.getByRole('button',{name:'Filtre',exact:true}).click();
  await page.getByRole('button',{name:'Gata de gătit',exact:true}).click();
  await expect(page.getByText('Cămara e goală',{exact:true})).toBeVisible();
  await expect.poll(()=>page.evaluate(async()=>!!(await navigator.serviceWorker.ready).active)).toBe(true);
@@ -80,7 +81,7 @@ test('ready-only excludes partial stock and reacts to stock changes offline',asy
   const box=sheet.getByRole('combobox',{name:'Caută sau adaugă un produs'});await box.fill(text);await expect(sheet.getByRole('listbox')).toBeVisible();await box.press('Enter');
   await sheet.getByRole('button',{name:'Salvează',exact:true}).click();await expect(sheet).not.toBeVisible();
  }
- await page.goto('/retete/');await page.getByRole('button',{name:'Gata de gătit',exact:true}).click();
+ await page.goto('/retete/');await page.getByRole('button',{name:'Filtre',exact:true}).click();await page.getByRole('button',{name:'Gata de gătit',exact:true}).click();
  await expect(page.getByRole('link',{name:'Începe să gătești Omletă cu spanac și brânză feta',exact:true})).toBeVisible();
  await page.goto('/camara/');
  await page.getByRole('searchbox',{name:'Caută în cămară'}).fill('Spanac');
