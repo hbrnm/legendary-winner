@@ -35,7 +35,7 @@ export function ProductSearch({
   inline = false,
   intent = allowNew ? "add" : "search",
 }: {
-  onPick: (p: PickedProduct) => void;
+  onPick: (p: PickedProduct) => void | boolean | Promise<void | boolean>;
   placeholder?: string;
   autoFocus?: boolean;
   allowNew?: boolean;
@@ -58,6 +58,8 @@ export function ProductSearch({
     return () => { viewport.removeEventListener("resize", update); viewport.removeEventListener("scroll", update); };
   }, [focused]);
   const [active, setActive] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const picking = useRef(false);
   // Enter apăsat înainte să se încarce catalogul: alegem după încărcare, ca textul să nu devină o dublură a produsului din catalog.
   const enterPending = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -76,12 +78,20 @@ export function ProductSearch({
   }, [text]);
   const hits = useMemo(() => (data && parsed.text.length >= 1 ? search(data.index, parsed.text, 6) : []), [data, parsed.text]);
 
-  function pick(product: Product | null) {
-    if (!parsed.text || (!product && !allowNew)) return;
-    onPick({ product, parsed });
-    setText("");
-    setActive(0);
-    inputRef.current?.focus();
+  async function pick(product: Product | null, value: QuickAdd = parsed) {
+    if (picking.current || !value.text.trim() || (!product && !allowNew)) return;
+    picking.current = true;
+    setSubmitting(true);
+    try {
+      const accepted = await onPick({ product, parsed: value });
+      if (accepted === false) return;
+      setText("");
+      setActive(0);
+    } finally {
+      picking.current = false;
+      setSubmitting(false);
+      inputRef.current?.focus();
+    }
   }
 
   const options: (Product | null)[] = useMemo(() => {
@@ -93,7 +103,7 @@ export function ProductSearch({
   useEffect(() => {
     if (!enterPending.current || !data) return;
     enterPending.current = false;
-    pick(options[0] ?? null);
+    void pick(options[0] ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rulează doar când s-a încărcat catalogul
   }, [data]);
 
@@ -114,14 +124,14 @@ export function ProductSearch({
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActive((a) => Math.min(a + 1, options.length - 1));
+              setActive((a) => Math.min(Math.max(0, a) + 1, Math.max(0, options.length - 1)));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => Math.max(a - 1, 0));
             } else if (e.key === "Enter") {
               e.preventDefault();
               if (!data) enterPending.current = true;
-              else pick(options[active] ?? null);
+              else if (options.length > 0) void pick(options[Math.min(Math.max(active, 0), options.length - 1)] ?? null);
             } else if (e.key === "Escape") setText("");
           }}
           placeholder={effectivePlaceholder}
@@ -161,7 +171,7 @@ export function ProductSearch({
             ))}
           </div>
           {!parsed.text && (data?.frequent.length ?? 0) > 0 && <div role="group" aria-label={tr("Cumperi des", "Frequently bought")} className="flex gap-2 overflow-x-auto pb-1">
-            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={tr(`Adaugă ${product.name}`, `Add ${product.name}`)} onMouseDown={(e) => e.preventDefault()} onClick={() => { onPick({ product, parsed: { ...parsed, text: product.name } }); setText(""); setActive(0); inputRef.current?.focus(); }} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><AddMark size={15} />{product.name}</button>)}
+            {data!.frequent.map((product) => <button key={product.id} type="button" aria-label={tr(`Adaugă ${product.name}`, `Add ${product.name}`)} onMouseDown={(e) => e.preventDefault()} onClick={() => void pick(product, { ...parsed, text: product.name })} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-xl bg-brand-soft px-3 text-sm text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"><AddMark size={15} />{product.name}</button>)}
           </div>}
         </div>
       )}
@@ -178,9 +188,10 @@ export function ProductSearch({
               id={`produs-opt-${i}`}
               role="option"
               aria-selected={i === active}
+              aria-disabled={submitting}
               onMouseEnter={() => setActive(i)}
-              onClick={() => pick(p)}
-              className={`flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left transition-colors duration-150 ease-out select-none ${i === active ? "bg-surface-2" : "hover:bg-surface-2/60"}`}
+              onClick={() => void pick(p)}
+              className={`flex min-h-12 w-full ${submitting ? "cursor-wait opacity-60" : "cursor-pointer"} items-center justify-between gap-3 px-4 py-2 text-left transition-colors duration-150 ease-out select-none ${i === active ? "bg-surface-2" : "hover:bg-surface-2/60"}`}
             >
               {p ? (
                 <>
