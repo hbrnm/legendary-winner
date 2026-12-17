@@ -57,6 +57,34 @@ describe("fallback HTML pentru rețete", () => {
     expect(recipe.recipeInstructions.length).toBeGreaterThanOrEqual(3);
   });
 
+
+  it("reproduce structura HTML reală Savori Urbane, cu liste și paragrafe imbricate", () => {
+    const realPageStructure = `<article>
+      <h1>Orez prăjit cu ou și legume în stil asiatic</h1>
+      <p>Ingrediente - savoriurbane.com</p>
+      <p>Pentru omletă</p>
+      <ul><li>6 ouă<li>sare<li>1 lingură ulei de floarea soarelui</li></li></li></ul>
+      <p>Pentru orez</p>
+      <ul><li>200 g orez cu bob lung (cântărit uscat)<li>1 l apă cu 1 linguriță de sare</li></li></ul>
+      <h2><strong>Mod de preparare orez cu ou și legume sau fried rice asiatic</strong></h2>
+      <h3>Cum se fierbe orezul cu bob lung?</h3>
+      <p>Pentru acest orez prăjit cu ou se folosește orez cu bob lung. Acesta se fierbe în apă cu sare.</p>
+      <p><p>Deoarece preparatul este orez prăjit a trebuit să-l las la scurs vreo 10 minute.</p>
+      <h3>Cum se face omleta pentru orez prăjit?</h3>
+      <p>Am spart cele 6 ouă într-un castron și le-am bătut cu un tel.</p>
+      <h3>Cum se sotează legumele la wok?</h3>
+      <p>Am șters tigaia wok și am pus-o din nou pe foc mediu.</p>
+      <h2>Servire orez cu ou prăjit și legume</h2>
+      <p>Am mâncat imediat preparatul.</p>
+    </article>`;
+    const recipe = recipeFrom(realPageStructure);
+    expect(recipe).not.toBeNull();
+    expect(recipe.name).toBe("Orez prăjit cu ou și legume în stil asiatic");
+    expect(recipe.recipeIngredient).toContain("6 ouă");
+    expect(recipe.recipeIngredient).toContain("200 g orez cu bob lung (cântărit uscat)");
+    expect(recipe.recipeInstructions.length).toBeGreaterThanOrEqual(3);
+  });
+
   it("nu modifică pagini fără titlu, ingrediente sau pași", () => {
     expect(addRecipeJsonLdFallback("<h1>Despre noi</h1><p>Text obișnuit</p>")).toBe("<h1>Despre noi</h1><p>Text obișnuit</p>");
     expect(addRecipeJsonLdFallback("<h1>Test</h1><h2>Ingrediente</h2><ul><li>1 ou</li></ul>")).toContain("<h1>Test</h1>");
