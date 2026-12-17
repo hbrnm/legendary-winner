@@ -326,25 +326,23 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <div className="mt-4 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-colors duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Caută rețete", "Search recipes")} aria-label={tr("Caută rețete", "Search recipes")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
-        <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(!filtersOpen)} className={`flex min-h-12 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand ${filtersOpen || activeFilters > 0 ? "bg-secondary-container text-on-secondary-container" : "text-on-surface-variant hover:bg-surface-container"}`}>
-          <SlidersHorizontal size={18} /> {tr("Filtre", "Filters")}{activeFilters > 0 && ` (${activeFilters})`}
+        <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(!filtersOpen)} className={`-mr-2 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${filtersOpen || activeFilters > 0 ? "bg-brand font-semibold text-brand-ink shadow-card" : "bg-surface-2/85 text-ink hover:bg-surface-container-high"}`}>
+          <SlidersHorizontal size={16} /> {tr("Filtre", "Filters")}{activeFilters > 0 && ` (${activeFilters})`}
         </button>
       </div>
-      <ChipGroup role="group" aria-label={tr("Scurtături pentru colecție", "Collection shortcuts")} className="mt-1.5">
-        <Chip active={showAll && !hasFilters} onClick={() => {
-          clearFilters();
-          setShowAll(!showAll || hasFilters);
-        }}>{showAll && !hasFilters ? tr("Pe categorii", "By category") : tr("Toate", "All")}</Chip>
-        <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
-        <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> {tr("Favorite", "Favorites")}</Chip>
-        <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
-        <Chip active={chefOpen} onClick={() => setChefOpen(true)}><ChefHat size={14} /> {tr("Ce gătim din cămară", "What can we cook from the pantry?")}</Chip>
-      </ChipGroup>
       {filtersOpen && (
-        <div id="recipe-filters" className="mt-2 app-card px-3 py-2">
-          <ChipGroup>
+        <div id="recipe-filters" className="mt-2 app-card p-3.5">
+          <div className="flex flex-wrap gap-2">
+            <Chip active={showAll && !hasFilters} onClick={() => {
+              clearFilters();
+              setShowAll(!showAll || hasFilters);
+            }}>{showAll && !hasFilters ? tr("Pe categorii", "By category") : tr("Toate", "All")}</Chip>
+            <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
+            <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> {tr("Favorite", "Favorites")}</Chip>
+            <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
             <Chip active={pantryOnly} onClick={() => setPantryOnly(!pantryOnly)}>{tr("Ce pot găti", "What can I cook?")}</Chip>
-          </ChipGroup>
+            <Chip active={chefOpen} onClick={() => { setFiltersOpen(false); setChefOpen(true); }}><ChefHat size={14} /> {tr("Ce gătim?", "Pantry ideas")}</Chip>
+          </div>
           <p className="mb-0.5 mt-2 text-xs font-medium text-ink-2">{tr("Timp", "Time")}</p>
           <ChipGroup>
             {([{ id: "30", label: tr("Sub 30 min", "Under 30 min") }, { id: "60", label: tr("Sub 60 min", "Under 60 min") }, { id: "meal_prep", label: tr("Din timp", "Meal prep") }] as const).map((t) => <Chip key={t.id} active={time === t.id} onClick={() => setTime(time === t.id ? null : t.id)}>{t.label}</Chip>)}

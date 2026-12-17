@@ -450,28 +450,37 @@ function ListScreen() {
       )}
 
       {data.items.length > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <ChipGroup role="group" aria-label={tr("Locul cumpărăturilor — filtre", "Shopping location filters")}>
             <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>{tr("Toate", "All")}</Chip>
             <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>{tr("Supermarket", "Supermarket")}</Chip>
             {selectedPlace && <Chip active onClick={() => setPlaceFilter(null)}>{selectedPlace.name}</Chip>}
           </ChipGroup>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setGroupBy(groupBy === "raioane" ? "magazine" : "raioane")}
               aria-label={groupBy === "raioane" ? tr("Grupează pe magazine", "Group by stores") : tr("Grupează pe raioane", "Group by aisles")}
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-low px-3.5 text-sm font-medium text-ink transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
             >
-              <Store size={14} aria-hidden />
+              <Store size={15} aria-hidden />
               <span>{groupBy === "raioane" ? tr("Raioane", "Aisles") : tr("Magazine", "Stores")}</span>
             </button>
-            <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setCardsOpen(true)}>
+            <button
+              type="button"
+              onClick={() => setCardsOpen(true)}
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
+            >
               {tr("Carduri", "Cards")}
-            </Button>
-            <Button variant="ghost" size="sm" className="border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" icon={<SlidersHorizontal size={16} />} onClick={() => setDetails(true)}>
-              {tr("Filtre", "Filters")}
-            </Button>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDetails(true)}
+              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
+            >
+              <SlidersHorizontal size={15} aria-hidden />
+              <span>{tr("Filtre", "Filters")}</span>
+            </button>
           </div>
         </div>
       )}

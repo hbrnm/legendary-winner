@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { BasketIcon, ChevronDown, Clock, JarIcon, Minus, MoreHorizontal, Search, Trash2 } from "@/components/ui/icons";
+import { BasketIcon, ChevronDown, Clock, JarIcon, Minus, MoreHorizontal, Search, SlidersHorizontal, Trash2 } from "@/components/ui/icons";
 import { AppShell } from "@/components/app/shell";
 import { useAction, useData } from "@/components/app/hooks";
 import { useApp } from "@/components/app/app-provider";
@@ -88,6 +88,8 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [aiIdeasError, setAiIdeasError] = useState<string | null>(null);
   const [aiIdeas, setAiIdeas] = useState<AiProposal<Array<{ title: string; description: string; uses: string[] }>> | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activePantryFilters = Number(expiryOnly) + Number(Boolean(locationFilter)) + Number(showEmpty);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmBulk, setConfirmBulk] = useState<{ open: boolean; ids: string[]; title: string; message: string }>({
     open: false,
@@ -304,6 +306,21 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         title={tr("Cămară și frigider", "Pantry and fridge")}
         captureRef={captureRef}
         subtitle={`${data.items.filter((i) => i.quantity > 0).length} ${tr("produse acasă", "items at home")}`}
+        action={
+          data.items.length > 0 ? (
+            <button
+              type="button"
+              className={`inline-flex h-10 shrink-0 items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand ${selectionMode ? "bg-brand font-semibold text-brand-ink shadow-card" : "bg-surface-2/85 text-ink hover:bg-surface-container-high"}`}
+              onClick={() => {
+                setSelectionMode(!selectionMode);
+                setSelectedIds(new Set());
+                setRevealed(null);
+              }}
+            >
+              {selectionMode ? tr("Gata", "Done") : tr("Selectează", "Select")}
+            </button>
+          ) : undefined
+        }
       />
       {data.soon.length > 0 && (
         <button
@@ -375,14 +392,32 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder={tr("Caută în cămară...", "Search pantry...")} aria-label={tr("Caută în cămară", "Search pantry")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
         {(data.movements?.length ?? 0) > 0 && (
-          <Button variant="ghost" size="sm" className="-mr-2 border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2" onClick={() => setHistoryOpen(true)}>
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="inline-flex h-10 shrink-0 items-center rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-brand"
+          >
             {tr("Istoric", "History")}
-          </Button>
+          </button>
+        )}
+        {data.items.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="pantry-filters"
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            className={`-mr-2 inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brand ${filtersOpen || activePantryFilters > 0 ? "bg-brand font-semibold text-brand-ink shadow-card" : "bg-surface-2/85 text-ink hover:bg-surface-container-high"}`}
+          >
+            <SlidersHorizontal size={16} />
+            {tr("Filtre", "Filters")}
+            {activePantryFilters > 0 && ` (${activePantryFilters})`}
+          </button>
         )}
       </div>
 
-      {data.items.length > 0 && (
-        <ChipGroup role="group" aria-label={tr("Filtre pentru stoc", "Pantry filters")} className="mb-3">
+      {data.items.length > 0 && filtersOpen && (
+        <div id="pantry-filters" className="app-card mb-3 p-3.5">
+          <ChipGroup role="group" aria-label={tr("Filtre pentru stoc", "Pantry filters")} className="flex-wrap">
           {(data.soon.length > 0 || expiryOnly) && (
             <Chip active={expiryOnly} onClick={() => setExpiryOnly(!expiryOnly)}>
               <Clock size={15} className={expiryOnly ? "text-brand-ink" : "text-warn"} aria-hidden />
@@ -452,19 +487,8 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               {showEmpty ? tr("Ascunde produsele terminate", "Hide empty items") : tr(`Arată produsele terminate (${emptyCount})`, `Show empty items (${emptyCount})`)}
             </Chip>
           )}
-          <Button
-            className={`ml-auto ${selectionMode ? "" : "border border-outline-variant bg-surface-container-low text-ink hover:bg-surface-2"}`}
-            variant={selectionMode ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => {
-              setSelectionMode(!selectionMode);
-              setSelectedIds(new Set());
-              setRevealed(null);
-            }}
-          >
-            {selectionMode ? tr("Gata", "Done") : tr("Selectează", "Select")}
-          </Button>
-        </ChipGroup>
+          </ChipGroup>
+        </div>
       )}
       {expiryOnly && data.useSoon.length > 0 && (
         <details open className="app-card mb-3 px-4">

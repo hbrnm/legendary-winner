@@ -40,6 +40,7 @@ describe("recipe collection controls", () => {
     expect(soupCard.textContent).toContain("18 g proteine");
     expect(screen.getByText("Cină").closest("details")?.querySelectorAll("li")).toHaveLength(1);
     expect(screen.getByText(/Unele rețete apar la mai multe mese/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
     fireEvent.click(screen.getByRole("button", { name: "Toate" }));
     expect(screen.queryByText("Prânz")).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(3);

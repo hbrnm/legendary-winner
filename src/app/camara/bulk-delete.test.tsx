@@ -91,6 +91,7 @@ it("cleans up all empty products in bulk via dedicated button", async () => {
   render(<LanguageProvider><Page /></LanguageProvider>);
 
   // Click quick cleanup of 0-quantity items
+  fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
   fireEvent.click(screen.getByRole("button", { name: "Arată produsele terminate (2)" }));
   const cleanButton = screen.getByRole("button", { name: "Curăță produsele terminate (2)" });
   fireEvent.click(cleanButton);
