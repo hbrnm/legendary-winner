@@ -8,7 +8,7 @@ test("jurnalul și Protocol 0 sunt ascunse în modul Privat", async ({ page }) =
   await page.goto("/");
   await expect(page.getByRole("link", { name: /Sănătate și jurnal calorii/ })).toHaveCount(0);
   await page.goto("/sanatate/");
-  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 });
 
 async function importRecipeWithCustomProduct(page: import("@playwright/test").Page, lines: string[], productName: string) {
@@ -35,7 +35,7 @@ test("rețeta păstrează calculul nutrițional, fără a expune jurnalul în Pr
   await expect(nutrition).toContainText("Calcul parțial · 1 ingredient necalculat");
   await expect(nutrition.getByRole("button", { name: "Adaugă în jurnal" })).toHaveCount(0);
   await page.goto("/sanatate/");
-  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 });
 
 test("eticheta produsului propriu se aplică ingredientului exact, la 100 ml", async ({ page }) => {
