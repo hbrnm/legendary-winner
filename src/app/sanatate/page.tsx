@@ -52,7 +52,6 @@ export default function SanatatePage() {
     if (mode === "demo") router.replace("/");
   }, [mode, router]);
   const { locale } = useLanguage();
-  if (mode === "demo") return <AppShell><div /></AppShell>;
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const toast = useToast();
   const habitCopy: Record<string, { label: string; hint: string }> = {
@@ -193,6 +192,8 @@ export default function SanatatePage() {
   const manualPlants = new Set(weeklyPlants?.plant_ids ?? []);
   const selectedPlants = new Set([...manualPlants, ...autoPlantIds]);
   const completedFmd = new Set(fmdState?.completed_days ?? []);
+
+  if (mode === "demo") return null;
 
   return (
     <AppShell>
