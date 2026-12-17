@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/components/app/language-provider";
+import { useRouter } from "next/navigation";
 import { useLiveQuery } from "dexie-react-hooks";
 import { AppShell } from "@/components/app/shell";
 import { useApp } from "@/components/app/app-provider";
@@ -45,8 +46,13 @@ const HABITS: Array<{ key: keyof Pick<DailyHabitLog, "morningLight" | "screensOf
 const CATEGORIES = Object.keys(PLANT_CATEGORY_LABELS) as PlantCategory[];
 
 export default function SanatatePage() {
-  const { ctx } = useApp();
+  const { ctx, mode } = useApp();
+  const router = useRouter();
+  useEffect(() => {
+    if (mode === "demo") router.replace("/");
+  }, [mode, router]);
   const { locale } = useLanguage();
+  if (mode === "demo") return <AppShell><div /></AppShell>;
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
   const toast = useToast();
   const habitCopy: Record<string, { label: string; hint: string }> = {
