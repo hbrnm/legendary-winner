@@ -222,6 +222,6 @@ test("Protocol 0 este ascuns și ruta este blocată în modul Privat", async ({ 
   await expect(page.locator("#module-settings")).toHaveCount(0);
   await expect(page.getByRole("switch", { name: /Protocol 0/ })).toHaveCount(0);
   await page.goto("/sanatate/");
-  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
   await expect(page.locator("main")).toBeVisible();
 });
