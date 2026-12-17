@@ -38,5 +38,5 @@ test("la 360 px, filtrele rapide se așază pe mai multe rânduri și rămân vi
   await expect(page.locator("#module-settings")).toHaveCount(0);
   await expect(page.getByRole("switch", { name: /Protocol 0/ })).toHaveCount(0);
   await page.goto("/sanatate/");
-  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 });
