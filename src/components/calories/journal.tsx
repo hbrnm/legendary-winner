@@ -844,11 +844,11 @@ async function activateJournalPreferences(
 
 export function AddRecipeCalories({ recipe }: { recipe: CalorieSnapshot }) {
   const tr = useTr();
-  const { ctx } = useApp();
+  const { ctx, mode } = useApp();
   const toast = useToast();
   const [entry, setEntry] = useState<CalorieEntry | null>(null);
   const active = useLiveQuery(() => ctx ? calorieDatabase().preferences.get(ctx.userId) : undefined, [ctx?.userId], null);
-  if (!ctx) return null;
+  if (!ctx || mode !== "cloud") return null;
   const { userId } = ctx;
   const db = calorieDatabase();
   return (

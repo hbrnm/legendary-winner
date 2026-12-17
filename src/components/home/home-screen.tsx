@@ -38,7 +38,7 @@ export function HomeScreen() {
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const slotLabel = (s: MealSlot) => locale === "en" ? ({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" } as const)[s] : SLOT_LABELS[s];
   const { run, busy } = useAction();
-  const { ctx, displayName } = useApp();
+  const { ctx, displayName, mode } = useApp();
   const { activeListId, selectList, ready } = useActiveShoppingList();
   const { today, meal: currentMeal } = useMealTime();
   const [mealAction, setMealAction] = useState<{ kind: "plan" | "cook"; recipe: Recipe } | null>(null);
@@ -466,16 +466,18 @@ export function HomeScreen() {
         />
       </BentoGrid>
 
-      <Link
-        href="/gospodarie/#module-settings"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-meal-evening px-4 py-2.5 text-sm text-meal-evening-ink transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-brand"
-      >
-        <span className="inline-flex items-center gap-2.5 font-semibold">
-          <Heart size={16} className="shrink-0 text-accent" aria-hidden />
-          {tr("Sănătate și jurnal calorii", "Health & calorie journal")}
-        </span>
-        <ArrowRight size={15} className="shrink-0" aria-hidden />
-      </Link>
+      {mode === "cloud" && (
+        <Link
+          href="/gospodarie/#module-settings"
+          className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-meal-evening px-4 py-2.5 text-sm text-meal-evening-ink transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          <span className="inline-flex items-center gap-2.5 font-semibold">
+            <Heart size={16} className="shrink-0 text-accent" aria-hidden />
+            {tr("Sănătate și jurnal calorii", "Health & calorie journal")}
+          </span>
+          <ArrowRight size={15} className="shrink-0" aria-hidden />
+        </Link>
+      )}
 
       {/* Sheet acțiune masă */}
       <Sheet

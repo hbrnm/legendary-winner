@@ -562,7 +562,7 @@ function Settings() {
         </div>
       </Card>
 
-      {app.ctx && (
+      {app.mode === "cloud" && app.ctx && (
         <Card id="module-settings" className="flex flex-col gap-4 p-4">
           <div className="flex items-center gap-2.5">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sprout-soft text-sprout-ink" aria-hidden>
