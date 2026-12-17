@@ -98,6 +98,7 @@ test("Acasă, în gospodăria model: ultima tranzacție și rezumatul stocului p
   await expect(recent.nth(1)).toContainText("Piață");
   await expect(recent.nth(2)).toContainText("Lidl");
   await page.goto("/camara/");
+  await page.getByRole("button", { name: "Filtre", exact: true }).click();
   await page.getByRole("button", { name: /Expiră curând/ }).click();
   await expect(page.getByRole("listitem").filter({ hasText: "Iaurt natural" })).toContainText(/în 2 zile/i);
   const noPhoto = await searchRecipe(page, "omletă cu spanac", OMELETTE);
@@ -146,6 +147,7 @@ test("istoricul are și lista în curs, cu aceeași sumă a lunii ca bugetul", a
 test("gospodăria model: cămară, listă, buget, plan", async ({ page }) => {
   await startModel(page, "/camara/");
   await expect(page.getByText("14 produse acasă")).toBeVisible();
+  await page.getByRole("button", { name: "Filtre", exact: true }).click();
   await page.getByRole("button", { name: "Expiră curând (1)" }).click();
   await expect(page.getByText("expiră în 2 zile", { exact: true })).toBeVisible();
 

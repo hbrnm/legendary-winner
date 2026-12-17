@@ -16,6 +16,7 @@ async function addStock(page: Page, text: string) {
 
 async function openReadyRecipes(page: Page) {
   await page.goto("/retete/");
+  await page.getByRole("button", { name: "Filtre", exact: true }).click();
   await page.getByRole("button", { name: "Gata de gătit", exact: true }).click();
   await page.getByRole("textbox", { name: "Caută rețete" }).fill(recipe);
 }

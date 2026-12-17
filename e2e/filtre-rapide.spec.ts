@@ -22,11 +22,15 @@ async function expectCompactGroup(group: Locator, name: string, { wraps = true }
 test("la 360 px, filtrele rapide se așază pe mai multe rânduri și rămân vizibile complet", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await startExample(page, "/retete/");
-  await expectCompactGroup(page.getByRole("group", { name: "Scurtături pentru colecție" }), "Rețete");
+  const recipeNav = page.getByRole("navigation", { name: "Rețete și plan" });
+  await expect(recipeNav.getByRole("link", { name: "Colecție" })).toHaveAttribute("aria-current", "page");
+  await expect(recipeNav.getByRole("link", { name: "Plan" })).toBeVisible();
+  await expect(recipeNav.getByRole("link", { name: "Din cămară" })).toBeVisible();
   await page.getByRole("button", { name: "Filtre" }).click();
   await expect(page.locator("#recipe-filters")).toBeVisible();
 
   await page.goto("/camara/");
+  await page.getByRole("button", { name: "Filtre", exact: true }).click();
   await expectCompactGroup(page.getByRole("group", { name: "Filtre pentru stoc" }), "Cămară");
 
   await page.goto("/cumparaturi/");
