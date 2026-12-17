@@ -35,7 +35,7 @@ export function ProductSearch({
   inline = false,
   intent = allowNew ? "add" : "search",
 }: {
-  onPick: (p: PickedProduct) => void | boolean | Promise<void | boolean>;
+  onPick: (p: PickedProduct) => void | null | boolean | Promise<void | null | boolean>;
   placeholder?: string;
   autoFocus?: boolean;
   allowNew?: boolean;
