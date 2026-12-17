@@ -220,7 +220,9 @@ test("la 360px, toate secțiunile din Protocol 0 și fereastra de antrenament nu
   await page.setViewportSize({ width: 360, height: 800 });
   await start(page, "/gospodarie/");
   // Protocol 0 is opt-in; enable it explicitly for this layout coverage.
-  await page.getByRole("switch", { name: /Protocol 0/ }).check();
+  const protocolToggle = page.getByRole("switch", { name: /Protocol 0/ });
+  await protocolToggle.click();
+  await expect(protocolToggle).toBeChecked();
   await page.goto("/sanatate/");
 
   const assertNoOverflow = async (label: string) => {
