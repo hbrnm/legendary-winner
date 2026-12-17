@@ -144,6 +144,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
 }) {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => locale === "en" ? en : ro;
+  const { mode } = useApp();
   const [editing, setEditing] = useState<Product | null>(null);
   const [editingAmount, setEditingAmount] = useState<{ id: string; name: string } | null>(null);
   const [amounts, setAmounts] = useState<Record<string, NutritionAmount>>({});
@@ -223,7 +224,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
           })}
         </ul>
       </details>
-      <div className="space-y-3">
+      {mode === "cloud" && <div className="space-y-3">
         <p className="text-sm text-ink">
           {perServing ? `${tr("În jurnal", "In journal")} · ${kcalFormat.format(perServing.kcal)} kcal ${tr("per porție", "per serving")}` : tr("În jurnal · energia se poate introduce manual", "In journal · energy can be entered manually")}
           {partial && perServing && ` · ${tr("Total parțial", "Partial total")} · ${excludedText}`}
@@ -232,7 +233,7 @@ export function RecipeNutritionCard({ recipe, ingredients, products, labels, ser
           {tr("Proteine", "Protein")} {kcalFormat.format(perServing.protein_g)} g · {tr("Carbohidrați", "Carbohydrates")} {kcalFormat.format(perServing.carbs_g)} g · {tr("Grăsimi", "Fat")} {kcalFormat.format(perServing.fat_g)} g
         </p>}
         <AddRecipeCalories recipe={{ name: recipe.name, per_serving: perServing, source: declared ? "declared" : "estimated", incomplete: partial }} />
-      </div>
+      </div>}
       <Sheet open={editingAmount != null} title={tr("Cantitate pentru calcul", "Amount for calculation")} onClose={() => setEditingAmount(null)}>
         {editingAmount && <NutritionAmountForm
           key={editingAmount.id}
