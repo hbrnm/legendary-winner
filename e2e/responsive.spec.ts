@@ -218,7 +218,12 @@ test("monograma din antet își schimbă imaginea între tema luminoasă și cea
 
 test("la 360px, toate secțiunile din Protocol 0 și fereastra de antrenament nu depășesc lățimea ecranului", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await start(page, "/sanatate/");
+  await start(page, "/gospodarie/");
+  // Protocol 0 is opt-in; enable it explicitly for this layout coverage.
+  const protocolToggle = page.getByRole("switch", { name: /Protocol 0/ });
+  await protocolToggle.click();
+  await expect(protocolToggle).toBeChecked();
+  await page.goto("/sanatate/");
 
   const assertNoOverflow = async (label: string) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
