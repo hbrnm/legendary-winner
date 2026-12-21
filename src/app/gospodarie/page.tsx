@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLiveQuery } from "dexie-react-hooks";
-import { calorieDatabase } from "@/lib/db/calorie-database";
-import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import {
   BasketIcon,
   Bell,
@@ -14,14 +11,12 @@ import {
   Crown,
   Download,
   FileText,
-  Heart,
   HouseIcon,
   JarIcon,
   LogOut,
   MapPin,
   MealEveningIcon,
   PurseIcon,
-  Scale,
   Settings as SettingsIcon,
   Share2,
   Shield,
@@ -464,14 +459,6 @@ function Settings() {
   const [theme, setThemeState] = useState<Theme>(getTheme);
   const [notify, setNotify] = useState(expiryNotificationsEnabled);
   const settings = useData(async (ctx) => (await ctx.db.household_settings.get(ctx.householdId)) ?? null);
-  const p0Pref = useLiveQuery(
-    () => (app.ctx ? protocolZeroDatabase().preferences.get(app.ctx.userId) : undefined),
-    [app.ctx?.userId],
-  );
-  const calPref = useLiveQuery(
-    () => (app.ctx ? calorieDatabase().preferences.get(app.ctx.userId) : undefined),
-    [app.ctx?.userId],
-  );
   return (
     <div className="flex flex-col gap-3">
       <InstallApp />
@@ -561,62 +548,6 @@ function Settings() {
           </div>
         </div>
       </Card>
-
-      {app.ctx && (
-        <Card id="module-settings" className="flex flex-col gap-4 p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sprout-soft text-sprout-ink" aria-hidden>
-              <Heart size={16} />
-            </span>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-2">{t("settings.sectionModules")}</h3>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <Scale size={18} className="mt-1 shrink-0 text-ink-2" />
-            <div className="min-w-0 flex-1">
-              <Toggle
-                checked={Boolean(calPref)}
-                onChange={async (enabled) => {
-                  if (!app.ctx) return;
-                  const calDb = calorieDatabase();
-                  if (enabled) {
-                    await calDb.preferences.put({ user_id: app.ctx.userId });
-                    toast(t("settings.calorieEnabled"));
-                  } else {
-                    await calDb.preferences.delete(app.ctx.userId);
-                    toast(t("settings.calorieHidden"));
-                  }
-                }}
-                label={t("settings.calorieLabel")}
-                description={t("settings.calorieDescription")}
-              />
-            </div>
-          </div>
-          <div className="border-t border-line pt-4">
-            <div className="flex items-start gap-2.5">
-              <Heart size={18} className="mt-1 shrink-0 text-ink-2" />
-              <div className="min-w-0 flex-1">
-                <Toggle
-                  checked={Boolean(p0Pref?.enabled)}
-                  onChange={async (enabled) => {
-                    if (!app.ctx) return;
-                    await protocolZeroDatabase().preferences.put({
-                      user_id: app.ctx.userId,
-                      enabled,
-                      updated_at: new Date().toISOString(),
-                    });
-                    toast(enabled ? t("settings.protocolEnabled") : t("settings.protocolDisabled"));
-                  }}
-                  label={t("settings.protocolLabel")}
-                  description={t("settings.protocolDescription")}
-                />
-                {p0Pref?.enabled && (
-                  <Link href="/sanatate/" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{t("settings.openProtocol")}</Link>
-                )}
-              </div>
-            </div>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }
@@ -681,17 +612,7 @@ function HouseholdScreen() {
           onClick={async () => {
             setBusyAccount(true);
             try {
-              const uid = app.ctx?.userId;
               await app.deleteAccount();
-              if (uid) {
-                const cal = calorieDatabase();
-                await Promise.all([
-                  cal.entries.where("user_id").equals(uid).delete(),
-                  cal.preferences.delete(uid),
-                  cal.labels.where("user_id").equals(uid).delete(),
-                  protocolZeroDatabase().delete(),
-                ]).catch(() => undefined);
-              }
               setDeletingAccount(false);
               toast(t("settings.accountDeleted"));
               router.push("/autentificare");

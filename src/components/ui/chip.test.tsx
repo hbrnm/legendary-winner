@@ -19,8 +19,8 @@ describe("Chip — filtre rapide compacte", () => {
 
   it("are contur fin când e inactivă și apelează onClick", () => {
     const onClick = vi.fn();
-    render(<Chip active={false} onClick={onClick}>Protocol 0</Chip>);
-    const button = screen.getByRole("button", { name: "Protocol 0" });
+    render(<Chip active={false} onClick={onClick}>Favorite</Chip>);
+    const button = screen.getByRole("button", { name: "Favorite" });
     expect(button.getAttribute("aria-pressed")).toBe("false");
     const pill = button.firstElementChild as HTMLElement;
     expect(pill.className).toContain("border-line");
@@ -34,7 +34,7 @@ describe("Chip — filtre rapide compacte", () => {
     render(
       <ChipGroup role="group" aria-label="Filtre">
         <Chip active>Toate</Chip>
-        <Chip>Protocol 0</Chip>
+        <Chip>Favorite</Chip>
       </ChipGroup>,
     );
     const group = screen.getByRole("group", { name: "Filtre" });

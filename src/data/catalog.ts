@@ -10,7 +10,7 @@ import type {
 } from "@/lib/domain/types";
 import { CATEGORY_SEEDS } from "./categories";
 import { PRODUCT_SEEDS } from "./products";
-import { RECIPE_SEEDS, PROTOCOL_ZERO_RECIPE_SEEDS } from "./recipes";
+import { RECIPE_SEEDS } from "./recipes";
 import { RETAILER_SEEDS } from "./retailers";
 import { PANTRY_LOCATION_SEEDS } from "./pantry-locations";
 import { RECIPE_PHOTOS, recipePhotoUrl } from "./recipe-photos";
@@ -38,7 +38,7 @@ export interface Catalog {
 }
 
 export function buildCatalog(): Catalog {
-  const allRecipeSeeds = [...RECIPE_SEEDS, ...PROTOCOL_ZERO_RECIPE_SEEDS];
+  const allRecipeSeeds = RECIPE_SEEDS;
   const photos = new Map(RECIPE_PHOTOS.map((p) => [p.recipe_id, recipePhotoUrl(p)]));
   return {
     product_categories: CATEGORY_SEEDS.map((c, i) => ({ ...meta, id: c.id, name: c.name, icon: c.icon, sort_order: (i + 1) * 10, is_food: c.is_food })),

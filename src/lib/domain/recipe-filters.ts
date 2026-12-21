@@ -35,7 +35,6 @@ export interface RecipeFilters {
   favoritesOnly?: boolean;
   pantryOnly?: boolean;
   readyOnly?: boolean;
-  protocolZeroOnly?: boolean;
   time?: RecipeTimeFilter | null;
   style?: RecipeStyle | null;
 }
@@ -58,7 +57,6 @@ export function filterRecipes(recipes: Recipe[], filters: RecipeFilters, context
   const words = normalize(filters.query ?? "").split(" ").filter(Boolean);
   return recipes.filter((r) => {
     if (!matchesMealCategory(r, filters.category ?? "toate")) return false;
-    if (filters.protocolZeroOnly && !r.id.startsWith("protocol-zero-")) return false;
     if (filters.favoritesOnly && !context.favorites.has(r.id)) return false;
     if (filters.readyOnly && !context.readyRecipeIds?.has(r.id)) return false;
     if (filters.pantryOnly && !context.pantryRecipeIds.has(r.id)) return false;

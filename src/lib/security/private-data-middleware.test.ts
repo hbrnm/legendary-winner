@@ -1,27 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { CamaraDB } from "@/lib/db/database";
-import { createCalorieDatabase } from "@/lib/db/calorie-database";
-import { createProtocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { createPrivateVault } from "./private-vault";
 
 const HOUSEHOLD_ID = "00000000-0000-4000-8000-0000000000d1";
-const USER_ID = "00000000-0000-4000-8000-0000000000a1";
-let calorie: ReturnType<typeof createCalorieDatabase>;
-let protocol: ReturnType<typeof createProtocolZeroDatabase>;
-
-beforeEach(() => {
-  calorie = createCalorieDatabase("test-private-calorie-middleware");
-  protocol = createProtocolZeroDatabase("test-private-protocol-middleware");
-});
 
 afterEach(async () => {
   const household = new CamaraDB("test-camara-private-middleware", true);
   household.close();
   await household.delete();
-  calorie.close();
-  await calorie.delete();
-  protocol.close();
-  await protocol.delete();
 });
 
 describe("Dexie private-data encryption middleware", () => {
@@ -105,34 +91,5 @@ describe("Dexie private-data encryption middleware", () => {
     expect(raw.payload).toBeUndefined();
     expect(raw._encrypted_v1).toBeDefined();
     db.close();
-  });
-
-  it("protejează jurnalul caloric și Protocol Zero pentru utilizatorul local", async () => {
-    const vault = await createPrivateVault("1234");
-    calorie.setPrivateEncryptionKey(vault.dataKey);
-    protocol.setPrivateEncryptionKey(vault.dataKey);
-
-    await calorie.entries.put({ id: "cal-1", user_id: USER_ID, date: "2026-12-10", recipe: null, servings: 1, manual_kcal: 777 });
-    await protocol.preferences.put({ user_id: USER_ID, enabled: true, updated_at: "2026-12-10" });
-
-    expect(await calorie.entries.get("cal-1")).toMatchObject({ manual_kcal: 777 });
-    expect(await protocol.preferences.get(USER_ID)).toMatchObject({ enabled: true });
-
-    const rawCalorie = await new Promise<Record<string, unknown>>((resolve, reject) => {
-      const request = indexedDB.open("test-private-calorie-middleware");
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const get = request.result.transaction("entries", "readonly").objectStore("entries").get("cal-1");
-        get.onsuccess = () => {
-          request.result.close();
-          resolve(get.result);
-        };
-        get.onerror = () => reject(get.error);
-      };
-    });
-    expect(rawCalorie.manual_kcal).toBeUndefined();
-    expect(rawCalorie._encrypted_v1).toBeDefined();
-    calorie.close();
-    protocol.close();
   });
 });

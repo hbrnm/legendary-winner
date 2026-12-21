@@ -245,8 +245,5 @@ export function privateDataShouldEncrypt(table: string, row: Record<string, unkn
   if (table === "meta") return row.key !== META_VAULT_KEY;
   if (table === "outbox") return isRecord(row.payload) || isRecord(row.checkout);
   if (table === "sync_errors" || table === "photo_uploads" || table === "photo_removals") return true;
-  if (["entries", "preferences", "labels", "dailyLogs", "weeklyPlants", "fmdCycles", "workoutSessions", "labPanels"].includes(table)) {
-    return row.user_id === "00000000-0000-4000-8000-0000000000a1";
-  }
   return row.household_id === "00000000-0000-4000-8000-0000000000d1";
 }
