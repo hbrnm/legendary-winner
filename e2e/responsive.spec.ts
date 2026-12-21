@@ -17,7 +17,6 @@ const PAGES = [
   "/buget/tranzactii/",
   "/buget/preturi/",
   "/camara/",
-  "/sanatate/",
   "/ghid/",
   "/gospodarie/",
   "/admin/",
@@ -214,46 +213,4 @@ test("monograma din antet își schimbă imaginea între tema luminoasă și cea
 
   await page.getByRole("radio", { name: "Luminos", exact: true }).click();
   await expect(monogramImgs.first()).toHaveAttribute("src", /camara-monogram-light\.svg/);
-});
-
-test("la 360px, toate secțiunile din Protocol 0 și fereastra de antrenament nu depășesc lățimea ecranului", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await start(page, "/gospodarie/");
-  // Protocol 0 is opt-in; enable it explicitly for this layout coverage.
-  const protocolToggle = page.getByRole("switch", { name: /Protocol 0/ });
-  await protocolToggle.click();
-  await expect(protocolToggle).toBeChecked();
-  await page.goto("/sanatate/");
-
-  const assertNoOverflow = async (label: string) => {
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, label).toBeLessThanOrEqual(0);
-  };
-
-  const tabs = page.getByRole("tablist", { name: "Secțiuni Protocol 0" });
-  await expect(tabs).toBeVisible();
-
-  await tabs.getByRole("button", { name: /^30 Plante/ }).click();
-  await expect(page.getByRole("heading", { name: /Diversitate săptămânală/ })).toBeVisible();
-  await assertNoOverflow("30 Plante");
-
-  await tabs.getByRole("button", { name: /^FMD/ }).click();
-  await expect(page.getByRole("heading", { name: "Ciclu FMD (5–6 zile)" })).toBeVisible();
-  await assertNoOverflow("FMD");
-
-  await tabs.getByRole("button", { name: "Antrenament", exact: true }).click();
-  const logWorkoutBtn = page.getByRole("button", { name: "Înregistrează sesiune", exact: true });
-  await expect(logWorkoutBtn).toBeVisible();
-  await assertNoOverflow("Antrenament");
-
-  await logWorkoutBtn.click();
-  const workoutSheet = page.getByRole("dialog", { name: "Sesiune de antrenament" });
-  await expect(workoutSheet).toBeVisible();
-  await assertNoOverflow("Antrenament - Înregistrează sesiune");
-  await workoutSheet.getByRole("button", { name: "Închide", exact: true }).click();
-  await expect(workoutSheet).toBeHidden();
-
-  await tabs.getByRole("button", { name: "Analize & Suplimente", exact: true }).click();
-  await expect(page.getByRole("heading", { name: /Analize & Biomarkeri/ })).toBeVisible();
-  await assertNoOverflow("Analize & Suplimente");
 });

@@ -2,10 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useLiveQuery } from "dexie-react-hooks";
-import { FmdShoppingSheet } from "@/components/protocol-zero/fmd-sheet";
-import { isoWeekKey, protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
-import { detectPlantsInNames } from "@/lib/protocol-zero/data";
 import { RecipeNavigation } from "@/components/recipes/navigation";
 import { useRouter } from "next/navigation";
 import { BasketIcon, ChevronLeft, ChevronRight, Copy, Heart, Search, Trash2 } from "@/components/ui/icons";
@@ -70,22 +66,12 @@ function PlanScreen() {
   const [aiMenu, setAiMenu] = useState<AiProposal<GeneratedMenuItem[]> | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
-  const [fmdOpen, setFmdOpen] = useState(false);
   const [genList, setGenList] = useState("");
   const [genPantry, setGenPantry] = useState(true);
   const [genFromToday, setGenFromToday] = useState(true);
   const [activeDay, setActiveDay] = useState<string>(today);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, k) => addDays(week, k)), [week]);
-  const weekKey = isoWeekKey(week);
-  const p0Pref = useLiveQuery(
-    () => (ctx ? protocolZeroDatabase().preferences.get(ctx.userId) : undefined),
-    [ctx?.userId],
-  );
-  const p0Plants = useLiveQuery(
-    () => (ctx && p0Pref?.enabled ? protocolZeroDatabase().weeklyPlants.get(`${ctx.userId}:${weekKey}`) : undefined),
-    [ctx?.userId, p0Pref?.enabled, weekKey],
-  );
 
   const data = useData(
     async (ctx) => {
@@ -253,29 +239,6 @@ function PlanScreen() {
           {tr("Propune meniu 7 zile", "Suggest 7-day menu")}
         </Button>
       </div>
-
-      {p0Pref?.enabled && (() => {
-        const mealNames = data.meals.map((m) => data.recipeMap.get(m.recipe_id)?.name ?? "");
-        const ingNames = data.meals.flatMap((m) =>
-          data.ingredients
-            .filter((i) => !i.deleted_at && i.recipe_id === m.recipe_id)
-            .map((i) => data.productMap.get(i.product_id)?.name ?? ""),
-        );
-        const plantTotal = new Set([...(p0Plants?.plant_ids ?? []), ...detectPlantsInNames([...mealNames, ...ingNames])]).size;
-        return (
-          <Card className="mt-3 flex flex-wrap items-center justify-between gap-2 bg-info-soft! p-3.5">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Protocol 0 · {plantTotal}/30 {tr("plante săptămâna asta", "plants this week")}</p>
-              <Link href="/sanatate/" className="text-xs font-medium text-brand hover:underline">
-                {tr("Deschide 30 plante & rutină →", "Open 30 plants & routine →")}
-              </Link>
-            </div>
-            <Button size="sm" variant="outlined" onClick={() => setFmdOpen(true)}>
-              {tr("Listă FMD", "FMD list")}
-            </Button>
-          </Card>
-        );
-      })()}
 
       <div className="mt-6 grid gap-4 min-[900px]:grid-cols-2">
         {days.map((d) => (
@@ -589,7 +552,6 @@ function PlanScreen() {
           );
         })()}
       </Sheet>
-      <FmdShoppingSheet open={fmdOpen} onClose={() => setFmdOpen(false)} />
     </>
   );
 }

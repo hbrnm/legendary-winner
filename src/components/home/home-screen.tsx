@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, BasketIcon, ChefHat, Clock, Heart, JarIcon, PurseIcon, WarmBowlIcon } from "@/components/ui/icons";
+import { ArrowRight, BasketIcon, ChefHat, Clock, JarIcon, PurseIcon, WarmBowlIcon } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
 import { useLanguage } from "@/components/app/language-provider";
 import { useAction, useData } from "@/components/app/hooks";
@@ -471,20 +471,6 @@ export function HomeScreen() {
           href="/camara/"
         />
       </BentoGrid>
-
-      <Link
-        href="/gospodarie/#module-settings"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-surface px-4 py-2.5 text-sm text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
-      >
-        <span className="inline-flex min-w-0 items-center gap-2.5 font-medium text-ink">
-          <Heart size={16} className="shrink-0 text-accent" aria-hidden />
-          <span className="truncate">{tr("Sănătate și jurnal calorii", "Health & calorie journal")}</span>
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-2">
-          <span>{tr("Opțional", "Optional")}</span>
-          <ArrowRight size={14} aria-hidden />
-        </span>
-      </Link>
 
       {/* Sheet acțiune masă */}
       <Sheet

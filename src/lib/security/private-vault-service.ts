@@ -1,17 +1,10 @@
-import { calorieDatabase } from "@/lib/db/calorie-database";
 import { CamaraDB, getMeta } from "@/lib/db/database";
-import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { unlockPrivateVaultWithPrf, unlockPrivateVaultWithRecovery, type PrivateVaultRecord } from "./private-vault";
 import { getLocalPrfOutput } from "./private-webauthn";
 import { privateDataShouldEncrypt } from "./private-data-middleware";
 
 export const PRIVATE_VAULT_META_KEY = "private-vault-v1";
 const MIGRATION_META_KEY = "private-encryption-migration-v1";
-
-export interface PrivateVaultDatabases {
-  calorie?: ReturnType<typeof calorieDatabase>;
-  protocol?: ReturnType<typeof protocolZeroDatabase>;
-}
 
 export async function readPrivateVaultRecord(db: CamaraDB): Promise<PrivateVaultRecord | undefined> {
   return getMeta<PrivateVaultRecord>(db, PRIVATE_VAULT_META_KEY);
@@ -25,17 +18,15 @@ export async function readPrivateVaultRecord(db: CamaraDB): Promise<PrivateVault
 export async function unlockPrivateVaultWithRecoverySecret(
   db: CamaraDB,
   secret: string,
-  databases: PrivateVaultDatabases = {},
 ): Promise<void> {
   const record = await readPrivateVaultRecord(db);
   if (!record) throw new Error("Seiful privat nu a fost găsit.");
   const key = await unlockPrivateVaultWithRecovery(record, secret);
-  await migrateEncryptedDataToPlaintext(db, key, databases);
+  await migrateEncryptedDataToPlaintext(db, key);
 }
 
 export async function unlockPrivateVaultWithBiometric(
   db: CamaraDB,
-  databases: PrivateVaultDatabases = {},
 ): Promise<void> {
   const record = await readPrivateVaultRecord(db);
   if (!record) throw new Error("Seiful privat nu a fost găsit.");
@@ -45,7 +36,7 @@ export async function unlockPrivateVaultWithBiometric(
   const output = await getLocalPrfOutput(record.prfCredential);
   try {
     const key = await unlockPrivateVaultWithPrf(record, output);
-    await migrateEncryptedDataToPlaintext(db, key, databases);
+    await migrateEncryptedDataToPlaintext(db, key);
   } finally {
     output.fill(0);
   }
@@ -54,13 +45,8 @@ export async function unlockPrivateVaultWithBiometric(
 async function migrateEncryptedDataToPlaintext(
   db: CamaraDB,
   key: CryptoKey,
-  databases: PrivateVaultDatabases,
 ): Promise<void> {
-  const targets = [
-    db,
-    databases.calorie ?? calorieDatabase(),
-    databases.protocol ?? protocolZeroDatabase(),
-  ];
+  const targets = [db];
 
   // Cheia este necesară doar temporar pentru a citi rândurile criptate.
   for (const target of targets) {

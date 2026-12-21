@@ -1,7 +1,4 @@
-import Dexie from "dexie";
 import { z } from "zod";
-import { calorieDatabase } from "@/lib/db/calorie-database";
-import { protocolZeroDatabase } from "@/lib/db/protocol-zero-database";
 import { SYNCED_TABLES, type TableName } from "@/lib/db/database";
 import { insertRow, updateRow } from "@/lib/db/write";
 import { stableId } from "@/lib/db/ids";
@@ -80,40 +77,7 @@ export async function exportHouseholdData(ctx: AppCtx): Promise<string> {
     const rows = await ctx.db.table(t).where("household_id").equals(ctx.householdId).toArray();
     if (rows.length) tables[t] = rows;
   }
-
-  // Jurnalele private sunt în baze IndexedDB separate de gospodărie.
-  // Le includem doar pe cele ale utilizatorului activ, fără datele altor conturi de pe dispozitiv.
-  const calorie = calorieDatabase();
-  const protocol = protocolZeroDatabase();
-  const [calorieEntries, caloriePreferences, calorieLabels, p0Preferences, dailyLogs, weeklyPlants, fmdCycles, workoutSessions, labPanels] = await Promise.all([
-    calorie.entries.filter((row) => row.user_id === ctx.userId).toArray(),
-    calorie.preferences.get(ctx.userId),
-    calorie.labels.filter((row) => row.user_id === ctx.userId).toArray(),
-    protocol.preferences.get(ctx.userId),
-    protocol.dailyLogs.filter((row) => row.user_id === ctx.userId).toArray(),
-    protocol.weeklyPlants.filter((row) => row.user_id === ctx.userId).toArray(),
-    protocol.fmdCycles.get(ctx.userId),
-    protocol.workoutSessions.filter((row) => row.user_id === ctx.userId).toArray(),
-    protocol.labPanels.filter((row) => row.user_id === ctx.userId).toArray(),
-  ]);
-
-  const privateData = {
-    user_id: ctx.userId,
-    calorie: {
-      entries: calorieEntries,
-      preferences: caloriePreferences ? [caloriePreferences] : [],
-      labels: calorieLabels,
-    },
-    protocol_zero: {
-      preferences: p0Preferences ? [p0Preferences] : [],
-      daily_logs: dailyLogs,
-      weekly_plants: weeklyPlants,
-      fmd_cycles: fmdCycles ? [fmdCycles] : [],
-      workout_sessions: workoutSessions,
-      lab_panels: labPanels,
-    },
-  };
-  return JSON.stringify({ format: "camara-export", version: 1, exported_at: nowIso(), household_id: ctx.householdId, tables, private_data: privateData }, null, 2);
+  return JSON.stringify({ format: "camara-export", version: 1, exported_at: nowIso(), household_id: ctx.householdId, tables }, null, 2);
 }
 
 export interface ImportResult {
@@ -126,13 +90,7 @@ type Row = Record<string, unknown> & { id: string; updated_at?: string };
 
 const NOT_A_BACKUP = "Fișierul nu este o copie Cămara. Alege fișierul descărcat cu „Descarcă datele”.";
 
-type PrivateBackupData = {
-  user_id: string;
-  calorie: Record<string, unknown[]>;
-  protocol_zero: Record<string, unknown[]>;
-};
-
-function parseBackup(json: string): { householdId: string; tables: Partial<Record<TableName, Row[]>>; privateData?: PrivateBackupData } {
+function parseBackup(json: string): { householdId: string; tables: Partial<Record<TableName, Row[]>> } {
   let data: unknown;
   try {
     data = JSON.parse(json);
@@ -156,26 +114,7 @@ function parseBackup(json: string): { householdId: string; tables: Partial<Recor
     }
     tables[t] = validRows;
   }
-  let privateData: PrivateBackupData | undefined;
-  const rawPrivate = (d as typeof d & { private_data?: unknown }).private_data;
-  if (rawPrivate !== undefined) {
-    if (!rawPrivate || typeof rawPrivate !== "object" || Array.isArray(rawPrivate)) throw new UserError(NOT_A_BACKUP);
-    const p = rawPrivate as Record<string, unknown>;
-    if (typeof p.user_id !== "string" || !p.calorie || typeof p.calorie !== "object" || !p.protocol_zero || typeof p.protocol_zero !== "object") {
-      throw new UserError("Datele private din copie nu sunt valide.");
-    }
-    const readTables = (value: unknown) => {
-      if (!value || typeof value !== "object" || Array.isArray(value)) throw new UserError("Structura jurnalelor private din copie nu este validă.");
-      const result: Record<string, unknown[]> = {};
-      for (const [name, rows] of Object.entries(value as Record<string, unknown>)) {
-        if (!Array.isArray(rows)) throw new UserError("O tabelă din jurnalele private este invalidă.");
-        result[name] = rows;
-      }
-      return result;
-    };
-    privateData = { user_id: p.user_id, calorie: readTables(p.calorie), protocol_zero: readTables(p.protocol_zero) };
-  }
-  return { householdId: d.household_id, tables, privateData };
+  return { householdId: d.household_id, tables };
 }
 
 /**
@@ -240,63 +179,7 @@ export async function importHouseholdData(ctx: AppCtx, json: string): Promise<Im
     });
   }
 
-  if (backup.privateData) {
-    const privateResult = await importPrivateData(backup.privateData, ctx.userId);
-    result.added += privateResult.added;
-    result.updated += privateResult.updated;
-    result.unchanged += privateResult.unchanged;
-  }
   return result;
-}
-
-type PrivateImportCounts = Pick<ImportResult, "added" | "updated" | "unchanged">;
-
-/** Importă prin merge jurnalele private; niciodată nu șterge date locale existente. */
-async function importPrivateData(data: PrivateBackupData, targetUserId: string): Promise<PrivateImportCounts> {
-  const counts: PrivateImportCounts = { added: 0, updated: 0, unchanged: 0 };
-  const calorie = calorieDatabase();
-  const protocol = protocolZeroDatabase();
-
-  async function merge(db: Dexie, tableName: string, rows: unknown[], keyFor: (row: Record<string, unknown>) => unknown) {
-    const table = db.table(tableName);
-    await db.transaction("rw", table, async () => {
-      for (const raw of rows) {
-        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-        const source = raw as Record<string, unknown>;
-        if (source.user_id !== data.user_id) continue;
-        const row = { ...source, user_id: targetUserId };
-        const key = keyFor(row);
-        if (key == null || (Array.isArray(key) && key.some((part) => part == null))) continue;
-        const local = await table.get(key as never) as Record<string, unknown> | undefined;
-        if (!local) {
-          await table.put(row as never);
-          counts.added++;
-          continue;
-        }
-        const backupTime = typeof source.updated_at === "string" ? Date.parse(source.updated_at) : NaN;
-        const localTime = typeof local.updated_at === "string" ? Date.parse(local.updated_at) : NaN;
-        if (Number.isFinite(backupTime) && Number.isFinite(localTime) && backupTime > localTime) {
-          await table.put(row as never);
-          counts.updated++;
-        } else {
-          counts.unchanged++;
-        }
-      }
-    });
-  }
-
-  const idKey = (row: Record<string, unknown>) => row.id;
-  const userKey = () => targetUserId;
-  await merge(calorie, "entries", data.calorie.entries ?? [], idKey);
-  await merge(calorie, "preferences", data.calorie.preferences ?? [], userKey);
-  await merge(calorie, "labels", data.calorie.labels ?? [], (row) => [targetUserId, row.product_id]);
-  await merge(protocol, "preferences", data.protocol_zero.preferences ?? [], userKey);
-  await merge(protocol, "dailyLogs", data.protocol_zero.daily_logs ?? [], idKey);
-  await merge(protocol, "weeklyPlants", data.protocol_zero.weekly_plants ?? [], idKey);
-  await merge(protocol, "fmdCycles", data.protocol_zero.fmd_cycles ?? [], userKey);
-  await merge(protocol, "workoutSessions", data.protocol_zero.workout_sessions ?? [], idKey);
-  await merge(protocol, "labPanels", data.protocol_zero.lab_panels ?? [], idKey);
-  return counts;
 }
 
 /**

@@ -69,23 +69,16 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [readyOnly, setReadyOnly] = useState(false);
   const pantryParam = params.get("pantry") === "1";
-  const protocolParam = params.get("protocol") === "1";
   const [pantryOnly, setPantryOnly] = useState(pantryParam);
   const [prevPantryParam, setPrevPantryParam] = useState(pantryParam);
   if (pantryParam !== prevPantryParam) {
     setPrevPantryParam(pantryParam);
     setPantryOnly(pantryParam);
   }
-  const [protocolZeroOnly, setProtocolZeroOnly] = useState(protocolParam);
-  const [prevProtocolParam, setPrevProtocolParam] = useState(protocolParam);
-  if (protocolParam !== prevProtocolParam) {
-    setPrevProtocolParam(protocolParam);
-    setProtocolZeroOnly(protocolParam);
-  }
   const [sort, setSort] = useState<RecipeSort>("name");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [chefOpen, setChefOpen] = useState(false);
-  const activeFilters = Number(favoritesOnly) + Number(pantryOnly) + Number(readyOnly) + Number(protocolZeroOnly) + Number(!!time) + Number(!!style) + Number(sort !== "name");
+  const activeFilters = Number(favoritesOnly) + Number(pantryOnly) + Number(readyOnly) + Number(!!time) + Number(!!style) + Number(sort !== "name");
   const hasFilters = Boolean(query.trim() || activeFilters);
 
   const data = useData(async (ctx) => {
@@ -166,14 +159,14 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
 
   const filtered = useMemo(() => {
     if (!data) return [];
-    const matched = filterRecipes(data.recipes, { query, time, style, favoritesOnly, pantryOnly, readyOnly, protocolZeroOnly }, {
+    const matched = filterRecipes(data.recipes, { query, time, style, favoritesOnly, pantryOnly, readyOnly }, {
       readyRecipeIds: data.ready,
       searchText: data.searchText,
       favorites: data.favorites,
       pantryRecipeIds: new Set(data.cook.map((m) => m.recipe.id)),
     });
     return sortRecipes(matched, sort, data.matchRatios);
-  }, [data, query, time, style, favoritesOnly, pantryOnly, readyOnly, protocolZeroOnly, sort]);
+  }, [data, query, time, style, favoritesOnly, pantryOnly, readyOnly, sort]);
 
   const near = useMemo(() => {
     if (!data || !readyOnly) return [];
@@ -241,7 +234,6 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     setFavoritesOnly(false);
     setPantryOnly(false);
     setReadyOnly(false);
-    setProtocolZeroOnly(false);
     setSort("name");
   }
 
@@ -337,7 +329,6 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               clearFilters();
               setShowAll(!showAll || hasFilters);
             }}>{showAll && !hasFilters ? tr("Pe categorii", "By category") : tr("Toate", "All")}</Chip>
-            <Chip active={protocolZeroOnly} onClick={() => setProtocolZeroOnly(!protocolZeroOnly)}>Protocol 0</Chip>
             <Chip active={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={14} /> {tr("Favorite", "Favorites")}</Chip>
             <Chip active={readyOnly} onClick={() => setReadyOnly(!readyOnly)}>{tr("Gata de gătit", "Ready to cook")}</Chip>
             <Chip active={pantryOnly} onClick={() => setPantryOnly(!pantryOnly)}>{tr("Ce pot găti", "What can I cook?")}</Chip>

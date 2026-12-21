@@ -56,24 +56,6 @@ export async function callReadReceipt(body: { image: { mimeType: "image/jpeg"; d
   });
 }
 
-export async function callLookupNutrition(code: string): Promise<Response> {
-  return fetch(`${url}/functions/v1/lookup-nutrition`, {
-    method: "POST",
-    headers: await authHeaders(),
-    body: JSON.stringify({ code }),
-    signal: AbortSignal.timeout(14_000),
-  });
-}
-
-export async function callEstimateMealPhoto(body: { image: { mimeType: "image/jpeg"; data: string } }): Promise<Response> {
-  return fetch(`${url}/functions/v1/estimate-meal-photo`, {
-    method: "POST",
-    headers: await authHeaders(),
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(45_000),
-  });
-}
-
 export async function callGenerateMenu(body: {
   days: string[];
   slots: string[];

@@ -19,8 +19,6 @@ import { ALLERGEN_LABELS, DIFFICULTY_LABELS, RECIPE_CATEGORY_LABELS, SLOT_LABELS
 import { CookingMode } from "@/components/recipes/cooking-mode";
 import { cookingProgressKey, readCookingProgress, writeCookingProgress, type CookingProgress } from "@/lib/cooking-progress";
 import { RecipePhotoPanel } from "@/components/recipes/recipe-photo";
-import { RecipeNutritionCard } from "@/components/calories/recipe-nutrition";
-import { calorieDatabase } from "@/lib/db/calorie-database";
 import { owned, priceIndex, productMap } from "@/lib/services/queries";
 import { addMeal, addRecipeToList, cookRecipe, deleteRecipe, toggleFavorite } from "@/lib/services/kitchen";
 import { createList } from "@/lib/services/shopping";
@@ -82,7 +80,7 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
     async (ctx) => {
       const recipe = await ctx.db.recipes.get(id);
       if (!recipe || recipe.deleted_at || (recipe.household_id && recipe.household_id !== ctx.householdId) || (!ctx.sync && recipe.household_id === null)) return { recipe: null } as const;
-      const [ingredients, steps, products, prices, pantry, lists, fav, nutritionLabels, familyProfiles] = await Promise.all([
+      const [ingredients, steps, products, prices, pantry, lists, fav, familyProfiles] = await Promise.all([
         ctx.db.recipe_ingredients.where("recipe_id").equals(id).toArray(),
         ctx.db.recipe_steps.where("recipe_id").equals(id).toArray(),
         productMap(ctx.db, ctx.householdId),
@@ -90,7 +88,6 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         owned(ctx.db, "pantry_items", ctx.householdId),
         owned(ctx.db, "shopping_lists", ctx.householdId),
         ctx.db.favorite_recipes.where("recipe_id").equals(id).toArray(),
-        calorieDatabase().labels.where("user_id").equals(ctx.userId).toArray(),
         owned(ctx.db, "family_profiles", ctx.householdId),
       ]);
       return {
@@ -99,7 +96,6 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         steps: steps.filter((s) => !s.deleted_at).sort((a, b) => a.position - b.position),
         products,
         familyProfiles,
-        nutritionLabels,
         prices,
         stock: pantryStock(pantry),
         lists: lists.filter((l) => !l.archived_at).sort((a, b) => a.sort_order - b.sort_order),
@@ -312,9 +308,6 @@ function RecipeDetails({ id, cookingKey, resume, startCooking }: { id: string; c
         })}
       </ul>
       <p className="mt-1.5 px-1 text-xs text-ink-2">{tr("Bifa verde: ai ingredientul în cămară, în cantitatea necesară.", "Green check: you have the ingredient in your pantry in the required quantity.")}</p>
-
-      <SectionTitle>{tr("Valori nutriționale", "Nutrition facts")}</SectionTitle>
-      <RecipeNutritionCard recipe={r} ingredients={data.ingredients} products={data.products} labels={data.nutritionLabels} servings={servings} />
 
       <SectionTitle><span id="preparare" className="scroll-mt-4">{tr("Mod de preparare", "Method")}</span></SectionTitle>
       <ol className="mt-2 flex flex-col gap-3">
