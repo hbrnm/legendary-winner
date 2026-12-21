@@ -88,7 +88,7 @@ test('ready-only excludes partial stock and reacts to stock changes offline',asy
  await page.getByRole('button',{name:'Acțiuni pentru Spanac',exact:true}).click();
  await page.getByRole('button',{name:'S-a terminat → Pe listă',exact:true}).click();
  await expect(page.getByRole('button',{name:'Acțiuni pentru Spanac',exact:true})).toHaveCount(0);
- await page.goto('/retete/');await page.getByRole('button',{name:'Gata de gătit',exact:true}).click();
+ await page.goto('/retete/');await page.getByRole('button',{name:'Filtre',exact:true}).click();await page.getByRole('button',{name:'Gata de gătit',exact:true}).click();
  await expect(page.getByRole('link',{name:'Începe să gătești Omletă cu spanac și brânză feta',exact:true})).toHaveCount(0);
  await expect(page.getByRole('region',{name:'Îți mai lipsesc câteva ingrediente'}).getByRole('link',{name:/Omletă cu spanac și brânză feta/})).toContainText('Lipsesc: Spanac');
 });

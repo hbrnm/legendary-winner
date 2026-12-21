@@ -456,7 +456,7 @@ dialog[open]::backdrop {
   left: 50%;
   right: auto;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: min(420px, calc(100% - 20px));
+  width: min(420px, calc(100% - 24px));
   min-height: 68px;
   padding: 6px;
   border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
