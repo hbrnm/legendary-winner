@@ -98,3 +98,25 @@ it('closes a successfully saved manual expense while the submit guard is still a
  await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'Salvează',hidden:true}));});
  expect(screen.queryByRole('dialog',{name:'Cheltuială'})).toBeNull();
 });
+
+it('renders inline inside PageHeader target instead of floating fixed over page content', () => {
+  const target = document.createElement('div');
+  document.body.appendChild(target);
+  try {
+    state.path = '/buget/';
+    render(<CaptureHost inlineTarget={target} />);
+    const inlineBtn = screen.getByRole('button', { name: 'Acțiuni buget' });
+    expect(target.contains(inlineBtn)).toBe(true);
+    expect(inlineBtn.className).toContain('app-capture-inline');
+    expect(inlineBtn.className).not.toContain('app-capture-fab');
+  } finally {
+    target.remove();
+  }
+});
+
+it('uses floating FAB class when no inlineTarget is provided', () => {
+  state.path = '/';
+  render(<CaptureHost />);
+  const fabBtn = screen.getByRole('button', { name: 'Adaugă rapid' });
+  expect(fabBtn.className).toContain('app-capture-fab');
+});

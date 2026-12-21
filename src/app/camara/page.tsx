@@ -232,7 +232,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <ul className="divide-y divide-line overflow-hidden">
         {items.map((i) => {
           const state = expiryState(i, today);
-          const edge = state === tr("expirat", "Expired") ? "border-l-[3px] border-l-accent" : state === "expira_curand" ? "border-l-[3px] border-l-warn" : "";
+          const edge = state === "expirat" ? "border-l-[3px] border-l-accent" : state === "expira_curand" ? "border-l-[3px] border-l-warn" : "";
           return (
           <li key={i.id}
             className={`touch-pan-y ${edge}`}
@@ -241,7 +241,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
           >
             <div className="flex items-center gap-1.5 py-1 pl-3 pr-1 sm:gap-2">
               <button type="button" onClick={() => startEdit(i)} className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-1 text-left transition-colors hover:text-brand">
-                <span className={`hidden shrink-0 items-center justify-center min-[380px]:inline-flex ${state === tr("expirat", "Expired") ? "text-accent" : state === "expira_curand" ? "text-warn" : "text-ink-2"}`} aria-hidden>
+                <span className={`hidden shrink-0 items-center justify-center min-[380px]:inline-flex ${state === "expirat" ? "text-accent" : state === "expira_curand" ? "text-warn" : "text-ink-2"}`} aria-hidden>
                   <JarIcon size={17} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -273,7 +273,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                         return next;
                       });
                     }}
-                    aria-label={`${tr(tr("Selectează", "Select"), "Select")} ${i.name}`}
+                    aria-label={`${tr("Selectează", "Select")} ${i.name}`}
                     className="h-5 w-5 rounded border-line cursor-pointer"
                   />
                 </label>
@@ -573,7 +573,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 aria-label={tr("Scoate din cămară", "Remove from pantry")}
                 onClick={async () => {
                   const id = draft.id!;
-                  const ok = await run((ctx) => removePantryItem(ctx, id), tr(tr("Am scos produsul din cămară.", "Removed item from pantry."), "Removed item from pantry."));
+                  const ok = await run((ctx) => removePantryItem(ctx, id), tr("Am scos produsul din cămară.", "Removed item from pantry."));
                   if (ok) setDraft(null);
                 }}
               />
@@ -587,11 +587,11 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                   if (item) void toShoppingList(item);
                 }}
               >
-                Pune pe listă
+                {tr("Pune pe listă", "Add to list")}
               </Button>
             )}
             <Button block onClick={saveDraft} disabled={busy}>
-              Salvează
+              {tr("Salvează", "Save")}
             </Button>
           </div>
         }
@@ -645,7 +645,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       />
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title={tr("Istoric mișcări cămară", "Pantry activity history")}>
         {(data.movements ?? []).length === 0 ? (
-          <p className="text-sm text-ink-2">Nicio mișcare înregistrată încă.</p>
+          <p className="text-sm text-ink-2">{tr("Nicio mișcare înregistrată încă.", "No pantry activity yet.")}</p>
         ) : (
           <ul className="divide-y divide-line">
             {(data.movements ?? []).map((m) => (

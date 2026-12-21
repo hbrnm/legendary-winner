@@ -366,11 +366,39 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <div role="status" className="sr-only">{filtered.length} {filtered.length === 1 ? tr("rețetă", "recipe") : tr("rețete", "recipes")}</div>
       {readyOnly && filtered.length > 0 && <h2 className="mt-5 text-section-title font-semibold">{tr("Ai toate ingredientele", "You have all the ingredients")}</h2>}
       {filtered.length === 0 ? (
+        !hasFilters && data.recipes.length === 0 ? (
+          <EmptyState
+            icon={<ChefHat size={32} />}
+            title={tr("Colecția ta de rețete e goală", "Your recipe collection is empty")}
+            action={
+              <div className="flex flex-col items-center gap-2 sm:flex-row">
+                <Link
+                  href="/retete/editare/"
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-primary px-6 text-[15px] font-medium text-on-primary transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {tr("Adaugă o rețetă", "Add a recipe")}
+                </Link>
+                <Link
+                  href="/retete/import/"
+                  className="inline-flex h-12 items-center justify-center rounded-full bg-secondary-container px-5 text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {tr("Importă din link", "Import from link")}
+                </Link>
+              </div>
+            }
+          >
+            {tr(
+              "Scrie rețetele preferate ale familiei sau importă-le rapid dintr-un link. De aici le pui direct în planul săptămânii și pe lista de cumpărături.",
+              "Add your family’s favorite recipes or import them from a link. From here you can plan meals and build your shopping list in one tap.",
+            )}
+          </EmptyState>
+        ) : (
         <EmptyState title={(pantryOnly || readyOnly) && data.pantryCount === 0 ? tr("Cămara e goală", "Your pantry is empty") : favoritesOnly && data.favorites.size === 0 ? tr("Încă nu ai rețete favorite", "You have no favorite recipes yet") : readyOnly ? tr("Nicio rețetă completă", "No complete recipes") : tr("Nicio rețetă găsită", "No recipes found")} action={
           hasFilters ? <Button variant="secondary" onClick={clearFilters}>{tr("Șterge filtrele", "Clear filters")}</Button> : undefined
         }>
           {(pantryOnly || readyOnly) && data.pantryCount === 0 ? <Link href="/camara/" className="font-medium text-brand underline">{tr("Adaugă ce ai acasă", "Add what you have at home")}</Link> : favoritesOnly ? tr("Apasă inima de pe o rețetă ca s-o găsești repede aici.", "Tap the heart on a recipe to find it here quickly.") : tr("Încearcă alt cuvânt sau alt filtru.", "Try another search term or filter.")}
         </EmptyState>
+        )
       ) : grouped ? (
         <>
           {(() => {

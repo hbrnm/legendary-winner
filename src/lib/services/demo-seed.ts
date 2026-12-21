@@ -165,3 +165,40 @@ export async function seedDemoExample(db: CamaraDB, householdId: string, userId:
     if (await db.recipes.get(recipe_id)) await addMeal(ctx, { date: addDays(week, d), slot, recipe_id, servings: 4 });
   }
 }
+
+/**
+ * Încarcă datele demonstrative locale (buget, cămară, listă, istoric și rețete
+ * copiate în gospodăria locală) doar la acțiunea explicită a utilizatorului.
+ */
+export async function loadDemoExperience(db: CamaraDB, householdId: string, userId: string): Promise<void> {
+  await seedDemoExample(db, householdId, userId);
+  const existingHouseholdRecipes = (await db.recipes.where("household_id").equals(householdId).toArray()).filter((r) => !r.deleted_at);
+  if (existingHouseholdRecipes.length > 0) return;
+  const catalogRecipes = (await db.recipes.toArray()).filter((r) => r.household_id === null && !r.deleted_at);
+  const plannedIds = new Set(
+    (await db.meal_plan_items.where("household_id").equals(householdId).toArray())
+      .filter((m) => !m.deleted_at)
+      .map((m) => m.recipe_id),
+  );
+  // Prioritizăm rețetele din planul săptămânii și rețetele cu fotografie din catalog.
+  const picked = [
+    ...catalogRecipes.filter((r) => plannedIds.has(r.id)),
+    ...catalogRecipes.filter((r) => !plannedIds.has(r.id) && r.image_url),
+  ].slice(0, 12);
+  if (picked.length === 0) return;
+  const pickedIds = new Set(picked.map((r) => r.id));
+  const [allIngredients, allSteps] = await Promise.all([
+    db.recipe_ingredients.toArray(),
+    db.recipe_steps.toArray(),
+  ]);
+  const ts = now().toISOString();
+  await db.transaction("rw", [db.recipes, db.recipe_ingredients, db.recipe_steps], async () => {
+    await db.recipes.bulkPut(picked.map((r) => ({ ...r, household_id: householdId, updated_at: ts })));
+    await db.recipe_ingredients.bulkPut(
+      allIngredients.filter((ing) => pickedIds.has(ing.recipe_id) && !ing.deleted_at).map((ing) => ({ ...ing, household_id: householdId, updated_at: ts })),
+    );
+    await db.recipe_steps.bulkPut(
+      allSteps.filter((step) => pickedIds.has(step.recipe_id) && !step.deleted_at).map((step) => ({ ...step, household_id: householdId, updated_at: ts })),
+    );
+  });
+}
