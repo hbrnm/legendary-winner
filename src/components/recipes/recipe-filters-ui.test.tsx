@@ -36,8 +36,8 @@ describe("recipe collection controls", () => {
     const soupCard = screen.getByRole("link", { name: /Supă rapidă/ });
     expect(soupCard.getAttribute("href")).toBe("/retete/reteta?id=soup");
     expect(soupCard.className).toContain("p-4");
-    expect(soupCard.textContent).toContain("320 kcal");
-    expect(soupCard.textContent).toContain("18 g proteine");
+    expect(soupCard.textContent).toContain("porții");
+    expect(soupCard.textContent).not.toContain("kcal");
     expect(screen.getByText("Cină").closest("details")?.querySelectorAll("li")).toHaveLength(1);
     expect(screen.getByText(/Unele rețete apar la mai multe mese/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Filtre" }));

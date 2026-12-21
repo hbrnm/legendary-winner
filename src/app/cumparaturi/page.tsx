@@ -54,7 +54,7 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
     if (isNew && !handledNew.current) {
       handledNew.current = true;
       void run(async (ctx) => {
-        const datedName = `Cumpărături ${formatShortDate(toISODate(now()))}`;
+        const datedName = `${tr("Cumpărături", "Shopping")} ${formatShortDate(toISODate(now()))}`;
         const id = await createList(ctx, { name: datedName });
         selectList(id);
         router.replace(`/cumparaturi/lista/?id=${id}`);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recipe } from "@/test/factories";
-import { filterRecipes, matchesMealCategory, proteinDesserts } from "./recipe-filters";
+import { filterRecipes, matchesMealCategory, sortRecipes } from "./recipe-filters";
 
 // Wrong category precedence must not turn soup or dessert into a main course.
 describe("recipe category mapping", () => {
@@ -37,16 +37,11 @@ it('combines ready-only with other filters without accepting partial pantry matc
   expect(filterRecipes(rows,{readyOnly:true,favoritesOnly:true,query:'completă'},context).map(r=>r.id)).toEqual(['full']);
 });
 
-
-describe("protein dessert collection", () => {
-  it("includes only dessert recipes with at least 10 g protein per serving", () => {
-    const rows = [
-      recipe({ id: "dessert-10", categories: ["deserturi"], nutrition: { kcal: 180, protein_g: 10, carbs_g: 20, fat_g: 5 } }),
-      recipe({ id: "dessert-18", categories: ["deserturi"], nutrition: { kcal: 220, protein_g: 18, carbs_g: 22, fat_g: 6 } }),
-      recipe({ id: "dessert-9", categories: ["deserturi"], nutrition: { kcal: 160, protein_g: 9, carbs_g: 18, fat_g: 4 } }),
-      recipe({ id: "dessert-unknown", categories: ["deserturi"], nutrition: null }),
-      recipe({ id: "meal-high-protein", categories: ["mic_dejun"], nutrition: { kcal: 300, protein_g: 25, carbs_g: 20, fat_g: 10 } }),
-    ];
-    expect(proteinDesserts(rows).map((row) => row.id)).toEqual(["dessert-10", "dessert-18"]);
+describe("recipe sorting", () => {
+  it("sorts by pantry match and quickest prep time", () => {
+    const slow = recipe({ id: "slow", name: "Tocană", prep_minutes: 20, cook_minutes: 60 });
+    const fast = recipe({ id: "fast", name: "Omletă", prep_minutes: 5, cook_minutes: 5 });
+    expect(sortRecipes([slow, fast], "time").map((r) => r.id)).toEqual(["fast", "slow"]);
+    expect(sortRecipes([slow, fast], "pantry", new Map([["slow", 0.9], ["fast", 0.2]])).map((r) => r.id)).toEqual(["slow", "fast"]);
   });
 });

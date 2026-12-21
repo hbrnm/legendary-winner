@@ -28,7 +28,7 @@ export const MEAL_CATEGORIES = [
 export type MealCategory = typeof MEAL_CATEGORIES[number]["id"];
 export type RecipeTimeFilter = "30" | "60" | "meal_prep";
 export type RecipeStyle = Extract<RecipeCategoryId, "carne" | "peste" | "vegetariene" | "de_post" | "traditionale">;
-export type RecipeSort = "name" | "protein" | "time" | "calories" | "pantry";
+export type RecipeSort = "name" | "time" | "pantry";
 export interface RecipeFilters {
   query?: string;
   category?: MealCategory;
@@ -72,14 +72,6 @@ export function sortRecipes(recipes: Recipe[], sort: RecipeSort, pantryRatios?: 
   if (sort === "name") return recipes;
   return [...recipes].sort((a, b) => {
     if (sort === "pantry") return (pantryRatios?.get(b.id) ?? 0) - (pantryRatios?.get(a.id) ?? 0) || a.name.localeCompare(b.name, "ro");
-    if (sort === "protein") return (b.nutrition?.protein_g ?? -1) - (a.nutrition?.protein_g ?? -1) || a.name.localeCompare(b.name, "ro");
-    if (sort === "time") return totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro");
-    return (a.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) - (b.nutrition?.kcal ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "ro");
+    return totalMinutes(a) - totalMinutes(b) || a.name.localeCompare(b.name, "ro");
   });
-}
-
-
-/** Deserturile din colecție trebuie să aibă cel puțin 10 g proteine per porție. */
-export function proteinDesserts(recipes: Recipe[]): Recipe[] {
-  return recipes.filter((recipe) => recipe.categories.includes("deserturi") && (recipe.nutrition?.protein_g ?? 0) >= 10);
 }

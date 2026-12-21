@@ -346,6 +346,14 @@ export function HomeScreen() {
                 <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6">
                   <h2 id="today-meal-title" className="text-section-title font-bold text-ink">{tr("Azi la masă", "Today's meal")}</h2>
                   <p className="mt-2 text-base text-ink-2">{tr("Nu ai nicio masă planificată pentru restul zilei.", "No meals planned for the rest of the day.")}</p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Link href="/plan/" className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                      {tr("Planifică o masă", "Plan a meal")}
+                    </Link>
+                    <Link href="/retete/" className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 text-sm font-medium text-ink shadow-card hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                      {tr("Vezi rețetele", "Browse recipes")}
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>

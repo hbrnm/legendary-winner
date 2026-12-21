@@ -200,7 +200,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
       {
         title: "Copia de siguranță și datele tale",
         steps: [
-          "În Gospodărie poți descărca oricând o copie JSON a datelor tale și o poți încărca pe alt dispozitiv.",
+          "În Gospodărie poți descărca oricând o copie de siguranță a datelor tale și o poți încărca pe alt dispozitiv.",
           "În modul demonstrativ datele nu pleacă din telefon; cu cont activ, datele gospodăriei sunt sincronizate în siguranță (detalii în pagina de confidențialitate).",
         ],
       },
@@ -288,7 +288,7 @@ const GUIDE_EN: Record<string, string> = {
   "Dacă folosești un cont, modificările făcute offline se sincronizează automat când revine internetul.": "If you use an account, changes made offline sync automatically when your internet connection returns.",
   "Când apare o versiune nouă a aplicației, vezi jos mesajul „Versiune nouă” — apasă „Reîncarcă” pentru actualizare.": "When a new app version is available, you'll see a “New version” message at the bottom. Tap “Reload” to update.",
   "Copia de siguranță și datele tale": "Backups and your data",
-  "În Gospodărie poți descărca oricând o copie JSON a datelor tale și o poți încărca pe alt dispozitiv.": "In Household, you can download a JSON backup of your data at any time and upload it to another device.",
+  "În Gospodărie poți descărca oricând o copie de siguranță a datelor tale și o poți încărca pe alt dispozitiv.": "In Household, you can download a backup copy of your data at any time and upload it to another device.",
   "În modul demonstrativ datele nu pleacă din telefon; cu cont activ, datele gospodăriei sunt sincronizate în siguranță (detalii în pagina de confidențialitate).": "In demo mode, your data stays on your phone. With an active account, household data is securely synced (see the Privacy page for details).",
   "Du-mă acolo: Confidențialitate": "Go to: Privacy"
 };
