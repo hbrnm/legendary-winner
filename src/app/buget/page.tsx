@@ -472,43 +472,57 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       </Link>
       {view.pendingCount > 0 && <p className="mt-2 text-xs text-ink-2">{tr("Totalul include sumele înregistrate pentru produse bifate din liste deschise.", "Total includes recorded amounts for checked items in open lists.")}</p>}
 
-      <SectionTitle>{tr("Detalii cheltuieli", "Spending breakdown")}</SectionTitle>
-      <div className="mb-3">
-        <Segmented
-          label={tr("Împarte după", "Group by")}
-          value={split}
-          onChange={next => router.replace(budgetViewHref("/buget/", month, requestedBudget ?? undefined, { split: next }), { scroll: false })}
-          options={[
-            { value: "familie", label: tr("Familie", "Family") },
-            { value: "categorii", label: tr("Produse", "Products") },
-            { value: "magazine", label: tr("Magazine", "Stores") },
-          ]}
-        />
-        {split !== "familie" && <p className="mt-1.5 text-xs text-ink-2">{tr("Aceste grupe includ doar cumpărături.", "These groups include shopping only.")}</p>}
-      </div>
-      <Card className="p-4">
-        <p className="mb-3 text-sm font-medium text-ink">
-          {split === "magazine" ? `${tr("Cheltuieli la comercianți în", "Spending by store in")} ${formatMonth(month)}` : `${tr("Cheltuieli totale în", "Total spending in")} ${formatMonth(month)}`}
-        </p>
-        {view.split.length === 0 ? <p className="text-sm text-ink-2">{tr("Nicio cheltuială în această grupare pentru", "No expenses in this group for")} {formatMonth(month)}.</p>
-          : <BarList bars={view.split} total={view.splitTotal} onSelect={openCategory}
-            hrefFor={key => budgetViewHref("/buget/tranzactii/", month, scope, { key, split })} />}
-        {view.noAmount > 0 && <p className="mt-3 text-xs text-ink-2">{locale === "en" ? `${view.noAmount} ${view.noAmount === 1 ? "item" : "items"} without individual price` : count(view.noAmount, "produs fără preț individual", "produse fără preț individual")}. {tr("Totalurile declarate ale bonurilor sunt incluse.", "Declared receipt totals are included.")}</p>}
-      </Card>
+      {view.split.length > 0 || view.txCount > 0 || view.months.some((m) => !m.noData) ? (
+        <>
+          <SectionTitle>{tr("Detalii cheltuieli", "Spending breakdown")}</SectionTitle>
+          <div className="mb-3">
+            <Segmented
+              label={tr("Împarte după", "Group by")}
+              value={split}
+              onChange={next => router.replace(budgetViewHref("/buget/", month, requestedBudget ?? undefined, { split: next }), { scroll: false })}
+              options={[
+                { value: "familie", label: tr("Familie", "Family") },
+                { value: "categorii", label: tr("Produse", "Products") },
+                { value: "magazine", label: tr("Magazine", "Stores") },
+              ]}
+            />
+            {split !== "familie" && <p className="mt-1.5 text-xs text-ink-2">{tr("Aceste grupe includ doar cumpărături.", "These groups include shopping only.")}</p>}
+          </div>
+          <Card className="p-4">
+            <p className="mb-3 text-sm font-medium text-ink">
+              {split === "magazine" ? `${tr("Cheltuieli la comercianți în", "Spending by store in")} ${formatMonth(month)}` : `${tr("Cheltuieli totale în", "Total spending in")} ${formatMonth(month)}`}
+            </p>
+            {view.split.length === 0 ? <p className="text-sm text-ink-2">{tr("Nicio cheltuială în", "No expenses in")} {formatMonth(month)}.</p>
+              : <BarList bars={view.split} total={view.splitTotal} onSelect={openCategory}
+                hrefFor={key => budgetViewHref("/buget/tranzactii/", month, scope, { key, split })} />}
+            {view.noAmount > 0 && <p className="mt-3 text-xs text-ink-2">{locale === "en" ? `${view.noAmount} ${view.noAmount === 1 ? "item" : "items"} without individual price` : count(view.noAmount, "produs fără preț individual", "produse fără preț individual")}. {tr("Totalurile declarate ale bonurilor sunt incluse.", "Declared receipt totals are included.")}</p>}
+          </Card>
 
-      <SectionTitle>{tr("Evoluția cheltuielilor", "Spending trend")}</SectionTitle>
-      <Card className="p-4">
-        <Segmented label={tr("Perioada graficului", "Chart period")} value={chartPeriod} onChange={setChartPeriod} options={[
-          { value: "luni", label: tr("Luni", "Months") }, { value: "saptamani", label: tr("Săptămâni", "Weeks") },
-        ]} />
-        <ColumnChart
-          key={chartPeriod}
-          bars={chartPeriod === "luni" ? view.months : view.weeks}
-          title={chartPeriod === "luni" ? tr("Cheltuieli pe lună", "Monthly spending") : tr("Cheltuieli pe săptămână", "Weekly spending")}
-          reference={chartPeriod === "luni" && mainStatus?.budget.period === "lunar" ? { value: mainStatus.budget.amount, label: `${tr("Plafon", "Limit")} ${formatRon(mainStatus.budget.amount)}` } : undefined}
-        />
-        <p className="text-xs text-ink-2">{chartPeriod === "luni" ? tr("6 luni, inclusiv luna selectată", "6 months, including the selected month") : tr("8 săptămâni, până la ultima săptămână cuprinsă în perioada selectată", "8 weeks, up to the last week in the selected period")}.</p>
-      </Card>
+          <SectionTitle>{tr("Evoluția cheltuielilor", "Spending trend")}</SectionTitle>
+          <Card className="p-4">
+            <Segmented label={tr("Perioada graficului", "Chart period")} value={chartPeriod} onChange={setChartPeriod} options={[
+              { value: "luni", label: tr("Luni", "Months") }, { value: "saptamani", label: tr("Săptămâni", "Weeks") },
+            ]} />
+            <ColumnChart
+              key={chartPeriod}
+              bars={chartPeriod === "luni" ? view.months : view.weeks}
+              title={chartPeriod === "luni" ? tr("Cheltuieli pe lună", "Monthly spending") : tr("Cheltuieli pe săptămână", "Weekly spending")}
+              reference={chartPeriod === "luni" && mainStatus?.budget.period === "lunar" ? { value: mainStatus.budget.amount, label: `${tr("Plafon", "Limit")} ${formatRon(mainStatus.budget.amount)}` } : undefined}
+            />
+            <p className="text-xs text-ink-2">{chartPeriod === "luni" ? tr("6 luni, inclusiv luna selectată", "6 months, including the selected month") : tr("8 săptămâni, până la ultima săptămână cuprinsă în perioada selectată", "8 weeks, up to the last week in the selected period")}.</p>
+          </Card>
+        </>
+      ) : (
+        <Card className="mt-4 p-4 text-sm text-ink-2">
+          <p className="font-medium text-ink">{tr("Încă nu ai cheltuieli înregistrate", "No expenses recorded yet")}</p>
+          <p className="mt-1">
+            {tr(
+              "Adaugă o cheltuială sau scanează primul bon — aici vor apărea automat împărțirea pe categorii și evoluția lunară.",
+              "Add an expense or scan your first receipt — category breakdown and monthly trends will appear here automatically.",
+            )}
+          </p>
+        </Card>
+      )}
 
       {otherStatuses.length > 0 && <SectionTitle>{tr("Alte bugete", "Other budgets")}</SectionTitle>}
       {otherStatuses.map(status => (
@@ -586,12 +600,16 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
         <Link href="/buget/preturi/" className="col-span-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition duration-150 ease-out hover:brightness-95 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
           <Tags size={18} /> {tr("Prețuri și comparații", "Prices & comparisons")}
         </Link>
-        <Button variant="secondary" block className="px-2" icon={<Download size={18} />} onClick={() => exportCsv(false)} disabled={view.monthSpend.length === 0}>
-          {tr("Exportă luna", "Export month")}
-        </Button>
-        <Button variant="secondary" block className="px-2" icon={<Download size={18} />} onClick={() => exportCsv(true)} disabled={data.spend.length === 0}>
-          {tr("Exportă tot", "Export all")}
-        </Button>
+        {data.spend.length > 0 && (
+          <>
+            <Button variant="secondary" block className="px-2" icon={<Download size={18} />} onClick={() => exportCsv(false)} disabled={view.monthSpend.length === 0}>
+              {tr("Exportă luna", "Export month")}
+            </Button>
+            <Button variant="secondary" block className="px-2" icon={<Download size={18} />} onClick={() => exportCsv(true)}>
+              {tr("Exportă tot", "Export all")}
+            </Button>
+          </>
+        )}
       </div>
 
       <CategoryDetailSheet

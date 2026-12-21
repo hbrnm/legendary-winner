@@ -451,64 +451,60 @@ dialog[open]::backdrop {
   background: var(--bg);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
-/* Full-width anchored mobile dock with safe-area padding and >=48px touch targets. */
-/* Floating glass dock: icon-only navigation, safe-area aware on iPhone. */
+/* Full-width anchored mobile dock with crisp labels, safe-area padding and >=48px touch targets. */
 .app-mobile-nav {
   left: 50%;
   right: auto;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  width: min(420px, calc(100% - 24px));
-  min-height: 72px;
-  padding: 8px;
-  border: 0;
+  width: min(420px, calc(100% - 20px));
+  min-height: 68px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--nav-surface) 94%, transparent);
+  background: color-mix(in srgb, var(--nav-surface) 96%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   backdrop-filter: blur(18px) saturate(150%);
-  box-shadow: none;
+  box-shadow: var(--shadow-panel);
   transform: translateX(-50%);
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease;
+  transition: background-color 200ms ease;
   z-index: 40;
-}
-
-/* Ascunde dock-ul la scroll în jos fără a pierde centrarea orizontală. */
-.app-mobile-nav.nav-hidden {
-  transform: translate(-50%, calc(100% + 24px));
 }
 
 .app-mobile-item {
   flex: 1 1 0%;
   min-width: 0;
-  min-height: 52px;
+  min-height: 54px;
+  padding: 4px 2px;
   border-radius: 999px;
   color: var(--ink-2);
   background: transparent;
-  transition: color 260ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: color 220ms ease, background-color 180ms ease, transform 180ms ease;
   -webkit-tap-highlight-color: transparent;
 }
 
-.app-mobile-item:active { transform: scale(0.92); }
+.app-mobile-item:active { transform: scale(0.95); }
 
 .app-mobile-glass-pill {
   position: absolute;
   left: 0;
   top: 50%;
-  margin-top: -21px;
-  height: 42px;
+  margin-top: -27px;
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   will-change: transform;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .app-mobile-glass-pill::before {
   content: "";
-  width: 62px;
-  height: 42px;
+  width: calc(100% - 4px);
+  max-width: 72px;
+  height: 54px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--brand) 13%, transparent);
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
   border: 0;
   box-shadow: none;
 }
@@ -521,16 +517,27 @@ dialog[open]::backdrop {
 
 .app-mobile-indicator {
   display: flex;
-  width: 62px;
-  height: 42px;
+  flex-direction: column;
+  width: 100%;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   border-radius: 999px;
-  transition: color 240ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 220ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.app-mobile-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .app-mobile-item[aria-current="page"] .app-mobile-indicator {
-  transform: scale(1.08);
+  transform: translateY(-0.5px);
 }
 
 .app-mobile-item[aria-current="page"] {
@@ -579,7 +586,7 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select { mi
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 
 /* A non-interactive fade separates the content from floating navigation. */
-.app-nav-fade { position: fixed; z-index: 35; bottom: 0; inset-inline: 0; height: calc(88px + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 60%, transparent)); }
+.app-nav-fade { position: fixed; z-index: 35; bottom: 0; inset-inline: 0; height: calc(92px + env(safe-area-inset-bottom, 0px)); pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 82%, transparent)); }
 @media (min-width: 600px) { .app-nav-fade { display: none; } .app-main { padding-bottom: 112px; } }
 
 .add-affordance {
@@ -599,13 +606,23 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .add-button:active:not(:disabled) { transform: scale(0.97); }
 .add-button:focus-visible { outline: none; outline-offset: 0; box-shadow: none; }
 .add-button:disabled { opacity: 0.5; }
+.app-capture-inline {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  box-shadow: var(--shadow);
+}
+.app-capture-inline:hover:not(:disabled) { background: var(--brand-strong); }
+.app-capture-inline:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .app-capture-fab {
   position: fixed;
   z-index: 41;
   width: 52px;
   height: 52px;
   right: max(16px, env(safe-area-inset-right, 0px));
-  bottom: calc(var(--app-nav-bottom) + 10px);
+  bottom: calc(var(--app-nav-bottom) + 12px);
   background: var(--brand);
   color: var(--brand-ink);
   box-shadow: var(--shadow-panel);
@@ -717,186 +734,6 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
     box-shadow: var(--shadow);
     min-width: 0;
   }
-}
-
-/* From Uiverse.io by Pradeepsaranbishnoi - https://uiverse.io/Pradeepsaranbishnoi/strong-treefrog-90
-   MIT License, Copyright (c) Pradeepsaranbishnoi (Pradeep Saran) */
-.ut-main-circle {
-  width: 40rem;
-  height: 40rem;
-  border-radius: 100%;
-  background: linear-gradient(40deg, #FF0080, #FF8C00 70%);
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  transform: translate(-50%, -70%);
-}
-
-.ut-phone {
-  position: relative;
-  z-index: 2;
-  width: 18rem;
-  height: 17rem;
-  background-color: inherit;
-  box-shadow: 0 4px 35px rgba(0, 0, 0, 0.1);
-  border-radius: 40px;
-  display: flex;
-  flex-direction: column;
-}
-
-.ut-menu {
-  font-size: 80%;
-  opacity: 0.4;
-  padding: 0.8rem 1.8rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.ut-icons {
-  display: flex;
-  margin-top: 0.5rem;
-}
-
-.ut-battery {
-  width: 0.85rem;
-  height: 0.45rem;
-  background-color: black;
-}
-
-.ut-network {
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 6.8px 7.2px 6.8px;
-  border-color: transparent transparent black transparent;
-  transform: rotate(135deg);
-  margin: 0.12rem 0.5rem;
-}
-
-.ut-content {
-  display: flex;
-  flex-direction: column;
-  margin: auto;
-  text-align: center;
-  width: 70%;
-  transform: translateY(5%);
-}
-
-.ut-circle {
-  position: relative;
-  border-radius: 100%;
-  width: 8rem;
-  height: 8rem;
-  background: linear-gradient(40deg, #FF0080, #FF8C00 70%);
-  margin: auto;
-}
-
-.ut-crescent {
-  position: absolute;
-  border-radius: 100%;
-  right: 0;
-  width: 6rem;
-  height: 6rem;
-  background: white;
-  transform: scale(0);
-  transform-origin: top right;
-  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
-}
-
-.ut-label {
-  height: 2.8rem;
-  width: 100%;
-  background-color: rgba(0, 0, 0, 0.1);
-  border-radius: 100px;
-  position: relative;
-  margin: 1.8rem 0 4rem 0;
-  cursor: pointer;
-  display: inline-block;
-}
-
-.ut-toggle {
-  height: 2.8rem;
-  width: 50%;
-  border-radius: 100px;
-  position: absolute;
-  background-color: #fff;
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-}
-
-.ut-names {
-  font-size: 90%;
-  font-weight: bolder;
-  color: black;
-  width: 65%;
-  margin-left: 17.5%;
-  margin-top: 6.5%;
-  position: absolute;
-  display: flex;
-  justify-content: space-between;
-  user-select: none;
-}
-
-.ut-dark {
-  opacity: 0.5;
-}
-
-.ut-time {
-  color: black;
-}
-
-[id="ut-switch"] {
-  display: none;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-toggle {
-  transform: translateX(100%);
-  background-color: #34323D;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-dark {
-  opacity: 1;
-  color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-light {
-  opacity: 1;
-  color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-body {
-  background-color: #26242E;
-  color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-crescent {
-  transform: scale(1);
-  background: #26242E;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-circle {
-  background: linear-gradient(40deg, #8983F7, #A3DAFB 70%);
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-time {
-  color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-time {
-  color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-icons .ut-network {
-  border-color: transparent transparent white transparent;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-body .ut-phone .ut-menu .ut-icons .ut-battery {
-  background-color: white;
-}
-
-[id="ut-switch"]:checked + .ut-app .ut-body {
-  border-radius: 40px;
 }
 
 .kitchen-display,

@@ -459,7 +459,13 @@ export function HomeScreen() {
         <StatTile
           label={tr("În cămară", "In pantry")}
           value={`${data.stockCount}`}
-          hint={data.expiringCount > 0 ? `${data.expiringCount} ${tr("expiră curând", "expiring soon")}` : tr("Stoc actualizat", "Stock up to date")}
+          hint={
+            data.expiringCount > 0
+              ? `${data.expiringCount} ${tr("expiră curând", "expiring soon")}`
+              : data.stockCount === 0
+                ? tr("Adaugă ce ai acasă", "Add what you have")
+                : tr("Stoc actualizat", "Stock up to date")
+          }
           icon={<JarIcon size={17} />}
           tone={data.expiringCount > 0 ? "warn" : "neutral"}
           href="/camara/"
@@ -468,13 +474,16 @@ export function HomeScreen() {
 
       <Link
         href="/gospodarie/#module-settings"
-        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-meal-evening px-4 py-2.5 text-sm text-meal-evening-ink transition-colors hover:brightness-[0.98] focus-visible:outline-2 focus-visible:outline-brand"
+        className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-line/70 bg-surface px-4 py-2.5 text-sm text-ink-2 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
       >
-        <span className="inline-flex items-center gap-2.5 font-semibold">
+        <span className="inline-flex min-w-0 items-center gap-2.5 font-medium text-ink">
           <Heart size={16} className="shrink-0 text-accent" aria-hidden />
-          {tr("Sănătate și jurnal calorii", "Health & calorie journal")}
+          <span className="truncate">{tr("Sănătate și jurnal calorii", "Health & calorie journal")}</span>
         </span>
-        <ArrowRight size={15} className="shrink-0" aria-hidden />
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-ink-2">
+          <span>{tr("Opțional", "Optional")}</span>
+          <ArrowRight size={14} aria-hidden />
+        </span>
       </Link>
 
       {/* Sheet acțiune masă */}
