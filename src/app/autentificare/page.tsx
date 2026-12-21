@@ -67,6 +67,11 @@ function AuthScreen() {
           <Link href="/" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-brand px-6 font-medium text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
             {t("auth.openApp")}
           </Link>
+          <div className="mt-3">
+            <Link href="/planuri/" className="inline-flex min-h-11 items-center px-2 text-sm text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-brand rounded">
+              {locale === "en" ? "Free & Pro plans" : "Planuri Free și Pro"}
+            </Link>
+          </div>
           <div className="mt-6 flex flex-col gap-3 border-t border-line pt-5">
           <div>
             <p className="mb-1.5 text-xs font-medium text-ink-2">{t("language.label")}</p>
@@ -226,12 +231,14 @@ function AuthScreen() {
           </button>
         )}
 
-        <footer className="mt-8 flex justify-center items-center gap-4 text-xs text-ink-2">
-          <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
+        <footer className="mt-8 flex flex-wrap justify-center items-center gap-x-5 gap-y-1 text-xs text-ink-2">
+          <Link href="/planuri/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
+            {locale === "en" ? "Plans" : "Planuri"}
+          </Link>
+          <Link href="/confidentialitate/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
             {t("auth.privacy")}
           </Link>
-          <span aria-hidden>·</span>
-          <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
+          <Link href="/termeni/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">
             {t("auth.termsShort")}
           </Link>
         </footer>

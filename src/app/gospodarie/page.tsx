@@ -553,7 +553,7 @@ function Settings() {
 }
 
 function HouseholdScreen() {
-  const { t } = useLanguage();
+  const { locale, t } = useLanguage();
   const app = useApp();
   const router = useRouter();
   const toast = useToast();
@@ -642,10 +642,10 @@ function HouseholdScreen() {
   );
 
   const legalFooter = (
-    <footer className="mt-8 mb-4 flex justify-center items-center gap-4 text-xs text-ink-2">
-      <Link href="/confidentialitate" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("auth.privacyPolicy")}</Link>
-      <span aria-hidden>·</span>
-      <Link href="/termeni" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("settings.terms")}</Link>
+    <footer className="mt-8 mb-4 flex flex-wrap justify-center items-center gap-x-5 gap-y-1 text-xs text-ink-2">
+      <Link href="/planuri/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{locale === "en" ? "Plans" : "Planuri"}</Link>
+      <Link href="/confidentialitate/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("auth.privacyPolicy")}</Link>
+      <Link href="/termeni/" className="inline-flex min-h-12 items-center px-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand rounded">{t("settings.terms")}</Link>
     </footer>
   );
 

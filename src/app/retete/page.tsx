@@ -29,7 +29,7 @@ import { toISODate } from "@/lib/domain/dates";
 import { now } from "@/lib/clock";
 import { costAmount, partialCostLabel } from "@/components/recipes/recipe-cost";
 import type { Recipe } from "@/lib/domain/types";
-import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, proteinDesserts, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
+import { COLLECTION_MEALS, filterRecipes, matchesCollectionMeal, sortRecipes, type RecipeSort, type RecipeStyle, type RecipeTimeFilter } from "@/lib/domain/recipe-filters";
 import { isAvailableRecipe } from "@/data/recipes/visibility";
 
 const STYLES: RecipeStyle[] = ["carne", "peste", "vegetariene", "de_post", "traditionale"];
@@ -222,7 +222,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
   const grouped = !showAll && !hasFilters;
   const groups = grouped ? COLLECTION_CATEGORIES.map(({ id, label }) => ({
     id, label, recipes: id === "desert"
-      ? proteinDesserts(filtered)
+      ? filtered.filter((recipe) => recipe.categories.includes("deserturi"))
       : filtered.filter((recipe) => (id !== "alte" || !recipe.categories.includes("deserturi")) && matchesCollectionMeal(recipe, id)),
   })) : [];
   const hasOverlappingCategories = groups.reduce((total, group) => total + group.recipes.length, 0) > filtered.length;
@@ -262,10 +262,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
               <span className="shrink-0 rounded-full bg-surface-container-low px-2.5 py-1 text-xs font-semibold tabular-nums">{minutes} min</span>
             </div>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
-              {r.nutrition && <span>{r.nutrition.kcal} kcal</span>}
-              {r.nutrition && <span>{r.nutrition.protein_g} g {tr("proteine", "protein")}</span>}
-              {r.nutrition?.fiber_g != null && <span>{r.nutrition.fiber_g} g {tr("fibre", "fiber")}</span>}
-              {!r.nutrition && <span>{r.servings} {tr("porții", "servings")}</span>}
+              <span>{r.servings} {r.servings === 1 ? tr("porție", "serving") : tr("porții", "servings")}</span>
               {r.categories.includes("meal_prep") && <span className="font-medium text-brand">Meal prep</span>}
               {c && c.priced_count > 0 && <span>{perServing ? `${perServing}/${tr("porție", "serving")}` : partialCostLabel(c.priced_count, c.costable_count)}</span>}
               {r.household_id && <span className="font-medium text-brand">{tr("A gospodăriei", "Household")}</span>}
@@ -346,9 +343,7 @@ function RecipesScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             <LabeledSelect label={tr("Sortează", "Sort by")} value={sort} onChange={(e) => setSort(e.target.value as RecipeSort)}>
               <option value="name">{tr("Alfabetic", "Alphabetical")}</option>
               <option value="pantry">{tr("Potrivire cu cămara", "Pantry match")}</option>
-              <option value="protein">{tr("Cele mai bogate în proteine", "Highest protein")}</option>
               <option value="time">{tr("Cele mai rapide", "Quickest")}</option>
-              <option value="calories">{tr("Cele mai puține calorii", "Lowest calories")}</option>
             </LabeledSelect>
           </div>
         </div>

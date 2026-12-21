@@ -18,6 +18,7 @@ const PAGES = [
   "/buget/preturi/",
   "/camara/",
   "/ghid/",
+  "/planuri/",
   "/gospodarie/",
   "/admin/",
   "/cumparaturi/istoric/",
