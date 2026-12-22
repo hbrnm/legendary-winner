@@ -35,5 +35,7 @@ test("la 360 px, filtrele rapide se așază pe mai multe rânduri și rămân vi
 
   await page.goto("/cumparaturi/");
   await page.getByText("Cumpărături săptămânale").click();
-  await expectCompactGroup(page.getByRole("group", { name: "Locul cumpărăturilor — filtre" }), "Cumpărături", { wraps: false });
+  await page.getByRole("button", { name: "Opțiunile listei" }).click();
+  await page.getByRole("button", { name: "Grupare și filtre" }).click();
+  await expectCompactGroup(page.getByRole("group", { name: "Magazine și alte locuri" }), "Cumpărături", { wraps: false });
 });
