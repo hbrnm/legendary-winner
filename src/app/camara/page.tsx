@@ -391,15 +391,6 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
       <div className="mb-3 flex items-center gap-2 rounded-full bg-surface-container-high px-4 transition-all duration-150 focus-within:bg-surface focus-within:ring-2 focus-within:ring-brand/25">
         <Search size={18} className="text-ink-3" aria-hidden />
         <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder={tr("Caută în cămară...", "Search pantry...")} aria-label={tr("Caută în cămară", "Search pantry")} className="h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-3 focus:outline-none" />
-        {(data.movements?.length ?? 0) > 0 && (
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            className="inline-flex h-10 shrink-0 items-center rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-brand"
-          >
-            {tr("Istoric", "History")}
-          </button>
-        )}
         {data.items.length > 0 && (
           <button
             type="button"
@@ -488,6 +479,13 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
             </Chip>
           )}
           </ChipGroup>
+          {(data.movements?.length ?? 0) > 0 && (
+            <div className="mt-3 border-t border-line pt-2">
+              <Button variant="ghost" size="sm" onClick={() => { setFiltersOpen(false); setHistoryOpen(true); }}>
+                {tr("Istoric mișcări", "Activity history")}
+              </Button>
+            </div>
+          )}
         </div>
       )}
       {expiryOnly && data.useSoon.length > 0 && (
@@ -590,7 +588,7 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 {tr("Pune pe listă", "Add to list")}
               </Button>
             )}
-            <Button block onClick={saveDraft} disabled={busy}>
+            <Button className="min-w-0 flex-1" onClick={saveDraft} disabled={busy}>
               {tr("Salvează", "Save")}
             </Button>
           </div>
@@ -616,22 +614,31 @@ function PantryScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
                 </option>
               ))}
             </LabeledSelect>
-            <div className="grid grid-cols-2 gap-2">
-              <LabeledInput label={tr("Expiră pe", "Expires on")} type="date" value={draft.expires_on} onChange={(e) => setDraft({ ...draft, expires_on: e.target.value })} />
-              <LabeledInput label={tr("Cumpărat pe", "Purchased on")} type="date" value={draft.purchased_on} onChange={(e) => setDraft({ ...draft, purchased_on: e.target.value })} />
-            </div>
-            {draft.id && (
-              <LabeledInput
-                label={tr("Consumat până pe", "Use by")}
-                type="date"
-                value={draft.auto_consume_on}
-                onChange={(e) => setDraft({ ...draft, auto_consume_on: e.target.value })}
-                // De mâine încolo: o zi trecută l-ar scoate din cămară imediat.
-                min={addDays(today, 1)}
-                hint={tr("După această dată, îl scot automat din cămară. Șterge data dacă vrei să-l păstrezi.", "After this date, it will be removed from the pantry automatically. Clear the date to keep it.")}
-              />
-            )}
-            <LabeledInput label={tr("Observații", "Notes")} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} maxLength={300} placeholder={tr("ex. deschis, de folosit în 3 zile", "e.g. opened, use within 3 days")} />
+            <LabeledInput label={tr("Expiră pe", "Expires on")} type="date" value={draft.expires_on} onChange={(e) => setDraft({ ...draft, expires_on: e.target.value })} />
+            <details
+              open={Boolean(draft.purchased_on || draft.auto_consume_on || draft.note)}
+              className="group/details rounded-2xl border border-line bg-surface"
+            >
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-medium text-ink-2 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+                <span>{tr("Mai multe detalii", "More details")}</span>
+                <span className="text-xs text-ink-3 group-open/details:hidden">{tr("dată cumpărare, notițe…", "purchase date, notes…")}</span>
+              </summary>
+              <div className="flex flex-col gap-4 border-t border-line p-3.5">
+                <LabeledInput label={tr("Cumpărat pe", "Purchased on")} type="date" value={draft.purchased_on} onChange={(e) => setDraft({ ...draft, purchased_on: e.target.value })} />
+                {draft.id && (
+                  <LabeledInput
+                    label={tr("Consumat până pe", "Use by")}
+                    type="date"
+                    value={draft.auto_consume_on}
+                    onChange={(e) => setDraft({ ...draft, auto_consume_on: e.target.value })}
+                    // De mâine încolo: o zi trecută l-ar scoate din cămară imediat.
+                    min={addDays(today, 1)}
+                    hint={tr("După această dată, îl scot automat din cămară. Șterge data dacă vrei să-l păstrezi.", "After this date, it will be removed from the pantry automatically. Clear the date to keep it.")}
+                  />
+                )}
+                <LabeledInput label={tr("Observații", "Notes")} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} maxLength={300} placeholder={tr("ex. deschis, de folosit în 3 zile", "e.g. opened, use within 3 days")} />
+              </div>
+            </details>
           </div>
         )}
       </Sheet>

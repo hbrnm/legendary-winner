@@ -131,10 +131,10 @@ export function LoyaltyCardsSheet({
               maxLength={200}
             />
             <div className="flex gap-2">
-              <Button block disabled={!valid || busy} onClick={saveCard}>
+              <Button className="min-w-0 flex-1" disabled={!valid || busy} onClick={saveCard}>
                 {tr("Salvează", "Save")}
               </Button>
-              <Button variant="ghost" onClick={() => setAdding(false)}>
+              <Button variant="ghost" className="shrink-0" onClick={() => setAdding(false)}>
                 {tr("Anulează", "Cancel")}
               </Button>
             </div>

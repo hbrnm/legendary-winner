@@ -348,40 +348,6 @@ function PlanScreen() {
                 if (v >= 1 && v !== editing.servings) void run((ctx) => updateMealServings(ctx, editing.id, v));
               }}
             />
-            <div className="grid grid-cols-2 gap-3">
-              <LabeledInput label={tr("Ziua", "Day")} type="date" value={moveDate} onChange={(e) => setMoveDate(e.target.value)} />
-              <LabeledSelect label={tr("Masa", "Meal")} value={moveSlot} onChange={(e) => setMoveSlot(e.target.value as MealSlot)}>
-                {SLOTS.map((s) => (
-                  <option key={s} value={s}>
-                    {slotLabel(s)}
-                  </option>
-                ))}
-              </LabeledSelect>
-            </div>
-            <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
-              <Button
-                variant="secondary"
-                onClick={async () => {
-                  const ok = await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), tr("Am mutat masa.", "Meal moved."));
-                  if (!ok) return;
-                  setEditing(null);
-                  if (/^\d{4}-\d{2}-\d{2}$/.test(moveDate) && (moveDate < week || moveDate > addDays(week, 6))) {
-                    setWeek(startOfWeek(moveDate));
-                  }
-                }}
-              >
-                {tr("Mută aici", "Move here")}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={async () => {
-                  const ok = await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), tr("Am copiat masa.", "Meal copied."));
-                  if (ok) setEditing(null);
-                }}
-              >
-                {tr("Copiază aici", "Copy here")}
-              </Button>
-            </div>
             <div className="flex gap-2">
               <Link href={`/retete/reteta/?id=${editing.recipe_id}`} className="inline-flex h-12 flex-1 items-center justify-center rounded-full bg-secondary-container font-medium text-on-secondary-container transition duration-150 ease-out hover:brightness-95">
                 {tr("Vezi rețeta", "View recipe")}
@@ -397,6 +363,47 @@ function PlanScreen() {
                 {tr("Scoate din plan", "Remove from plan")}
               </Button>
             </div>
+            <details className="group/move rounded-2xl border border-line bg-surface">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-medium text-ink-2 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+                <span>{tr("Mută sau copiază în altă zi", "Move or copy to another day")}</span>
+              </summary>
+              <div className="flex flex-col gap-3 border-t border-line p-3.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <LabeledInput label={tr("Ziua", "Day")} type="date" value={moveDate} onChange={(e) => setMoveDate(e.target.value)} />
+                  <LabeledSelect label={tr("Masa", "Meal")} value={moveSlot} onChange={(e) => setMoveSlot(e.target.value as MealSlot)}>
+                    {SLOTS.map((s) => (
+                      <option key={s} value={s}>
+                        {slotLabel(s)}
+                      </option>
+                    ))}
+                  </LabeledSelect>
+                </div>
+                <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2">
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      const ok = await run((ctx) => moveMeal(ctx, editing.id, moveDate, moveSlot), tr("Am mutat masa.", "Meal moved."));
+                      if (!ok) return;
+                      setEditing(null);
+                      if (/^\d{4}-\d{2}-\d{2}$/.test(moveDate) && (moveDate < week || moveDate > addDays(week, 6))) {
+                        setWeek(startOfWeek(moveDate));
+                      }
+                    }}
+                  >
+                    {tr("Mută aici", "Move here")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      const ok = await run((ctx) => duplicateMeal(ctx, editing.id, moveDate, moveSlot), tr("Am copiat masa.", "Meal copied."));
+                      if (ok) setEditing(null);
+                    }}
+                  >
+                    {tr("Copiază aici", "Copy here")}
+                  </Button>
+                </div>
+              </div>
+            </details>
           </div>
         )}
       </Sheet>
