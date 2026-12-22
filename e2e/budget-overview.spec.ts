@@ -18,6 +18,7 @@ test("bugetul evidențiază costurile cunoscute și păstrează graficele în lu
   await expect(page.getByText("Sold după costurile cunoscute", { exact: true })).toBeVisible();
   await expect(page.getByText(/Estimare parțială · .* fără preț cunoscut/)).toBeVisible();
   await expect(page.getByText(/pe zi până la finalul lunii/)).toHaveCount(0);
+  await page.getByText("Evoluția cheltuielilor").click();
   await page.getByRole("radio", { name: "Săptămâni", exact: true }).click();
   const weeklyChart = page.getByRole("img", { name: /^Cheltuieli pe săptămână/ });
   await expect(weeklyChart).toBeVisible();

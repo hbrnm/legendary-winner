@@ -173,6 +173,7 @@ test("gospodăria model: cămară, listă, buget, plan", async ({ page }) => {
   await expect(page.getByRole("progressbar", { name: /cheltuit și coșul de acum/ })).toBeVisible();
   await expect(page.getByText("Graficul se umple după primele cumpărături.")).toHaveCount(0);
   await expect(page.getByText(/Sold după (costurile cunoscute|cumpărăturile planificate)/)).toBeVisible();
+  await page.getByText("Evoluția cheltuielilor").click();
   await page.getByRole("radio", { name: "Săptămâni", exact: true }).click();
   await expect(page.getByRole("img", { name: /^Cheltuieli pe săptămână/ })).toBeVisible();
   await page.getByRole("link", { name: "Deschide cumpărăturile" }).click();
