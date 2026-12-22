@@ -127,7 +127,7 @@ test("pe tabletă, navigația laterală permite deschiderea setărilor", async (
   await expect(page.getByRole("heading", { name: "Gospodărie și setări" })).toBeVisible();
   await page.getByRole("radio", { name: "Întunecat", exact: true }).click();
   const colors = page.locator('meta[name="theme-color"]');
-  await expect(colors.first()).toHaveAttribute("content", "#121110");
+  await expect(colors.first()).toHaveAttribute("content", "#171412");
   await expect(colors.first()).toHaveAttribute("id", "camara-theme-override");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "intunecat");
