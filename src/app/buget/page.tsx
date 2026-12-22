@@ -374,7 +374,7 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
       <BudgetNavigation active="rezumat" transactionsHref={budgetViewHref("/buget/tranzactii/", month, scope, { split })} />
 
       <BudgetMonthPicker month={month} currentMonth={startOfMonth(today)} onChange={next => router.replace(budgetViewHref("/buget/", next, requestedBudget ?? undefined, { split }), { scroll: false })} />
-      {data.budgets.some(budget => budget.active && budget.period === "lunar") && <div className="mb-4">
+      {data.budgets.filter(budget => budget.active && budget.period === "lunar").length > 1 && <div className="mb-4">
         <LabeledSelect label={tr("Buget și domeniu", "Budget & scope")} value={scope} onChange={event => router.replace(budgetViewHref("/buget/", month, event.target.value, { split }), { scroll: false })}>
           <option value={ALL_SPEND}>{tr("Toate cheltuielile gospodăriei", "All household expenses")}</option>
           {data.budgets.filter(budget => budget.active && budget.period === "lunar").map(budget =>
@@ -498,19 +498,24 @@ function BudgetScreen({ captureTarget, captureRef }: { captureTarget: HTMLDivEle
             {view.noAmount > 0 && <p className="mt-3 text-xs text-ink-2">{locale === "en" ? `${view.noAmount} ${view.noAmount === 1 ? "item" : "items"} without individual price` : count(view.noAmount, "produs fără preț individual", "produse fără preț individual")}. {tr("Totalurile declarate ale bonurilor sunt incluse.", "Declared receipt totals are included.")}</p>}
           </Card>
 
-          <SectionTitle>{tr("Evoluția cheltuielilor", "Spending trend")}</SectionTitle>
-          <Card className="p-4">
-            <Segmented label={tr("Perioada graficului", "Chart period")} value={chartPeriod} onChange={setChartPeriod} options={[
-              { value: "luni", label: tr("Luni", "Months") }, { value: "saptamani", label: tr("Săptămâni", "Weeks") },
-            ]} />
-            <ColumnChart
-              key={chartPeriod}
-              bars={chartPeriod === "luni" ? view.months : view.weeks}
-              title={chartPeriod === "luni" ? tr("Cheltuieli pe lună", "Monthly spending") : tr("Cheltuieli pe săptămână", "Weekly spending")}
-              reference={chartPeriod === "luni" && mainStatus?.budget.period === "lunar" ? { value: mainStatus.budget.amount, label: `${tr("Plafon", "Limit")} ${formatRon(mainStatus.budget.amount)}` } : undefined}
-            />
-            <p className="text-xs text-ink-2">{chartPeriod === "luni" ? tr("6 luni, inclusiv luna selectată", "6 months, including the selected month") : tr("8 săptămâni, până la ultima săptămână cuprinsă în perioada selectată", "8 weeks, up to the last week in the selected period")}.</p>
-          </Card>
+          <details className="group/trend app-card mt-4">
+            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+              <span>{tr("Evoluția cheltuielilor", "Spending trend")}</span>
+              <span className="text-xs font-normal text-ink-2 group-open/trend:hidden">{tr("Vezi graficul", "Show chart")}</span>
+            </summary>
+            <div className="border-t border-line p-4">
+              <Segmented label={tr("Perioada graficului", "Chart period")} value={chartPeriod} onChange={setChartPeriod} options={[
+                { value: "luni", label: tr("Luni", "Months") }, { value: "saptamani", label: tr("Săptămâni", "Weeks") },
+              ]} />
+              <ColumnChart
+                key={chartPeriod}
+                bars={chartPeriod === "luni" ? view.months : view.weeks}
+                title={chartPeriod === "luni" ? tr("Cheltuieli pe lună", "Monthly spending") : tr("Cheltuieli pe săptămână", "Weekly spending")}
+                reference={chartPeriod === "luni" && mainStatus?.budget.period === "lunar" ? { value: mainStatus.budget.amount, label: `${tr("Plafon", "Limit")} ${formatRon(mainStatus.budget.amount)}` } : undefined}
+              />
+              <p className="text-xs text-ink-2">{chartPeriod === "luni" ? tr("6 luni, inclusiv luna selectată", "6 months, including the selected month") : tr("8 săptămâni, până la ultima săptămână cuprinsă în perioada selectată", "8 weeks, up to the last week in the selected period")}.</p>
+            </div>
+          </details>
         </>
       ) : (
         <Card className="mt-4 p-4 text-sm text-ink-2">

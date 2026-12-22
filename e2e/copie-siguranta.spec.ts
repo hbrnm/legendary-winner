@@ -7,6 +7,7 @@ test("copia de siguranță: descarci datele și le readuci pe un dispozitiv gol"
   await quickAdd(page, "pâine");
 
   await page.goto("/gospodarie/");
+  await page.getByText("Datele tale").click();
   page.on("dialog", (dialog) => dialog.accept("parola-test-sigura-2026"));
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descarcă datele" }).click()]);
   const file = await download.path();
@@ -16,6 +17,7 @@ test("copia de siguranță: descarci datele și le readuci pe un dispozitiv gol"
   const context = await browser.newContext();
   const other = await context.newPage();
   await start(other, "/gospodarie/");
+  await other.getByText("Datele tale").click();
   other.on("dialog", (dialog) => dialog.accept("parola-test-sigura-2026"));
   await other.getByLabel("Încarcă o copie").setInputFiles(file);
   await expect(other.getByText(/^Gata\. Am adăugat \d+/)).toBeVisible();

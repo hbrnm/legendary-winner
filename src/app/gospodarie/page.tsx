@@ -767,19 +767,6 @@ function HouseholdScreen() {
       <SectionTitle>
         <span className="inline-flex items-center gap-2.5">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
-            <MapPin size={16} />
-          </span>
-          <span>{t("settings.marketsAndProducers")}</span>
-        </span>
-      </SectionTitle>
-      <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">{t("settings.placesDescription")}</p>
-        <Places />
-      </Card>
-
-      <SectionTitle>
-        <span className="inline-flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
             <SettingsIcon size={16} />
           </span>
           <span>{t("navigation.settings")}</span>
@@ -787,47 +774,58 @@ function HouseholdScreen() {
       </SectionTitle>
       <Settings />
 
-      <SectionTitle>
-        <span className="inline-flex items-center gap-2.5">
+      <div className="mt-4 space-y-2.5">
+        <details className="group/sec app-card">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 font-semibold text-ink focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+              <MapPin size={16} />
+            </span>
+            <span className="min-w-0 flex-1">{t("settings.marketsAndProducers")}</span>
+            <span className="text-xs font-normal text-ink-2 group-open/sec:hidden">{locale === "en" ? "Manage" : "Administrează"}</span>
+          </summary>
+          <div className="flex flex-col gap-3 border-t border-line p-4">
+            <p className="text-sm text-ink-2">{t("settings.placesDescription")}</p>
+            <Places />
+          </div>
+        </details>
+
+        <details className="group/sec app-card">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 font-semibold text-ink focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+              <ShieldCheck size={16} />
+            </span>
+            <span className="min-w-0 flex-1">{t("settings.yourData")}</span>
+            <span className="text-xs font-normal text-ink-2 group-open/sec:hidden">{locale === "en" ? "Backup" : "Copie"}</span>
+          </summary>
+          <div className="flex flex-col gap-3 border-t border-line p-4">
+            <p className="text-sm text-ink-2">{t("settings.backupDescription")}</p>
+            <Button variant="secondary" icon={<Download size={18} />} onClick={download}>{t("settings.downloadData")}</Button>
+            <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
+              <Upload size={18} />{t("settings.uploadBackup")}<input
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                onChange={(e) => {
+                  void restore(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <p className="text-xs text-ink-2">{t("settings.backupContents")}</p>
+          </div>
+        </details>
+
+        <Link
+          href="/ghid/"
+          className="app-card flex min-h-14 items-center gap-3 px-4 font-semibold text-ink transition-colors hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-brand"
+        >
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
             <FileText size={16} />
           </span>
-          <span>{t("settings.guide")}</span>
-        </span>
-      </SectionTitle>
-      <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">{t("settings.guideDescription")}</p>
-        <Link
-          href="/ghid"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          <FileText size={18} />{t("settings.usePantry")}</Link>
-      </Card>
-
-      <SectionTitle>
-        <span className="inline-flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
-            <ShieldCheck size={16} />
-          </span>
-          <span>{t("settings.yourData")}</span>
-        </span>
-      </SectionTitle>
-      <Card className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-ink-2">{t("settings.backupDescription")}</p>
-        <Button variant="secondary" icon={<Download size={18} />} onClick={download}>{t("settings.downloadData")}</Button>
-        <label className="inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary-container text-[15px] font-medium text-on-secondary-container transition hover:brightness-95 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand">
-          <Upload size={18} />{t("settings.uploadBackup")}<input
-            type="file"
-            accept="application/json,.json"
-            className="sr-only"
-            onChange={(e) => {
-              void restore(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <p className="text-xs text-ink-2">{t("settings.backupContents")}</p>
-      </Card>
+          <span className="min-w-0 flex-1">{t("settings.guide")}</span>
+          <span className="text-xs font-medium text-brand">{t("settings.usePantry")}</span>
+        </Link>
+      </div>
       {app.isAppAdmin && (
         <>
           <SectionTitle>
