@@ -46,7 +46,6 @@ function ListScreen() {
   const { run, busy } = useAction();
   const { variantsEnabled } = useApp();
   const [groupBy, setGroupBy] = useState<"raioane" | "magazine">("raioane");
-  const [shopMode, setShopMode] = useState<"planificare" | "magazin">("planificare");
   const [editing, setEditing] = useState<{ id: string; focusPrice: boolean } | null>(null);
   const [menu, setMenu] = useState(false);
   const [comparing, setComparing] = useState(false);
@@ -244,7 +243,6 @@ function ListScreen() {
   const itemRow = (item: ShoppingListItem) => {
     const est = lineEstimate(item, data.prices, today);
     const flag = estimateFlag(est);
-    const inStore = shopMode === "magazin";
     return (
       <li key={item.id} className={`flex items-stretch border-b border-line last:border-b-0 ${item.priority === "ridicata" && !item.checked ? "border-l-[3px] border-l-accent" : ""}`}>
         <button
@@ -253,16 +251,16 @@ function ListScreen() {
           aria-checked={item.checked}
           aria-label={`${item.checked ? tr("Debifează", "Uncheck") : tr("Bifează", "Check")} ${item.name}`}
           onClick={() => toggle(item)}
-          className={`flex shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${inStore ? "w-14 min-h-14" : "w-12 min-h-12"}`}
+          className="flex w-13 min-h-13 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
         >
           <CheckMark checked={item.checked} animate={lingering.has(item.id)} />
         </button>
         <button
           type="button"
           onClick={() => setEditing({ id: item.id, focusPrice: false })}
-          className={`flex min-w-0 flex-1 flex-col justify-center pr-2 text-left transition-colors duration-150 ease-out hover:bg-surface-2/60 active:bg-surface-2 rounded-l-md focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${inStore ? "min-h-14 py-2.5" : "min-h-12 py-2"}`}
+          className="flex min-w-0 min-h-13 flex-1 flex-col justify-center py-2.5 pr-2 text-left transition-colors duration-150 ease-out hover:bg-surface-2/60 active:bg-surface-2 rounded-l-md focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2"
         >
-          <span className={`${inStore ? "text-base" : "text-[15px]"} leading-tight ${item.checked ? "text-ink-3 line-through" : "text-ink font-medium"}`}>
+          <span className={`text-[15px] leading-tight ${item.checked ? "text-ink-3 line-through" : "text-ink font-medium"}`}>
             {item.name}
             {item.priority === "ridicata" && !item.checked && (
               <Badge tone="accent" className="ml-2 align-middle">
@@ -355,7 +353,9 @@ function ListScreen() {
               <PageTitle variant="editorial" className="line-clamp-2 min-w-0">
                 {list.name}
               </PageTitle>
-              <ListSwitcher currentListId={list.id} lists={[list, ...data.otherLists]} compact />
+              {data.otherLists.length > 0 && (
+                <ListSwitcher currentListId={list.id} lists={[list, ...data.otherLists]} compact />
+              )}
             </div>
           )}
         </div>
@@ -429,59 +429,25 @@ function ListScreen() {
         </section>
       )}
 
-      {!list.archived_at && data.items.length > 0 && (
-        <div className="mb-3">
-          <Segmented
-            value={shopMode}
-            onChange={(v) => setShopMode(v as "planificare" | "magazin")}
-            label={tr("Mod afișare listă", "List display mode")}
-            options={[
-              { value: "planificare", label: tr("Planificare", "Planning") },
-              { value: "magazin", label: tr("În magazin", "In store") },
-            ]}
-          />
-        </div>
-      )}
-
-      {!list.archived_at && shopMode === "planificare" && (
-        <div className="relative z-20 mb-2.5">
+      {!list.archived_at && (
+        <div className="relative z-20 mb-3">
           <ProductSearch placeholder={tr("Ce-ți trebuie? ex. 2 kg roșii", "What do you need? e.g. 2 kg tomatoes")} onPick={onPick} />
         </div>
       )}
 
-      {data.items.length > 0 && (
-        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <ChipGroup role="group" aria-label={tr("Locul cumpărăturilor — filtre", "Shopping location filters")}>
-            <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>{tr("Toate", "All")}</Chip>
-            <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>{tr("Supermarket", "Supermarket")}</Chip>
-            {selectedPlace && <Chip active onClick={() => setPlaceFilter(null)}>{selectedPlace.name}</Chip>}
+      {(placeFilter || groupBy === "magazine") && (
+        <div className="mb-3">
+          <ChipGroup role="group" aria-label={tr("Filtre active", "Active filters")}>
+            {selectedPlace && (
+              <Chip active onClick={() => setPlaceFilter(null)}>{selectedPlace.name} ×</Chip>
+            )}
+            {placeFilter === "source:supermarket" && (
+              <Chip active onClick={() => setPlaceFilter(null)}>{tr("Supermarket", "Supermarket")} ×</Chip>
+            )}
+            {groupBy === "magazine" && (
+              <Chip active onClick={() => setGroupBy("raioane")}>{tr("Pe magazine", "By store")} ×</Chip>
+            )}
           </ChipGroup>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setGroupBy(groupBy === "raioane" ? "magazine" : "raioane")}
-              aria-label={groupBy === "raioane" ? tr("Grupează pe magazine", "Group by stores") : tr("Grupează pe raioane", "Group by aisles")}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
-            >
-              <Store size={15} aria-hidden />
-              <span>{groupBy === "raioane" ? tr("Raioane", "Aisles") : tr("Magazine", "Stores")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setCardsOpen(true)}
-              className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
-            >
-              {tr("Carduri", "Cards")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setDetails(true)}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-surface-2/85 px-3.5 text-sm font-medium text-ink transition-colors duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-brand sm:flex-initial"
-            >
-              <SlidersHorizontal size={15} aria-hidden />
-              <span>{tr("Filtre", "Filters")}</span>
-            </button>
-          </div>
         </div>
       )}
 
@@ -528,7 +494,7 @@ function ListScreen() {
         </div>
       )}
 
-      {!list.archived_at && shopMode === "planificare" && data.suggestions.length > 0 && (
+      {!list.archived_at && data.suggestions.length > 0 && (
         <section aria-label={tr("Poate-ți mai trebuie", "You may also need")} className="mt-3">
           <details key={id} className="group/suggestions app-card">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-[20px] px-3 text-sm font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
@@ -667,6 +633,7 @@ function ListScreen() {
                 setRenaming(true);
               },
             },
+            { icon: SlidersHorizontal, label: tr("Grupare și filtre", "Grouping & filters"), run: () => setDetails(true) },
             { icon: Scale, label: tr("Unde iese mai ieftin", "Where is it cheaper"), run: () => setComparing(true) },
             { icon: Store, label: tr("Carduri de fidelitate", "Loyalty cards"), run: () => setCardsOpen(true) },
             { icon: AgainIcon, label: list.is_recurring ? tr("Nu o mai relua", "Stop repeating") : tr("Păstreaz-o pentru data viitoare", "Keep for next time"), run: () => run((ctx) => shop.updateList(ctx, id, { is_recurring: !list.is_recurring })) },
@@ -762,13 +729,13 @@ function ListScreen() {
               { value: "magazine", label: tr("Pe magazine", "By store") },
             ]}
           />
-          {secondaryPlaces.length > 0 && (
-            <ChipGroup role="group" aria-label={tr("Magazine și alte locuri", "Stores and other places")}>
-              {secondaryPlaces.map(({ id, name }) => (
-                <Chip key={id} active={placeFilter === id} onClick={() => setPlaceFilter(placeFilter === id ? null : id)}>{name}</Chip>
-              ))}
-            </ChipGroup>
-          )}
+          <ChipGroup role="group" aria-label={tr("Magazine și alte locuri", "Stores and other places")}>
+            <Chip active={!placeFilter} onClick={() => setPlaceFilter(null)}>{tr("Toate", "All")}</Chip>
+            <Chip active={placeFilter === "source:supermarket"} onClick={() => setPlaceFilter(placeFilter === "source:supermarket" ? null : "source:supermarket")}>{tr("Supermarket", "Supermarket")}</Chip>
+            {secondaryPlaces.map(({ id, name }) => (
+              <Chip key={id} active={placeFilter === id} onClick={() => setPlaceFilter(placeFilter === id ? null : id)}>{name}</Chip>
+            ))}
+          </ChipGroup>
         </div>
         <LabeledSelect label={tr("Locul obișnuit", "Default shopping location")} value={list.default_retailer_id ?? ""} onChange={(e) => void run((ctx) => shop.updateList(ctx, id, { default_retailer_id: e.target.value || null }))}>
           <option value="">{tr("De oriunde", "Anywhere")}</option>

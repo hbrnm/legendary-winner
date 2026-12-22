@@ -181,10 +181,10 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
       title={item.name}
       footer={
         <div className="flex gap-2">
-          <Button variant="danger" onClick={onDelete} icon={<Trash2 size={18} />} aria-label={tr("Șterge din listă", "Remove from list")}>
+          <Button variant="danger" onClick={onDelete} icon={<Trash2 size={18} />} aria-label={tr("Șterge din listă", "Remove from list")} className="shrink-0">
             <span className="sr-only sm:not-sr-only">{tr("Șterge", "Delete")}</span>
           </Button>
-          <Button block onClick={save}>
+          <Button className="min-w-0 flex-1" onClick={save}>
             {tr("Salvează", "Save")}
           </Button>
         </div>
@@ -198,17 +198,17 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
         }}
       >
         <Field label={tr("Cantitate", "Quantity")}>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label={tr("Mai puțin", "Less")} onClick={() => bump(-step)} className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <button type="button" aria-label={tr("Mai puțin", "Less")} onClick={() => bump(-step)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2">
               <Minus size={18} />
             </button>
-            <Input inputMode="decimal" value={quantity} onChange={(e) => change({ quantity: e.target.value })} placeholder="—" className="min-w-0 flex-1 text-center tabular" aria-label={tr("Cantitate", "Quantity")} />
+            <Input inputMode="decimal" value={quantity} onChange={(e) => change({ quantity: e.target.value })} placeholder="—" className="min-w-0 flex-1 px-2 text-center tabular" aria-label={tr("Cantitate", "Quantity")} />
             <AddButton aria-label={tr("Mai mult", "More")} onClick={() => bump(step)} />
             <select
               aria-label={tr("Unitate", "Unit")}
               value={unit}
               onChange={(e) => change({ unit: e.target.value as UnitCode })}
-              className="h-auto min-h-14 w-28 shrink-0 rounded-2xl border-0 bg-surface-container-high px-3 py-4 text-base leading-normal text-ink shadow-card focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand"
+              className="h-auto min-h-14 w-24 shrink-0 rounded-2xl border-0 bg-surface-container-high px-2.5 py-4 text-base leading-normal text-ink shadow-card focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand"
             >
               <option value="">{tr("fără unitate", "no unit")}</option>
               {SHOPPING_UNITS.map((u) => (
@@ -219,8 +219,6 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
             </select>
           </div>
         </Field>
-
-        {variants && item.product_id && <VariantPicker variants={variants.list} brands={variants.brands} value={variantId} onChange={setVariantId} onCreate={variants.onCreate} />}
 
         <Segmented<"total" | "raft">
           label={tr("Felul prețului", "Price type")}
@@ -255,109 +253,123 @@ function ItemSheetForm({ item, estimate, categories, retailers, lists, focusPric
           </Field>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <Field
             label={tr(`Preț plătit (${unitLabelMoney})`, `Price paid (${currency})`)}
-            hint={computed && "hint" in computed ? computed.hint : tr("Pentru toată cantitatea", "For the full quantity")}
+            hint={computed && "hint" in computed ? computed.hint : tr("Opțional — pentru toată cantitatea", "Optional — for the full quantity")}
             error={computed && "error" in computed ? computed.error : null}
           >
             <Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="0,00" autoFocus={focusPrice} className="tabular" aria-label={tr("Preț plătit", "Price paid")} />
           </Field>
-          <Field label={tr(`Preț estimat (${unitLabelMoney})`, `Estimated price (${currency})`)} hint={estimate?.kind === "calculat" ? estimateHint(estimate, retailers, locale) : tr("Opțional", "Optional")}>
-            <Input inputMode="decimal" value={estimated} onChange={(e) => setEstimated(e.target.value)} placeholder="—" className="tabular" aria-label={tr("Preț estimat", "Estimated price")} />
-          </Field>
         </div>
 
-        <Field label={tr("De unde", "Where from")}>
-          <Segmented<PurchaseSource>
-            label={tr("Sursa", "Source")}
-            value={source}
-            onChange={setSource}
-            options={(["supermarket", "piata", "producator", "alta"] as PurchaseSource[]).map((s) => ({
-              value: s,
-              label: locale === "en"
-                ? ({ supermarket: "Supermarket", piata: "Farmers' market", producator: "Producer", alta: "Other" }[s])
-                : (s === "producator" ? "Producător" : SOURCE_LABELS[s]),
-            }))}
-          />
-        </Field>
+        <details
+          open={Boolean(item.note || item.promo || item.retailer_id || item.priority === "ridicata" || item.source !== "supermarket" || item.estimated_price != null || item.variant_id)}
+          className="group/details rounded-2xl border border-line bg-surface"
+        >
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-medium text-ink-2 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+            <span>{tr("Mai multe detalii", "More details")}</span>
+            <span className="text-xs text-ink-3 group-open/details:hidden">{tr("magazin, promoție, notițe…", "store, promo, notes…")}</span>
+          </summary>
+          <div className="flex flex-col gap-4 border-t border-line p-3.5">
+            {variants && item.product_id && <VariantPicker variants={variants.list} brands={variants.brands} value={variantId} onChange={setVariantId} onCreate={variants.onCreate} />}
 
-        <LabeledSelect label={tr("Magazin sau piață", "Store or market")} value={retailerId} onChange={(e) => setRetailerId(e.target.value)}>
-          <option value="">{tr("Oriunde", "Anywhere")}</option>
-          {retailers.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </LabeledSelect>
+            <Field label={tr(`Preț estimat (${unitLabelMoney})`, `Estimated price (${currency})`)} hint={estimate?.kind === "calculat" ? estimateHint(estimate, retailers, locale) : tr("Opțional", "Optional")}>
+              <Input inputMode="decimal" value={estimated} onChange={(e) => setEstimated(e.target.value)} placeholder="—" className="tabular" aria-label={tr("Preț estimat", "Estimated price")} />
+            </Field>
 
-        <div className="grid grid-cols-2 gap-3">
-          <LabeledSelect label={tr("Categorie", "Category")} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </LabeledSelect>
-          <LabeledSelect label={tr("Prioritate", "Priority")} value={priority} onChange={(e) => setPriority(e.target.value as "normala" | "ridicata")}>
-            <option value="normala">{tr("Normală", "Normal")}</option>
-            <option value="ridicata">{tr("Important", "High")}</option>
-          </LabeledSelect>
-        </div>
+            <Field label={tr("De unde", "Where from")}>
+              <Segmented<PurchaseSource>
+                label={tr("Sursa", "Source")}
+                value={source}
+                onChange={setSource}
+                options={(["supermarket", "piata", "producator", "alta"] as PurchaseSource[]).map((s) => ({
+                  value: s,
+                  label: locale === "en"
+                    ? ({ supermarket: "Supermarket", piata: "Farmers' market", producator: "Producer", alta: "Other" }[s])
+                    : (s === "producator" ? "Producător" : SOURCE_LABELS[s]),
+                }))}
+              />
+            </Field>
 
-        <LabeledInput label={tr("Numele produsului", "Product name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+            <LabeledSelect label={tr("Magazin sau piață", "Store or market")} value={retailerId} onChange={(e) => setRetailerId(e.target.value)}>
+              <option value="">{tr("Oriunde", "Anywhere")}</option>
+              {retailers.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </LabeledSelect>
 
-        <div className="space-y-2 rounded-2xl bg-surface-2 p-3">
-          <LabeledSelect
-            label={tr("Promoție (opțional)", "Promo (optional)")}
-            value={promoKind}
-            onChange={(e) => {
-              const next = e.target.value as "fara" | "procent" | "multi_buy" | "pret_fix";
-              setPromoKind(next);
-              if (next === "procent") setPromoVal1("20");
-              if (next === "multi_buy") { setPromoVal1("2"); setPromoVal2("1"); }
-              if (next === "pret_fix") setPromoVal1("");
-            }}
-          >
-            <option value="fara">{tr("Fără promoție", "No promo")}</option>
-            <option value="procent">{tr("Reducere procentuală (%)", "Percentage discount (%)")}</option>
-            <option value="multi_buy">{tr("Ofertă tip N+M (ex. 2+1)", "Multi-buy deal (e.g. 2+1)")}</option>
-            <option value="pret_fix">{tr("Preț fix promoțional", "Fixed promo price")}</option>
-          </LabeledSelect>
-          {promoKind === "procent" && (
-            <LabeledInput label={tr("Reducere (%)", "Discount (%)")} inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder={tr("ex. 20", "e.g. 20")} />
-          )}
-          {promoKind === "multi_buy" && (
-            <div className="grid grid-cols-2 gap-2">
-              <LabeledInput label={tr("Cumperi", "Buy")} inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder="2" />
-              <LabeledInput label={tr("Gratuit", "Free")} inputMode="numeric" value={promoVal2} onChange={(e) => setPromoVal2(e.target.value)} placeholder="1" />
+            <div className="grid grid-cols-2 gap-3">
+              <LabeledSelect label={tr("Categorie", "Category")} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </LabeledSelect>
+              <LabeledSelect label={tr("Prioritate", "Priority")} value={priority} onChange={(e) => setPriority(e.target.value as "normala" | "ridicata")}>
+                <option value="normala">{tr("Normală", "Normal")}</option>
+                <option value="ridicata">{tr("Important", "High")}</option>
+              </LabeledSelect>
             </div>
-          )}
-          {promoKind === "pret_fix" && (
-            <LabeledInput label={tr(`Preț promoțional / unitate (${currency})`, `Promo price / unit (${currency})`)} inputMode="decimal" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder={tr("ex. 9,50", "e.g. 9.50")} />
-          )}
-          {promoKind !== "fara" && (
-            <label className="flex min-h-10 items-center gap-2 text-xs text-ink-2">
-              <input type="checkbox" checked={promoCard} onChange={(e) => setPromoCard(e.target.checked)} className="h-4 w-4 rounded accent-brand" />
-              {tr("Necesită card de fidelitate", "Requires loyalty card")}
-            </label>
-          )}
-        </div>
 
-        <Field label={tr("Observații", "Notes")} htmlFor={noteId}>
-          <TextArea id={noteId} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={tr("ex. cel de 3,5% grăsime", "e.g. 3.5% fat")} className="min-h-16" />
-        </Field>
+            <LabeledInput label={tr("Numele produsului", "Product name")} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
 
-        {lists.length > 0 && (
-          <LabeledSelect label={tr("Mută în altă listă", "Move to another list")} value="" onChange={(e) => e.target.value && onMove(e.target.value)}>
-            <option value="">{tr("Alege lista…", "Choose list…")}</option>
-            {lists.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </LabeledSelect>
-        )}
+            <div className="space-y-2 rounded-2xl bg-surface-2 p-3">
+              <LabeledSelect
+                label={tr("Promoție (opțional)", "Promo (optional)")}
+                value={promoKind}
+                onChange={(e) => {
+                  const next = e.target.value as "fara" | "procent" | "multi_buy" | "pret_fix";
+                  setPromoKind(next);
+                  if (next === "procent") setPromoVal1("20");
+                  if (next === "multi_buy") { setPromoVal1("2"); setPromoVal2("1"); }
+                  if (next === "pret_fix") setPromoVal1("");
+                }}
+              >
+                <option value="fara">{tr("Fără promoție", "No promo")}</option>
+                <option value="procent">{tr("Reducere procentuală (%)", "Percentage discount (%)")}</option>
+                <option value="multi_buy">{tr("Ofertă tip N+M (ex. 2+1)", "Multi-buy deal (e.g. 2+1)")}</option>
+                <option value="pret_fix">{tr("Preț fix promoțional", "Fixed promo price")}</option>
+              </LabeledSelect>
+              {promoKind === "procent" && (
+                <LabeledInput label={tr("Reducere (%)", "Discount (%)")} inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder={tr("ex. 20", "e.g. 20")} />
+              )}
+              {promoKind === "multi_buy" && (
+                <div className="grid grid-cols-2 gap-2">
+                  <LabeledInput label={tr("Cumperi", "Buy")} inputMode="numeric" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder="2" />
+                  <LabeledInput label={tr("Gratuit", "Free")} inputMode="numeric" value={promoVal2} onChange={(e) => setPromoVal2(e.target.value)} placeholder="1" />
+                </div>
+              )}
+              {promoKind === "pret_fix" && (
+                <LabeledInput label={tr(`Preț promoțional / unitate (${currency})`, `Promo price / unit (${currency})`)} inputMode="decimal" value={promoVal1} onChange={(e) => setPromoVal1(e.target.value)} placeholder={tr("ex. 9,50", "e.g. 9.50")} />
+              )}
+              {promoKind !== "fara" && (
+                <label className="flex min-h-10 items-center gap-2 text-xs text-ink-2">
+                  <input type="checkbox" checked={promoCard} onChange={(e) => setPromoCard(e.target.checked)} className="h-4 w-4 rounded accent-brand" />
+                  {tr("Necesită card de fidelitate", "Requires loyalty card")}
+                </label>
+              )}
+            </div>
+
+            <Field label={tr("Observații", "Notes")} htmlFor={noteId}>
+              <TextArea id={noteId} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder={tr("ex. cel de 3,5% grăsime", "e.g. 3.5% fat")} className="min-h-16" />
+            </Field>
+
+            {lists.length > 0 && (
+              <LabeledSelect label={tr("Mută în altă listă", "Move to another list")} value="" onChange={(e) => e.target.value && onMove(e.target.value)}>
+                <option value="">{tr("Alege lista…", "Choose list…")}</option>
+                {lists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </LabeledSelect>
+            )}
+          </div>
+        </details>
 
         {error && (
           <p role="alert" className="text-sm text-accent">

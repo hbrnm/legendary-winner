@@ -217,12 +217,14 @@ for (const scheme of ["light", "dark"] as const) {
 
     await page.goto("/cumparaturi/");
     await page.getByText("Cumpărături săptămânale").click();
-    await page.getByRole("button", { name: "Filtre" }).click();
+    await page.getByRole("button", { name: "Opțiunile listei" }).click();
+    await page.getByRole("button", { name: "Grupare și filtre" }).click();
     await expect(page.getByRole("radiogroup", { name: "Grupare" })).toBeVisible();
     expect(await wrapped(page, "[aria-label='Grupare'] button")).toEqual([]);
     await page.getByRole("dialog", { name: "Detaliile listei" }).getByRole("button", { name: "Închide" }).click();
     // În fereastra produsului, selectoarele (inclusiv „Sursa”, cu 4 variante) nu ies din ecran.
     await page.getByText("Mere").first().click();
+    await page.getByRole("dialog").getByText("Mai multe detalii").click();
     const groups = page.getByRole("dialog").getByRole("radiogroup");
     await expect(groups.first()).toBeVisible();
     expect(await groups.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.getAttribute("aria-label")))).toEqual([]);

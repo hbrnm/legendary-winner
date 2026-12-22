@@ -88,7 +88,7 @@ test("cont, gospodărie, invitație, listă comună sincronizată, gospodării i
   await carmen.waitForURL(/gospodarie/);
   await carmen.getByLabel("Numele gospodăriei").fill("Familia Ionescu");
   await carmen.getByRole("button", { name: "Creează gospodăria" }).click();
-  await carmen.goto("/cumparaturi/");
+  await carmen.goto("/cumparaturi/?toate=1");
   await syncNow(carmen);
   await expect(carmen.getByText("Săptămâna asta")).toHaveCount(0);
   await expect(carmen.getByText("Încă n-ai nicio listă")).toBeVisible();

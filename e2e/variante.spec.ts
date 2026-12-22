@@ -8,6 +8,7 @@ test("varianta Sissi 300 g: 21 lei → 70 lei/kg în Prețuri, iar data viitoare
   await quickAdd(page, "șuncă");
 
   await page.getByRole("button", { name: /^Șuncă/ }).click();
+  await page.getByText("Mai multe detalii").click();
   await page.getByLabel("Marca și ambalajul").selectOption({ label: "+ Variantă nouă" });
   await page.getByLabel("Marca", { exact: true }).fill("Sissi");
   await page.getByLabel("Numele de pe ambalaj").fill("Șuncă de pui");

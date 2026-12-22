@@ -35,11 +35,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
 it("filters shopping by saved place without hiding checkout", () => {
   render(<LanguageProvider><Page /></LanguageProvider>);
-  fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
+  fireEvent.click(screen.getByRole("button", { name: "Opțiunile listei" }));
+  fireEvent.click(screen.getByRole("button", { name: "Grupare și filtre" }));
   fireEvent.click(screen.getByRole("button", { name: "Lidl" }));
   fireEvent.click(screen.getByRole("button", { name: "Închide" }));
   expect(screen.queryByText("Pere")).toBeNull();
-  expect(screen.getByRole("button", { name: "Lidl" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: /Lidl/ }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByRole("button", { name: "Am plătit" }).hasAttribute("disabled")).toBe(false);
 });
 it("finalizes a partial list with authoritative total and place, leaving it accessible", async () => {
@@ -97,10 +98,12 @@ it("always offers the supermarket source and limits place chips to saved or assi
   state.data = { ...state.data, items: [{ ...line("b", "Pere", null), source: null }], retailers: [{ id: "global", name: "Unrelated global store", household_id: null }, { id: "obor", name: "Piața Obor", household_id: "h1", kind: "piata" }] };
   render(<LanguageProvider><Page /></LanguageProvider>);
   expect(screen.queryByRole("button", { name: "Piața Obor" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Filtre" }));
+  expect(screen.queryByRole("button", { name: "Supermarket" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Opțiunile listei" }));
+  fireEvent.click(screen.getByRole("button", { name: "Grupare și filtre" }));
   expect(screen.queryByRole("button", { name: "Unrelated global store" })).toBeNull();
   expect(screen.getByRole("button", { name: "Piața Obor" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Închide" }));
   fireEvent.click(screen.getByRole("button", { name: "Supermarket" }));
+  fireEvent.click(screen.getByRole("button", { name: "Închide" }));
   expect(screen.getByText("Pere")).toBeTruthy();
 });

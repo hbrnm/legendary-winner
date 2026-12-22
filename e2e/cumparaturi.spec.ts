@@ -15,6 +15,7 @@ test("lista: adăugare rapidă, cantități, preț, total, sursă piață", asyn
 
   // Prețul la piață.
   await page.getByRole("button", { name: /^Roșii/ }).click();
+  await page.getByText("Mai multe detalii").click();
   await page.getByRole("radio", { name: "Piață" }).click();
   await page.getByLabel("Preț plătit").fill("15");
   await page.getByRole("button", { name: "Salvează" }).click();
@@ -24,7 +25,8 @@ test("lista: adăugare rapidă, cantități, preț, total, sursă piață", asyn
   await expect(page.getByRole("region", { name: "În coș" }).getByText("Piață", { exact: false })).toBeVisible();
 
   // Gruparea pe magazine, pentru ce mai e de luat.
-  await page.getByRole("button", { name: "Filtre" }).click();
+  await page.getByRole("button", { name: "Opțiunile listei" }).click();
+  await page.getByRole("button", { name: "Grupare și filtre" }).click();
   const filters = page.getByRole("dialog", { name: "Detaliile listei" });
   await filters.getByRole("radio", { name: "Pe magazine" }).click();
   await filters.getByRole("button", { name: "Închide" }).click();
