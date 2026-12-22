@@ -1,6 +1,6 @@
 export type Theme = "sistem" | "luminos" | "intunecat";
 const KEY = "camara-tema";
-export const THEME_COLORS = { luminos: "#F8F6F2", intunecat: "#121110" } as const;
+export const THEME_COLORS = { luminos: "#FBF8F3", intunecat: "#171412" } as const;
 const OVERRIDE_ID = "camara-theme-override";
 
 export const THEME_BOOTSTRAP = `try {

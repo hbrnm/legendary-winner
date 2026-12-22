@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AlertTriangle, ArrowLeft, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings, ShieldCheck } from "@/components/ui/icons";
+import { AlertTriangle, BasketIcon, Check, Cloud, CloudOff, HouseIcon, JarIcon, Loader2, PurseIcon, RecipeBookIcon, RefreshCw, Settings } from "@/components/ui/icons";
 import { CaptureHost } from "@/components/capture/capture-host";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,7 @@ import { CamaraMonogram } from "@/components/brand/camara-monogram";
 import { isCloudConfigured } from "@/lib/supabase/client";
 import { DEMO_MODE_KEY } from "@/lib/app-mode";
 import { useApp } from "./app-provider";
-import { createBudget } from "@/lib/services/money";
-import { createSavingsGoal } from "@/lib/services/savings";
 import { loadDemoExperience } from "@/lib/services/demo-seed";
-import { CURRENCIES, parseMoney, type CurrencyCode } from "@/lib/domain/money";
-import { Segmented } from "@/components/ui/fields";
 import { Spinner } from "@/components/ui/misc";
 import { useData } from "./hooks";
 import { owned } from "@/lib/services/queries";
@@ -137,26 +133,26 @@ function shouldShowOnboarding(): boolean {
   }
 }
 
-/** Alegerea modului la prima deschidere; alegerea se păstrează pe dispozitiv. */
+/** Primul ecran la deschidere: beneficii clare și intrare dintr-un click, fără jargon Local/Cloud. */
 function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
   const app = useApp();
-  const { locale, currency, setCurrency, t } = useLanguage();
+  const { locale, t } = useLanguage();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
-  const [step, setStep] = useState<"mode" | "setup">("mode");
-  const [displayName, setDisplayName] = useState("");
-  const [householdName, setHouseholdName] = useState(() => t("onboarding.defaultHouseholdName"));
-  const [monthlyBudget, setMonthlyBudget] = useState("");
-  const [savingsName, setSavingsName] = useState("");
-  const [savingsTarget, setSavingsTarget] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const visible = useSyncExternalStore(subscribeOnboarding, () => enabled && shouldShowOnboarding(), () => false);
 
-  function choose(mode: "local" | "cloud") {
-    if (mode === "local") {
-      setStep("setup");
-      return;
+  function startNow() {
+    try {
+      window.localStorage.setItem(ONBOARDING_KEY, "1");
+      window.localStorage.setItem(DEMO_MODE_KEY, "1");
+    } catch {
+      // Parametrul URL păstrează alegerea pentru această pornire.
     }
+    window.location.assign("/?demo=1");
+  }
+
+  function openAccount() {
     try {
       window.localStorage.setItem(ONBOARDING_KEY, "1");
       window.localStorage.setItem(DEMO_MODE_KEY, "0");
@@ -185,181 +181,82 @@ function FirstRunOnboarding({ enabled }: { enabled: boolean }) {
     }
   }
 
-  async function finishLocalSetup(skipFinancial = false) {
-    const budget = !skipFinancial && monthlyBudget.trim() ? parseMoney(monthlyBudget) : null;
-    const target = !skipFinancial && savingsTarget.trim() ? parseMoney(savingsTarget) : null;
-    if (monthlyBudget.trim() && (budget == null || budget <= 0)) {
-      setError(t("onboarding.invalidBudget"));
-      return;
-    }
-    if (savingsTarget.trim() && (!savingsName.trim() || target == null || target <= 0)) {
-      setError(t("onboarding.invalidSavings"));
-      return;
-    }
-    if (!app.ctx) {
-      setError(t("onboarding.localPreparing"));
-      return;
-    }
-    setSaving(true);
-    setError(null);
-    try {
-      if (displayName.trim()) await app.setLocalDisplayName(displayName);
-      if (householdName.trim()) await app.setLocalHouseholdName(householdName);
-      if (budget != null) {
-        await createBudget(app.ctx, { name: tr("Buget lunar pentru cumpărături", "Monthly shopping budget"), period: "lunar", scope: { kind: "total" }, amount: budget });
-      }
-      if (target != null) {
-        await createSavingsGoal(app.ctx, { name: savingsName.trim(), target_amount: target, deadline: null });
-      }
-      window.localStorage.setItem(ONBOARDING_KEY, "1");
-      window.localStorage.setItem(DEMO_MODE_KEY, "1");
-      window.location.assign("/?demo=1");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t("onboarding.saveError"));
-      setSaving(false);
-    }
-  }
-
   if (!visible) return null;
 
+  const benefits = [
+    {
+      icon: <BasketIcon size={18} />,
+      tone: "bg-brand-soft text-brand",
+      title: tr("Listă rapidă pe raioane", "Quick aisle-sorted list"),
+      text: tr("Scrii „2 kg roșii” și se așază singur pe raioane.", "Type “2 kg tomatoes” and it sorts itself by aisle."),
+    },
+    {
+      icon: <RecipeBookIcon size={18} />,
+      tone: "bg-sprout-soft text-sprout",
+      title: tr("Rețete direct pe listă", "Recipes straight to your list"),
+      text: tr("Vezi ce lipsește pentru o rețetă și adaugi dintr-un click.", "See missing ingredients and add them in one tap."),
+    },
+    {
+      icon: <PurseIcon size={18} />,
+      tone: "bg-warn-soft text-warn",
+      title: tr("Buget simplu din bon", "Simple budget from receipt"),
+      text: tr("Pui totalul sau poza bonului — fără tabele și fără inventar.", "Enter the total or snap the receipt — no inventory chores."),
+    },
+  ];
+
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-bg px-4 py-5 sm:items-center sm:py-8">
-      <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className={`w-full rounded-[28px] border border-line bg-surface p-5 shadow-elevated sm:p-6 ${isCloudConfigured && step === "mode" ? "max-w-2xl" : "max-w-md"}`}>
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <BrandMark size={42} />
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
-              <h1 id="onboarding-title" className="text-lg font-semibold leading-snug tracking-tight sm:text-xl">
-                {step === "setup" ? t("onboarding.setupTitle") : t("onboarding.title")}
-              </h1>
-            </div>
-          </div>
-          {step === "setup" && (
+    <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-bg px-4 py-6 sm:items-center sm:py-8">
+      <section role="dialog" aria-modal="true" aria-labelledby="onboarding-title" className="w-full max-w-md rounded-[28px] border border-line bg-surface p-6 shadow-elevated">
+        <div className="flex flex-col items-center text-center">
+          <BrandMark size={52} />
+          <p className="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">Cămara</p>
+          <h1 id="onboarding-title" className="mt-1.5 text-2xl font-bold leading-tight tracking-tight text-ink">
+            {tr("Listă de cumpărături simplă ca o notiță", "A grocery list as simple as a note")}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink-2">
+            {tr("Rețete, listă și bugetul casei — fără să ții inventar. Cămara rămâne opțională.", "Recipes, list, and budget — no inventory required. Pantry tracking stays optional.")}
+          </p>
+        </div>
+
+        <ul className="mt-5 space-y-2.5">
+          {benefits.map((b) => (
+            <li key={b.title} className="flex items-start gap-3 rounded-2xl bg-surface-2/60 p-3">
+              <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${b.tone}`} aria-hidden>
+                {b.icon}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-ink">{b.title}</span>
+                <span className="block text-xs leading-relaxed text-ink-2">{b.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        {error && <p role="alert" className="mt-4 rounded-xl bg-accent-soft px-3.5 py-2.5 text-sm text-accent">{error}</p>}
+
+        <div className="mt-6 flex flex-col gap-2.5">
+          <Button block size="lg" disabled={saving} onClick={startNow}>
+            {tr("Începe acum", "Start now")}
+          </Button>
+          <Button block variant="secondary" disabled={saving} onClick={() => void startWithExamples()}>
+            {saving ? t("onboarding.saving") : tr("Explorează cu date de exemplu", "Explore with sample data")}
+          </Button>
+        </div>
+
+        <p className="mt-4 text-center text-xs leading-relaxed text-ink-2">
+          {tr("Fără cont și fără card. Datele rămân pe telefonul tău.", "No account or card. Your data stays on your phone.")}
+        </p>
+
+        {isCloudConfigured && (
+          <div className="mt-3 border-t border-line pt-3 text-center">
             <button
               type="button"
-              onClick={() => { setStep("mode"); setError(null); }}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-surface-2 px-3 text-sm font-medium text-ink transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-brand"
+              onClick={openAccount}
+              className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-brand underline underline-offset-2 hover:text-brand-strong focus-visible:outline-2 focus-visible:outline-brand rounded"
             >
-              <ArrowLeft size={16} />
-              <span>{tr("Înapoi", "Back")}</span>
+              {tr("Ai deja cont sau vrei sincronizare în familie?", "Already have an account or want family sync?")}
             </button>
-          )}
-        </div>
-
-        {step === "setup" ? (
-          <form className="flex flex-col gap-3.5" onSubmit={(event) => { event.preventDefault(); void finishLocalSetup(); }}>
-            <p className="text-sm text-ink-2">{t("onboarding.setupDescription")}</p>
-            <div className="grid gap-3 rounded-2xl border border-line/70 bg-surface-2/35 p-3.5">
-              <label className="flex flex-col gap-1 text-sm font-medium">{t("onboarding.yourName")}
-                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder={t("onboarding.yourNamePlaceholder")} />
-              </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">{t("onboarding.householdName")}
-                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={householdName} onChange={(e) => setHouseholdName(e.target.value)} maxLength={80} />
-              </label>
-              <label className="flex flex-col gap-1 text-sm font-medium">
-                {locale === "en" ? `Monthly shopping budget (${currency}, optional)` : `Buget lunar pentru cumpărături (${currency}, opțional)`}
-                <input className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base tabular focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" inputMode="decimal" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} placeholder={t("onboarding.exampleBudget")} />
-              </label>
-            </div>
-            <details className="rounded-2xl border border-line/70 bg-surface-2/25 px-3.5 py-2.5">
-              <summary className="cursor-pointer py-1 text-sm font-medium text-ink-2">{t("onboarding.savingsGoal")}</summary>
-              <div className="mt-2.5 grid gap-2.5 pb-1">
-                <label className="flex flex-col gap-1 text-sm font-medium">{tr("Denumire obiectiv", "Goal name")}
-                  <input className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-base focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" value={savingsName} onChange={(e) => setSavingsName(e.target.value)} maxLength={80} placeholder={t("onboarding.exampleSavingsGoal")} />
-                </label>
-                <label className="flex flex-col gap-1 text-sm font-medium">
-                  {locale === "en" ? `Target amount (${currency})` : `Sumă țintă (${currency})`}
-                  <input className="min-h-11 rounded-xl border border-line bg-surface px-3.5 text-base tabular focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20" inputMode="decimal" value={savingsTarget} onChange={(e) => setSavingsTarget(e.target.value)} placeholder={t("onboarding.exampleTarget")} />
-                </label>
-              </div>
-            </details>
-            {error && <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-sm text-accent">{error}</p>}
-            <div className="flex flex-col gap-2 pt-1">
-              <Button type="submit" block disabled={saving}>{saving ? t("onboarding.saving") : t("onboarding.saveContinue")}</Button>
-              <Button type="button" variant="ghost" block disabled={saving} onClick={() => void finishLocalSetup(true)}>{t("onboarding.skip")}</Button>
-            </div>
-          </form>
-        ) : (
-        <div className="flex flex-col gap-4">
-          <div className={`grid gap-3 ${isCloudConfigured ? "sm:grid-cols-2" : ""}`}>
-            <article className="flex flex-col rounded-2xl border border-brand/40 bg-brand-soft/30 p-4">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand" aria-hidden>
-                  <ShieldCheck size={18} />
-                </span>
-                <h2 className="text-base font-semibold tracking-tight sm:text-lg">{t("onboarding.local")}</h2>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink-2">
-                {tr(
-                  "Planifică mesele, urmărește lista de cumpărături, cămara și bugetul lunar — simplu, privat și fără internet.",
-                  "Plan meals, track your shopping list, pantry, and monthly budget — simple, private, and offline.",
-                )}
-              </p>
-              <ul className="mt-3 space-y-1.5 text-sm text-ink-2">
-                {[
-                  t("onboarding.shoppingLists"),
-                  t("onboarding.mealPlanning"),
-                  t("onboarding.localRecipes"),
-                  t("onboarding.budgetFeature"),
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <Check size={15} className="shrink-0 text-brand" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 border-t border-brand/15 pt-2.5 text-xs leading-relaxed text-ink-2">{t("onboarding.localPrivacy")}</p>
-              <Button block className="mt-3" disabled={saving} onClick={() => choose("local")}>{t("onboarding.continueLocal")}</Button>
-              <Button block variant="secondary" className="mt-2" disabled={saving} onClick={() => void startWithExamples()}>
-                {saving ? t("onboarding.saving") : tr("Explorează cu date de exemplu", "Explore with sample data")}
-              </Button>
-            </article>
-
-            {isCloudConfigured && (
-              <article className="flex flex-col rounded-2xl border border-line bg-surface-2/45 p-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info" aria-hidden>
-                    <Cloud size={18} />
-                  </span>
-                  <h2 className="text-base font-semibold tracking-tight sm:text-lg">{t("onboarding.cloud")}</h2>
-                </div>
-                <ul className="mt-3 flex-1 space-y-1.5 text-sm text-ink-2">
-                  {[
-                    t("onboarding.allLocalFeatures"),
-                    t("onboarding.cloudRecipes"),
-                    t("onboarding.deviceSync"),
-                    t("onboarding.sharedHousehold"),
-                    t("onboarding.aiFeatures"),
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <Check size={15} className="shrink-0 text-info" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 border-t border-line pt-2.5 text-xs leading-relaxed text-ink-2">{t("onboarding.cloudRequirement")}</p>
-                <Button block variant="secondary" className="mt-3" disabled={saving} onClick={() => choose("cloud")}>
-                  {t("onboarding.chooseCloud")}
-                </Button>
-              </article>
-            )}
           </div>
-
-          <div className="rounded-2xl border border-line/70 bg-surface-2/40 p-3">
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-ink-2">
-              <PurseIcon size={14} />
-              <span>{t("settings.currency")}</span>
-            </p>
-            <Segmented<CurrencyCode>
-              label={t("settings.currency")}
-              value={currency}
-              onChange={setCurrency}
-              options={CURRENCIES.map((code) => ({ value: code, label: code }))}
-            />
-          </div>
-          {error && <p role="alert" className="rounded-xl bg-accent-soft px-3.5 py-2.5 text-sm text-accent">{error}</p>}
-        </div>
         )}
       </section>
     </div>
