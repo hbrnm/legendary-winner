@@ -22,7 +22,8 @@ test("obiective de economisire, carduri de fidelitate și promoții funcționeaz
   // 2. Card de fidelitate și promoție 2+1 în /cumparaturi/lista/
   await createList(page, "Test Val 2");
   await quickAdd(page, "lapte");
-  await page.getByRole("button", { name: "Carduri", exact: true }).click();
+  await page.getByRole("button", { name: "Opțiunile listei" }).click();
+  await page.getByRole("button", { name: "Carduri de fidelitate" }).click();
   await page.getByRole("button", { name: "Adaugă card" }).click();
   await page.getByLabel("Magazin", { exact: true }).fill("Kaufland");
   await page.getByLabel("Nume card").fill("Kaufland Card");
@@ -32,6 +33,7 @@ test("obiective de economisire, carduri de fidelitate și promoții funcționeaz
   await page.getByRole("button", { name: "Închide" }).click();
 
   await page.getByRole("button", { name: /lapte/i }).first().click();
+  await page.getByText("Mai multe detalii").click();
   await page.getByLabel("Promoție (opțional)").selectOption("multi_buy");
   await page.getByRole("button", { name: "Salvează" }).click();
   await expect(page.getByText("2+1")).toBeVisible();

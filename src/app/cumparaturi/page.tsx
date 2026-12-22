@@ -72,13 +72,20 @@ function ListsScreen({ captureRef }: { captureRef: Ref<HTMLDivElement> }) {
         const targetId = activeLists[0]?.list.id;
         if (targetId) {
           router.replace(`/cumparaturi/lista/?id=${targetId}`);
+        } else if (!handledNew.current) {
+          handledNew.current = true;
+          void run(async (ctx) => {
+            const id = await createList(ctx, { name: locale === "en" ? "Shopping list" : "Lista de cumpărături" });
+            selectList(id);
+            router.replace(`/cumparaturi/lista/?id=${id}`);
+          });
         }
       }
     }
-  }, [ready, data, isNew, showAll, activeListId, selectList, router, run]);
+  }, [ready, data, isNew, showAll, activeListId, selectList, router, run, locale]);
 
-  // If redirecting to active list, show spinner and avoid flashing all lists
-  if (!showAll && !isNew && (activeListId || (data && data.lists.some((x) => !x.list.archived_at)))) {
+  // Redirecting or auto-creating the active list: avoid flashing the empty all-lists screen.
+  if (!showAll && !isNew) {
     return <Spinner />;
   }
 
