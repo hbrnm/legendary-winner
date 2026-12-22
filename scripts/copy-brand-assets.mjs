@@ -32,14 +32,14 @@ copy("pwa-icons/apple-touch-icon-dark.png", "icons/apple-touch-icon-dark.png");
 copy("pwa-icons/apple-touch-icon-light.png", "icons/apple-touch-icon.png");
 copy("pwa-icons/favicon.ico", "icons/favicon.ico");
 
-// Fixed-color and adaptive vector variants in Salvie & Pergament palette.
+// Fixed-color and adaptive vector variants in Warm Notion Kitchen palette.
 const monogram = (stroke, fill, accent) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="${stroke}" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="${fill}" fill-opacity="0.22" stroke="${stroke}" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="${stroke}" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="${accent}" stroke="${stroke}" stroke-width="5.5"/></g></svg>`;
-const adaptiveMonogram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Monograma Cămara"><style>.camara-icon{--c-stroke:#1E6B5C;--c-fill:#9AD6C7;--c-accent:#E9C46A}@media (prefers-color-scheme:dark){.camara-icon{--c-stroke:#7CC4B2;--c-fill:#1E6B5C;--c-accent:#E9C46A}}</style><g class="camara-icon" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="var(--c-stroke)" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="var(--c-fill)" fill-opacity="0.22" stroke="var(--c-stroke)" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="var(--c-stroke)" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="var(--c-accent)" stroke="var(--c-stroke)" stroke-width="5.5"/></g></svg>`;
+const adaptiveMonogram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Monograma Cămara"><style>.camara-icon{--c-stroke:#A63F1F;--c-fill:#F2BBA3;--c-accent:#E8B84B}@media (prefers-color-scheme:dark){.camara-icon{--c-stroke:#F09470;--c-fill:#A63F1F;--c-accent:#F0C36D}}</style><g class="camara-icon" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 34A38 38 0 1 0 88 94" stroke="var(--c-stroke)" stroke-width="8"/><rect x="50" y="44" width="32" height="40" rx="8" fill="var(--c-fill)" fill-opacity="0.22" stroke="var(--c-stroke)" stroke-width="6.5"/><path d="M55 44V39H77V44" stroke="var(--c-stroke)" stroke-width="6.5"/><rect x="51" y="30" width="30" height="8" rx="3.5" fill="var(--c-accent)" stroke="var(--c-stroke)" stroke-width="5.5"/></g></svg>`;
 for (const [dir, name, svg] of [
   ["brand", "camara-monogram.svg", adaptiveMonogram],
   ["icons", "camara.svg", adaptiveMonogram],
-  ["brand", "camara-monogram-light.svg", monogram("#1E6B5C", "#9AD6C7", "#E9C46A")],
-  ["brand", "camara-monogram-dark.svg", monogram("#7CC4B2", "#1E6B5C", "#E9C46A")],
+  ["brand", "camara-monogram-light.svg", monogram("#A63F1F", "#F2BBA3", "#E8B84B")],
+  ["brand", "camara-monogram-dark.svg", monogram("#F09470", "#A63F1F", "#F0C36D")],
 ]) {
   const destination = join(publicRoot, dir, name);
   mkdirSync(dirname(destination), { recursive: true });

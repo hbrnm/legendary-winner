@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, BasketIcon, Check, ChefHat, JarIcon, PurseIcon } from "@/components/ui/icons";
+import { ArrowLeft, BasketIcon, Check, ChefHat, PurseIcon } from "@/components/ui/icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Badge, Card, PageTitle } from "@/components/ui/misc";
 import { StandalonePage } from "@/components/ui/standalone-page";
@@ -14,43 +14,43 @@ export default function PlanuriPage() {
 
   const steps = [
     {
-      icon: <ChefHat size={20} />,
-      title: tr("1. Rețete și plan", "1. Recipes & plan"),
-      text: tr(
-        "Alegi mesele săptămânii din rețetele tale și trimiți pe listă doar ce îți lipsește.",
-        "Pick meals for the week from your recipes and send only missing ingredients to your list.",
-      ),
-    },
-    {
       icon: <BasketIcon size={20} />,
-      title: tr("2. Listă și bonuri", "2. List & receipts"),
+      title: tr("1. Listă simplă pe raioane", "1. Simple aisle list"),
       text: tr(
-        "Bifezi rapid pe raioane la cumpărături și notezi sau citești bonul dintr-o poză.",
-        "Check items off by aisle in the store and record or scan your receipt from a photo.",
+        "Scrii „2 kg roșii” ca într-o notiță, se așază singur pe raioane și bifezi rapid la raft.",
+        "Type “2 kg tomatoes” like a note, it sorts by aisle automatically, and check items off fast.",
       ),
     },
     {
-      icon: <JarIcon size={20} />,
-      title: tr("3. Cămară și buget", "3. Pantry & budget"),
+      icon: <ChefHat size={20} />,
+      title: tr("2. Rețete → direct pe listă", "2. Recipes → straight to list"),
       text: tr(
-        "Vezi ce expiră curând, ce poți găti cu ce ai acasă și cât a rămas din buget.",
-        "See what expires soon, what you can cook with what you have, and what is left of your budget.",
+        "Alegi ce vrei să gătești și trimiți pe listă ingredientele necesare dintr-un singur click.",
+        "Pick what you want to cook and send the ingredients to your shopping list in one tap.",
+      ),
+    },
+    {
+      icon: <PurseIcon size={20} />,
+      title: tr("3. Buget simplu din bon", "3. Simple budget from receipt"),
+      text: tr(
+        "Pui totalul sau poza bonului și vezi imediat pe ce se duc banii luna asta — fără tabele.",
+        "Enter the total or snap the receipt and see where the money goes — no spreadsheets.",
       ),
     },
   ];
 
   const freeFeatures = [
-    tr("Listă de cumpărături locală pe raioane", "Local shopping list grouped by aisle"),
-    tr("Cămară de bază și avertizări de expirare", "Basic pantry and expiry alerts"),
-    tr("Rețetele tale și import din link", "Your own recipes and link import"),
+    tr("Listă de cumpărături simplă, grupată pe raioane", "Simple shopping list sorted by aisle"),
+    tr("Rețetele tale cu ingredientele trimise pe listă", "Your recipes sent straight to your list"),
     tr("Buget lunar simplu și istoric local", "Simple monthly budget and local history"),
+    tr("Cămară și alergii ale familiei (doar opțional)", "Optional pantry and family allergy alerts"),
     tr("Funcționează și offline, fără cont", "Works offline, no account required"),
   ];
 
   const proFeatures = [
     tr("Sincronizare pe telefoanele familiei și invitații", "Family sync across phones & member invites"),
     tr("Scanare nelimitată de bonuri și prețuri pe magazine", "Unlimited receipt scanning & store price comparison"),
-    tr("Plan săptămânal → listă scăzând ce ai în cămară", "Weekly meal plan → list minus pantry stock"),
+    tr("Plan săptămânal → listă fără dubluri", "Weekly meal plan → duplicate-free list"),
     tr("Copie de siguranță automată pentru gospodărie", "Automatic household cloud backup"),
   ];
 
@@ -78,14 +78,14 @@ export default function PlanuriPage() {
         </div>
         <PageTitle className="max-w-2xl">
           {tr(
-            "Economisești timp și bani la cumpărăturile familiei, fără să mai arunci mâncare.",
-            "Save time and money on family groceries, without throwing food away.",
+            "Listă de cumpărături simplă ca o notiță — plus rețete și buget, fără să ții inventar.",
+            "A grocery list as simple as a note — plus recipes and budget, without inventory chores.",
           )}
         </PageTitle>
         <p className="max-w-xl text-base leading-relaxed text-ink-2">
           {tr(
-            "Cămara adună într-un singur loc planul de mese, lista pe raioane, cămara cu termene de expirare și bugetul casei. Începi în câteva secunde, direct pe telefon.",
-            "Cămara brings meal planning, aisle-sorted lists, pantry expiry tracking, and your household budget into one calm app. Start in seconds on your phone.",
+            "Scrii ce îți trebuie în câteva secunde, trimiți ingredientele din rețete pe listă și vezi ușor cât cheltuiești pe lună. Cămara cu expirări rămâne complet opțională.",
+            "Jot down what you need in seconds, send recipe ingredients to your list, and easily track monthly spending. Pantry expiry tracking stays completely optional.",
           )}
         </p>
         <div className="flex w-full flex-col gap-2.5 pt-1 sm:w-auto sm:flex-row">
