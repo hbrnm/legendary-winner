@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { ArrowRight, BasketIcon, ChefHat, Clock, JarIcon, PurseIcon, WarmBowlIcon } from "@/components/ui/icons";
 import { useApp } from "@/components/app/app-provider";
 import { useLanguage } from "@/components/app/language-provider";
@@ -33,7 +33,7 @@ import { quickMealSuggestions, selectHomeMeal, SLOT_ORDER } from "./home-model";
 import { useMealTime } from "./use-meal-time";
 import { COOKING_STORAGE_PREFIX, cookingProgressKey, listCookingProgress, writeCookingProgress } from "@/lib/cooking-progress";
 import { isAvailableRecipe } from "@/data/recipes/visibility";
-export function HomeScreen() {
+export function HomeScreen({ captureRef }: { captureRef?: Ref<HTMLDivElement> } = {}) {
   const { locale } = useLanguage();
   const tr = (ro: string, en: string) => (locale === "en" ? en : ro);
   const slotLabel = (s: MealSlot) => locale === "en" ? ({ mic_dejun: "Breakfast", pranz: "Lunch", cina: "Dinner", gustare: "Snack" } as const)[s] : SLOT_LABELS[s];
@@ -249,6 +249,7 @@ export function HomeScreen() {
           {greeting}
           {firstName && <>, {firstName}</>}
         </h1>
+        <div ref={captureRef} className="shrink-0" />
       </header>
 
       {data.cooking ? (
