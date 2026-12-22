@@ -26,6 +26,7 @@ test("varianta pusă de un membru ajunge la celălalt, cu prețul pe kg", async 
   await syncNow(dana);
   await quickAdd(dana, "șuncă", "Șuncă");
   await dana.getByRole("button", { name: /^Șuncă/ }).click();
+  await dana.getByText("Mai multe detalii").click();
   await dana.getByLabel("Marca și ambalajul").selectOption({ label: "+ Variantă nouă" });
   await dana.getByLabel("Marca", { exact: true }).fill("Sissi");
   await dana.getByLabel("Numele de pe ambalaj").fill("Șuncă de pui");
