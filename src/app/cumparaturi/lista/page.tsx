@@ -205,8 +205,9 @@ function ListScreen() {
     setEditingTitle(false);
   }
 
-  async function onPick({ product, parsed }: PickedProduct) {
-    await run((ctx) => shop.addItem(ctx, id, { product_id: product?.id ?? null, name: product ? undefined : parsed.text, quantity: parsed.quantity, unit: parsed.unit }));
+  async function onPick({ product, parsed }: PickedProduct): Promise<boolean> {
+    const itemId = await run((ctx) => shop.addItem(ctx, id, { product_id: product?.id ?? null, name: product ? undefined : parsed.text, quantity: parsed.quantity, unit: parsed.unit }));
+    return typeof itemId === "string" && itemId.length > 0;
   }
 
   async function toggle(item: ShoppingListItem) {
