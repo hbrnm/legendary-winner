@@ -79,6 +79,9 @@ export default function ConfidentialitatePage() {
                 <strong>Web recipe import:</strong> When you provide a recipe web address (URL), the server fetches only the public content of that page to extract ingredients and preparation steps.
               </li>
               <li>
+                <strong>Recipe import from photos:</strong> When you select photos of a recipe, the resized images are sent via AI assistant (Gemini) solely to extract the title, ingredients, and steps, and are not stored on the server.
+              </li>
+              <li>
                 <strong>Recipe translation:</strong> Recipe text may be translated using dedicated external services (Gemini / MyMemory). Only ingredient names and cooking instructions are sent, without personally identifiable data.
               </li>
             </ul>
@@ -192,6 +195,9 @@ export default function ConfidentialitatePage() {
             </li>
             <li>
               <strong>Importul rețetelor de pe internet:</strong> Când furnizezi o adresă web (URL) pentru o rețetă, serverul descarcă doar conținutul public al acelei pagini pentru a extrage ingredientele și pașii de preparare.
+            </li>
+            <li>
+              <strong>Importul rețetelor din fotografii:</strong> Când alegi poze ale unei rețete, imaginile redimensionate sunt trimise prin asistent AI (Gemini) exclusiv pentru extragerea titlului, ingredientelor și pașilor și nu sunt stocate pe server.
             </li>
             <li>
               <strong>Traducerea rețetelor:</strong> Textele rețetelor pot fi traduse prin servicii externe dedicate (Gemini / MyMemory). Sunt trimise strict denumirile ingredientelor și instrucțiunile culinare, fără date de identificare personală.

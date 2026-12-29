@@ -219,6 +219,41 @@ export async function draftFromLink(link: string, call: ImportCall): Promise<Rec
   throw new UserError((code && IMPORT_ERROR_MESSAGES[code]) ?? IMPORT_ERROR_MESSAGES.fetch_failed);
 }
 
+export const RECIPE_PHOTO_MAX_COUNT = 4;
+
+export type ReadRecipeErrorCode = "bad_request" | "unauthorized" | "rate_limited" | "too_large" | "no_recipe" | "failed";
+
+export const READ_RECIPE_ERROR_MESSAGES: Record<ReadRecipeErrorCode, string> = {
+  bad_request: "Nu am putut trimite fotografiile. Încearcă din nou.",
+  unauthorized: "Conectează-te din nou, apoi încearcă iar.",
+  rate_limited: "Ai importat multe rețete în ultima oră. Încearcă din nou mai târziu.",
+  too_large: "Fotografiile sunt prea mari împreună. Încearcă cu mai puține imagini.",
+  no_recipe: "Nu am găsit o rețetă clară în fotografii. Încearcă poze mai clare, bine luminate, cu ingredientele și pașii.",
+  failed: "Nu am putut citi fotografiile acum. Verifică internetul și încearcă din nou.",
+};
+
+/** Cererea către funcția Edge `read-recipe`. */
+export type ReadRecipeCall = (body: { images: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string }[] }) => Promise<Response>;
+
+/** Ciorna din 1–4 fotografii ale rețetei, prin funcția Edge `read-recipe`; erorile devin mesaje pentru om. */
+export async function draftFromPhotos(
+  images: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string }[],
+  call: ReadRecipeCall,
+): Promise<RecipeDraft> {
+  if (images.length === 0) throw new UserError("Alege cel puțin o fotografie cu rețeta.");
+  if (images.length > RECIPE_PHOTO_MAX_COUNT) throw new UserError("Poți adăuga cel mult 4 fotografii pentru o rețetă.");
+  let res: Response;
+  try {
+    res = await call({ images });
+  } catch {
+    throw new UserError("Nu am putut ajunge la server. Verifică internetul și încearcă din nou.");
+  }
+  const body = (await res.json().catch(() => null)) as { draft?: RecipeDraft; error?: string } | null;
+  if (res.ok && body?.draft) return body.draft;
+  const code = body?.error as ReadRecipeErrorCode | undefined;
+  throw new UserError((code && READ_RECIPE_ERROR_MESSAGES[code]) ?? READ_RECIPE_ERROR_MESSAGES.failed);
+}
+
 /** Ce s-a primit prin „Partajează” (Android): linkul de citit direct sau textul de pus la „Text”. */
 export type SharedImport = { mode: "link"; link: string } | { mode: "text"; text: string } | null;
 

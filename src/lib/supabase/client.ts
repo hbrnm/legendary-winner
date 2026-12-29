@@ -56,6 +56,17 @@ export async function callReadReceipt(body: { image: { mimeType: "image/jpeg"; d
   });
 }
 
+/** Citirea unei rețete din 1–4 fotografii (funcția Edge read-recipe, Gemini), cu tokenul sesiunii. */
+export async function callReadRecipe(body: { images: { mimeType: "image/jpeg" | "image/png" | "image/webp"; data: string }[] }): Promise<Response> {
+  return fetch(`${url}/functions/v1/read-recipe`, {
+    method: "POST",
+    headers: await authHeaders(),
+    body: JSON.stringify(body),
+    // Puțin peste limita funcției (90 s), ca telefonul să primească răspunsul ei.
+    signal: AbortSignal.timeout(100_000),
+  });
+}
+
 export async function callGenerateMenu(body: {
   days: string[];
   slots: string[];
