@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ProductSearch } from "./product-search";
 vi.mock("@/components/app/hooks", () => ({ useData: () => ({ index: { docs: [] }, products: new Map([["lapte", { id: "lapte", name: "Lapte", default_unit: "l" }]]), frequent: [{ id: "lapte", name: "Lapte", default_unit: "l" }] }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -40,4 +40,32 @@ it("keeps numeric product searches available until a unit is explicitly chosen",
   render(<ProductSearch onPick={vi.fn()} />);
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "1234567890123" } });
   expect(screen.getByRole("option").textContent).toContain("1234567890123");
+});
+
+
+it("prevents duplicate submissions while an item is being saved", async () => {
+  let finish!: (value: boolean) => void;
+  const pending = new Promise<boolean>((resolve) => { finish = resolve; });
+  const pick = vi.fn(() => pending);
+  render(<ProductSearch onPick={pick} />);
+  const input = screen.getByRole("combobox");
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: "produs nou" } });
+  const option = screen.getByRole("option", { name: /Adaugă „produs nou” ca produs nou/ });
+  fireEvent.click(option);
+  fireEvent.click(option);
+  expect(pick).toHaveBeenCalledTimes(1);
+  finish(true);
+  await waitFor(() => expect((input as HTMLInputElement).value).toBe(""));
+});
+
+it("keeps the typed product when saving fails so it can be retried", async () => {
+  const pick = vi.fn().mockResolvedValue(false);
+  render(<ProductSearch onPick={pick} />);
+  const input = screen.getByRole("combobox");
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: "produs nou" } });
+  fireEvent.click(screen.getByRole("option", { name: /Adaugă „produs nou” ca produs nou/ }));
+  await waitFor(() => expect(pick).toHaveBeenCalledTimes(1));
+  expect((input as HTMLInputElement).value).toBe("produs nou");
 });
