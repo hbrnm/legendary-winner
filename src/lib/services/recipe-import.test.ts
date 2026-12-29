@@ -4,7 +4,7 @@ import { setClock } from "@/lib/clock";
 import { seedCatalog } from "./bootstrap";
 import type { AppCtx } from "./context";
 import { saveRecipe } from "./kitchen";
-import { IMPORT_ERROR_MESSAGES, IMPORT_PHOTO_ERROR, photoFromLink, draftFromLink, draftFromPastedText, myMemoryTranslator, firstWorking, serverTranslator, prepareImport, sharedImport, translateDraft } from "./recipe-import";
+import { IMPORT_ERROR_MESSAGES, IMPORT_PHOTO_ERROR, READ_RECIPE_ERROR_MESSAGES, photoFromLink, draftFromLink, draftFromPastedText, draftFromPhotos, myMemoryTranslator, firstWorking, serverTranslator, prepareImport, sharedImport, translateDraft } from "./recipe-import";
 import type { RecipeDraft } from "@/lib/domain/recipe-import";
 
 let ctx: AppCtx;
@@ -266,3 +266,29 @@ describe("serverTranslator și firstWorking (Gemini, apoi MyMemory)", () => {
     await expect(firstWorking(broken, broken)(recipe, "en")).rejects.toThrow("Gemini 429");
   });
 });
+
+describe("draftFromPhotos", () => {
+  const img = { mimeType: "image/jpeg" as const, data: "/9j/4AAQSkZJRgABAQ==" };
+
+  it("trimite fotografiile către funcția Edge și întoarce ciorna", async () => {
+    const call = vi.fn(async () => new Response(JSON.stringify({ draft }), { status: 200 }));
+    expect(await draftFromPhotos([img], call)).toEqual(draft);
+    expect(call).toHaveBeenCalledWith({ images: [img] });
+  });
+
+  it("validează numărul de fotografii și traduce erorile serverului în mesaje calde", async () => {
+    const noop = vi.fn(async () => new Response("{}"));
+    await expect(draftFromPhotos([], noop)).rejects.toThrow("Alege cel puțin o fotografie");
+    await expect(draftFromPhotos([img, img, img, img, img], noop)).rejects.toThrow("cel mult 4 fotografii");
+    expect(noop).not.toHaveBeenCalled();
+
+    const noRecipe = vi.fn(async () => new Response(JSON.stringify({ error: "no_recipe" }), { status: 422 }));
+    await expect(draftFromPhotos([img], noRecipe)).rejects.toThrow(READ_RECIPE_ERROR_MESSAGES.no_recipe);
+
+    const offline = vi.fn(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(draftFromPhotos([img], offline)).rejects.toThrow("Nu am putut ajunge la server");
+  });
+});
+
